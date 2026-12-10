@@ -12,5 +12,4 @@
     ),
     steers: true,
     tyres: Knobby,
-    rider: Some("legend"),
 )
