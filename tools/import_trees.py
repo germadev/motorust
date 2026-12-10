@@ -61,10 +61,14 @@ HEIGHTS = {
     "black_pine": 8.0,
     "sugi": 16.0,
     "bamboo": 11.0,
+    # The trees of the mountains round the Great Wall.
+    "chinese_pine": 10.0,
+    "wild_apricot": 5.0,
+    "oak_autumn": 9.0,
 }
 # How much deeper (along Z) each tree's foliage is made than it came: the
-# black pine came nearly flat.
-MENDS = {"black_pine": 3.0}
+# black pine came nearly flat, the Chinese pine half as deep as it is wide.
+MENDS = {"black_pine": 3.0, "chinese_pine": 1.6}
 # Each texture's size in the grid (px), how many to a row, and a margin
 # (px) kept round each one so that filtering does not reach the next.
 CELL = 512

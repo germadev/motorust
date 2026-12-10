@@ -134,7 +134,7 @@ What `--motocross` changes in the importer:
 
 ## Trees
 
-The trees were made with [Meshy](https://www.meshy.ai) too, one for each species the tracks plant (stone pine, cypress, olive, tall forest tree, leafy broadleaf, maritime pine, poplar, almond, and Ghost Island's momiji, ginkgo, sakura, Japanese black pine, sugi and bamboo) and a Nordmann fir that grows among the tall trees of the forests. Each is one mesh of about four hundred triangles with a colour texture (Meshy's normal and metal-roughness maps are left out: trees are seen from afar, and their shape is in their normals). Options > Graphics chooses them ("New", the default) or the classic trees built in code (`motorust-engine/src/world/props.rs`).
+The trees were made with [Meshy](https://www.meshy.ai) too, one for each species the tracks plant (stone pine, cypress, olive, tall forest tree, leafy broadleaf, maritime pine, poplar, almond, and Ghost Island's momiji, ginkgo, sakura, Japanese black pine, sugi and bamboo, and for the mountains round the Great Wall the Chinese pine, the wild apricot in blossom and the oak in autumn) and a Nordmann fir that grows among the tall trees of the forests. Each is one mesh of about four hundred triangles (six hundred, the three of China) with a colour texture (Meshy's normal and metal-roughness maps are left out: trees are seen from afar, and their shape is in their normals). Options > Graphics chooses them ("New", the default) or the classic trees built in code (`motorust-engine/src/world/props.rs`).
 
 `tools/import_trees.py` turns the GLB files into what the game embeds (`assets/models/trees/`):
 
@@ -148,9 +148,9 @@ python3 tools/import_trees.py umbrella_pine=PINE.glb cypress=CYPRESS.glb olive=O
 With `--keep`, the trees already in the pack stay as they are (their meshes, and their cells of the texture moved to the new grid) and only those given are added or replaced, so the GLBs of the others need not be at hand: `python3 tools/import_trees.py --keep sakura=SAKURA.glb`. Some models are mended as they are read (`MENDS`): Meshy's black pine came nearly flat, a quarter as deep as it is wide, so its foliage (its green texels, above its roots) is spread out three times as deep round its trunk, which keeps its shape.
 
 - `trees.bin`: each tree standing with the foot of its trunk at the origin, as tall as the classic trees of its species (`HEIGHTS`: from 4.8 m for the almond to 16.1 m for the tall forest tree; 14 m for the fir, 16 m for the sugi), in the bikes' pack format.
-- `color.jpg`: their colour textures together, 512 × 512 each with a 2-pixel margin, in a 4 × 4 grid, so every tree shares one texture and one material.
+- `color.jpg`: their colour textures together, 512 × 512 each with a 2-pixel margin, in a grid four wide (4 × 5 for the eighteen), so every tree shares one texture and one material.
 
-All fifteen take about 1.1 MB. `cargo test` checks that every tree is in the pack, standing on the ground, with a few hundred triangles and its texture coordinates in its own cell.
+All eighteen take about 1.3 MB. The Chinese pine came half as deep as it is wide: its foliage is spread out 1.6 times in depth (`MENDS`). `cargo test` checks that every tree is in the pack, standing on the ground, with a few hundred triangles and its texture coordinates in its own cell.
 
 Far from the cameras the trees are drawn with lighter meshes made from these when the game starts (`motorust-engine/src/world/lod.rs`): the same shape with a third of the triangles, and farther still with a tenth, painted in their vertices with the colours of their texture as it is seen from afar, so they need no texture.
 
