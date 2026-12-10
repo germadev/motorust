@@ -220,6 +220,12 @@ The motocross circuit's props were made with Meshy, as listed in [motocross-prop
 
 The stacks of tyres stand 1 m high and the bales 1.2 m: a wall of them is a row of copies, as a long stand is several bleachers (6.9 m each) side by side.
 
+## Props of the Great Wall
+
+The Great Wall circuit's props were made with Meshy, as listed in [motocross-props.md](motocross-props.md): so far the watchtower and the fortress gate the road runs through, the ruined tower and the beacon tower on the ridges. The wall itself, its deck and its battlements are built in code.
+
+`tools/import_wall.py` turns the GLB files into `assets/models/great_wall/` as `tools/import_props.py` does Ghost Island's (`props.bin`, and `color.jpg`, an atlas of each prop's texture at 512 × 512), each by its height in `SIZES`. The road runs along the top of the wall and through the towers on it, by the arched passage each has from front to back; a tower's lowest point is the deck's surface. Meshy made those passages for people (the watchtower's 3.4 m wide at 18 m high, the fortress gate's 6.6 m at 30 m): the road on the wall is narrow, as the deck is, and narrower still through a tower, where the circuit's walls close in (a `Narrowing`), so each passage is widened to match it (`widen_passage`: what lies either side moved out, the band over it stretched across), to 8.5 m through a watchtower and 10.5 m through the fortress gate. The watchtower came with a hole through it beside its passage, daylight showing through a triangle beside its arch: as a symmetric tower, its right half is replaced by its left one mirrored, the mesh clipped at the middle of its roof's finial. The ruined tower's windows came pink inside, and are painted a dark grey.
+
 ## Textures
 
 The scenery textures are CC0 (public domain) photos from [Poly Haven](https://polyhaven.com), reduced in size and retouched to look closer to 90s games: more saturation, less contrast in the asphalt cracks and the grass recoloured to a brighter green. Mipmaps are computed at startup so distant surfaces do not flicker (`motorust-engine/src/world/textures.rs`).

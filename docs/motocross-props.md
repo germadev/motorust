@@ -121,6 +121,8 @@ Each followed by the classic motocross ending.
 
 ## The Great Wall circuit (`wall_`)
 
+**Made and imported** (`tools/import_wall.py`, see [models.md](models.md#props-of-the-great-wall)): the four of priority A. The towers the road runs through are sized otherwise than asked: the road on the wall is narrow, as the deck is, and narrower through a tower (the circuit's walls close in there), not the 23 m of the other circuits; their passages are widened to it, 8.5 m through the watchtower (18 m high) and 10.5 m through the fortress gate (30 m high), rather than 26 m.
+
 The deck of the wall the bikes ride and its battlements are built in code (see above). Meshy makes what stands on the wall, spans it, and stands round it in the mountains. "Wide" is across the road: the deck is the road, so whatever the bikes ride through must leave the road clear (the walls stand 11.5 m from the middle on most circuits; this one may be narrower).
 
 | Name | What | Size in the game | Triangles | Priority | Where |
