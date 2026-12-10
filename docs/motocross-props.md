@@ -69,7 +69,7 @@ Motocross riders do not ride tucked in leathers: they stand on the pegs, in a je
 
 ## The classic motocross circuit (`mx_`)
 
-**Made and imported** (`tools/import_motocross.py`, see [models.md](models.md#props-of-the-motocross-circuit)): the eight of priority A, and of priority B the team van, the motorhome, the announcer tower, the flag stand, the water truck and the excavator. Some are sized otherwise than asked, to what Meshy made: the start gate came with fourteen bars and is 14 m across, a gate for fourteen riders (several side by side for more); the tyre wall came as one stack of three tyres, 1 m high, laid in rows; the bleachers came with five rows, 6.9 m long at 3.5 m high, set side by side; the hay bales are 1.2 m high and the barrier 0.7 m; the motorhome is 10 m long (3.8 m high), the van 6.5 m with its ramp down, the excavator 6 m high to its raised arm, the flag stand 3.5 m to its flag.
+**Made and imported** (`tools/import_motocross.py`, see [models.md](models.md#props-of-the-motocross-circuit)): all twenty. Some are sized otherwise than asked, to what Meshy made: the start gate came with fourteen bars and is 14 m across, a gate for fourteen riders (several side by side for more); the tyre wall came as one stack of three tyres, 1 m high, laid in rows; the bleachers came with five rows, 6.9 m long at 3.5 m high, set side by side; the hay bales are 1.2 m high and the barrier 0.7 m; the motorhome is 10 m long (3.8 m high), the van 6.5 m with its ramp down, the excavator 6 m high to its raised arm, the flag stand 3.5 m to its flag, the food truck 6 m long (3.8 m high with its hatch's awning up), the bulldozer 3.5 m high.
 
 | Name | What | Size in the game | Triangles | Priority | Where |
 |---|---|---|---|---|---|

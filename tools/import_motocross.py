@@ -3,7 +3,9 @@
 the start gate, the finish tower and arch, the paddock's tents, the
 bleachers, what lines the track (hay bales, tyre stacks and plastic
 barriers), the paddock's motorhome and van, the announcer's tower, the
-marshals' flag stands, the water truck and the excavator (see `docs/motocross-props.md`).
+marshals' flag stands, the windsock, the food truck, the water truck, the
+excavator, the bulldozer and its heap of earth, the light towers and the
+toilets (see `docs/motocross-props.md`).
 
 Reads one GLB per prop (a single textured mesh, normalised to a unit box,
 its front to +Z, up along +Y) and writes to `assets/models/motocross/` what
@@ -24,6 +26,8 @@ Some models need mending as they are read (`mend`):
   stand only about 2.7 m from its middle. They are moved apart, the beam
   between them stretched across, until the finish line's 14 m fits between
   them (`widen_arch`, as Costa Bits' arch).
+- The heap of earth (`mx_dirt_pile`) came a bright orange: its texture is
+  toned down (`TONED`).
 - The start gate (`mx_start_gate`) came as tall as a fence: its bars about
   two metres high at the width of a gate for fourteen riders. It is
   squashed to `GATE_HEIGHT`, which brings its bars down to about half a
@@ -71,13 +75,26 @@ SIZES = {
     "mx_motorhome": ("length", 10.0),
     "mx_water_truck": ("length", 9.0),
     "mx_team_van": ("length", 6.5),
+    # The food truck came tall for its length too: at 6 m it stands 3.8 m
+    # high, to the top of its hatch's awning, open above its roof.
+    "mx_food_truck": ("length", 6.0),
+    # By its height, to the top of its cab; 6.7 m long with its blade and
+    # its rippers.
+    "mx_bulldozer": ("height", 3.5),
     # The excavator to the top of its raised arm, about 8 m long with it.
     "mx_excavator": ("height", 6.0),
     "mx_announcer_tower": ("height", 9.0),
     # The marshal's stand at the top of the jumps, to the top of its flag:
     # its floor about 1.5 m up, its rail at a marshal's waist.
     "mx_flag_stand": ("height", 3.5),
+    "mx_windsock": ("height", 6.0),
+    "mx_light_tower": ("height", 9.0),
+    "mx_toilets": ("height", 2.4),
+    "mx_dirt_pile": ("height", 3.0),
 }
+# How saturated and how bright each texture is left (1 as it came): the
+# heap of earth came a bright orange, toned down towards earth.
+TONED = {"mx_dirt_pile": (0.65, 0.85)}
 # How far from its middle the arch's legs stand inside (m): the finish
 # line, 14 m wide, between them.
 ARCH_INNER = 7.0
@@ -163,7 +180,7 @@ def main():
     import_props.read_glb = lambda path: mend(names[path], read_glb(path))
     import_props.SIZES = SIZES
     import_props.SLIM = {}
-    import_props.TONED = {}
+    import_props.TONED = TONED
     import_props.OUT = import_props.ROOT / "assets" / "models" / "motocross"
     import_props.CELL = 512
     import_props.COLUMNS = 5
