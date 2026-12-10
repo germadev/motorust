@@ -63,6 +63,12 @@ SIZES = {
     "wall_paifang": ("height", 16.0),
     "wall_banner_pole": ("height", 9.0),
     "wall_stone_lion": ("height", 3.0),
+    "wall_war_drum": ("height", 3.0),
+    "wall_supply_cart": ("height", 2.0),
+    "wall_scaffold": ("height", 10.0),
+    # In the valley and on the slopes below the wall.
+    "wall_village_house": ("height", 6.0),
+    "wall_terrace_steps": ("length", 24.0),
 }
 # How far from its middle each passage's sides stand (m): the road through
 # it, a little wider than the walls the circuit closes in to there.
