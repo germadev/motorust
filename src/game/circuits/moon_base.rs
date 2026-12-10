@@ -1,4 +1,4 @@
-//! Base Lunar (Moon Base): a lap that starts at an Earth Space Launch &
+//! Space Station (formerly Base Lunar, Moon Base): a lap that starts at an Earth Space Launch &
 //! Deep-Space Observatory Complex in the coastal mountains, crosses an
 //! interdimensional portal to a lunar colony in Mare Tranquillitatis, and
 //! returns through a second portal to Earth's high peaks.
@@ -48,7 +48,7 @@ mod tests {
     const STATION_RADIUS: f32 = 220.0;
 
     fn moon_base() -> &'static Circuit {
-        CIRCUITS.iter().find(|c| c.name_en == "Moon Base").unwrap()
+        CIRCUITS.iter().find(|c| c.name_en == "Space Station").unwrap()
     }
 
     #[test]
@@ -87,7 +87,7 @@ mod tests {
         let space = scenery
             .themes
             .get::<crate::game::space::Space>()
-            .expect("Moon Base has Space");
+            .expect("Space Station has Space");
         assert_eq!(scenery.portals.len(), 2);
         assert!(!space.observatories.is_empty());
         assert!(!space.rockets.is_empty());
