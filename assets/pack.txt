@@ -129,6 +129,57 @@ models/falcon_hover/metallic_roughness.jpg
 models/falcon_hover/normal.jpg
 models/falcon_hover/emissive.jpg
 
+
+# The motocross bikes (tools/import_models.py --motocross): the Shogun's,
+# the Azura's and the Falcon's with riders of their own, the others ridden
+# by the rider of the road bike they are the motocross version of.
+models/shogun_mx/model.ron
+models/shogun_mx/bike.bin
+models/shogun_mx/base_color.jpg
+models/shogun_mx/metallic_roughness.jpg
+models/shogun_mx/normal.jpg
+models/shogun_mx/pilot.bin
+models/shogun_mx/pilot_color.jpg
+models/azura_mx/model.ron
+models/azura_mx/bike.bin
+models/azura_mx/base_color.jpg
+models/azura_mx/metallic_roughness.jpg
+models/azura_mx/normal.jpg
+models/azura_mx/pilot.bin
+models/azura_mx/pilot_color.jpg
+models/falcon_mx/model.ron
+models/falcon_mx/bike.bin
+models/falcon_mx/base_color.jpg
+models/falcon_mx/metallic_roughness.jpg
+models/falcon_mx/normal.jpg
+models/falcon_mx/pilot.bin
+models/falcon_mx/pilot_color.jpg
+models/ronin_mx/model.ron
+models/ronin_mx/bike.bin
+models/ronin_mx/base_color.jpg
+models/ronin_mx/metallic_roughness.jpg
+models/ronin_mx/normal.jpg
+models/kraken_mx/model.ron
+models/kraken_mx/bike.bin
+models/kraken_mx/base_color.jpg
+models/kraken_mx/metallic_roughness.jpg
+models/kraken_mx/normal.jpg
+models/cobra_mx/model.ron
+models/cobra_mx/bike.bin
+models/cobra_mx/base_color.jpg
+models/cobra_mx/metallic_roughness.jpg
+models/cobra_mx/normal.jpg
+models/legend_mx/model.ron
+models/legend_mx/bike.bin
+models/legend_mx/base_color.jpg
+models/legend_mx/metallic_roughness.jpg
+models/legend_mx/normal.jpg
+models/stiletto_mx/model.ron
+models/stiletto_mx/bike.bin
+models/stiletto_mx/base_color.jpg
+models/stiletto_mx/metallic_roughness.jpg
+models/stiletto_mx/normal.jpg
+
 # The scenery's models: the trees, the props of feudal Japan and of
 # Middle-earth, the toys of the toy store and Costa Bits' props.
 models/trees/trees.bin

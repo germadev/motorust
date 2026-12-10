@@ -1,0 +1,16 @@
+// The cobra_mx, made with Meshy and prepared by tools/import_models.py --motocross.
+(
+    geometry: (
+        front_axle: (0.0, 0.3488, -0.7),
+        rear_axle: (0.0, 0.3466, 0.78),
+        front_radius: 0.3332,
+        rear_radius: 0.3321,
+        steering_head: (0.0, 1.216, -0.2877),
+        grip: (0.433, 1.265, -0.2956),
+        peg: (0.16, 0.5657, 0.17),
+        seat: (0.0, 1.116, 0.1),
+    ),
+    steers: true,
+    tyres: Knobby,
+    rider: Some("cobra"),
+)

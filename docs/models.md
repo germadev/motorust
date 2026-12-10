@@ -113,6 +113,25 @@ python3 tools/import_hoverbike.py shogun_hover HOVERBIKE.glb shogun
 
 `tools/import_hoverbike.py NAME GLB RIDER` writes `assets/models/NAME/`: `bike.bin` (one part, `chassis`, 2 m long, floating 0.22 m over the ground), `base_color.jpg`, `metallic_roughness.jpg`, a flat `normal.jpg`, `emissive.jpg` (its lights: the bright cyan and blue of its lower part, its pads and thrusters) and `model.ron`: the middles of its pads as its axles, its grips, pegs and seat, `hover: Some((glow: …))` (the colour of the light its pads cast on the road), `rider: Some("RIDER")` (it carries the rider of the bike it is the hover version of, by that bike's folder) and `emissive: true`. List its six files in `assets/pack.txt`. `cargo test` checks that each is its body alone, floating, and that its rider's hands reach its grips and feet its pegs.
 
+## Motocross bikes
+
+On a motocross circuit each bike of the roster is to be its motocross model (`assets/models/NAME_mx/`), made with Meshy from the prompts in [motocross-props.md](motocross-props.md), as the hover bikes are its `hover` one. All eight are imported (2026-12-10); the Shogun's, the Azura's and the Falcon's carry riders of their own in motocross gear, the other five the rider of their road bike (`rider: Some("ronin")` in their `model.ron`) until theirs are made. The roster does not name them yet: the engine's motocross circuits come next.
+
+```sh
+python3 tools/import_models.py --motocross shogun_mx BIKE.glb RIDER.glb
+python3 tools/import_models.py --motocross ronin_mx BIKE.glb --rider ronin
+```
+
+What `--motocross` changes in the importer:
+
+- **Scale.** Meshy gives them at any size (these at half the road bikes'): each is scaled to the road bikes' length in Meshy's units first, so that the importer's measures hold, then to a wheelbase of 1.48 m (`MX_WHEELBASE`, a 450's), against the road bikes' 1.38. Their wheels come out 0.33 to 0.36 m round, as a 21-inch front and 18 or 19-inch rear are.
+- **Tyres.** The large pieces up to 5 cm over the lowest point (their knobs reach down unevenly); their fork tubes may be as short as 0.35 (Meshy welded the Ronin's stanchions to its clamps, its lower legs are on their own); and `tyres: Knobby` in `model.ron`, so that the game cuts the Meshy tyres off outside the big rims and fits knobbly ones made in code (`motorust-engine/src/bike/model/tyre.rs`).
+- **The handlebar straightened.** Meshy turned the Cobra's, the Legend's and the Stiletto's some 20° and not their wheels, round the upright (the ends of the turned bar are level). Where the ends of the pieces over the steering head are turned more than 2°, those pieces are turned back round the upright through the head, by the turn of the bar itself (its widest piece, along its length), or the ends' where the two differ by more than 6°. Measured after: under 1.5° left, the ends within 4 cm of each other in height.
+- **Grips** looked for on risers, higher over the head and further round it.
+- **Silencers.** Only outlets high and behind are kept (`MX_OUTLET_ABOVE`, `MX_OUTLET_BEHIND`): of the eight, only the Stiletto's is found; the others open none.
+- **Textures.** None of these came with a metal-roughness or normal texture: flat ones are written (and for any bike that lacks them).
+- **Riders.** Meshy's newer rigs have a 24th bone, `HeadTop_End`, over the head, which nothing is weighted to: it is left out (`DROPPED_BONES`), as the game takes 23.
+
 ## Trees
 
 The trees were made with [Meshy](https://www.meshy.ai) too, one for each species the tracks plant (stone pine, cypress, olive, tall forest tree, leafy broadleaf, maritime pine, poplar, almond, and Ghost Island's momiji, ginkgo, sakura, Japanese black pine, sugi and bamboo) and a Nordmann fir that grows among the tall trees of the forests. Each is one mesh of about four hundred triangles with a colour texture (Meshy's normal and metal-roughness maps are left out: trees are seen from afar, and their shape is in their normals). Options > Graphics chooses them ("New", the default) or the classic trees built in code (`motorust-engine/src/world/props.rs`).
