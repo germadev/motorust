@@ -208,6 +208,18 @@ Costa Bits' props were made with Meshy by the author too: a whitewashed house, a
 
 The spectators are not models: they are pixel art, sheets made with an image generator, ten people across, each row a pose of a loop of cheering played forwards and back, on a flat magenta ground. `tools/make_crowd.py` keys each figure out of the magenta, brings it down until a person standing is 52 px high, whatever size each sheet drew them (some three of the sheet's pixels to each of the art's) and cuts its edge sharp, each person's poses by one box so that they move in it as on the sheet, and writes them together in `crowd.png`, a cell per person and pose. There are two sheets of ten people, four poses each. The game draws each on a card that turns to face the camera, a person standing some 2.3 m high, going through their poses forwards and back.
 
+## Props of the motocross circuit
+
+The motocross circuit's props were made with Meshy, as listed in [motocross-props.md](motocross-props.md) with their sizes and prompts: the start gate, the finish tower and the inflatable arch over the finish line, the paddock's tent, the bleachers, and what lines the track (hay bales, stacks of three old tyres, plastic barriers). The circuit's ground, its jumps and its tape are built in code.
+
+`tools/import_motocross.py` turns the GLB files into `assets/models/motocross/` as `tools/import_props.py` does Ghost Island's (`props.bin`, and `color.jpg`, an atlas of each prop's texture at 512 × 512), each by its name in `SIZES`, sized by its height or, for the gate and the barrier, its length. It mends four:
+- The hay bales came with flaps of loose straw sticking out of their edges, textured with the texture's unpainted grey: the triangles with a corner on that grey are cut away.
+- One quarter of the tent's roof came grey: the texture under it is painted the roof's blue, its shading kept.
+- The arch came tall and narrow: its legs are moved apart and its beam stretched between them (`widen_arch`, as Costa Bits' checkpoint arch, 2.5 times) until the finish line's 14 m fits between them, 8 m high.
+- The start gate came as tall as a fence: it is squashed to 0.9 m, its fourteen bars about half a metre high, a metre for each rider, 14 m across.
+
+The stacks of tyres stand 1 m high and the bales 1.2 m: a wall of them is a row of copies, as a long stand is several bleachers (6.9 m each) side by side.
+
 ## Textures
 
 The scenery textures are CC0 (public domain) photos from [Poly Haven](https://polyhaven.com), reduced in size and retouched to look closer to 90s games: more saturation, less contrast in the asphalt cracks and the grass recoloured to a brighter green. Mipmaps are computed at startup so distant surfaces do not flicker (`motorust-engine/src/world/textures.rs`).

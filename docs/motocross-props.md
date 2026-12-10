@@ -69,6 +69,8 @@ Motocross riders do not ride tucked in leathers: they stand on the pegs, in a je
 
 ## The classic motocross circuit (`mx_`)
 
+**Made and imported** (`tools/import_motocross.py`, see [models.md](models.md#props-of-the-motocross-circuit)): the eight of priority A. Some are sized otherwise than asked, to what Meshy made: the start gate came with fourteen bars and is 14 m across, a gate for fourteen riders (several side by side for more); the tyre wall came as one stack of three tyres, 1 m high, laid in rows; the bleachers came with five rows, 6.9 m long at 3.5 m high, set side by side; the hay bales are 1.2 m high and the barrier 0.7 m.
+
 | Name | What | Size in the game | Triangles | Priority | Where |
 |---|---|---|---|---|---|
 | `mx_start_gate` | Metal start gate: a row of drop-down bars on a low frame | 40 m wide, 0.6 m high | 2,500 | A | Across the start, behind the grid |
