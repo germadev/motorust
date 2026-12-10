@@ -57,12 +57,19 @@ SIZES = {
     # By the wall, on the ridges and the peaks.
     "wall_ruined_tower": ("height", 14.0),
     "wall_beacon_tower": ("height", 12.0),
+    "wall_stair_ramp": ("length", 20.0),
+    "wall_pavilion": ("height", 7.0),
+    # Over the road where it comes down to dirt: through its middle bay.
+    "wall_paifang": ("height", 16.0),
+    "wall_banner_pole": ("height", 9.0),
+    "wall_stone_lion": ("height", 3.0),
 }
 # How far from its middle each passage's sides stand (m): the road through
 # it, a little wider than the walls the circuit closes in to there.
 PASSAGE = {
     "wall_watchtower": 4.25,
     "wall_gate_fortress": 5.25,
+    "wall_paifang": 5.25,
 }
 
 

@@ -121,7 +121,7 @@ Each followed by the classic motocross ending.
 
 ## The Great Wall circuit (`wall_`)
 
-**Made and imported** (`tools/import_wall.py`, see [models.md](models.md#props-of-the-great-wall)): the four of priority A. The towers the road runs through are sized otherwise than asked: the road on the wall is narrow, as the deck is, and narrower through a tower (the circuit's walls close in there), not the 23 m of the other circuits; their passages are widened to it, 8.5 m through the watchtower (18 m high) and 10.5 m through the fortress gate (30 m high), rather than 26 m.
+**Made and imported** (`tools/import_wall.py`, see [models.md](models.md#props-of-the-great-wall)): the four of priority A. The towers the road runs through are sized otherwise than asked: the road on the wall is narrow, as the deck is, and narrower through a tower (the circuit's walls close in there), not the 23 m of the other circuits; their passages are widened to it, 8.5 m through the watchtower (18 m high) and 10.5 m through the fortress gate (30 m high), rather than 26 m. Of priority B, all five: the stairway 20 m long (13 m high, as Meshy made it, rather than 8), the pavilion 7 m, the paifang 16 m high with its middle bay widened to 10.5 m (9 m clear) for the same narrow road, the banner pole 9 m, the stone lion 3 m.
 
 The deck of the wall the bikes ride and its battlements are built in code (see above). Meshy makes what stands on the wall, spans it, and stands round it in the mountains. "Wide" is across the road: the deck is the road, so whatever the bikes ride through must leave the road clear (the walls stand 11.5 m from the middle on most circuits; this one may be narrower).
 
