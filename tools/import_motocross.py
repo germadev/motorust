@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Prepares the motocross circuit's props, made with Meshy, for the game:
 the start gate, the finish tower and arch, the paddock's tents, the
-bleachers, and what lines the track: hay bales, tyre stacks and plastic
-barriers (see `docs/motocross-props.md`).
+bleachers, what lines the track (hay bales, tyre stacks and plastic
+barriers), the paddock's motorhome and van, the announcer's tower, the
+marshals' flag stands, the water truck and the excavator (see `docs/motocross-props.md`).
 
 Reads one GLB per prop (a single textured mesh, normalised to a unit box,
 its front to +Z, up along +Y) and writes to `assets/models/motocross/` what
@@ -64,6 +65,18 @@ SIZES = {
     # of them.
     "mx_tyre_wall": ("height", 1.0),
     "mx_plastic_barrier": ("length", 2.0),
+    # The paddock's vehicles, by their length (along X, as Meshy made them;
+    # the water truck's with its spray bar, the van's with its ramp down).
+    # The motorhome came tall for its length: at 10 m it stands 3.8 m high.
+    "mx_motorhome": ("length", 10.0),
+    "mx_water_truck": ("length", 9.0),
+    "mx_team_van": ("length", 6.5),
+    # The excavator to the top of its raised arm, about 8 m long with it.
+    "mx_excavator": ("height", 6.0),
+    "mx_announcer_tower": ("height", 9.0),
+    # The marshal's stand at the top of the jumps, to the top of its flag:
+    # its floor about 1.5 m up, its rail at a marshal's waist.
+    "mx_flag_stand": ("height", 3.5),
 }
 # How far from its middle the arch's legs stand inside (m): the finish
 # line, 14 m wide, between them.
