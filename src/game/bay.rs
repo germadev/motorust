@@ -1,7 +1,9 @@
 //! The roadside of the Mediterranean bays ([`Bay`]), La Bahía and Turbo
 //! Bay: seafront street lamps, whitewashed and painted village houses, red
-//! and white lighthouses, sailing and motor yachts at anchor, and Turbo
-//! Bay's seafront hotels and date palms.
+//! and white lighthouses, sailing and motor yachts and fishing boats at
+//! anchor, buoys, jetties, churches, windmills, cafés, kiosks, fountains
+//! and shepherds' huts, and Turbo Bay's seafront hotels, grand hotel, date
+//! palms, marina, Ferris wheel, ferry and the dam's intake tower.
 //!
 //! A theme of the game's (see [`motorust_engine::world::themes`]): a circuit's file
 //! writes it in its `themes` as `"bay": (...)`.
@@ -16,13 +18,15 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use bevy::prelude::*;
 
+use crate::game::desert::{beside_road, lowest_ground};
 use crate::game::mine::spawn_piece;
 use motorust_engine::geometry::random01;
 use motorust_engine::track::Track;
 use motorust_engine::world::Assets3d;
+use motorust_engine::world::landmarks::Spin;
 use motorust_engine::world::prop_pack::PropPack;
 use motorust_engine::world::props::{Footprint, House, row_points};
-use motorust_engine::world::scenery::{Boat, BoatKind, Lighthouse, Row, Scenery};
+use motorust_engine::world::scenery::{Boat, BoatKind, Lighthouse, Row, Scenery, Side};
 use motorust_engine::world::terrain::{SEA_LEVEL, Terrain};
 use motorust_engine::world::themes::Theme;
 
@@ -60,6 +64,32 @@ const PIER_LENGTH: f32 = 25.0;
 const PIER_DECK: f32 = 7.0;
 const PIER_FREEBOARD: f32 = 1.0;
 const PIER_ROOM: f32 = 8.0;
+/// The marina's pontoon, sunk so that its walk is half a metre over the
+/// water (its boats' and its walk's undersides 1.2 m under it).
+const PONTOON: &str = "tb_marina_pontoon";
+const PONTOON_SUNK: f32 = 0.7;
+/// How far a building stands into its ground, and how much room it takes
+/// beyond its half width.
+const BUILDING_SUNK: f32 = 0.3;
+const BUILDING_MARGIN: f32 = 3.0;
+/// The Ferris wheel: its stand, its axle's middle on the stand (its
+/// bearings', the axle along X), the wheel (its axle along Z through the
+/// middle of its box) and its gondolas, how far out they hang from, and
+/// how fast it turns (rad/s, a turn in three minutes).
+/// The ferry, its bow to +Z, and how deep it sits; the intake tower, its
+/// footbridge to +X, as tall as it was made, and how far it rises over the
+/// lake.
+const FERRY: &str = "tb_ferry";
+const FERRY_DRAUGHT: f32 = 3.0;
+const INTAKE_TOWER: &str = "tb_intake_tower";
+const INTAKE_HEIGHT: f32 = 20.0;
+const INTAKE_ABOVE: f32 = 5.0;
+const FERRIS_STAND: &str = "tb_ferris_wheel_stand";
+const FERRIS_HUB: Vec3 = Vec3::new(0.0, 19.36, 0.42);
+const FERRIS_WHEEL: &str = "tb_ferris_wheel";
+const FERRIS_GONDOLAS: usize = 17;
+const FERRIS_REACH: f32 = 12.3;
+const FERRIS_SPIN: f32 = TAU / 180.0;
 
 /// Where the foot of a lamp's post is, from the piece's origin (m): its
 /// arm and lantern reach out to +X from it.
@@ -113,6 +143,71 @@ pub struct Bay {
     /// lamp's) to `heading`, as a boat's bow, out to sea.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub piers: &'static [Moored],
+    /// Floating pontoons of a marina, with their boats, along `heading`.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub pontoons: &'static [Moored],
+    /// Buildings by the road, their fronts to it.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub buildings: &'static [Building],
+    /// The Ferris wheel by the road, its wheel turning face on to it.
+    #[serde(default)]
+    pub ferris_wheel: Option<Beside>,
+    /// Passenger ferries far out at sea, their bows to `heading`.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub ferries: &'static [Moored],
+    /// The dam's intake tower in its lake, standing on its bottom and
+    /// rising `INTAKE_ABOVE` over its water, its footbridge to `heading`
+    /// (as a boat's bow).
+    #[serde(default)]
+    pub intake_tower: Option<Moored>,
+}
+
+/// Somewhere beside the road: how far along it, on which side, and how
+/// far from its middle.
+#[derive(Clone, Copy, Debug, serde::Deserialize)]
+pub struct Beside {
+    pub along: f32,
+    pub side: Side,
+    pub lateral: f32,
+}
+
+/// A building of the pack beside the road.
+#[derive(Clone, Copy, Debug, serde::Deserialize)]
+pub struct Building {
+    pub kind: BuildingKind,
+    pub along: f32,
+    pub side: Side,
+    pub lateral: f32,
+}
+
+/// The buildings of the pack.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Deserialize)]
+pub enum BuildingKind {
+    /// A whitewashed village church, its bell tower over its door.
+    Church,
+    /// A round whitewashed windmill with four sails.
+    Windmill,
+    /// A café terrace: tables and parasols behind a planter.
+    Cafe,
+    /// A small beach kiosk with a striped awning.
+    Kiosk,
+    /// A village fountain, a stone basin with a column and spouts.
+    Fountain,
+    /// A dry-stone shepherd's hut.
+    StoneHut,
+}
+
+impl BuildingKind {
+    fn piece(self) -> &'static str {
+        match self {
+            BuildingKind::Church => "bay_church",
+            BuildingKind::Windmill => "bay_windmill",
+            BuildingKind::Cafe => "bay_cafe_terrace",
+            BuildingKind::Kiosk => "bay_kiosk",
+            BuildingKind::Fountain => "bay_fountain",
+            BuildingKind::StoneHut => "bay_stone_hut",
+        }
+    }
 }
 
 /// Something in the water: where, and which way it points (its bow, or a
@@ -224,6 +319,47 @@ impl Theme for Bay {
         for pier in self.piers {
             spawn_piece(world, pack, PIER, pier_placed(pier), &mut assets.mirrored);
             taken.push((pier.position, PIER_ROOM));
+        }
+        for pontoon in self.pontoons {
+            let placed = Transform::from_xyz(
+                pontoon.position.x,
+                SEA_LEVEL - PONTOON_SUNK,
+                pontoon.position.y,
+            )
+            .with_rotation(Quat::from_rotation_y(pontoon.heading));
+            spawn_piece(world, pack, PONTOON, placed, &mut assets.mirrored);
+        }
+        for building in self.buildings {
+            let name = building.kind.piece();
+            let piece = pack.piece(name);
+            let (placed, room) = building_placed(track, terrain, building, piece.low, piece.high);
+            spawn_piece(world, pack, name, placed, &mut assets.mirrored);
+            taken.push((placed.translation.xz(), room));
+        }
+        for ferry in self.ferries {
+            let placed = Transform::from_xyz(
+                ferry.position.x,
+                SEA_LEVEL - FERRY_DRAUGHT,
+                ferry.position.y,
+            )
+            .with_rotation(Quat::from_rotation_y(ferry.heading + PI));
+            spawn_piece(world, pack, FERRY, placed, &mut assets.mirrored);
+        }
+        if let Some(tower) = &self.intake_tower {
+            spawn_piece(
+                world,
+                pack,
+                INTAKE_TOWER,
+                intake_tower_placed(terrain, tower),
+                &mut assets.mirrored,
+            );
+        }
+        if let Some(beside) = &self.ferris_wheel {
+            let stand = pack.piece(FERRIS_STAND);
+            let (placed, room) = ferris_wheel_placed(track, terrain, beside, stand.low, stand.high);
+            spawn_piece(world, pack, FERRIS_STAND, placed, &mut assets.mirrored);
+            spawn_ferris_wheel(world, pack, placed);
+            taken.push((placed.translation.xz(), room));
         }
         if let Some((along, lateral)) = self.grand_hotel {
             let placed = grand_hotel_placed(track, terrain, along, lateral);
@@ -353,6 +489,120 @@ fn hotel_spots(
             (name, placed, reach + HOTEL_MARGIN)
         })
         .collect()
+}
+
+/// Where a building stands, its front (+Z) to the road, on the lowest
+/// ground under it, and the room it takes.
+fn building_placed(
+    track: &Track,
+    terrain: &Terrain,
+    building: &Building,
+    low: Vec3,
+    high: Vec3,
+) -> (Transform, f32) {
+    let (spot, rotation) = beside_road(
+        track,
+        building.along,
+        building.side.sign() * building.lateral,
+    );
+    // Its front (+Z) towards the road (X).
+    let rotation = rotation * Quat::from_rotation_y(FRAC_PI_2);
+    let half = Vec2::new(high.x - low.x, high.z - low.z) / 2.0;
+    let base = lowest_ground(terrain, spot, rotation, half) - BUILDING_SUNK;
+    (
+        Transform::from_xyz(spot.x, base, spot.y).with_rotation(rotation),
+        half.max_element() + BUILDING_MARGIN,
+    )
+}
+
+/// Where the intake tower stands: on the lake's bottom, as tall as to
+/// rise `INTAKE_ABOVE` over its water, its footbridge (+X) to `heading`.
+fn intake_tower_placed(terrain: &Terrain, tower: &Moored) -> Transform {
+    let bottom = terrain.height(tower.position);
+    let height = terrain.water_level(tower.position) + INTAKE_ABOVE - bottom;
+    Transform::from_xyz(tower.position.x, bottom - 0.3, tower.position.y)
+        .with_rotation(Quat::from_rotation_y(tower.heading + FRAC_PI_2))
+        .with_scale(Vec3::splat(height / INTAKE_HEIGHT))
+}
+
+/// Where the Ferris wheel's stand stands, its axle (X) towards the road so
+/// that its wheel is face on to it, on the lowest ground under it, and the
+/// room it takes.
+fn ferris_wheel_placed(
+    track: &Track,
+    terrain: &Terrain,
+    beside: &Beside,
+    low: Vec3,
+    high: Vec3,
+) -> (Transform, f32) {
+    let (spot, rotation) = beside_road(track, beside.along, beside.side.sign() * beside.lateral);
+    let half = Vec2::new(high.x - low.x, high.z - low.z) / 2.0;
+    let base = lowest_ground(terrain, spot, rotation, half) - BUILDING_SUNK;
+    (
+        Transform::from_xyz(spot.x, base, spot.y).with_rotation(rotation),
+        half.max_element() + BUILDING_MARGIN,
+    )
+}
+
+/// How the Ferris wheel is turned: `laid`, its axle (Z) to the turning's
+/// up (Y); `onto`, that up to the stand's axle (X), the wheel's up kept up.
+fn ferris_turns() -> (Quat, Quat) {
+    let laid = Quat::from_rotation_x(-FRAC_PI_2);
+    (laid, Quat::from_rotation_y(FRAC_PI_2) * laid.inverse())
+}
+
+/// Where a gondola hangs from on the wheel whose axle is at `hub`:
+/// `FERRIS_REACH` out from it towards the gondola's middle, so that all of
+/// them go round alike (Meshy hung them nearer the axle at the bottom than
+/// at the top).
+fn gondola_pivot(hub: Vec3, low: Vec3, high: Vec3) -> Vec3 {
+    let middle = (low + high) / 2.0;
+    let out = (middle.xy() - hub.xy()).normalize_or(Vec2::NEG_Y) * FERRIS_REACH;
+    Vec3::new(hub.x + out.x, hub.y + out.y, middle.z)
+}
+
+/// The Ferris wheel on its stand `placed`, turning about the stand's axle
+/// (`FERRIS_HUB`), its gondolas turning back as much about where they hang
+/// from (`gondola_pivot`), so that they hang as they are.
+fn spawn_ferris_wheel(world: &mut ChildSpawnerCommands, pack: &PropPack, placed: Transform) {
+    let wheel = pack.piece(FERRIS_WHEEL);
+    let hub = (wheel.low + wheel.high) / 2.0;
+    // `laid` turns the wheel's axle (Z) to the turning's up (Y); `onto`
+    // turns that up to the stand's axle (X), the wheel's up kept up.
+    let (laid, onto) = ferris_turns();
+    let material = pack.material.clone();
+    world
+        .spawn((placed, Visibility::default()))
+        .with_children(|stand| {
+            stand
+                .spawn((
+                    Transform::from_translation(FERRIS_HUB).with_rotation(onto),
+                    Visibility::default(),
+                    Spin(FERRIS_SPIN),
+                ))
+                .with_children(|turning| {
+                    turning.spawn((
+                        Mesh3d(wheel.mesh.clone()),
+                        MeshMaterial3d(material.clone()),
+                        Transform::from_rotation(laid).with_translation(-(laid * hub)),
+                    ));
+                    for k in 0..FERRIS_GONDOLAS {
+                        let gondola = pack.piece(&format!("tb_ferris_gondola_{k:02}"));
+                        let top = gondola_pivot(hub, gondola.low, gondola.high);
+                        turning
+                            .spawn((
+                                Transform::from_translation(laid * (top - hub)),
+                                Visibility::default(),
+                                Spin(-FERRIS_SPIN),
+                            ))
+                            .with_child((
+                                Mesh3d(gondola.mesh.clone()),
+                                MeshMaterial3d(material.clone()),
+                                Transform::from_rotation(laid).with_translation(-(laid * top)),
+                            ));
+                    }
+                });
+        });
 }
 
 /// Where the grand hotel stands, as the engine's: on the ground at its
@@ -485,15 +735,293 @@ mod tests {
             SAILBOAT,
             MOTOR_YACHT,
             PALM,
+            GRAND_HOTEL,
+            BUOY,
+            FISHING_BOAT,
+            PIER,
+            PONTOON,
+            FERRIS_STAND,
+            FERRIS_WHEEL,
         ]
         .into_iter()
         .chain(houses)
         .chain(HOTELS)
+        .chain(BUILDINGS.map(BuildingKind::piece))
+        .chain([FERRY, INTAKE_TOWER])
         {
             assert!(
                 names.iter().any(|piece| piece == name),
                 "{name} is not in the pack"
             );
+        }
+        let gondolas = names
+            .iter()
+            .filter(|name| name.starts_with("tb_ferris_gondola_"))
+            .count();
+        assert_eq!(gondolas, FERRIS_GONDOLAS);
+    }
+
+    #[test]
+    fn buildings_face_the_road_on_land_clear_of_its_walls() {
+        let mut kinds = Vec::new();
+        for circuit in CIRCUITS.iter() {
+            let Some(bay) = circuit.scenery.themes.get::<Bay>() else {
+                continue;
+            };
+            let track = Track::new(&circuit.layout);
+            let terrain = Terrain::new(&track, &circuit.scenery);
+            for building in bay.buildings {
+                let (low, high) = bounds(&piece(building.kind.piece()));
+                let (placed, room) = building_placed(&track, &terrain, building, low, high);
+                let what = format!(
+                    "{}: the {:?} at {}",
+                    circuit.name, building.kind, building.along
+                );
+                let at = placed.translation.xz();
+                let nearest = track.nearest(at);
+                let front = placed.rotation * Vec3::Z;
+                let toward = (nearest.point - at).normalize();
+                assert!(
+                    front.x * toward.x + front.z * toward.y > 0.9,
+                    "{what} faces the road"
+                );
+                // Its front clear of the wall (11.5 m from the road's middle).
+                assert!(
+                    nearest.distance - (high.z - low.z) / 2.0 > 12.0,
+                    "{what} clear of the road"
+                );
+                assert!(room > (high.x - low.x).max(high.z - low.z) / 2.0);
+                // On land, on ground no more than 3 m uneven under it.
+                let heights: Vec<f32> = [
+                    (-1.0, -1.0),
+                    (1.0, -1.0),
+                    (1.0, 1.0),
+                    (-1.0, 1.0),
+                    (0.0, 0.0),
+                ]
+                .map(|(sx, sz)| {
+                    let corner = placed.rotation
+                        * Vec3::new(
+                            sx * (high.x - low.x) / 2.0,
+                            0.0,
+                            sz * (high.z - low.z) / 2.0,
+                        );
+                    terrain.height(at + corner.xz())
+                })
+                .to_vec();
+                let lowest = heights.iter().cloned().fold(f32::MAX, f32::min);
+                let highest = heights.iter().cloned().fold(f32::MIN, f32::max);
+                assert!(lowest > SEA_LEVEL + 0.5, "{what} on land");
+                assert!(
+                    highest - lowest < 3.0,
+                    "{what} on ground {} m uneven",
+                    highest - lowest
+                );
+                kinds.push(building.kind);
+            }
+        }
+        for kind in BUILDINGS {
+            assert!(kinds.contains(&kind), "a {kind:?}");
+        }
+    }
+
+    #[test]
+    fn the_ferris_wheel_turns_face_on_to_the_road_its_gondolas_over_its_platform() {
+        let circuit = CIRCUITS
+            .iter()
+            .find(|circuit| {
+                circuit
+                    .scenery
+                    .themes
+                    .get::<Bay>()
+                    .is_some_and(|bay| bay.ferris_wheel.is_some())
+            })
+            .expect("Turbo Bay has its Ferris wheel");
+        let beside = circuit
+            .scenery
+            .themes
+            .get::<Bay>()
+            .unwrap()
+            .ferris_wheel
+            .unwrap();
+        let track = Track::new(&circuit.layout);
+        let terrain = Terrain::new(&track, &circuit.scenery);
+        let (low, high) = bounds(&piece(FERRIS_STAND));
+        let (placed, _) = ferris_wheel_placed(&track, &terrain, &beside, low, high);
+        let at = placed.translation.xz();
+        let nearest = track.nearest(at);
+        let axle = placed.rotation * Vec3::X;
+        let toward = (nearest.point - at).normalize();
+        assert!(
+            axle.x * toward.x + axle.z * toward.y > 0.9,
+            "its wheel face on to the road"
+        );
+        assert!(
+            nearest.distance - (high.x - low.x) / 2.0 > 12.0,
+            "clear of the road"
+        );
+        // The axle's middle between the stand's bearings, near its top.
+        assert!(FERRIS_HUB.y < high.y - 0.5 && FERRIS_HUB.y > high.y - 3.0);
+        // Each gondola, as it goes round, clears the boarding platform
+        // (2.5 m up) at its lowest, and nothing reaches over the stand.
+        let (wheel_low, wheel_high) = bounds(&piece(FERRIS_WHEEL));
+        let hub = (wheel_low + wheel_high) / 2.0;
+        assert!(
+            FERRIS_HUB.y - (hub.y - wheel_low.y) > 2.3,
+            "the rim over the platform"
+        );
+        for k in 0..FERRIS_GONDOLAS {
+            let (g_low, g_high) = bounds(&piece(&format!("tb_ferris_gondola_{k:02}")));
+            let pivot = gondola_pivot(hub, g_low, g_high);
+            let lowest = FERRIS_HUB.y - FERRIS_REACH - (pivot.y - g_low.y);
+            assert!(lowest > 3.5, "gondola {k} down to {lowest} m");
+            // Hung from about its own height, inside the rim.
+            assert!(
+                pivot.y > g_low.y - 1.0 && pivot.y < g_high.y + 1.0,
+                "gondola {k}"
+            );
+            assert!(FERRIS_REACH < hub.y - wheel_low.y);
+        }
+    }
+
+    #[test]
+    fn the_wheel_turns_about_the_stand_s_axle_and_its_gondolas_stay_upright() {
+        let (laid, onto) = ferris_turns();
+        // The wheel's up kept up, its axle along the stand's.
+        assert!((onto * laid * Vec3::Y).distance(Vec3::Y) < 1e-5);
+        assert!((onto * laid * Vec3::Z).distance(Vec3::X) < 1e-5);
+        let hub = Vec3::new(0.0, 15.0, 0.0);
+        let low = Vec3::new(-1.5, 1.0, -1.7);
+        let high = Vec3::new(1.5, 4.5, 1.7);
+        let pivot = gondola_pivot(hub, low, high);
+        for turned in [0.0, 1.0, PI] {
+            let turning = Transform::from_translation(FERRIS_HUB)
+                .with_rotation(onto * Quat::from_rotation_y(turned));
+            let hanging = Transform::from_translation(laid * (pivot - hub))
+                .with_rotation(Quat::from_rotation_y(-turned));
+            let mesh = Transform::from_rotation(laid).with_translation(-(laid * pivot));
+            let world = turning * hanging * mesh;
+            // Upright whatever way the wheel has turned.
+            assert!(
+                (world.rotation * Vec3::Y).distance(Vec3::Y) < 1e-4,
+                "{turned}"
+            );
+            // Its pivot on its circle about the axle.
+            let at = world.transform_point(pivot);
+            assert!(((at - FERRIS_HUB).length() - FERRIS_REACH).abs() < 1e-3);
+            if turned == 0.0 {
+                // Where the model has it, about the stand's axle.
+                let wheel =
+                    turning * Transform::from_rotation(laid).with_translation(-(laid * hub));
+                assert!(
+                    wheel
+                        .transform_point(low)
+                        .distance(world.transform_point(low))
+                        < 1e-3
+                );
+            }
+        }
+    }
+
+    const BUILDINGS: [BuildingKind; 6] = [
+        BuildingKind::Church,
+        BuildingKind::Windmill,
+        BuildingKind::Cafe,
+        BuildingKind::Kiosk,
+        BuildingKind::Fountain,
+        BuildingKind::StoneHut,
+    ];
+
+    #[test]
+    fn the_ferry_sails_far_out_and_the_intake_tower_rises_from_the_dam_s_lake() {
+        let circuit = CIRCUITS
+            .iter()
+            .find(|circuit| {
+                circuit
+                    .scenery
+                    .themes
+                    .get::<Bay>()
+                    .is_some_and(|bay| bay.intake_tower.is_some())
+            })
+            .expect("Turbo Bay has its intake tower");
+        let bay = circuit.scenery.themes.get::<Bay>().unwrap();
+        let track = Track::new(&circuit.layout);
+        let terrain = Terrain::new(&track, &circuit.scenery);
+        assert!(!bay.ferries.is_empty());
+        let (low, high) = bounds(&piece(FERRY));
+        assert!((high.z - low.z - 80.0).abs() < 0.5);
+        for ferry in bay.ferries {
+            let rotation = Quat::from_rotation_y(ferry.heading + PI);
+            assert!(
+                (rotation * Vec3::Z).dot(Quat::from_rotation_y(ferry.heading) * Vec3::NEG_Z) > 0.99
+            );
+            for along in [-40.0, 0.0, 40.0] {
+                let at = ferry.position + (rotation * Vec3::Z).xz() * along;
+                assert!(
+                    terrain.height(at) < SEA_LEVEL - FERRY_DRAUGHT,
+                    "the ferry afloat"
+                );
+            }
+            assert!(track.nearest(ferry.position).distance > 200.0, "far out");
+        }
+        let tower = bay.intake_tower.unwrap();
+        let placed = intake_tower_placed(&terrain, &tower);
+        let water = terrain.water_level(tower.position);
+        assert!(water > SEA_LEVEL + 10.0, "in the dam's lake, not the sea");
+        let (low, high) = bounds(&piece(INTAKE_TOWER));
+        assert!((high.y - low.y - INTAKE_HEIGHT).abs() < 0.1);
+        let top = placed.translation.y + (high.y - low.y) * placed.scale.y;
+        assert!(
+            (top - water - INTAKE_ABOVE).abs() < 0.5,
+            "{} m over the water",
+            top - water
+        );
+        assert!(placed.scale.y > 0.8 && placed.scale.y < 1.5);
+        // Its footbridge to the dam, off the road.
+        let bridge = (placed.rotation * Vec3::X).xz();
+        let nearest = track.nearest(tower.position);
+        assert!(bridge.dot((nearest.point - tower.position).normalize()) > 0.9);
+        let reach = (high.x - low.x) / 2.0 * placed.scale.x;
+        assert!(
+            nearest.distance - reach > 12.0,
+            "its footbridge short of the road"
+        );
+    }
+
+    #[test]
+    fn the_marina_s_pontoon_floats_in_deep_water() {
+        let circuit = CIRCUITS
+            .iter()
+            .find(|circuit| {
+                circuit
+                    .scenery
+                    .themes
+                    .get::<Bay>()
+                    .is_some_and(|bay| !bay.pontoons.is_empty())
+            })
+            .expect("Turbo Bay has its marina");
+        let track = Track::new(&circuit.layout);
+        let terrain = Terrain::new(&track, &circuit.scenery);
+        let (low, high) = bounds(&piece(PONTOON));
+        for pontoon in circuit.scenery.themes.get::<Bay>().unwrap().pontoons {
+            let rotation = Quat::from_rotation_y(pontoon.heading);
+            for (sx, sz) in [
+                (-1.0, -1.0),
+                (1.0, -1.0),
+                (1.0, 1.0),
+                (-1.0, 1.0),
+                (0.0, 0.0),
+            ] {
+                let corner = rotation
+                    * Vec3::new(
+                        sx * (high.x - low.x) / 2.0,
+                        0.0,
+                        sz * (high.z - low.z) / 2.0,
+                    );
+                let under = terrain.height(pontoon.position + corner.xz());
+                assert!(under < SEA_LEVEL - 1.5, "{} m under it", under);
+            }
+            assert!(track.nearest(pontoon.position).distance > 30.0);
         }
     }
 

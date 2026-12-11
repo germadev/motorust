@@ -584,6 +584,23 @@
                 ],
                 // The jetty out into the bay, from its western shore.
                 piers: [(position: (-40.0, -150.0), heading: 1.5708)],
+                // The marina in the bay, before the red bridge.
+                pontoons: [(position: (257.0, -60.0), heading: 1.5708)],
+                buildings: [
+                    // Cafés on the seafront between its palms, and the
+                    // church on the climb out of town.
+                    (kind: Cafe, along: 4323.0, side: Left, lateral: 24.0),
+                    (kind: Cafe, along: 55.0, side: Left, lateral: 24.0),
+                    (kind: Church, along: 1400.0, side: Right, lateral: 32.0),
+                    (kind: Fountain, along: 1430.0, side: Right, lateral: 24.0),
+                    (kind: Kiosk, along: 93.0, side: Left, lateral: 22.0),
+                ],
+                // A ferry far out east of the island.
+                ferries: [(position: (800.0, -400.0), heading: 2.0)],
+                // In the dam's lake, its footbridge to the dam.
+                intake_tower: Some((position: (181.0, 510.0), heading: 0.0)),
+                // On the seafront, past its palms, the wheel face on to the road.
+                ferris_wheel: Some((along: 300.0, side: Left, lateral: 28.0)),
             ),
         },
         soil: Rock,

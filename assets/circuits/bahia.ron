@@ -198,6 +198,18 @@
                 ],
                 // The fishermen's jetty, out from the beach of the south coast.
                 piers: [(position: (-118.0, -205.0), heading: 1.5708)],
+                buildings: [
+                    // A café past the grandstand, the church in the valley,
+                    // and the windmill by the top of the climb.
+                    (kind: Cafe, along: 120.0, side: Left, lateral: 20.0),
+                    (kind: Church, along: 700.0, side: Right, lateral: 35.0),
+                    (kind: Windmill, along: 900.0, side: Left, lateral: 32.0),
+                    (kind: Kiosk, along: 170.0, side: Left, lateral: 20.0),
+                    (kind: Fountain, along: 735.0, side: Right, lateral: 24.0),
+                    // Shepherds' huts on the slopes.
+                    (kind: StoneHut, along: 1100.0, side: Left, lateral: 40.0),
+                    (kind: StoneHut, along: 300.0, side: Right, lateral: 40.0),
+                ],
             ),
         },
         soil: Rock,

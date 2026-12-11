@@ -466,7 +466,7 @@ pub(crate) fn beside_road(track: &Track, along: f32, lateral: f32) -> (Vec2, Qua
 
 /// The lowest ground under the corners of a rectangle `half` (x, z) about
 /// `spot`, in the frame `rotation`.
-fn lowest_ground(terrain: &Terrain, spot: Vec2, rotation: Quat, half: Vec2) -> f32 {
+pub(crate) fn lowest_ground(terrain: &Terrain, spot: Vec2, rotation: Quat, half: Vec2) -> f32 {
     [
         (-1.0, -1.0),
         (1.0, -1.0),

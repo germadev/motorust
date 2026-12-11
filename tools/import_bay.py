@@ -35,6 +35,14 @@ through those holes (`with_tower_walls`). The middle of its back came
 with its windows only faintly carved, not painted: its texture there is painted over with three windows of its
 wing, as seen from the back (`with_back_windows`).
 
+The Ferris wheel (`tb_ferris_wheel`) came as a flat grey disc with its
+spokes and most of its rim painted on it, which goes with what Meshy did
+not paint (below): it gets a white rim and twenty spokes on each of its
+faces, as thin tubes, from its hub out to its gondolas (`with_spokes`).
+Its seventeen gondolas are split off as pieces of their own
+(`tb_ferris_gondola_00` to `_16`, round from +X, `gondolas`), in the wheel's place, so
+that the game can keep them hanging upright as the wheel turns.
+
 Meshy's flat triangles it did not paint (their texture plain mid grey)
 are taken away from every prop, as for Gold Mine's (`without_unpainted`).
 
@@ -86,6 +94,24 @@ SIZES = {
     "bay_buoy": ("height", 2.0),
     "bay_fishing_boat": ("length", 7.0),
     "bay_harbour_pier": ("length", 25.0),
+    # The village church and windmill by their height, the café terrace by
+    # its length, Turbo Bay's marina pontoon by its length, and its Ferris
+    # wheel 30 m across, on a stand whose axle is then 19.4 m up (its
+    # boarding platform 2.5 m up, under the wheel's lowest gondola as it goes round).
+    "bay_church": ("height", 20.0),
+    "bay_windmill": ("height", 10.0),
+    "bay_cafe_terrace": ("length", 8.0),
+    "tb_marina_pontoon": ("length", 30.0),
+    "tb_ferris_wheel": ("height", 30.0),
+    "tb_ferris_wheel_stand": ("height", 21.0),
+    # The kiosk, the fountain and the stone hut by their height, the ferry
+    # by its length, the intake tower by its height (put taller or shorter
+    # to rise over its lake).
+    "bay_kiosk": ("height", 3.5),
+    "bay_fountain": ("height", 3.0),
+    "bay_stone_hut": ("height", 4.0),
+    "tb_ferry": ("length", 80.0),
+    "tb_intake_tower": ("height", 20.0),
 }
 
 # Where the glass of each lantern is, in the prop's own units (its box
@@ -434,6 +460,110 @@ def with_back_windows(prop):
     return positions, normals, uvs, indices, color
 
 
+# The Ferris wheel, in its own units (its axle along Z through the
+# origin): the radius of its rim, how far each of its two faces is from
+# its middle, how thick its tubes are, and how many spokes.
+WHEEL_RIM = 0.47
+WHEEL_FACE = 0.03
+WHEEL_TUBE = 0.005
+WHEEL_SPOKES = 20
+# How near the pieces of one gondola are to one another, at most.
+GONDOLA_GAP = 0.06
+
+
+def tube(start, end, radius, sides=6):
+    """A six-sided tube from `start` to `end`, open at its ends."""
+    start, end = np.asarray(start, float), np.asarray(end, float)
+    axis = (end - start) / np.linalg.norm(end - start)
+    side = np.cross(axis, [0.0, 0.0, 1.0])
+    if np.linalg.norm(side) < 1e-6:
+        side = np.cross(axis, [1.0, 0.0, 0.0])
+    side /= np.linalg.norm(side)
+    other = np.cross(axis, side)
+    angles = np.arange(sides) * 2.0 * np.pi / sides
+    ring = np.outer(np.cos(angles), side) + np.outer(np.sin(angles), other)
+    positions = np.vstack([start + ring * radius, end + ring * radius])
+    normals = np.vstack([ring, ring])
+    triangles = []
+    for k in range(sides):
+        a, b = k, (k + 1) % sides
+        triangles += [(a, b, sides + b), (a, sides + b, sides + a)]
+    return positions, normals, triangles
+
+
+def with_spokes(prop):
+    """The Ferris wheel with its rim and spokes (see the top), on the
+    whitest texel it has."""
+    positions, normals, uvs, indices, color = prop
+    triangles = indices.reshape(-1, 3)
+    seen = texels(color, uvs, triangles).min(axis=1)
+    white = uvs[triangles[np.argmax(seen.min(axis=1))]].mean(axis=0)
+    rim = 60
+    for face in (-WHEEL_FACE, WHEEL_FACE):
+        for k in range(rim):
+            a, b = (2.0 * np.pi * k / rim, 2.0 * np.pi * (k + 1) / rim)
+            start = [WHEEL_RIM * np.cos(a), WHEEL_RIM * np.sin(a), face]
+            end = [WHEEL_RIM * np.cos(b), WHEEL_RIM * np.sin(b), face]
+            prop = with_mesh(prop, *tube(start, end, WHEEL_TUBE), white)
+        for k in range(WHEEL_SPOKES):
+            a = 2.0 * np.pi * (k + 0.5) / WHEEL_SPOKES
+            end = [WHEEL_RIM * np.cos(a), WHEEL_RIM * np.sin(a), face]
+            prop = with_mesh(prop, *tube([0.0, 0.0, face], end, WHEEL_TUBE), white)
+    return prop
+
+
+def gondolas(positions, uvs, indices, color):
+    """The Ferris wheel and its gondolas apart (see the top): the small
+    pieces out by its rim, gathered into gondolas where they are within
+    `GONDOLA_GAP` of one another (a piece alone goes with the nearest
+    gondola). Not the rim and spokes put on it (`with_spokes`), all of
+    whose triangles are on one texel. Prints how many gondolas there are."""
+    triangles = indices.reshape(-1, 3)
+    pieces = components(positions, indices)
+    corners_uv = uvs[triangles]
+    added = (np.abs(corners_uv - corners_uv[:, :1]).max(axis=(1, 2)) == 0.0)
+    small = []
+    for piece in np.unique(pieces):
+        mask = (pieces == piece) & ~added
+        if not mask.any():
+            continue
+        corners = positions[np.unique(triangles[mask])]
+        low, high = corners.min(axis=0), corners.max(axis=0)
+        middle = (low + high) / 2.0
+        if (high - low).max() < 0.15 and np.hypot(middle[0], middle[1]) > 0.33:
+            small.append((mask, middle[:2]))
+    middles = np.array([middle for _, middle in small])
+    parent = list(range(len(small)))
+
+    def root(x):
+        while parent[x] != x:
+            x = parent[x]
+        return x
+
+    for a in range(len(small)):
+        for b in range(a + 1, len(small)):
+            if np.linalg.norm(middles[a] - middles[b]) < GONDOLA_GAP:
+                parent[root(a)] = root(b)
+    groups = {}
+    for a in range(len(small)):
+        groups.setdefault(root(a), []).append(a)
+    alone = [members for members in groups.values() if len(members) == 1]
+    gathered = [members for members in groups.values() if len(members) > 1]
+    for (a,) in alone:
+        nearest = min(gathered, key=lambda members: np.linalg.norm(middles[members] - middles[a], axis=1).min())
+        nearest.append(a)
+    hung = np.zeros(len(triangles), dtype=bool)
+    parts = []
+    for k, members in enumerate(sorted(gathered, key=lambda members: np.arctan2(*middles[members].mean(axis=0)[::-1]))):
+        mask = np.zeros(len(triangles), dtype=bool)
+        for a in members:
+            mask |= small[a][0]
+        hung |= mask
+        parts.append((f"tb_ferris_gondola_{k:02}", triangles[mask].ravel()))
+    print(f"tb_ferris_wheel: {len(parts)} gondolas")
+    return [("tb_ferris_wheel", triangles[~hung].ravel())] + parts
+
+
 def mend(name, prop):
     """The prop as read, mended where it needs it (see the top)."""
     positions, normals, uvs, indices, color = prop
@@ -443,6 +573,8 @@ def mend(name, prop):
         prop = with_door(prop)
     if name == "bay_sailboat":
         prop = rigged(prop)
+    if name == "tb_ferris_wheel":
+        prop = with_spokes(prop)
     if name == "tb_grand_hotel":
         prop = with_back_windows(with_tower_walls(prop))
     return prop
@@ -458,6 +590,7 @@ def main():
     import_props.SLIM = {}
     import_props.TONED = {}
     import_props.PARTS = {name: glass(name) for name in GLASS}
+    import_props.PARTS["tb_ferris_wheel"] = gondolas
     import_props.OUT = import_props.ROOT / "assets" / "models" / "bay"
     import_props.CELL = 512
     import_props.COLUMNS = 5
