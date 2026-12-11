@@ -35,6 +35,13 @@ through those holes (`with_tower_walls`). The middle of its back came
 with its windows only faintly carved, not painted: its texture there is painted over with three windows of its
 wing, as seen from the back (`with_back_windows`).
 
+The church (`bay_church`) came with its front open under its round
+window, from side to side, its door painted on its back wall some 14 m
+in, and the stone arch of its doorway standing on its own: it gets its
+front wall back, in the white of its plaster, and a board just behind
+the arch painted with what is seen through it, its door
+(`with_church_front`).
+
 The Ferris wheel (`tb_ferris_wheel`) came as a flat grey disc with its
 spokes and most of its rim painted on it, which goes with what Meshy did
 not paint (below): it gets a white rim and twenty spokes on each of its
@@ -44,7 +51,8 @@ Its seventeen gondolas are split off as pieces of their own
 that the game can keep them hanging upright as the wheel turns.
 
 Meshy's flat triangles it did not paint (their texture plain mid grey)
-are taken away from every prop, as for Gold Mine's (`without_unpainted`).
+are taken away from every prop, as for Gold Mine's (`without_unpainted`),
+but the stone hut, whose limestone is that grey (`PAINTED_GREY`).
 
 Every prop has to be given each time (there is no `--keep`).
 
@@ -564,10 +572,96 @@ def gondolas(positions, uvs, indices, color):
     return [("tb_ferris_wheel", triangles[~hung].ravel())] + parts
 
 
+# The church's front, in its own units: where its wall is missing (as
+# seen from +Z), how far forward its wall stands, where the arch of its
+# doorway is, and a stretch of its wall that is still there, over the gap.
+CHURCH_GAP = ((-0.225, -0.375), (0.225, -0.085))
+CHURCH_FRONT = 0.462
+CHURCH_ARCH = ((-0.105, -0.375), (0.075, -0.12))
+CHURCH_PLASTER = ((-0.2, -0.09), (0.2, 0.0))
+
+
+def board(prop, rect, depth, image_rect, shape):
+    """The prop with a board over `rect` (seen from +Z), `depth` forward,
+    painted with what was seen of the prop over `image_rect`, in a corner of
+    its texture nothing else uses: both its faces."""
+    positions, normals, uvs, indices, color = prop
+    image = np.asarray(color.convert("RGB"), dtype=np.float64) / 255.0
+    triangles = indices.reshape(-1, 3)
+    seen = front_raster(positions, uvs, triangles, image, image_rect, 400.0)
+    left, top = free_block(uvs, indices, color.size, shape)
+    painted = color.convert("RGB")
+    painted.paste(Image.fromarray((seen * 255.0).round().astype(np.uint8)).resize(shape, Image.LANCZOS), (left, top))
+    width, height = color.size
+    (x0, y0), (x1, y1) = rect
+    corners = np.array([[x0, y1, depth], [x1, y1, depth], [x1, y0, depth], [x0, y0, depth]])
+    inset = 1.0
+    texel = np.array(
+        [
+            [left + inset, top + inset],
+            [left + shape[0] - inset, top + inset],
+            [left + shape[0] - inset, top + shape[1] - inset],
+            [left + inset, top + shape[1] - inset],
+        ]
+    ) / np.array([width - 1, height - 1])
+    start = len(positions)
+    faces = np.array([0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6]) + start
+    return (
+        np.vstack([positions, corners, corners]),
+        np.vstack([normals, np.tile([0.0, 0.0, 1.0], (4, 1)), np.tile([0.0, 0.0, -1.0], (4, 1))]),
+        np.vstack([uvs, texel, texel]),
+        np.concatenate([indices, faces.astype(np.uint32)]),
+        painted,
+    )
+
+
+def with_church_front(prop):
+    """The church with its front wall back (see the top): a wall over
+    `CHURCH_GAP`, `CHURCH_FRONT` forward, on the texel of its plaster at
+    `CHURCH_PLASTER`; and a board over its doorway's arch, just behind the
+    arch, painted with what is seen through the arch."""
+    positions, normals, uvs, indices, color = prop
+    triangles = indices.reshape(-1, 3)
+    # The plaster's texel: the whitest of the front's triangles over the gap.
+    (px0, py0), (px1, py1) = CHURCH_PLASTER
+    middles = positions[triangles].mean(axis=1)
+    wall = triangles[
+        (middles[:, 2] > CHURCH_FRONT - 0.02)
+        & (middles[:, 0] > px0)
+        & (middles[:, 0] < px1)
+        & (middles[:, 1] > py0)
+        & (middles[:, 1] < py1)
+    ]
+    seen = texels(color, uvs, wall).min(axis=1).min(axis=1)
+    plaster = uvs[wall[np.argmax(seen)]].mean(axis=0)
+    # The arch's board first (what it shows is seen before the wall is put
+    # back), then the wall.
+    (ax0, ay0), (ax1, ay1) = CHURCH_ARCH
+    prop = board(prop, CHURCH_ARCH, CHURCH_FRONT + 0.001, CHURCH_ARCH, (96, 128))
+    (x0, y0), (x1, y1) = CHURCH_GAP
+    wall = [((x0, y0), (ax0, y1)), ((ax1, y0), (x1, y1)), ((ax0, ay1), (ax1, y1))]
+    for (left, bottom), (right, top) in wall:
+        quad = np.array([[left, top, CHURCH_FRONT], [right, top, CHURCH_FRONT], [right, bottom, CHURCH_FRONT], [left, bottom, CHURCH_FRONT]])
+        prop = with_mesh(
+            prop,
+            np.vstack([quad, quad]),
+            np.vstack([np.tile([0.0, 0.0, 1.0], (4, 1)), np.tile([0.0, 0.0, -1.0], (4, 1))]),
+            [(0, 1, 2), (0, 2, 3), (4, 6, 5), (4, 7, 6)],
+            plaster,
+        )
+    return prop
+
+
+# Props whose own colour is Meshy's mid grey (the stone hut's limestone),
+# from which no triangle is taken away as unpainted.
+PAINTED_GREY = {"bay_stone_hut"}
+
+
 def mend(name, prop):
     """The prop as read, mended where it needs it (see the top)."""
     positions, normals, uvs, indices, color = prop
-    indices = without_unpainted(uvs, indices, color)
+    if name not in PAINTED_GREY:
+        indices = without_unpainted(uvs, indices, color)
     prop = (positions, normals, uvs, indices, color)
     if name == "bay_house_a":
         prop = with_door(prop)
@@ -575,6 +669,8 @@ def mend(name, prop):
         prop = rigged(prop)
     if name == "tb_ferris_wheel":
         prop = with_spokes(prop)
+    if name == "bay_church":
+        prop = with_church_front(prop)
     if name == "tb_grand_hotel":
         prop = with_back_windows(with_tower_walls(prop))
     return prop
