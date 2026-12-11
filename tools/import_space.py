@@ -62,6 +62,21 @@ SIZES = {
     # The lunar colony's habitats.
     "ss_habitat_tower": ("height", 22.0),
     "ss_habitat_modules": ("length", 30.0),
+    "ss_lander": ("height", 9.0),
+    "ss_landing_pad": ("length", 30.0),
+    "ss_mining_rig": ("height", 15.0),
+    "ss_cargo_pods": ("height", 5.0),
+    # The space center's: the assembly building seen from all the Earth's
+    # stretch, mission control by its length (40 m: 18 m high at Meshy's
+    # proportions, rather than the list's 50 m and 14 m), the crawler, the
+    # fuel tanks and the communications mast.
+    "ss_assembly_building": ("height", 110.0),
+    "ss_mission_control": ("length", 40.0),
+    "ss_crawler": ("length", 40.0),
+    "ss_fuel_tanks": ("height", 18.0),
+    "ss_comm_mast": ("height", 30.0),
+    # High in the sky over both realms.
+    "ss_orbital_station": ("length", 300.0),
     # The lunar boulders.
     "ss_boulder_a": ("height", 4.0),
     "ss_boulder_b": ("length", 7.0),
