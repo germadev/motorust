@@ -508,12 +508,6 @@
             (along: 930.0, side: Right, text: "RACING", color: (0.1, 0.2, 0.7)),
             (along: 4084.0, side: Right, text: "BEVY", color: (0.1, 0.1, 0.1)),
         ],
-        lamps: [
-            (span: Span(4304.0, 250.0), side: Left, lateral: 12.4, every: 40.0),
-            // Along the crest of the dam, on its parapets.
-            (span: Span(3706.0, 3858.0), side: Left, lateral: 5.8, every: 30.0),
-            (span: Span(3721.0, 3858.0), side: Right, lateral: 5.8, every: 30.0),
-        ],
         trees: [Broadleaf, Cypress, UmbrellaPine, MaritimePine, Poplar, Almond],
         forests: [(span: Span(1660.0, 2160.0), species: [Tall])],
         houses: (
@@ -523,23 +517,6 @@
             spans: [Span(3984.0, 4294.0), Span(870.0, 990.0)],
             style: Cottage,
         ),
-        palms: [
-            (span: Span(4304.0, 250.0), side: Right, lateral: 15.5, every: 15.0),
-            (span: Span(4304.0, 250.0), side: Left, lateral: 17.5, every: 38.0),
-            (span: Span(660.0, 840.0), side: Right, lateral: 16.5, every: 30.0),
-        ],
-        hotels: [(span: Span(4324.0, 230.0), side: Right, lateral: 41.5, every: 38.0)],
-        grand_hotel: Some((760.0, -42.0)),
-        buoys: [(-72.0, -60.0), (-88.0, -190.0), (-70.0, 60.0), (-100.0, -290.0)],
-        // On the northern cape, below the summit.
-        lighthouses: [(position: (480.0, -1046.0), height: 28.0)],
-        boats: [
-            (position: (-85.0, -110.0), heading: 0.6, kind: Sailboat),
-            (position: (-115.0, -230.0), heading: -0.9, kind: Yacht),
-            (position: (330.0, -90.0), heading: 1.4, kind: Sailboat),
-            (position: (430.0, -130.0), heading: -2.1, kind: Yacht),
-            (position: (110.0, -560.0), heading: 2.4, kind: Sailboat),
-        ],
         chevrons: [
             (along: 300.0, side: Left, direction: Right),
             (along: 420.0, side: Left, direction: Right),
@@ -571,6 +548,44 @@
             (along: 3205.0, side: Left, distance: 100),
             (along: 3235.0, side: Left, distance: 50),
         ],
+        // The game's own themes (see src/world/themes.rs).
+        themes: {
+            // The bay's lamps, lighthouse and boats, and the houses built where
+            // the engine places them (`houses` above), Meshy's models.
+            "bay": (
+                lamps: [
+                    (span: Span(4304.0, 250.0), side: Left, lateral: 12.4, every: 40.0),
+                    // Along the crest of the dam, on its parapets.
+                    (span: Span(3706.0, 3858.0), side: Left, lateral: 5.8, every: 30.0),
+                    (span: Span(3721.0, 3858.0), side: Right, lateral: 5.8, every: 30.0),
+                ],
+                // On the northern cape, below the summit.
+                lighthouses: [(position: (480.0, -1046.0), height: 28.0)],
+                boats: [
+                    (position: (-85.0, -110.0), heading: 0.6, kind: Sailboat),
+                    (position: (-115.0, -230.0), heading: -0.9, kind: Yacht),
+                    (position: (330.0, -90.0), heading: 1.4, kind: Sailboat),
+                    (position: (430.0, -130.0), heading: -2.1, kind: Yacht),
+                    (position: (110.0, -560.0), heading: 2.4, kind: Sailboat),
+                ],
+                palms: [
+                    (span: Span(4304.0, 250.0), side: Right, lateral: 15.5, every: 15.0),
+                    (span: Span(4304.0, 250.0), side: Left, lateral: 17.5, every: 38.0),
+                    (span: Span(660.0, 840.0), side: Right, lateral: 16.5, every: 30.0),
+                ],
+                hotels: [(span: Span(4324.0, 230.0), side: Right, lateral: 41.5, every: 38.0)],
+                houses: [Terrace, TownHouse],
+                grand_hotel: Some((760.0, -42.0)),
+                buoys: [(-72.0, -60.0), (-88.0, -190.0), (-70.0, 60.0), (-100.0, -290.0)],
+                fishing_boats: [
+                    (position: (-70.0, -140.0), heading: 0.4),
+                    (position: (-66.0, -168.0), heading: -0.3),
+                    (position: (-62.0, 0.0), heading: 1.0),
+                ],
+                // The jetty out into the bay, from its western shore.
+                piers: [(position: (-40.0, -150.0), heading: 1.5708)],
+            ),
+        },
         soil: Rock,
         sky: Mediterranean,
         water: Sea,

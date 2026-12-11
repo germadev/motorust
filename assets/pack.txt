@@ -222,6 +222,8 @@ models/space_station/props.bin
 models/space_station/color.jpg
 models/gold_mine/props.bin
 models/gold_mine/color.jpg
+models/bay/props.bin
+models/bay/color.jpg
 
 # The game's identity (src/game_info.rs).
 game.ron

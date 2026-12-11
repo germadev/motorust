@@ -4,6 +4,7 @@
 //! its own, the engine's apart (step 4 of the engine's split,
 //! `ROADMAP.md`); a test keeps it so.
 
+pub mod bay;
 pub mod bricks;
 #[cfg(test)]
 mod checks;
@@ -62,6 +63,7 @@ pub fn register() {
         "ghost_island_volcano_relief",
         circuits::ghost_island::volcano_gullies,
     );
+    themes::register::<bay::Bay>("bay");
     themes::register::<costa::Costa>("costa");
     themes::register::<desert::Desert>("desert");
     themes::register::<japan::Japan>("japan");

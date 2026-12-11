@@ -149,8 +149,6 @@
             (along: 620.0, side: Left, text: "SUPERBIKE", color: (0.75, 0.1, 0.08)),
             (along: 1140.0, side: Right, text: "GRAND PRIX", color: (0.1, 0.5, 0.2)),
         ],
-        // A lamp on the left all round, just past the wall.
-        lamps: [(span: Lap, side: Left, lateral: 12.4, every: 44.0)],
         trees: [UmbrellaPine, Cypress, Olive, MaritimePine, Almond, Poplar],
         houses: (
             max: 12,
@@ -162,14 +160,6 @@
             ],
             style: Cottage,
         ),
-        buoys: [(-45.0, -100.0), (-70.0, -220.0), (-50.0, 40.0), (10.0, 190.0)],
-        lighthouses: [(position: (-170.0, -260.0), height: 22.0)],
-        boats: [
-            (position: (-85.0, -100.0), heading: 0.5, kind: Sailboat),
-            (position: (-120.0, -310.0), heading: -1.2, kind: Sailboat),
-            (position: (10.0, 230.0), heading: 2.2, kind: Yacht),
-            (position: (-150.0, 60.0), heading: 0.1, kind: Sailboat),
-        ],
         chevrons: [
             (along: 360.0, side: Right, direction: Right),
             (along: 660.0, side: Left, direction: Left),
@@ -185,6 +175,31 @@
             (along: 340.0, side: Right, distance: 50),
             (along: 630.0, side: Left, distance: 50),
         ],
+        // The game's own themes (see src/world/themes.rs).
+        themes: {
+            // The bay's lamps, lighthouse and boats, and the houses built where
+            // the engine places them (`houses` above), Meshy's models.
+            "bay": (
+                // A lamp on the left all round, just past the wall.
+                lamps: [(span: Lap, side: Left, lateral: 12.4, every: 44.0)],
+                lighthouses: [(position: (-170.0, -260.0), height: 22.0)],
+                boats: [
+                    // Out in the water: the beach runs to x -120 or so.
+                    (position: (-175.0, -110.0), heading: 0.5, kind: Sailboat),
+                    (position: (-175.0, -300.0), heading: -1.2, kind: Sailboat),
+                    (position: (-110.0, 240.0), heading: 2.2, kind: Yacht),
+                    (position: (-150.0, 60.0), heading: 0.1, kind: Sailboat),
+                ],
+                houses: [Cottage, Village],
+                buoys: [(-150.0, -100.0), (-160.0, -220.0), (-135.0, 40.0), (-115.0, 190.0)],
+                fishing_boats: [
+                    (position: (-140.0, -150.0), heading: 0.3),
+                    (position: (-128.0, 10.0), heading: 1.2),
+                ],
+                // The fishermen's jetty, out from the beach of the south coast.
+                piers: [(position: (-118.0, -205.0), heading: 1.5708)],
+            ),
+        },
         soil: Rock,
         sky: Day,
         water: Sea,

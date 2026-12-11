@@ -24,6 +24,8 @@ Sizes are in the game's metres, which are real metres: a road bike is about 2 m 
 
 **Already made, to try first:** Costa Bits' Andalusian props (see [costa-bits-props.md](costa-bits-props.md)) can stand in La Bahía too, with no new credits. These are the whitewashed house, the beach bar, the lifeguard tower, the watchtower, the hermitage, the boulders, the viewpoint and the kilometre post. Costa Bits' are chunky, in flat colours, and made half as big again, as an arcade racer draws its roadside. Try them in La Bahía before making their rows here: if they look out of place beside its realistic textures, make the `bay_` ones.
 
+**Made and imported** (`tools/import_bay.py`, see [models.md](models.md#props-of-the-bays)): `bay_street_lamp`, `bay_house_a`, `bay_house_b`, `bay_house_c`, `bay_house_d`, `bay_lighthouse`, `bay_sailboat`, `bay_motor_yacht`, `tb_hotel_a`, `tb_hotel_b`, `tb_hotel_c`, `bay_palm`, `tb_grand_hotel`, `bay_buoy`, `bay_fishing_boat`, `bay_harbour_pier`. The theme `bay` (`src/game/bay.rs`) places them in both circuits in place of the engine's. Meshy made the hotels `a` and `c` as slender towers, about 11 m across, not as wide as the table says. The grand hotel came 35 m high at its 80 m, with holes in its towers' walls and the middle of its back unpainted, mended by the importer; a second try came L-shaped, 0.84 wide by 1 deep, and was not used.
+
 ## Settings for every model
 
 - **Mode:** Text to 3D. Export as GLB.
