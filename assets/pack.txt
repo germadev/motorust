@@ -218,8 +218,6 @@ models/motocross/props.bin
 models/motocross/color.jpg
 models/great_wall/props.bin
 models/great_wall/color.jpg
-models/space_station/props.bin
-models/space_station/color.jpg
 models/gold_mine/props.bin
 models/gold_mine/color.jpg
 models/bay/props.bin
