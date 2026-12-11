@@ -315,22 +315,6 @@
         ],
         trees: [Broadleaf],
         houses: (max: 0, paints: [], style: Cottage),
-        palms: [
-            (span: Span(2382.4, 290.0), side: Left, lateral: 17.5, every: 22.0),
-            (span: Span(110.0, 200.0), side: Right, lateral: 17.5, every: 26.0),
-            (span: Span(300.0, 520.0), side: Left, lateral: 19.5, every: 30.0),
-            // Inside the first long corner, round the branch.
-            (span: Span(220.0, 520.0), side: Right, lateral: 19.5, every: 30.0),
-            (span: Span(1672.4, 1962.4), side: Right, lateral: 17.5, every: 34.0),
-            (span: Span(1982.4, 2282.4), side: Left, lateral: 18.5, every: 20.0),
-            // Further back, among the other trees.
-            (span: Span(2382.4, 290.0), side: Left, lateral: 33.5, every: 24.0),
-            (span: Span(520.0, 740.0), side: Left, lateral: 20.5, every: 28.0),
-            (span: Span(640.0, 740.0), side: Right, lateral: 20.5, every: 28.0),
-            (span: Span(1672.4, 1962.4), side: Left, lateral: 17.5, every: 30.0),
-            (span: Span(1982.4, 2282.4), side: Right, lateral: 31.5, every: 26.0),
-            (span: Span(2282.4, 2382.4), side: Left, lateral: 19.5, every: 22.0),
-        ],
         boats: [(position: (150.0, 260.0), heading: 1.2, kind: Sailboat)],
         chevrons: [
             (along: 1952.4, side: Right, direction: Left),
@@ -338,19 +322,6 @@
         ],
         grandstands: [(along: 70.0, side: Right, lateral: 16.5, length: 32.0)],
         soil: Checkered,
-        sunflowers: [
-            (span: Span(20.0, 280.0), side: Left, lateral: 14.0, every: 12.0),
-            (span: Span(520.0, 740.0), side: Left, lateral: 14.0, every: 14.0),
-            (span: Span(640.0, 740.0), side: Right, lateral: 14.0, every: 14.0),
-            (span: Span(1982.4, 2282.4), side: Right, lateral: 14.0, every: 12.0),
-        ],
-        totems: [
-            (along: 40.0, side: Left),
-            (along: 690.0, side: Right),
-            (along: 1722.4, side: Left),
-            (along: 1882.4, side: Right),
-            (along: 2322.4, side: Left),
-        ],
         // The loop to ride is the branch's (see the layout).
         loops: [
             // Inland from the south shore.
@@ -366,5 +337,40 @@
         // Riding a wheelie, the rear wheel leaves a blue halo behind it, as
         // Sonic spinning.
         wheelie_halo: Some((0.2, 0.5, 1.0)),
+        // The game's own themes (see src/world/themes.rs).
+        themes: {
+            // The palms, sunflowers and totems, Meshy's models.
+            "loop_island": (
+                palms: [
+                    (span: Span(2382.4, 290.0), side: Left, lateral: 17.5, every: 22.0),
+                    (span: Span(110.0, 200.0), side: Right, lateral: 17.5, every: 26.0),
+                    (span: Span(300.0, 520.0), side: Left, lateral: 19.5, every: 30.0),
+                    // Inside the first long corner, round the branch.
+                    (span: Span(220.0, 520.0), side: Right, lateral: 19.5, every: 30.0),
+                    (span: Span(1672.4, 1962.4), side: Right, lateral: 17.5, every: 34.0),
+                    (span: Span(1982.4, 2282.4), side: Left, lateral: 18.5, every: 20.0),
+                    // Further back, among the other trees.
+                    (span: Span(2382.4, 290.0), side: Left, lateral: 33.5, every: 24.0),
+                    (span: Span(520.0, 740.0), side: Left, lateral: 20.5, every: 28.0),
+                    (span: Span(640.0, 740.0), side: Right, lateral: 20.5, every: 28.0),
+                    (span: Span(1672.4, 1962.4), side: Left, lateral: 17.5, every: 30.0),
+                    (span: Span(1982.4, 2282.4), side: Right, lateral: 31.5, every: 26.0),
+                    (span: Span(2282.4, 2382.4), side: Left, lateral: 19.5, every: 22.0),
+                ],
+                sunflowers: [
+                    (span: Span(20.0, 280.0), side: Left, lateral: 14.0, every: 12.0),
+                    (span: Span(520.0, 740.0), side: Left, lateral: 14.0, every: 14.0),
+                    (span: Span(640.0, 740.0), side: Right, lateral: 14.0, every: 14.0),
+                    (span: Span(1982.4, 2282.4), side: Right, lateral: 14.0, every: 12.0),
+                ],
+                totems: [
+                    (along: 40.0, side: Left),
+                    (along: 690.0, side: Right),
+                    (along: 1722.4, side: Left),
+                    (along: 1882.4, side: Right),
+                    (along: 2322.4, side: Left),
+                ],
+            ),
+        },
     ),
 )

@@ -59,4 +59,5 @@ The flowers, the lawn in flower and the snow are painted in code.
 - Space Station's props (`assets/models/space_station/`): made with Meshy by the author, prepared by `tools/import_space.py`.
 - Gold Mine's props (`assets/models/gold_mine/`): made with Meshy by the author, prepared by `tools/import_gold_mine.py`.
 - La Bahía's and Turbo Bay's props (`assets/models/bay/`): made with Meshy by the author, prepared by `tools/import_bay.py`.
+- Loop Island's props (`assets/models/loop_island/`): made with Meshy by the author, prepared by `tools/import_loop_island.py`.
 - Puerto Neón's props (`assets/models/neon/`): made with Meshy by the author, prepared by `tools/import_neon.py`. Their GLBs, the hover bikes' and the song are attached to the release [Assets-NeonPort](https://github.com/germadev/motorust/releases/tag/Assets-NeonPort).

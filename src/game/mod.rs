@@ -12,6 +12,7 @@ pub mod circuits;
 pub mod costa;
 pub mod desert;
 pub mod japan;
+pub mod loop_island;
 pub mod middle_earth;
 pub mod mine;
 pub mod neon;
@@ -67,6 +68,7 @@ pub fn register() {
     themes::register::<costa::Costa>("costa");
     themes::register::<desert::Desert>("desert");
     themes::register::<japan::Japan>("japan");
+    themes::register::<loop_island::LoopIsland>("loop_island");
     themes::register::<middle_earth::MiddleEarth>("middle_earth");
     themes::register::<mine::Mine>("mine");
     themes::register::<neon::Neon>("neon");

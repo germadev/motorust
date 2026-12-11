@@ -22,6 +22,8 @@ These are the models to make with Meshy in their place, as Space Station's and G
 
 Sizes are in the game's metres, which are real metres: a road bike is about 2 m long and the road's walls stand 11.5 m from its middle. The size is what the importer scales each model to: the height, or the length or width where the row says so.
 
+**Made and imported** (`tools/import_loop_island.py`, see [models.md](models.md#props-of-loop-island)): `li_totem`, `li_sunflower`, `li_palm_a`, `li_palm_b`. The theme `loop_island` (`src/game/loop_island.rs`) places them in place of the engine's totems, sunflowers and palms.
+
 **What stays in code:** the road and its checkered walls; the loop, which the bikes ride; the tunnel and the wooden bridge, which the road runs through and over; the waterfalls, which run from the cuttings; the golden rings, which spin; the checkerboard soil; the gantries, the billboards and the grandstand; the broadleaf trees; the sea, the hills and the mountains.
 
 ## Settings for every model

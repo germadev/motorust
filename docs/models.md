@@ -249,6 +249,12 @@ La Bahía's and Turbo Bay's props are being made with Meshy, as listed in [bay-p
 - The Ferris wheel came as a flat grey disc with its spokes and most of its rim painted on it, which goes with the rest of what Meshy did not paint: it gets a white rim and twenty spokes on each face, as thin tubes. Its gondolas are split off (`tb_ferris_gondola_00` to `_16`), gathered from the small pieces by its rim that lie within 0.06 of one another. Meshy hung them nearer the axle at the bottom than at the top, so the game hangs each from a point the same 12.3 m from the axle, towards its middle.
 - The lamp's and the lighthouse's glass are split off as pieces of their own (`bay_lamp_glass`, `bay_lighthouse_glass`), which the game lights.
 
+## Props of Loop Island
+
+Loop Island's props are being made with Meshy, as listed in [loop-island-props.md](loop-island-props.md), in place of what the engine builds for it. So far: the totem pole, the sunflower and the two palms. The theme `loop_island` (`src/game/loop_island.rs`) places them where the engine placed its own, from its part of the circuit's file (`palms`, `sunflowers`, `totems`): the palms in rows on land at least a metre over the water, the tall one and the short one in turn, each turned at random and 0.85 to 1.2 times its size; the sunflowers in rows on grass, facing the road give or take a sixth of a turn; the totems 14.7 m from the road's middle, just past its wall, facing it.
+
+`tools/import_loop_island.py` turns the GLB files into `assets/models/loop_island/` as `tools/import_props.py` does Ghost Island's (`props.bin`, and `color.jpg`, an atlas of each prop's texture at 512 × 512), each by its size in `SIZES`: the totem 7.5 m high to its wings' tips, the sunflower 3 m, the palms 9 m and 6 m, on their trunks' foot. Meshy's unpainted mid-grey triangles are taken away, as for Gold Mine's.
+
 ## Props of Gold Mine
 
 Gold Mine's props are being made with Meshy, as listed in [gold-mine-props.md](gold-mine-props.md), in place of what `src/game/mine.rs` and `src/game/desert.rs` build in code. In so far: the headframe and its winding wheel, the trestle, the ore cart, the lantern on its post and the piles of crates, barrels and ore, which `src/game/mine.rs` places in place of its own; and the gas station, the pumpjack (its frame, beam and crank), the viaduct, the pueblo, the three saguaros and the diamond sign's post and board, which `src/game/desert.rs` places in place of its own.
