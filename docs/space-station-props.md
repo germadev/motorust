@@ -25,6 +25,8 @@ Check each result before sending it: Meshy often puts agency initials, flags and
 
 ## The models
 
+**Made and imported** (`tools/import_space.py`, see [models.md](models.md#props-of-space-station)): `ss_launchpad`, `ss_observatory`, `ss_biodome`, `ss_rover` and `ss_solar_array`, remeshed to triangles about 50% above the table's counts (fewer errors in the shapes), at the sizes of the table. Export each one remeshed (Remesh, triangles, target polycount): Meshy's model before the remesh has millions of triangles.
+
 **Priority:** **A** replaces what the code builds now, the most seen first; **B** fills the space center and the colony; **C** later or optional.
 
 **Replaces** says which of the code's pieces each takes the place of (`src/game/space.rs`).

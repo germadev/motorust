@@ -191,7 +191,7 @@ models/stiletto_mx/pilot_color.jpg
 
 # The scenery's models: the trees, the props of feudal Japan and of
 # Middle-earth, the toys of the toy store, Costa Bits' props, the
-# motocross circuit's and the Great Wall's.
+# motocross circuit's, the Great Wall's and Space Station's.
 models/trees/trees.bin
 models/trees/color.jpg
 models/props/props.bin
@@ -218,6 +218,8 @@ models/motocross/props.bin
 models/motocross/color.jpg
 models/great_wall/props.bin
 models/great_wall/color.jpg
+models/space_station/props.bin
+models/space_station/color.jpg
 
 # The game's identity (src/game_info.rs).
 game.ron
