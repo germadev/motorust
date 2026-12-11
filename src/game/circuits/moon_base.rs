@@ -48,7 +48,10 @@ mod tests {
     const STATION_RADIUS: f32 = 220.0;
 
     fn moon_base() -> &'static Circuit {
-        CIRCUITS.iter().find(|c| c.name_en == "Space Station").unwrap()
+        CIRCUITS
+            .iter()
+            .find(|c| c.name_en == "Space Station")
+            .unwrap()
     }
 
     #[test]
