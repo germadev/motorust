@@ -13,7 +13,7 @@ Sizes are in the game's metres, which are real metres: a road bike is about 2 m 
 
 **What stays in code:** the rails and their sleepers (they follow the ground), the halls and galleries of the excavation (the engine's), the arrows on the warning signs (painted by the game), the dunes, the rock and the sky.
 
-**Made and imported:** `gm_headframe`, `gm_sheave_wheel`, `gm_trestle`, `gm_ore_cart` (see [models.md](models.md#props-of-gold-mine)).
+**Made and imported:** `gm_headframe`, `gm_sheave_wheel`, `gm_trestle`, `gm_ore_cart`, `gm_gas_station`, `gm_pumpjack_base`, `gm_pumpjack_beam`, `gm_pumpjack_crank`, `gm_viaduct`, `gm_pueblo`. **Left in code:** `gm_tumbleweed` (Meshy did not manage it; the code's is good) (see [models.md](models.md#props-of-gold-mine)).
 
 ## Settings for every model
 

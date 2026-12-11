@@ -113,9 +113,9 @@ const TRESTLE_RUN: f32 = WALL_DISTANCE + 10.0;
 /// train are (m).
 const CART_SPEED: f32 = 4.0;
 const CART_SPACING: f32 = 2.2;
-/// The pack of Gold Mine's props (Meshy's), and the pieces of it placed
-/// here.
-const PACK: &str = "gold_mine";
+/// The pack of Gold Mine's props (Meshy's), the mine's and the desert's
+/// ([`crate::game::desert`]), and the pieces of it placed here.
+pub(crate) const PACK: &str = "gold_mine";
 const HEADFRAME: &str = "gm_headframe";
 const SHEAVE_WHEEL: &str = "gm_sheave_wheel";
 const TRESTLE: &str = "gm_trestle";
@@ -323,7 +323,7 @@ fn spawn_mine(
 
 /// Puts the piece `name` of `pack` as `placed`, and its mirror's surface
 /// with it.
-fn spawn_piece(
+pub(crate) fn spawn_piece(
     world: &mut ChildSpawnerCommands,
     pack: &PropPack,
     name: &str,
@@ -764,39 +764,39 @@ fn spawn_pile(
 }
 
 #[cfg(test)]
+/// The piece `name` of the props' pack, read as the game reads it: its
+/// corners.
+pub(crate) fn piece_corners(name: &str) -> Vec<Vec3> {
+    crate::game::register();
+    let mesh = motorust_engine::bike::model::imported::read(motorust_engine::content::file(
+        &format!("models/{PACK}/props.bin"),
+    ))
+    .meshes
+    .into_iter()
+    .find(|piece| piece.name == name)
+    .unwrap_or_else(|| panic!("{name} is in the pack"))
+    .mesh;
+    let Some(bevy::render::mesh::VertexAttributeValues::Float32x3(points)) =
+        mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+    else {
+        panic!("{name} has positions");
+    };
+    points.iter().map(|point| Vec3::from(*point)).collect()
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::game::CIRCUITS;
-    use motorust_engine::bike::model::imported::read;
-
-    /// The piece `name` of the props' pack, read as the game reads it: its
-    /// corners.
-    fn corners(name: &str) -> Vec<Vec3> {
-        crate::game::register();
-        let mesh = read(motorust_engine::content::file(&format!(
-            "models/{PACK}/props.bin"
-        )))
-        .meshes
-        .into_iter()
-        .find(|piece| piece.name == name)
-        .unwrap_or_else(|| panic!("{name} is in the pack"))
-        .mesh;
-        let Some(bevy::render::mesh::VertexAttributeValues::Float32x3(points)) =
-            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
-        else {
-            panic!("{name} has positions");
-        };
-        points.iter().map(|point| Vec3::from(*point)).collect()
-    }
 
     #[test]
     fn the_trestle_leaves_the_road_clear_and_the_wheel_turns_on_its_headframe() {
         for name in [HEADFRAME, SHEAVE_WHEEL, TRESTLE, ORE_CART] {
-            assert!(!corners(name).is_empty(), "{name}");
+            assert!(!piece_corners(name).is_empty(), "{name}");
         }
         // Nothing of the trestle less than 5 m over the road, between its
         // walls: its bents stand beyond them.
-        let lowest = corners(TRESTLE)
+        let lowest = piece_corners(TRESTLE)
             .iter()
             .filter(|point| point.x.abs() < WALL_DISTANCE)
             .map(|point| point.y)
@@ -805,10 +805,10 @@ mod tests {
         assert!(clear > 5.0, "{clear}");
         // The wheel is as big as it is said to be, and its axle is up on the
         // headframe's top, in the middle of its depth.
-        let wheel = corners(SHEAVE_WHEEL);
+        let wheel = piece_corners(SHEAVE_WHEEL);
         let top = wheel.iter().map(|point| point.y).fold(0.0, f32::max);
         assert!((top - 2.0 * SHEAVE_RADIUS).abs() < 0.05, "{top}");
-        let headframe = corners(HEADFRAME);
+        let headframe = piece_corners(HEADFRAME);
         let height = headframe.iter().map(|point| point.y).fold(0.0, f32::max);
         assert!(SHEAVE_AXLE.y > 0.9 * height && SHEAVE_AXLE.y < height);
         assert!(SHEAVE_AXLE.z.abs() < 0.2);

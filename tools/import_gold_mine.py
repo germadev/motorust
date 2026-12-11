@@ -31,6 +31,23 @@ wheel's spokes and inside the timbers' crossed braces: flat triangles it
 did not paint, their texture the plain mid grey of nothing. They are taken
 away from every prop (`without_unpainted`).
 
+The pumpjack came in three pieces, as asked, so that it nods: its frame
+(`gm_pumpjack_base`), its walking beam (`gm_pumpjack_beam`, its horse's
+head to -X) and its crank (`gm_pumpjack_crank`, its shaft along X). The
+importer prints where the beam rests on the frame's samson post and where
+the crank turns on its gearbox (`PUMPJACK_PIVOT`, `PUMPJACK_CRANK`, from the
+frame's origin), and where the beam's saddle bearing and the crank's shaft
+are on each (`BEAM_PIVOT`, `CRANK_AXLE`), for `src/game/desert.rs`. Meshy hung the
+beam's two pitman arms one behind the other on one side of it: the one
+nearer its middle is replaced by the other mirrored to its other side
+(`paired_pitman_arms`), over the crank's arms. And it leant the crank's
+two arms different ways: its -X side is replaced by its +X side mirrored
+(`paired_crank_arms`).
+
+The viaduct (`gm_viaduct`) stands on its columns' feet; the importer prints
+how high the underside of its deck and its top are over them
+(`VIADUCT_UNDERSIDE`, and the deck's depth `VIADUCT_DEPTH`).
+
 Every prop has to be given each time (there is no `--keep`).
 
 Usage: python3 tools/import_gold_mine.py NAME=PROP.glb [NAME=PROP.glb ...]
@@ -55,7 +72,22 @@ SIZES = {
     "gm_sheave_wheel": ("length", 3.6),
     "gm_trestle": ("length", 49.0),
     "gm_ore_cart": ("height", 1.7),
+    # The desert's: the gas station by its sign's top (Meshy made its pumps
+    # and doors big for it: at 10 m the pumps stand 3 m high), the
+    # pumpjack's frame, beam and crank, the viaduct over the road, the
+    # pueblo.
+    "gm_gas_station": ("height", 10.0),
+    "gm_pumpjack_base": ("height", 6.0),
+    "gm_pumpjack_beam": ("length", 9.0),
+    "gm_pumpjack_crank": ("length", 2.4),
+    "gm_viaduct": ("length", 59.0),
+    "gm_pueblo": ("length", 25.0),
 }
+
+# Where the pumpjack's crank turns on its frame, in the frame's own units:
+# the middle of its gearbox, between the stubs of its shaft, read off its
+# pieces.
+GEARBOX_SHAFT = np.array([-0.01, -0.133, -0.195])
 
 
 def scale_of(name, positions):
@@ -107,6 +139,127 @@ def trestle_deck(positions):
     middle = (low[2] + high[2]) / 2.0
     along = np.abs(positions[:, 2] - middle) < 0.15 * (high[2] - low[2])
     return np.array([(low[0] + high[0]) / 2.0, positions[along, 1].max(), middle])
+
+
+def piece_middle(corners):
+    """The middle of a piece's box."""
+    return (corners.min(axis=0) + corners.max(axis=0)) / 2.0
+
+
+def pumpjack_bearing(positions, indices):
+    """Where the pumpjack's beam rests on its frame: the middle of the
+    bearing on top of its samson post, the piece of more than a hundred
+    triangles wholly in the top sixth of it."""
+    low, high = positions.min(axis=0), positions.max(axis=0)
+    top = high[1] - (high[1] - low[1]) / 6.0
+    (bearing,) = pieces_in(positions, indices, lambda corners, count: count > 100 and corners[:, 1].min() > top)
+    return piece_middle(bearing[1])
+
+
+def beam_saddle(positions, indices):
+    """Where the beam turns: the middle of the four bolts of its saddle
+    bearing, the pieces of fewer than thirty triangles within a tenth of
+    its length of its middle."""
+    low, high = positions.min(axis=0), positions.max(axis=0)
+    middle = (low[0] + high[0]) / 2.0
+    reach = 0.1 * (high[0] - low[0])
+    bolts = pieces_in(
+        positions,
+        indices,
+        lambda corners, count: count < 30 and np.abs(corners[:, 0] - middle).max() < reach,
+    )
+    assert len(bolts) == 4, len(bolts)
+    return np.mean([piece_middle(corners) for _, corners in bolts], axis=0)
+
+
+def crank_axle(positions, indices):
+    """Where the crank turns: the middle of its shaft, the part of its
+    biggest piece within an eighth of its length of its middle."""
+    triangles = indices.reshape(-1, 3)
+    pieces = components(positions, indices)
+    names, counts = np.unique(pieces, return_counts=True)
+    shaft = positions[np.unique(triangles[pieces == names[counts.argmax()]])]
+    low, high = positions.min(axis=0), positions.max(axis=0)
+    middle = (low[0] + high[0]) / 2.0
+    shaft = shaft[np.abs(shaft[:, 0] - middle) < (high[0] - low[0]) / 8.0]
+    return np.array([middle, *piece_middle(shaft)[1:]])
+
+
+def with_mirrored(positions, normals, uvs, indices, kept, copied, axis, about):
+    """The mesh with only the triangles `kept` (a mask), and those `copied`
+    (a mask) once more, mirrored across `about` along `axis` (turned the
+    other way round)."""
+    triangles = indices.reshape(-1, 3)
+    corners = np.unique(triangles[copied])
+    number = np.full(len(positions), -1)
+    number[corners] = len(positions) + np.arange(len(corners))
+    mirror, turned = positions[corners].copy(), normals[corners].copy()
+    mirror[:, axis] = 2.0 * about - mirror[:, axis]
+    turned[:, axis] = -turned[:, axis]
+    copies = number[triangles[copied]][:, ::-1]
+    return (
+        np.concatenate([positions, mirror]),
+        np.concatenate([normals, turned]),
+        np.concatenate([uvs, uvs[corners]]),
+        np.concatenate([triangles[kept], copies]).astype(indices.dtype).reshape(-1),
+    )
+
+
+def paired_pitman_arms(positions, normals, uvs, indices):
+    """The beam with its pitman arms side by side: Meshy hung both from one
+    side of its back end, one behind the other. The one nearer the beam's
+    middle (of the two pieces of more than a hundred triangles reaching a
+    third of its length below its top) is taken away, and the other copied
+    mirrored to the beam's other side."""
+    low, high = positions.min(axis=0), positions.max(axis=0)
+    bottom = high[1] - (high[1] - low[1]) * 2.0 / 3.0
+    arms = pieces_in(positions, indices, lambda corners, count: count > 100 and corners[:, 1].min() < bottom)
+    assert len(arms) == 2, len(arms)
+    middle = (low[0] + high[0]) / 2.0
+    near, far = sorted(arms, key=lambda arm: abs(piece_middle(arm[1])[0] - middle))
+    return with_mirrored(
+        positions, normals, uvs, indices, ~near[0], far[0], 2, (low[2] + high[2]) / 2.0
+    )
+
+
+def paired_crank_arms(positions, normals, uvs, indices):
+    """The crank with its two arms alike: Meshy leant them different ways.
+    The pieces of its -X side (their middles more than a sixth of its
+    length from its middle, that way) are taken away, and those of its +X
+    side copied mirrored across its middle in their place; the shaft
+    between them stays."""
+    low, high = positions.min(axis=0), positions.max(axis=0)
+    middle = (low[0] + high[0]) / 2.0
+    reach = (high[0] - low[0]) / 6.0
+    triangles = indices.reshape(-1, 3)
+    pieces = components(positions, indices)
+    side = np.zeros(len(triangles))
+    for piece in np.unique(pieces):
+        mask = pieces == piece
+        x = piece_middle(positions[np.unique(triangles[mask])])[0] - middle
+        side[mask] = 0 if abs(x) < reach else np.sign(x)
+    return with_mirrored(positions, normals, uvs, indices, side >= 0, side > 0, 0, middle)
+
+
+def viaduct_deck_top(positions):
+    """The top of the viaduct's deck, its railings left out: the highest
+    point within a quarter of its length of its middle and a quarter of its
+    width of its middle line."""
+    low, high = positions.min(axis=0), positions.max(axis=0)
+    middle = (low + high) / 2.0
+    inside = (np.abs(positions[:, 0] - middle[0]) < 0.25 * (high[0] - low[0])) & (
+        np.abs(positions[:, 2] - middle[2]) < 0.25 * (high[2] - low[2])
+    )
+    return np.array([middle[0], positions[inside, 1].max(), middle[2]])
+
+
+def viaduct_underside(positions):
+    """The underside of the viaduct's deck between its columns: the lowest
+    point within a quarter of its length of its middle."""
+    low, high = positions.min(axis=0), positions.max(axis=0)
+    middle = (low[0] + high[0]) / 2.0
+    inside = np.abs(positions[:, 0] - middle) < 0.25 * (high[0] - low[0])
+    return np.array([middle, positions[inside, 1].min(), (low[2] + high[2]) / 2.0])
 
 
 def straightened_wheel(positions, normals, indices):
@@ -175,6 +328,21 @@ def mend(name, prop):
         print(f"{name}: its deck's top {y:.2f} m over its feet (TRESTLE_DECK)")
     if name == "gm_ore_cart":
         positions, normals = straightened_wheel(positions, normals, indices)
+    if name == "gm_pumpjack_beam":
+        positions, normals, uvs, indices = paired_pitman_arms(positions, normals, uvs, indices)
+    if name == "gm_pumpjack_crank":
+        positions, normals, uvs, indices = paired_crank_arms(positions, normals, uvs, indices)
+    for wanted, where, constant in [
+        ("gm_pumpjack_base", lambda: pumpjack_bearing(positions, indices), "PUMPJACK_PIVOT"),
+        ("gm_pumpjack_base", lambda: GEARBOX_SHAFT, "PUMPJACK_CRANK"),
+        ("gm_pumpjack_beam", lambda: beam_saddle(positions, indices), "BEAM_PIVOT"),
+        ("gm_pumpjack_crank", lambda: crank_axle(positions, indices), "CRANK_AXLE"),
+        ("gm_viaduct", lambda: viaduct_underside(positions), "VIADUCT_UNDERSIDE"),
+        ("gm_viaduct", lambda: viaduct_deck_top(positions), "the deck's top"),
+    ]:
+        if name == wanted:
+            x, y, z = place_of(name, positions, where())
+            print(f"{name}: ({x:.2f}, {y:.2f}, {z:.2f}) m ({constant})")
     return positions, normals, uvs, indices, color
 
 

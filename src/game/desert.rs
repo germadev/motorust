@@ -6,22 +6,24 @@
 //! A theme of the game's (see [`motorust_engine::world::themes`]): a circuit's file
 //! writes it in its `themes` as `"desert": (...)`.
 //!
-//! Each building is one mesh coloured vertex by vertex, so it costs a
-//! single draw; the pumpjacks share their meshes, and the signs theirs.
+//! The gas stations, the pumpjacks, the viaducts and the pueblos are
+//! Meshy's models, in Gold Mine's pack ([`PACK`], see
+//! `docs/gold-mine-props.md`); the signs and the cacti are built here, each
+//! one mesh coloured vertex by vertex, so it costs a single draw.
 
-use std::f32::consts::{PI, TAU};
-
-#[cfg(test)]
-use std::f32::consts::FRAC_PI_2;
+use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
+
+use crate::game::mine::{PACK, spawn_piece};
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 use motorust_engine::geometry::{forward, random01, smoothstep};
 use motorust_engine::track::{Track, WALL_DISTANCE};
 use motorust_engine::world::Assets3d;
-use motorust_engine::world::lettering::sign_image;
+use motorust_engine::world::mirror::MirrorPoint;
+use motorust_engine::world::prop_pack::PropPack;
 use motorust_engine::world::props::Footprint;
 use motorust_engine::world::quads::MeshBuilder;
 use motorust_engine::world::scenery::{ChevronDirection, Scenery, Side, Span};
@@ -29,20 +31,41 @@ use motorust_engine::world::terrain::{SEA_LEVEL, Terrain};
 use motorust_engine::world::textures::generate_mipmaps;
 use motorust_engine::world::themes::Theme;
 
+/// Half the size of a gas station and of a pueblo, across the road and
+/// along it (m), and how far down into the lowest ground under them they
+/// stand (m).
+const GAS_STATION_HALF: Vec2 = Vec2::new(8.4, 7.8);
+const PUEBLO_HALF: Vec2 = Vec2::new(10.2, 12.5);
+const SUNK: f32 = 0.3;
+/// The pieces of Gold Mine's pack placed here.
+const GAS_STATION: &str = "gm_gas_station";
+const PUMPJACK_BASE: &str = "gm_pumpjack_base";
+const PUMPJACK_BEAM: &str = "gm_pumpjack_beam";
+const PUMPJACK_CRANK: &str = "gm_pumpjack_crank";
+const VIADUCT: &str = "gm_viaduct";
+const PUEBLO: &str = "gm_pueblo";
 /// How far the deck of a viaduct reaches to either side of the centre line
-/// of the road (m), into the rock walls, how wide it is along the road and
-/// how deep (m).
-const VIADUCT_REACH: f32 = WALL_DISTANCE + 18.0;
-const VIADUCT_WIDTH: f32 = 13.0;
-const VIADUCT_DEPTH: f32 = 2.0;
+/// of the road (m), into the rock walls (the piece is 59 m long), how high
+/// the underside of its deck is over its columns' feet (m), and how deep its
+/// deck is, its railings above it left out (m), as
+/// `tools/import_gold_mine.py` prints them.
+#[cfg(test)]
+const VIADUCT_REACH: f32 = 29.5;
+const VIADUCT_UNDERSIDE: f32 = 26.29;
+#[cfg(test)]
+const VIADUCT_DEPTH: f32 = 30.72 - VIADUCT_UNDERSIDE;
 /// How far a pumpjack's beam nods either way (rad), and how fast its crank
-/// turns (rad/s).
-const NOD: f32 = 0.28;
+/// turns (rad/s): its pitman arms go up and down as far as the crank's pins.
+const NOD: f32 = 0.14;
 const CRANK_RATE: f32 = 1.4;
-/// Where a pumpjack's beam pivots, and its crank turns, in its own frame
-/// (m): Z towards the well, Y up.
-const PIVOT: Vec3 = Vec3::new(0.0, 5.2, 0.0);
-const CRANK: Vec3 = Vec3::new(0.0, 1.9, -3.4);
+/// Where a pumpjack's beam pivots, and its crank turns, from its frame's
+/// origin (m): Z towards the well, Y up; and where the beam's saddle bearing
+/// and the crank's shaft are on those pieces, from their origins (m), as
+/// `tools/import_gold_mine.py` prints them.
+const PIVOT: Vec3 = Vec3::new(-0.03, 5.64, 1.70);
+const CRANK: Vec3 = Vec3::new(-0.12, 1.35, -2.35);
+const BEAM_PIVOT: Vec3 = Vec3::new(-0.13, 3.94, -0.08);
+const CRANK_AXLE: Vec3 = Vec3::new(0.0, 1.16, -0.18);
 /// The diamond signs: their side, corner to corner (m), how high their
 /// middle stands over the ground (m), and how far out from the centre line
 /// of the road (m).
@@ -69,24 +92,7 @@ const WALL_HOP: f32 = 1.4;
 /// How far apart the points of a tumbleweed's way are (m).
 const TUMBLE_STEP: f32 = 1.0;
 
-/// The colours of the desert's buildings (sRGB).
-const CONCRETE: Color = Color::srgb(0.72, 0.7, 0.66);
-const DARK_CONCRETE: Color = Color::srgb(0.55, 0.53, 0.5);
-const CANOPY_YELLOW: Color = Color::srgb(0.95, 0.76, 0.12);
-const CANOPY_RED: Color = Color::srgb(0.78, 0.13, 0.08);
-const WHITE: Color = Color::srgb(0.92, 0.92, 0.9);
-const GLASS: Color = Color::srgb(0.16, 0.22, 0.26);
-const DOOR: Color = Color::srgb(0.28, 0.17, 0.1);
-const IRON: Color = Color::srgb(0.16, 0.15, 0.15);
-const PUMPJACK_YELLOW: Color = Color::srgb(0.85, 0.62, 0.1);
-const ADOBE: [Color; 3] = [
-    Color::srgb(0.8, 0.6, 0.38),
-    Color::srgb(0.86, 0.68, 0.46),
-    Color::srgb(0.74, 0.52, 0.33),
-];
-const BEAM: Color = Color::srgb(0.36, 0.24, 0.15);
-const FRAME_BLUE: Color = Color::srgb(0.2, 0.42, 0.5);
-const DRY_WOOD: Color = Color::srgb(0.42, 0.34, 0.27);
+/// The colours of the cacti and the tumbleweeds (sRGB).
 const SAGUARO: Color = Color::srgb(0.3, 0.46, 0.22);
 const SAGUARO_RIB: Color = Color::srgb(0.22, 0.36, 0.17);
 const STRAW: Color = Color::srgb(0.66, 0.53, 0.33);
@@ -281,6 +287,10 @@ pub fn pump(
 }
 
 impl Theme for Desert {
+    fn packs() -> &'static [&'static str] {
+        &[PACK]
+    }
+
     /// Puts the desert's works by the road, and returns the ground each one
     /// takes, so that nothing else is put there.
     fn spawn(
@@ -307,24 +317,44 @@ fn spawn_desert(
         perceptual_roughness: 0.85,
         ..default()
     });
+    // The pack's reference copied out of `assets`, so that its pieces can
+    // be placed while `assets` is lent on.
+    let packs = assets.packs;
+    let pack = packs.get(PACK);
+    let mirrored = &mut assets.mirrored;
     let mut taken = Vec::new();
     for station in desert.gas_stations {
-        taken.push(spawn_gas_station(
-            world, track, terrain, station, &painted, assets,
-        ));
+        let (spot, placed) = facing_road(
+            track,
+            terrain,
+            station.along,
+            station.side.sign() * station.lateral,
+            GAS_STATION_HALF,
+        );
+        spawn_piece(world, pack, GAS_STATION, placed, mirrored);
+        taken.push((spot, 15.0));
     }
-    spawn_pumpjacks(world, terrain, desert, &painted, assets);
+    spawn_pumpjacks(world, terrain, desert, pack, mirrored);
     taken.extend(desert.pumpjacks.iter().map(|jack| (jack.position, 8.0)));
     for overpass in desert.overpasses {
-        world.spawn((
-            Mesh3d(assets.meshes.add(viaduct_mesh(track, overpass))),
-            MeshMaterial3d(painted.clone()),
-        ));
+        spawn_piece(
+            world,
+            pack,
+            VIADUCT,
+            viaduct_placed(track, overpass),
+            mirrored,
+        );
     }
     for pueblo in desert.pueblos {
-        taken.push(spawn_pueblo(
-            world, track, terrain, pueblo, &painted, assets,
-        ));
+        let (spot, placed) = facing_road(
+            track,
+            terrain,
+            pueblo.along,
+            pueblo.side.sign() * pueblo.lateral,
+            PUEBLO_HALF,
+        );
+        spawn_piece(world, pack, PUEBLO, placed, mirrored);
+        taken.push((spot, 24.0));
     }
     spawn_curve_signs(world, track, terrain, desert.curve_signs, assets);
     taken.extend(spawn_cacti(
@@ -372,603 +402,101 @@ fn lowest_ground(terrain: &Terrain, spot: Vec2, rotation: Quat, half: Vec2) -> f
     .fold(f32::INFINITY, f32::min)
 }
 
-/// A box from `low` to `high` (opposite corners, in its own frame), in one
-/// colour: a vertical [`MeshBuilder::beam`].
-fn block(mesh: &mut MeshBuilder, low: Vec3, high: Vec3, color: Color) {
-    let middle = (low + high) / 2.0;
-    mesh.beam(
-        Vec3::new(middle.x, low.y, middle.z),
-        Vec3::new(middle.x, high.y, middle.z),
-        high.x - low.x,
-        high.z - low.z,
-        color,
-    );
-}
-
-/// A flat panel on a wall facing `facing` (along X or Z), from `low` to
-/// `high` (opposite corners, in the wall's plane): a window, a door.
-fn panel(mesh: &mut MeshBuilder, low: Vec3, high: Vec3, facing: Vec3, color: Color) {
-    let corners = if facing.x.abs() > 0.5 {
-        [
-            low,
-            Vec3::new(low.x, low.y, high.z),
-            Vec3::new(low.x, high.y, high.z),
-            Vec3::new(low.x, high.y, low.z),
-        ]
-    } else {
-        [
-            low,
-            Vec3::new(high.x, low.y, low.z),
-            Vec3::new(high.x, high.y, low.z),
-            Vec3::new(low.x, high.y, low.z),
-        ]
-    };
-    mesh.quad(corners.map(|corner| (corner, Vec2::ZERO)), facing, color);
-}
-
-/// A gas station: two islands of pumps under a canopy with a yellow and red
-/// fascia, a shop behind them, and a tall sign by the road with "GAS" on it,
-/// as in West Way.
-fn spawn_gas_station(
-    world: &mut ChildSpawnerCommands,
+/// Where a building of the pack (a gas station, a pueblo) beside the road
+/// stands, `lateral` metres from its centre line `along` the lap, and how
+/// it is placed: facing the road, on the lowest ground under its corners
+/// (`half` its size, across and along the road), a little sunk into it.
+fn facing_road(
     track: &Track,
     terrain: &Terrain,
-    station: &GasStation,
-    painted: &Handle<StandardMaterial>,
-    assets: &mut Assets3d,
-) -> Footprint {
-    let (spot, rotation) = beside_road(track, station.along, station.side.sign() * station.lateral);
-    let base = lowest_ground(terrain, spot, rotation, Vec2::new(12.0, 11.0));
-    let mut mesh = MeshBuilder::default();
-    // The forecourt, a slab of concrete down into the ground.
-    block(
-        &mut mesh,
-        Vec3::new(-11.0, -2.0, -10.0),
-        Vec3::new(9.0, 0.15, 10.0),
-        DARK_CONCRETE,
-    );
-    // The canopy on four columns, with its fascia round it.
-    const CANOPY: f32 = 5.4;
-    for (x, z) in [(-2.5, -6.0), (2.5, -6.0), (-2.5, 6.0), (2.5, 6.0)] {
-        block(
-            &mut mesh,
-            Vec3::new(x - 0.25, 0.0, z - 0.25),
-            Vec3::new(x + 0.25, CANOPY, z + 0.25),
-            WHITE,
-        );
-    }
-    block(
-        &mut mesh,
-        Vec3::new(-5.0, CANOPY, -8.5),
-        Vec3::new(5.0, CANOPY + 0.35, 8.5),
-        WHITE,
-    );
-    block(
-        &mut mesh,
-        Vec3::new(-5.1, CANOPY + 0.35, -8.6),
-        Vec3::new(5.1, CANOPY + 1.05, 8.6),
-        CANOPY_YELLOW,
-    );
-    block(
-        &mut mesh,
-        Vec3::new(-5.15, CANOPY + 0.45, -8.65),
-        Vec3::new(5.15, CANOPY + 0.65, 8.65),
-        CANOPY_RED,
-    );
-    // Two islands, each with two pumps.
-    for x in [-2.5, 2.5] {
-        block(
-            &mut mesh,
-            Vec3::new(x - 0.7, 0.0, -4.5),
-            Vec3::new(x + 0.7, 0.3, 4.5),
-            CONCRETE,
-        );
-        for z in [-2.4, 2.4] {
-            block(
-                &mut mesh,
-                Vec3::new(x - 0.35, 0.3, z - 0.5),
-                Vec3::new(x + 0.35, 1.9, z + 0.5),
-                WHITE,
-            );
-            block(
-                &mut mesh,
-                Vec3::new(x - 0.38, 1.5, z - 0.53),
-                Vec3::new(x + 0.38, 1.95, z + 0.53),
-                CANOPY_RED,
-            );
-            for side in [-1.0, 1.0] {
-                panel(
-                    &mut mesh,
-                    Vec3::new(x + side * 0.36, 0.9, z - 0.3),
-                    Vec3::new(x + side * 0.36, 1.35, z + 0.3),
-                    Vec3::X * side,
-                    GLASS,
-                );
-            }
-        }
-    }
-    // The shop behind, away from the road, with a door and a wide window
-    // towards the pumps.
-    block(
-        &mut mesh,
-        Vec3::new(-11.0, -1.0, -6.0),
-        Vec3::new(-6.5, 3.8, 6.0),
-        WHITE,
-    );
-    block(
-        &mut mesh,
-        Vec3::new(-11.1, 3.8, -6.1),
-        Vec3::new(-6.4, 4.4, 6.1),
-        CANOPY_YELLOW,
-    );
-    panel(
-        &mut mesh,
-        Vec3::new(-6.48, 0.9, -5.0),
-        Vec3::new(-6.48, 2.6, 1.0),
-        Vec3::X,
-        GLASS,
-    );
-    panel(
-        &mut mesh,
-        Vec3::new(-6.48, 0.0, 2.2),
-        Vec3::new(-6.48, 2.4, 3.6),
-        Vec3::X,
-        DOOR,
-    );
-    // The sign by the road: a tall post with a panel on top.
-    const POST: f32 = 9.0;
-    block(
-        &mut mesh,
-        Vec3::new(7.2, -1.0, 7.8),
-        Vec3::new(7.8, POST, 8.4),
-        WHITE,
-    );
-    let sign = sign_image(
-        "GAS",
-        CANOPY_RED,
-        None,
-        CANOPY_YELLOW,
-        Some(CANOPY_RED),
-        1.6,
-    );
-    let mut face = MeshBuilder::default();
-    for facing in [Vec3::X, Vec3::NEG_X] {
-        let x = 7.5 + facing.x * 0.31;
-        // Read from the side it faces: left to right is -Z seen from +X.
-        let (near, far) = if facing.x > 0.0 {
-            (10.2, 6.0)
-        } else {
-            (6.0, 10.2)
-        };
-        face.quad(
-            [
-                (Vec3::new(x, POST, near), Vec2::new(0.0, 1.0)),
-                (Vec3::new(x, POST, far), Vec2::new(1.0, 1.0)),
-                (Vec3::new(x, POST + 2.6, far), Vec2::new(1.0, 0.0)),
-                (Vec3::new(x, POST + 2.6, near), Vec2::ZERO),
-            ],
-            facing,
-            Color::WHITE,
-        );
-    }
-    block(
-        &mut mesh,
-        Vec3::new(7.2, POST - 0.1, 5.9),
-        Vec3::new(7.8, POST + 2.7, 10.3),
-        CANOPY_RED,
-    );
-    world
-        .spawn((
-            Transform::from_translation(Vec3::new(spot.x, base, spot.y)).with_rotation(rotation),
-            Visibility::default(),
-            Mesh3d(assets.meshes.add(mesh.build())),
-            MeshMaterial3d(painted.clone()),
-        ))
-        .with_child((
-            Mesh3d(assets.meshes.add(face.build())),
-            MeshMaterial3d(assets.materials.add(StandardMaterial {
-                base_color_texture: Some(assets.images.add(sign)),
-                perceptual_roughness: 0.5,
-                ..default()
-            })),
-        ));
-    (spot, 15.0)
+    along: f32,
+    lateral: f32,
+    half: Vec2,
+) -> (Vec2, Transform) {
+    let (spot, rotation) = beside_road(track, along, lateral);
+    // Its front (+Z) towards the road (X).
+    let rotation = rotation * Quat::from_rotation_y(FRAC_PI_2);
+    let base = lowest_ground(terrain, spot, rotation, half) - SUNK;
+    (
+        spot,
+        Transform::from_xyz(spot.x, base, spot.y).with_rotation(rotation),
+    )
 }
 
-/// The pumpjacks: each a frame on a skid with its samson post, its walking
-/// beam nodding about the top of the post, with the horse's head over the
-/// well, and its crank turning with the counterweights. All share their
-/// meshes.
+/// The pumpjacks (Meshy's): each a frame on a skid with its samson post,
+/// its walking beam nodding about the bearing on top of the post, with the
+/// horse's head over the well, and its crank turning on the gearbox, a
+/// quarter turn ahead of the beam, so that its pins go up and down with the
+/// pitman arms.
 fn spawn_pumpjacks(
     world: &mut ChildSpawnerCommands,
     terrain: &Terrain,
     desert: &Desert,
-    painted: &Handle<StandardMaterial>,
-    assets: &mut Assets3d,
+    pack: &PropPack,
+    mirrored: &mut Vec<MirrorPoint>,
 ) {
-    if desert.pumpjacks.is_empty() {
-        return;
-    }
-    let mut frame = MeshBuilder::default();
-    // The skid, the samson post and the gear box.
-    for x in [-0.9, 0.9] {
-        frame.beam(
-            Vec3::new(x, 0.15, -5.0),
-            Vec3::new(x, 0.15, 3.0),
-            0.35,
-            0.35,
-            IRON,
-        );
-        for z in [-1.4, 1.4] {
-            frame.beam(
-                Vec3::new(x * 1.2, 0.0, z),
-                PIVOT + Vec3::new(x * 0.25, -0.2, 0.0),
-                0.28,
-                0.28,
-                IRON,
-            );
-        }
-    }
-    block(
-        &mut frame,
-        Vec3::new(-0.6, 0.3, CRANK.z - 0.8),
-        Vec3::new(0.6, CRANK.y + 0.6, CRANK.z + 0.8),
-        PUMPJACK_YELLOW,
-    );
-    // The well head, with its polished rod up to the horse's head.
-    block(
-        &mut frame,
-        Vec3::new(-0.35, -0.5, 3.4),
-        Vec3::new(0.35, 1.1, 4.1),
-        IRON,
-    );
-    frame.beam(
-        Vec3::new(0.0, 1.1, 3.75),
-        Vec3::new(0.0, 3.4, 3.75),
-        0.08,
-        0.08,
-        WHITE,
-    );
-    let mut beam = MeshBuilder::default();
-    beam.beam(
-        Vec3::new(0.0, 0.0, -3.6),
-        Vec3::new(0.0, 0.0, 3.0),
-        0.5,
-        0.7,
-        IRON,
-    );
-    // The horse's head, curving down over the well.
-    let head = |angle: f32| Vec3::new(0.0, 0.3 - 2.2 * angle.sin(), 3.0 + 0.8 * angle.cos());
-    for k in 0..5 {
-        let (a, b) = (k as f32 * 0.35 - 0.2, (k + 1) as f32 * 0.35 - 0.2);
-        beam.beam(head(a), head(b), 0.6, 0.5, PUMPJACK_YELLOW);
-    }
-    // The pitman arms down from the back of the beam towards the crank.
-    for x in [-0.55, 0.55] {
-        beam.beam(
-            Vec3::new(x, 0.0, -3.4),
-            Vec3::new(x, -2.4, -3.4),
-            0.14,
-            0.14,
-            IRON,
-        );
-    }
-    let mut crank = MeshBuilder::default();
-    for x in [-0.75, 0.75] {
-        crank.beam(
-            Vec3::new(x, 0.0, 0.0),
-            Vec3::new(x, -1.4, 0.0),
-            0.25,
-            0.3,
-            IRON,
-        );
-        block(
-            &mut crank,
-            Vec3::new(x - 0.2, -1.9, -0.6),
-            Vec3::new(x + 0.2, -1.1, 0.6),
-            DARK_CONCRETE,
-        );
-    }
-    crank.beam(
-        Vec3::new(-0.9, 0.0, 0.0),
-        Vec3::new(0.9, 0.0, 0.0),
-        0.2,
-        0.2,
-        IRON,
-    );
-    let (frame, beam, crank) = (
-        assets.meshes.add(frame.build()),
-        assets.meshes.add(beam.build()),
-        assets.meshes.add(crank.build()),
-    );
+    let (beam, crank) = (pack.piece(PUMPJACK_BEAM), pack.piece(PUMPJACK_CRANK));
+    // The beam's horse's head is to its -X: turned to +Z, the well's way.
+    let turned = Quat::from_rotation_y(FRAC_PI_2);
     for (k, jack) in desert.pumpjacks.iter().enumerate() {
-        let base = terrain.height(jack.position);
+        let base = terrain.height(jack.position) - SUNK;
         // Its +Z, where the well is, the way it faces.
         let rotation = Quat::from_rotation_y(jack.heading + PI);
         // Each out of step with the others.
         let phase = random01(k as u32 * 7 + 3) * TAU;
+        let placed =
+            Transform::from_xyz(jack.position.x, base, jack.position.y).with_rotation(rotation);
+        spawn_piece(world, pack, PUMPJACK_BASE, placed, mirrored);
         world
-            .spawn((
-                Transform::from_xyz(jack.position.x, base, jack.position.y).with_rotation(rotation),
-                Visibility::default(),
-                Mesh3d(frame.clone()),
-                MeshMaterial3d(painted.clone()),
-            ))
+            .spawn((placed, Visibility::default()))
             .with_children(|parent| {
-                parent.spawn((
-                    Transform::from_translation(PIVOT),
-                    Visibility::default(),
-                    Mesh3d(beam.clone()),
-                    MeshMaterial3d(painted.clone()),
-                    Nod { phase },
-                ));
-                parent.spawn((
-                    Transform::from_translation(CRANK),
-                    Visibility::default(),
-                    Mesh3d(crank.clone()),
-                    MeshMaterial3d(painted.clone()),
-                    Crank { phase },
-                ));
+                parent
+                    .spawn((
+                        Transform::from_translation(PIVOT),
+                        Visibility::default(),
+                        Nod { phase },
+                    ))
+                    .with_child((
+                        Mesh3d(beam.mesh.clone()),
+                        MeshMaterial3d(pack.material.clone()),
+                        Transform::from_rotation(turned).with_translation(-(turned * BEAM_PIVOT)),
+                    ));
+                parent
+                    .spawn((
+                        Transform::from_translation(CRANK),
+                        Visibility::default(),
+                        Crank {
+                            phase: phase + FRAC_PI_2,
+                        },
+                    ))
+                    .with_child((
+                        Mesh3d(crank.mesh.clone()),
+                        MeshMaterial3d(pack.material.clone()),
+                        Transform::from_translation(-CRANK_AXLE),
+                    ));
             });
     }
 }
 
-/// A concrete highway viaduct across the road: a deep deck from one rock
-/// wall into the other, with parapets along its edges, on a pair of
-/// columns just beyond each wall.
-fn viaduct_mesh(track: &Track, overpass: &Overpass) -> Mesh {
+/// Where a viaduct (Meshy's) stands: across the road, the underside of its
+/// deck `height` metres over it, its columns beyond the walls, their feet
+/// down in the rock.
+fn viaduct_placed(track: &Track, overpass: &Overpass) -> Transform {
     let index = track.index_at(overpass.along);
     let center = track.surface_point(index, 0.0);
     let (_, heading) = track.pose_at(index);
     let ahead = forward(heading);
-    let (ahead, left) = (
-        Vec3::new(ahead.x, 0.0, ahead.y),
-        Vec3::new(-ahead.y, 0.0, ahead.x),
-    );
-    let bottom = center.y + overpass.height;
-    let at = |lateral: f32, along: f32, y: f32| {
-        Vec3::new(center.x, y, center.z) + left * lateral + ahead * along
-    };
-    let mut mesh = MeshBuilder::default();
-    let half = VIADUCT_WIDTH / 2.0;
-    mesh.beam(
-        at(-VIADUCT_REACH, 0.0, bottom + VIADUCT_DEPTH / 2.0),
-        at(VIADUCT_REACH, 0.0, bottom + VIADUCT_DEPTH / 2.0),
-        VIADUCT_WIDTH,
-        VIADUCT_DEPTH,
-        CONCRETE,
-    );
-    let top = bottom + VIADUCT_DEPTH;
-    for side in [-1.0, 1.0] {
-        mesh.beam(
-            at(-VIADUCT_REACH, side * (half - 0.25), top + 0.5),
-            at(VIADUCT_REACH, side * (half - 0.25), top + 0.5),
-            0.5,
-            1.0,
-            WHITE,
-        );
-    }
-    // The columns, from below the road just beyond its walls.
-    for lateral in [-(WALL_DISTANCE + 2.5), WALL_DISTANCE + 2.5] {
-        let foot = track
-            .surface_point(index, lateral.clamp(-WALL_DISTANCE, WALL_DISTANCE))
-            .y
-            - 2.0;
-        for along in [-half + 2.0, half - 2.0] {
-            mesh.beam(
-                at(lateral, along, foot),
-                at(lateral, along, bottom),
-                1.6,
-                1.6,
-                DARK_CONCRETE,
-            );
-        }
-        mesh.beam(
-            at(lateral, -half + 1.0, bottom - 0.6),
-            at(lateral, half - 1.0, bottom - 0.6),
-            1.8,
-            1.2,
-            DARK_CONCRETE,
-        );
-    }
-    mesh.build()
-}
-
-/// An adobe pueblo: houses of earth in two rows along the road, square
-/// and flat-roofed with a low parapet, some with a smaller second floor set
-/// back on top, a row of roof beams sticking out at the front, a door and
-/// small windows framed in blue, ladders up to the roofs, and a dry tree.
-fn spawn_pueblo(
-    world: &mut ChildSpawnerCommands,
-    track: &Track,
-    terrain: &Terrain,
-    pueblo: &Pueblo,
-    painted: &Handle<StandardMaterial>,
-    assets: &mut Assets3d,
-) -> Footprint {
-    let (spot, rotation) = beside_road(track, pueblo.along, pueblo.side.sign() * pueblo.lateral);
-    let base = terrain.height(spot);
-    // The ground under a point of the pueblo's own frame, from its base.
-    let ground = |x: f32, z: f32| {
-        let turned = rotation * Vec3::new(x, 0.0, z);
-        terrain.height(spot + Vec2::new(turned.x, turned.z)) - base
-    };
-    let seed = (pueblo.along * 10.0) as u32;
-    let r = |k: u32| random01(seed.wrapping_mul(97).wrapping_add(k));
-    let mut mesh = MeshBuilder::default();
-    let mut k = 0;
-    // Two rows of houses along the road, the one behind taller.
-    for (row, x) in [(0.0, 5.0), (1.0, -6.0)] {
-        let mut z = -16.0;
-        while z < 14.0 {
-            k += 10;
-            let width = 6.0 + 4.0 * r(k);
-            let depth = 6.0 + 3.0 * r(k + 1);
-            let middle = Vec2::new(x + (r(k + 4) - 0.5) * 2.0, z + width / 2.0);
-            let half = Vec2::new(depth / 2.0, width / 2.0);
-            let floor = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
-                .into_iter()
-                .map(|(sx, sz)| ground(middle.x + sx * half.x, middle.y + sz * half.y))
-                .fold(f32::INFINITY, f32::min);
-            house(
-                &mut mesh,
-                Adobe {
-                    middle,
-                    half,
-                    floor,
-                    height: 3.0 + 1.2 * r(k + 2) + 0.8 * row,
-                    color: ADOBE[(r(k + 3) * 3.0) as usize % 3],
-                    upper: r(k + 5) < 0.5,
-                    shift: r(k + 6),
-                },
-            );
-            z += width + 1.5 + 2.0 * r(k + 7);
-        }
-    }
-    // A dry tree at the end of the pueblo nearer the road.
-    let foot = Vec3::new(10.0, ground(10.0, 15.0), 15.0);
-    let fork = foot + Vec3::Y * 3.5;
-    mesh.beam(foot - Vec3::Y * 0.5, fork, 0.45, 0.45, DRY_WOOD);
-    for b in 0..6 {
-        let angle = b as f32 / 6.0 * TAU + r(90 + b);
-        let reach = 2.2 + 1.5 * r(100 + b);
-        let tip = fork
-            + Vec3::new(
-                angle.cos() * reach,
-                1.4 + 1.8 * r(110 + b),
-                angle.sin() * reach,
-            );
-        mesh.beam(fork, tip, 0.16, 0.16, DRY_WOOD);
-    }
-    world.spawn((
-        Transform::from_translation(Vec3::new(spot.x, base, spot.y)).with_rotation(rotation),
-        Visibility::default(),
-        Mesh3d(assets.meshes.add(mesh.build())),
-        MeshMaterial3d(painted.clone()),
-    ));
-    (spot, 24.0)
-}
-
-/// One adobe house of a pueblo, in the pueblo's frame (X towards the road).
-struct Adobe {
-    /// Its middle (x, z), and half its depth (x) and width (z) (m).
-    middle: Vec2,
-    half: Vec2,
-    /// The lowest ground under it, and how high its walls stand above it
-    /// (m).
-    floor: f32,
-    height: f32,
-    color: Color,
-    /// Whether a smaller floor stands on top, set back, with a ladder up.
-    upper: bool,
-    /// Where along the front its door is (0 to 1).
-    shift: f32,
-}
-
-/// Adds an adobe house to the pueblo's mesh: its walls, from under the
-/// ground (which is not quite level) to the parapet, the beams sticking out
-/// at the front, a door and windows framed in blue, and maybe a floor on top
-/// with a ladder up to it.
-fn house(mesh: &mut MeshBuilder, adobe: Adobe) {
-    let Adobe {
-        middle,
-        half,
-        floor,
-        height,
-        color,
-        upper,
-        shift,
-    } = adobe;
-    let at = |x: f32, y: f32, z: f32| Vec3::new(middle.x + x, floor + y, middle.y + z);
-    block(
-        mesh,
-        at(-half.x, -1.5, -half.y),
-        at(half.x, height + 0.5, half.y),
-        color,
-    );
-    // The parapet's top, a little darker.
-    block(
-        mesh,
-        at(-half.x - 0.05, height + 0.4, -half.y - 0.05),
-        at(half.x + 0.05, height + 0.55, half.y + 0.05),
-        ADOBE[2],
-    );
-    // The roof beams sticking out of the front wall, towards the road.
-    let beams = (half.y * 2.0 / 1.1) as i32;
-    for b in 0..beams {
-        let z = -half.y + 0.55 + b as f32 * 1.1;
-        mesh.beam(
-            at(half.x - 0.3, height - 0.35, z),
-            at(half.x + 0.6, height - 0.35, z),
-            0.22,
-            0.22,
-            BEAM,
-        );
-    }
-    // A door and two windows on the front, framed in blue.
-    let front = half.x + 0.02;
-    let door = (shift - 0.5) * half.y;
-    let opening = |mesh: &mut MeshBuilder,
-                   z: f32,
-                   low: f32,
-                   width: f32,
-                   high: f32,
-                   color: Color,
-                   lift: f32| {
-        panel(
-            mesh,
-            at(front + lift, low, z - width / 2.0),
-            at(front + lift, high, z + width / 2.0),
-            Vec3::X,
-            color,
-        );
-    };
-    opening(mesh, door, 0.0, 1.2, 2.2, FRAME_BLUE, 0.0);
-    opening(mesh, door, 0.0, 0.9, 2.05, DOOR, 0.01);
-    for side in [-1.0, 1.0] {
-        let z = side * half.y * 0.6;
-        if (z - door).abs() < 1.6 {
-            continue;
-        }
-        opening(mesh, z, 1.1, 1.0, 2.1, FRAME_BLUE, 0.0);
-        opening(mesh, z, 1.2, 0.75, 2.0, GLASS, 0.01);
-    }
-    if !upper {
-        return;
-    }
-    // A smaller floor on top, set back from the front, and a ladder up to
-    // it leaning on the front wall.
-    let top = Vec2::new(half.x * 0.55, half.y * 0.6);
-    let (back, along) = (-half.x * 0.35, (shift - 0.5) * half.y * 0.5);
-    block(
-        mesh,
-        at(back - top.x, height, along - top.y),
-        at(back + top.x, height * 1.8 + 0.4, along + top.y),
-        color,
-    );
-    let ladder = -half.y * 0.6;
-    for dz in [-0.3, 0.3] {
-        mesh.beam(
-            at(half.x + 1.2, 0.0, ladder + dz),
-            at(half.x + 0.1, height + 1.2, ladder + dz),
-            0.1,
-            0.1,
-            DRY_WOOD,
-        );
-    }
-    let rungs = (height / 0.45) as i32;
-    for k in 1..rungs {
-        let t = k as f32 / rungs as f32;
-        let x = half.x + 1.2 - 1.1 * t;
-        let y = t * (height + 1.2);
-        mesh.beam(
-            at(x, y, ladder - 0.3),
-            at(x, y, ladder + 0.3),
-            0.06,
-            0.06,
-            DRY_WOOD,
-        );
-    }
+    let left = Vec3::new(-ahead.y, 0.0, ahead.x);
+    Transform::from_xyz(
+        center.x,
+        center.y + overpass.height - VIADUCT_UNDERSIDE,
+        center.z,
+    )
+    .with_rotation(Quat::from_mat3(&Mat3::from_cols(
+        left,
+        Vec3::Y,
+        left.cross(Vec3::Y),
+    )))
 }
 
 /// A prism of `sides` faces about the line from `a` to `b`, `radius` out,
@@ -1391,6 +919,36 @@ mod tests {
         let terrain = Terrain::new(&track, &circuit.scenery);
         let desert = circuit.scenery.themes.get::<Desert>().unwrap();
         (&circuit.scenery, desert, track, terrain)
+    }
+
+    #[test]
+    fn the_viaduct_leaves_the_road_clear_and_the_buildings_take_their_ground() {
+        use crate::game::mine::piece_corners;
+        for name in [PUMPJACK_BASE, PUMPJACK_BEAM, PUMPJACK_CRANK] {
+            assert!(!piece_corners(name).is_empty(), "{name}");
+        }
+        // Nothing of the viaduct under its deck between the road's walls:
+        // its columns stand beyond them; and its deck as long as it is said.
+        let viaduct = piece_corners(VIADUCT);
+        let under = viaduct
+            .iter()
+            .filter(|point| point.x.abs() < WALL_DISTANCE + 1.0)
+            .map(|point| point.y)
+            .fold(f32::MAX, f32::min);
+        assert!((under - VIADUCT_UNDERSIDE).abs() < 0.05, "{under}");
+        let reach = viaduct
+            .iter()
+            .map(|point| point.x.abs())
+            .fold(0.0, f32::max);
+        assert!((reach - VIADUCT_REACH).abs() < 0.05, "{reach}");
+        // The gas station and the pueblo within the ground they stand on,
+        // turned to face the road: their Z across it, their X along it.
+        for (name, half) in [(GAS_STATION, GAS_STATION_HALF), (PUEBLO, PUEBLO_HALF)] {
+            for point in piece_corners(name) {
+                assert!(point.z.abs() <= half.x + 0.05, "{name} {point}");
+                assert!(point.x.abs() <= half.y + 0.05, "{name} {point}");
+            }
+        }
     }
 
     #[test]
