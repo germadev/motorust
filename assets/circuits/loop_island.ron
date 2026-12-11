@@ -315,7 +315,6 @@
         ],
         trees: [Broadleaf],
         houses: (max: 0, paints: [], style: Cottage),
-        boats: [(position: (150.0, 260.0), heading: 1.2, kind: Sailboat)],
         chevrons: [
             (along: 1952.4, side: Right, direction: Left),
             (along: 2257.4, side: Left, direction: Right),
@@ -411,6 +410,8 @@
                 // A wooden footbridge across the lagoon, from the road to the
                 // far bank, just before the bridge on the beach road.
                 footbridges: [(along: 2010.0, side: Right, lateral: 30.0)],
+                // The sailboat at anchor in the round bay, as the engine's was.
+                sailboats: [(position: (150.0, 260.0), heading: 1.2)],
                 totems: [
                     (along: 40.0, side: Left),
                     (along: 690.0, side: Right),

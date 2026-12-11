@@ -17,7 +17,8 @@ The bush, which Meshy made as a relief with a flat back, is made round
 (`rounded`). The torch's flame and the lighthouse's lantern glass are split
 off as pieces of their own (`GLOWING`), which the game lights. The
 footbridge, its deck left without planks at one end but for a middle strip,
-gets them back (`with_whole_deck`).
+gets them back (`with_whole_deck`). The wide floating island's waterfall
+is split off (`falls`), so that the game can make it flow.
 
 Every prop has to be given each time (there is no `--keep`).
 
@@ -63,6 +64,8 @@ SIZES = {
     "li_floating_island_twin": ("length", 14.0),
     # The footbridge as long as the lagoon it crosses is wide, bank to bank.
     "li_track_bridge": ("length", 28.0),
+    # The sailboat as long as the list asks, its bow to -X.
+    "li_sailboat": ("length", 8.0),
 }
 
 # The footbridge's deck, along Z (its own units): Meshy left it without
@@ -124,6 +127,31 @@ def rounded(prop):
     return positions, normals, uvs, triangles.ravel().astype(indices.dtype), color
 
 
+# The wide floating island's waterfall, down its side at +X (its own
+# units): from how far out it falls, and how blue it is painted (blue's
+# least, and blue over red by at least). Only its upright sheet, not the
+# stream on top, which stays still.
+FALLS_FROM = 0.2
+FALLS_BLUE = (0.5, 0.25)
+
+
+def falls(positions, uvs, indices, color):
+    """The wide floating island and its waterfall's sheet, apart, so that
+    the game can make its water flow: the triangles out at +X painted
+    blue, standing upright."""
+    triangles = indices.reshape(-1, 3)
+    corners = positions[triangles]
+    seen = import_bay.texels(color, uvs, triangles).mean(axis=1)
+    facing = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    facing /= np.linalg.norm(facing, axis=1, keepdims=True).clip(1e-12)
+    blue = (seen[:, 2] > FALLS_BLUE[0]) & (seen[:, 2] - seen[:, 0] > FALLS_BLUE[1])
+    sheet = blue & (np.abs(facing[:, 1]) < 0.6) & (corners.mean(axis=1)[:, 0] > FALLS_FROM)
+    return [
+        ("li_floating_island_wide", triangles[~sheet].ravel()),
+        ("li_floating_island_falls", triangles[sheet].ravel()),
+    ]
+
+
 def with_whole_deck(prop):
     """The footbridge with its deck whole: its planks over the stretch
     after where Meshy left them out copied there, as far lower as the
@@ -144,7 +172,6 @@ def with_whole_deck(prop):
         & (np.abs(facing[:, 1]) > 0.7)
     )
     copied = triangles[deck]
-    print(f"li_track_bridge: {len(copied)} triangles of its deck copied to its end")
     used = np.unique(copied)
     # How much lower the deck is a stretch before: its height at the
     # copied stretch's two ends.
@@ -187,6 +214,7 @@ def main():
     import_props.TONED = {}
     import_bay.GLASS = GLOWING
     import_props.PARTS = {name: import_bay.glass(name) for name in GLOWING}
+    import_props.PARTS["li_floating_island_wide"] = falls
     import_props.OUT = import_props.ROOT / "assets" / "models" / "loop_island"
     import_props.CELL = 512
     import_props.COLUMNS = 5

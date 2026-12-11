@@ -17,9 +17,11 @@
 //! the rock pillars where the file says, on the hills or standing in the
 //! sea, and the arch in the sea, its opening to the road; the torches in
 //! rows, their flames lit; the lighthouse, its lantern lit; the balloons
-//! drifting round in wide circles and the floating islands bobbing
+//! drifting round in wide circles and the floating islands bobbing, the
+//! wide one's waterfall flowing
 //! ([`Drifting`], moved by [`LoopIslandPlugin`]); a wooden footbridge
-//! across the lagoon from the road to the far bank.
+//! across the lagoon from the road to the far bank; and its sailboat at
+//! anchor in the bay, in place of the engine's.
 
 use std::f32::consts::{FRAC_PI_2, TAU};
 
@@ -30,6 +32,7 @@ use crate::game::mine::spawn_piece;
 use motorust_engine::geometry::random01;
 use motorust_engine::track::{Track, WALL_DISTANCE};
 use motorust_engine::world::Assets3d;
+use motorust_engine::world::landmarks::Flowing;
 use motorust_engine::world::prop_pack::facing;
 use motorust_engine::world::props::{Footprint, row_points};
 use motorust_engine::world::scenery::{Row, Scenery, Side, Totem};
@@ -64,9 +67,14 @@ const BALLOON: &str = "li_hot_air_balloon";
 /// one with a waterfall, 24 m, and a twin one, 14 m.
 const FLOATING_ISLANDS: [&str; 3] = [
     "li_floating_island",
-    "li_floating_island_wide",
+    FLOATING_ISLAND_WIDE,
     "li_floating_island_twin",
 ];
+const FLOATING_ISLAND_WIDE: &str = "li_floating_island_wide";
+/// The wide one's waterfall, a piece of its own in the island's frame, and
+/// how tall each repetition of its water's texture is on it (m).
+const FALLS: &str = "li_floating_island_falls";
+const FALLS_TILE: f32 = 6.0;
 /// How far a balloon drifts round from where it is put (m), and how long
 /// a round takes it (s); how far the balloons and the islands rise and
 /// fall (m), and in how long (s).
@@ -79,6 +87,10 @@ const BOB_TIME: f32 = 12.0;
 /// over its foot (m).
 const FOOTBRIDGE: &str = "li_track_bridge";
 const FOOTBRIDGE_DECK: f32 = 2.4;
+/// The sailboat, 8 m long, its bow to -X, and how deep it sits (m): to the
+/// red band round its hull.
+const SAILBOAT: &str = "li_sailboat";
+const SAILBOAT_DRAUGHT: f32 = 1.4;
 /// How far the pillars and the arch stand into the ground under them (m),
 /// so that no gap shows where it is not level.
 const ROCK_SUNK: f32 = 0.5;
@@ -100,7 +112,7 @@ const TORCH_ROOM: f32 = 0.8;
 /// rock pillars and its rock arches (where each stands), its rows of tiki
 /// torches, its lighthouses (where each stands), its balloons and its
 /// floating islands (where each floats), and its footbridges (where each
-/// stands).
+/// stands), and its sailboats (in place of the engine's `boats`).
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LoopIsland {
@@ -128,6 +140,16 @@ pub struct LoopIsland {
     pub floating_islands: &'static [Aloft],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub footbridges: &'static [Spot],
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub sailboats: &'static [Afloat],
+}
+
+/// A boat at anchor: where, and where its bow points (as the engine's
+/// boats: its heading turns -Z, rad).
+#[derive(Clone, Copy, Debug, serde::Deserialize)]
+pub struct Afloat {
+    pub position: Vec2,
+    pub heading: f32,
 }
 
 /// Where something floats: `lateral` metres from the road's middle on
@@ -283,6 +305,15 @@ impl Theme for LoopIsland {
             let placed = footbridge_placed(track, terrain, spot, footbridge);
             place(FOOTBRIDGE, placed, footbridge.max_element(), &mut taken);
         }
+        for boat in self.sailboats {
+            spawn_piece(
+                world,
+                pack,
+                SAILBOAT,
+                sailboat_placed(boat),
+                &mut assets.mirrored,
+            );
+        }
         let flame = assets.materials.add(StandardMaterial {
             base_color: Color::srgb(1.0, 0.6, 0.15),
             emissive: LinearRgba::rgb(8.0, 3.5, 0.8),
@@ -339,16 +370,43 @@ impl Theme for LoopIsland {
                 let name = FLOATING_ISLANDS[k % FLOATING_ISLANDS.len()];
                 (name, aloft, 0.0, 0.0, ISLAND_BOB)
             }));
+        // The wide island's waterfall, its water flowing down as the
+        // engine's waterfalls' does (`Flowing`), its own texture laid on it
+        // by height.
+        let falls = assets
+            .meshes
+            .get(&pack.piece(FALLS).mesh)
+            .map(flowing)
+            .map(|mesh| assets.meshes.add(mesh));
+        let water = assets.materials.add(StandardMaterial {
+            base_color_texture: Some(assets.textures.falls.clone()),
+            emissive: LinearRgba::rgb(0.08, 0.12, 0.18),
+            perceptual_roughness: 0.2,
+            reflectance: 0.5,
+            double_sided: true,
+            cull_mode: None,
+            ..default()
+        });
         for (k, (name, aloft, radius, round_time, bob)) in floats.enumerate() {
             let drifting = drifting(track, terrain, aloft, radius, round_time, bob, k as u32);
             let placed = Transform::from_translation(drifting.at(0.0))
                 .with_rotation(Quat::from_rotation_y(drifting.phase * TAU));
-            world.spawn((
+            let mut island = world.spawn((
                 Mesh3d(pack.piece(name).mesh.clone()),
                 MeshMaterial3d(pack.material.clone()),
                 placed,
                 drifting,
             ));
+            if let (FLOATING_ISLAND_WIDE, Some(falls)) = (name, &falls) {
+                island.with_children(|island| {
+                    island.spawn((
+                        Mesh3d(falls.clone()),
+                        MeshMaterial3d(water.clone()),
+                        Transform::IDENTITY,
+                        Flowing,
+                    ));
+                });
+            }
         }
         taken
     }
@@ -485,6 +543,41 @@ fn footbridge_placed(track: &Track, terrain: &Terrain, spot: &Spot, half: Vec2) 
     Transform::from_xyz(spot.x, deck - FOOTBRIDGE_DECK, spot.y).with_rotation(rotation)
 }
 
+/// Where a sailboat floats, its bow (-X) where the engine's boats' point,
+/// sunk to its waterline.
+fn sailboat_placed(boat: &Afloat) -> Transform {
+    Transform::from_xyz(
+        boat.position.x,
+        SEA_LEVEL - SAILBOAT_DRAUGHT,
+        boat.position.y,
+    )
+    .with_rotation(Quat::from_rotation_y(boat.heading - FRAC_PI_2))
+}
+
+/// A waterfall's sheet with its texture laid on it by height, a
+/// repetition every [`FALLS_TILE`] metres down from its top and across, so
+/// that, slid down, its water flows down it.
+fn flowing(mesh: &Mesh) -> Mesh {
+    let mut mesh = mesh.clone();
+    let Some(positions) = mesh
+        .attribute(Mesh::ATTRIBUTE_POSITION)
+        .and_then(|positions| positions.as_float3())
+        .map(<[[f32; 3]]>::to_vec)
+    else {
+        return mesh;
+    };
+    let top = positions
+        .iter()
+        .map(|p| p[1])
+        .fold(f32::NEG_INFINITY, f32::max);
+    let uvs: Vec<[f32; 2]> = positions
+        .iter()
+        .map(|p| [(p[0] + p[2]) / FALLS_TILE, (top - p[1]) / FALLS_TILE])
+        .collect();
+    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
+    mesh
+}
+
 /// How the `k`th thing in the sky drifts, from where it is put, `aloft`.
 fn drifting(
     track: &Track,
@@ -580,6 +673,7 @@ mod tests {
                 FOOTBRIDGE,
             ])
             .chain(FLOATING_ISLANDS)
+            .chain([FALLS])
         {
             assert!(
                 names.iter().any(|piece| piece == name),
@@ -596,7 +690,8 @@ mod tests {
         assert_eq!(island.totems.len(), 5);
         let scenery = &circuit.scenery;
         assert!(scenery.palms.is_empty() && scenery.sunflowers.is_empty());
-        assert!(scenery.totems.is_empty());
+        assert!(scenery.totems.is_empty() && scenery.boats.is_empty());
+        assert_eq!(island.sailboats.len(), 1);
     }
 
     #[test]
@@ -864,6 +959,49 @@ mod tests {
                     "clear of the wall"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn the_sailboat_floats_its_bow_where_the_engines_pointed() {
+        let (_, island) = island();
+        for boat in island.sailboats {
+            let placed = sailboat_placed(boat);
+            let bow = placed.rotation * Vec3::NEG_X;
+            let engines = Quat::from_rotation_y(boat.heading) * Vec3::NEG_Z;
+            assert!(
+                bow.dot(engines) > 0.999,
+                "its bow where the engine's pointed"
+            );
+            assert!(
+                placed.translation.y < SEA_LEVEL - 1.0,
+                "sunk to its waterline"
+            );
+        }
+    }
+
+    #[test]
+    fn the_waterfalls_texture_is_laid_down_it_from_its_top() {
+        let (_, mesh) = pack().into_iter().find(|(name, _)| name == FALLS).unwrap();
+        let flowing = flowing(&mesh);
+        let positions = flowing
+            .attribute(Mesh::ATTRIBUTE_POSITION)
+            .unwrap()
+            .as_float3()
+            .unwrap();
+        let Some(bevy::mesh::VertexAttributeValues::Float32x2(uvs)) =
+            flowing.attribute(Mesh::ATTRIBUTE_UV_0)
+        else {
+            panic!("its texture laid on it");
+        };
+        let top = positions
+            .iter()
+            .map(|p| p[1])
+            .fold(f32::NEG_INFINITY, f32::max);
+        let bottom = positions.iter().map(|p| p[1]).fold(f32::INFINITY, f32::min);
+        assert!(top - bottom > 8.0, "a sheet {} m tall", top - bottom);
+        for (p, uv) in positions.iter().zip(uvs) {
+            assert!((uv[1] - (top - p[1]) / FALLS_TILE).abs() < 1e-4);
         }
     }
 }
