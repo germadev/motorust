@@ -108,6 +108,17 @@ SIZES = {
     "gm_crates": ("length", 3.2),
     "gm_barrels": ("length", 2.6),
     "gm_ore_heap": ("length", 5.2),
+    # The town's and the mine's buildings, the windpump with its wheel,
+    # and the adit (its rock reaching 20 m back, into the rock it is set
+    # in). The locomotive by its length, its wheels then on the rails'
+    # gauge, as the cart's.
+    "gm_general_store": ("height", 9.0),
+    "gm_assay_office": ("height", 6.0),
+    "gm_water_tower": ("height", 14.0),
+    "gm_stamp_mill": ("height", 18.0),
+    "gm_windmill": ("height", 12.0),
+    "gm_mine_entrance": ("height", 9.5),
+    "gm_locomotive": ("length", 2.9),
 }
 
 # Where the pumpjack's crank turns on its frame, in the frame's own units:
@@ -381,6 +392,42 @@ def lantern_glass(positions, uvs, indices, color):
     ]
 
 
+def windmill_wheel(positions, uvs, indices, color):
+    """The windpump and its wheel, apart, so that the wheel can turn: the
+    pieces (see `components`) round its hub, in front of the tower's top
+    (+Z), and the hub itself (`wheel_hub`)."""
+    triangles = indices.reshape(-1, 3)
+    pieces = components(positions, indices)
+    hub = wheel_hub(positions, indices)
+    wheel = np.zeros(len(triangles), dtype=bool)
+    for piece in np.unique(pieces):
+        mask = pieces == piece
+        corners = positions[np.unique(triangles[mask])]
+        middle = (corners.min(axis=0) + corners.max(axis=0)) / 2.0
+        off = np.hypot(middle[0] - hub[0], middle[1] - hub[1])
+        if (off < 0.135 and corners[:, 2].min() > 0.015) or off < 0.015:
+            wheel |= mask
+    return [
+        ("gm_windmill", triangles[~wheel].ravel()),
+        ("gm_windmill_wheel", triangles[wheel].ravel()),
+    ]
+
+
+def wheel_hub(positions, indices):
+    """The middle of the windpump's wheel: of its blades, the pieces up by
+    the tower's top and in front of it, left of its tail."""
+    triangles = indices.reshape(-1, 3)
+    blades = pieces_in(
+        positions,
+        indices,
+        lambda corners, _: corners[:, 1].min() > 0.2
+        and corners[:, 2].min() > 0.0
+        and corners[:, 0].max() < 0.06,
+    )
+    middles = [(corners.min(axis=0) + corners.max(axis=0)) / 2.0 for _, corners in blades]
+    return np.mean(middles, axis=0)
+
+
 def post_foot(positions, indices):
     """The middle of the foot of the lantern's post: of its lowest tenth,
     the post being all that reaches down there."""
@@ -415,6 +462,7 @@ def mend(name, prop):
         ("gm_viaduct", lambda: viaduct_deck_top(positions), "the deck's top"),
         ("gm_curve_sign", lambda: sign_board(positions, indices), "SIGN_HEIGHT, SIGN_FRONT"),
         ("gm_lantern_post", lambda: post_foot(positions, indices), "POST_FOOT"),
+        ("gm_windmill", lambda: wheel_hub(positions, indices), "WINDMILL_HUB"),
     ]:
         if name == wanted:
             x, y, z = place_of(name, positions, where())
@@ -431,7 +479,7 @@ def main():
     import_props.SIZES = SIZES
     import_props.SLIM = {}
     import_props.TONED = {}
-    import_props.PARTS = {"gm_lantern_post": lantern_glass}
+    import_props.PARTS = {"gm_lantern_post": lantern_glass, "gm_windmill": windmill_wheel}
     import_props.OUT = import_props.ROOT / "assets" / "models" / "gold_mine"
     import_props.CELL = 512
     import_props.COLUMNS = 5

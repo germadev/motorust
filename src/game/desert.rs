@@ -1,13 +1,14 @@
 //! The roadside of a desert of the American West ([`Desert`]), as in West
 //! Way (Moto Racer): gas stations with their pumps under a canopy, oil
 //! pumpjacks nodding on the dunes, concrete highway viaducts across the
-//! road, adobe pueblos, and big diamond warning signs before the bends.
+//! road, adobe pueblos, the buildings of a mining town, windpumps turning
+//! in the wind, and big diamond warning signs before the bends.
 //!
 //! A theme of the game's (see [`motorust_engine::world::themes`]): a circuit's file
 //! writes it in its `themes` as `"desert": (...)`.
 //!
-//! The gas stations, the pumpjacks, the viaducts and the pueblos are
-//! Meshy's models, in Gold Mine's pack ([`PACK`], see
+//! The gas stations, the pumpjacks, the viaducts, the pueblos, the town's
+//! buildings and the windpumps are Meshy's models, in Gold Mine's pack ([`PACK`], see
 //! `docs/gold-mine-props.md`); the signs and the cacti are built here, each
 //! one mesh coloured vertex by vertex, so it costs a single draw.
 
@@ -22,6 +23,7 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use motorust_engine::geometry::{forward, random01, smoothstep};
 use motorust_engine::track::{Track, WALL_DISTANCE};
 use motorust_engine::world::Assets3d;
+use motorust_engine::world::landmarks::Spin;
 use motorust_engine::world::mirror::MirrorPoint;
 use motorust_engine::world::prop_pack::PropPack;
 use motorust_engine::world::props::Footprint;
@@ -44,6 +46,12 @@ const PUMPJACK_BEAM: &str = "gm_pumpjack_beam";
 const PUMPJACK_CRANK: &str = "gm_pumpjack_crank";
 const VIADUCT: &str = "gm_viaduct";
 const PUEBLO: &str = "gm_pueblo";
+const WINDPUMP: &str = "gm_windmill";
+const WINDPUMP_WHEEL: &str = "gm_windmill_wheel";
+/// Where a windpump's wheel turns, from the windpump's origin (m), as
+/// `tools/import_gold_mine.py` prints it, about its Z; and how fast (rad/s).
+const WINDPUMP_HUB: Vec3 = Vec3::new(-1.16, 10.21, 0.58);
+const WINDPUMP_SPIN: f32 = 1.6;
 /// How far the deck of a viaduct reaches to either side of the centre line
 /// of the road (m), into the rock walls (the piece is 59 m long), how high
 /// the underside of its deck is over its columns' feet (m), and how deep its
@@ -117,6 +125,8 @@ pub struct Desert {
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub pueblos: &'static [Pueblo],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub buildings: &'static [Building],
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub curve_signs: &'static [CurveSign],
     pub cacti: Cacti,
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
@@ -182,6 +192,46 @@ pub struct Pueblo {
     pub along: f32,
     pub side: Side,
     pub lateral: f32,
+}
+
+/// A building beside the road, `lateral` metres from its centre line on
+/// `side`, facing it.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Building {
+    pub kind: BuildingKind,
+    pub along: f32,
+    pub side: Side,
+    pub lateral: f32,
+}
+
+/// What a [`Building`] is.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Deserialize)]
+pub enum BuildingKind {
+    /// A false-front general store with its porch and boardwalk.
+    GeneralStore,
+    /// A small assay office, its window barred.
+    AssayOffice,
+    /// A wooden water tank on its timber tower.
+    WaterTower,
+    /// A stamp mill, its timber building stepping down a slope.
+    StampMill,
+    /// A farm windpump, its many-bladed wheel turning to face the road.
+    Windpump,
+}
+
+impl BuildingKind {
+    /// Its piece of the pack, and half its size across the road and along
+    /// it (m, the piece's Z and X).
+    fn piece(self) -> (&'static str, Vec2) {
+        match self {
+            Self::GeneralStore => ("gm_general_store", Vec2::new(6.35, 4.7)),
+            Self::AssayOffice => ("gm_assay_office", Vec2::new(3.0, 2.25)),
+            Self::WaterTower => ("gm_water_tower", Vec2::new(2.8, 3.4)),
+            Self::StampMill => ("gm_stamp_mill", Vec2::new(5.65, 6.15)),
+            Self::Windpump => (WINDPUMP, Vec2::new(1.55, 2.75)),
+        }
+    }
 }
 
 /// A diamond warning sign before a bend that way, high on a post on its
@@ -360,6 +410,21 @@ fn spawn_desert(
         spawn_piece(world, pack, PUEBLO, placed, mirrored);
         taken.push((spot, 24.0));
     }
+    for building in desert.buildings {
+        let (name, half) = building.kind.piece();
+        let (spot, placed) = facing_road(
+            track,
+            terrain,
+            building.along,
+            building.side.sign() * building.lateral,
+            half,
+        );
+        spawn_piece(world, pack, name, placed, mirrored);
+        if building.kind == BuildingKind::Windpump {
+            spawn_windpump_wheel(world, pack, placed);
+        }
+        taken.push((spot, half.length() + 1.0));
+    }
     taken.extend(spawn_cacti(
         world,
         track,
@@ -376,7 +441,7 @@ fn spawn_desert(
 /// Where something `lateral` metres from the centre line on `side` of the
 /// point `along` the lap stands, and its frame: X towards the road, Z along
 /// it, Y up.
-fn beside_road(track: &Track, along: f32, lateral: f32) -> (Vec2, Quat) {
+pub(crate) fn beside_road(track: &Track, along: f32, lateral: f32) -> (Vec2, Quat) {
     let index = track.index_at(along);
     let spot = track.offset_point(index, lateral);
     let toward_road = (track.offset_point(index, 0.0) - spot).normalize_or(Vec2::X);
@@ -409,7 +474,7 @@ fn lowest_ground(terrain: &Terrain, spot: Vec2, rotation: Quat, half: Vec2) -> f
 /// stands, `lateral` metres from its centre line `along` the lap, and how
 /// it is placed: facing the road, on the lowest ground under its corners
 /// (`half` its size, across and along the road), a little sunk into it.
-fn facing_road(
+pub(crate) fn facing_road(
     track: &Track,
     terrain: &Terrain,
     along: f32,
@@ -424,6 +489,29 @@ fn facing_road(
         spot,
         Transform::from_xyz(spot.x, base, spot.y).with_rotation(rotation),
     )
+}
+
+/// A windpump's wheel, turning about its hub (`WINDPUMP_HUB`), on the
+/// windpump `placed`.
+fn spawn_windpump_wheel(world: &mut ChildSpawnerCommands, pack: &PropPack, placed: Transform) {
+    // Laid so that the turning's up (Y) is the wheel's axle (Z), and back.
+    let laid = Quat::from_rotation_x(FRAC_PI_2);
+    world
+        .spawn((placed, Visibility::default()))
+        .with_children(|windpump| {
+            windpump
+                .spawn((
+                    Transform::from_translation(WINDPUMP_HUB).with_rotation(laid),
+                    Visibility::default(),
+                    Spin(WINDPUMP_SPIN),
+                ))
+                .with_child((
+                    Mesh3d(pack.piece(WINDPUMP_WHEEL).mesh.clone()),
+                    MeshMaterial3d(pack.material.clone()),
+                    Transform::from_rotation(laid.inverse())
+                        .with_translation(-(laid.inverse() * WINDPUMP_HUB)),
+                ));
+        });
 }
 
 /// The pumpjacks (Meshy's): each a frame on a skid with its samson post,
@@ -832,6 +920,28 @@ mod tests {
         {
             assert!(!piece_corners(name).is_empty(), "{name}");
         }
+        // The windpump's wheel round its hub, where it turns.
+        let wheel = piece_corners(WINDPUMP_WHEEL);
+        let (low, high) = wheel
+            .iter()
+            .fold((Vec3::MAX, Vec3::MIN), |(low, high), point| {
+                (low.min(*point), high.max(*point))
+            });
+        let middle = (low + high) / 2.0;
+        assert!(middle.xy().distance(WINDPUMP_HUB.xy()) < 0.2, "{middle}");
+        for kind in [
+            BuildingKind::GeneralStore,
+            BuildingKind::AssayOffice,
+            BuildingKind::WaterTower,
+            BuildingKind::StampMill,
+            BuildingKind::Windpump,
+        ] {
+            let (name, half) = kind.piece();
+            for point in piece_corners(name) {
+                assert!(point.z.abs() <= half.x + 0.05, "{name} {point}");
+                assert!(point.x.abs() <= half.y + 0.05, "{name} {point}");
+            }
+        }
         // The sign's picture over its board: as high, just before it.
         let sign = piece_corners(CURVE_SIGN);
         let top = sign.iter().map(|point| point.y).fold(0.0, f32::max);
@@ -931,6 +1041,42 @@ mod tests {
                 nearest.distance - reach > WALL_DISTANCE + 1.0,
                 "at {along} m: {} m from a road",
                 nearest.distance
+            );
+        }
+        // The buildings: clear of the walls, on ground none too steep (a
+        // stamp mill steps down a slope).
+        assert!(!desert.buildings.is_empty());
+        for building in desert.buildings {
+            let (_, half) = building.kind.piece();
+            let lateral = building.side.sign() * building.lateral;
+            let (spot, rotation) = beside_road(&track, building.along, lateral);
+            let nearest = track.nearest(spot);
+            assert!(
+                nearest.distance - half.length() > WALL_DISTANCE + 1.0,
+                "{:?} at {}: {} m from a road",
+                building.kind,
+                building.along,
+                nearest.distance
+            );
+            let low = lowest_ground(&terrain, spot, rotation, half);
+            let high = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
+                .into_iter()
+                .map(|(sx, sz)| {
+                    let corner = rotation * Vec3::new(sx * half.x, 0.0, sz * half.y);
+                    terrain.height(spot + Vec2::new(corner.x, corner.z))
+                })
+                .fold(f32::MIN, f32::max);
+            let steep = if building.kind == BuildingKind::StampMill {
+                6.0
+            } else {
+                2.0
+            };
+            assert!(
+                high - low < steep,
+                "{:?} at {}: {} m from its lowest corner to its highest",
+                building.kind,
+                building.along,
+                high - low
             );
         }
         // The pumpjacks stand on fairly level ground, away from the roads.

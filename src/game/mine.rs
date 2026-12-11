@@ -18,6 +18,7 @@ use std::sync::Arc;
 
 use bevy::prelude::*;
 
+use crate::game::desert::beside_road;
 use motorust_engine::geometry::{forward, random01};
 use motorust_engine::track::{Track, WALL_DISTANCE};
 use motorust_engine::world::Assets3d;
@@ -45,13 +46,16 @@ pub struct Mine {
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub headframes: &'static [Headframe],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub entrances: &'static [Entrance],
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub lanterns: &'static [Row],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub piles: &'static [Pile],
 }
 
 /// A rail line beside the road over a span, `lateral` metres from its
-/// centre line, with `carts` ore carts rolling up and down it.
+/// centre line, with a train of `carts` ore carts and a locomotive at their
+/// head rolling up and down it.
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Rails {
@@ -77,6 +81,16 @@ pub struct Headframe {
     pub along: f32,
     pub side: Side,
     pub lateral: f32,
+}
+
+/// A timbered adit into the rock wall beside the road (put a
+/// [`Cutting`](motorust_engine::world::scenery::Cutting) on that side
+/// first), `along` the lap, facing the road, rails coming out of it.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Entrance {
+    pub along: f32,
+    pub side: Side,
 }
 
 /// What a pile beside the road is made of.
@@ -147,6 +161,17 @@ const CRATES: &str = "gm_crates";
 const BARRELS: &str = "gm_barrels";
 const ORE_HEAP: &str = "gm_ore_heap";
 const PILE_SUNK: f32 = 0.15;
+/// The locomotive at the head of a rail line's train, and how far its
+/// middle is from the last cart's (m).
+const LOCOMOTIVE: &str = "gm_locomotive";
+const LOCOMOTIVE_GAP: f32 = 2.7;
+/// The adit, how far its front's face is from the road's centre line (m):
+/// just behind the walls, where the rock rises; and how far that face is
+/// before the piece's origin (m), its rails reaching out 1.6 m further, as
+/// `tools/import_gold_mine.py` makes it.
+const ENTRANCE: &str = "gm_mine_entrance";
+const ENTRANCE_FACE: f32 = 13.5;
+const ENTRANCE_FRONT: f32 = 8.5;
 
 /// The colours of the works (sRGB).
 const DARK_WOOD: Color = Color::srgb(0.3, 0.2, 0.13);
@@ -197,12 +222,15 @@ impl RailPath {
     }
 }
 
-/// An ore cart: the line it rolls on, the place in its train, and when its
+/// An ore cart: the line it rolls on, how far along its train, and when its
 /// train sets off (s), so the trains do not all move together.
 #[derive(Component)]
 pub struct Cart {
     path: Arc<RailPath>,
-    place: usize,
+    /// How far ahead of the train's tail it is (m), and how long the train
+    /// is from its tail to its head (m).
+    offset: f32,
+    span: f32,
     phase: f32,
 }
 
@@ -229,9 +257,8 @@ impl Plugin for MinePlugin {
 /// Rolls the carts along their rails.
 pub fn roll_carts(time: Res<Time>, mut carts: Query<(&Cart, &mut Transform)>) {
     for (cart, mut transform) in &mut carts {
-        let train = cart.path.length() - CART_SPACING * cart.place as f32;
-        let along = train_distance(train, time.elapsed_secs() + cart.phase)
-            + CART_SPACING * cart.place as f32;
+        let train = cart.path.length() - cart.span;
+        let along = train_distance(train, time.elapsed_secs() + cart.phase) + cart.offset;
         let (position, direction) = cart.path.at(along);
         transform.translation = position;
         transform.rotation = Transform::default()
@@ -290,7 +317,7 @@ fn spawn_mine(
             Mesh3d(assets.meshes.add(builder.build())),
             MeshMaterial3d(painted.clone()),
         ));
-        spawn_train(world, pack, path, rails.carts, &mut seed);
+        spawn_train(world, pack, path, rails.carts, true, &mut seed);
     }
     for trestle in mine.trestles {
         let (placed, mesh, path) = trestle_rails(track, trestle);
@@ -299,7 +326,7 @@ fn spawn_mine(
             Mesh3d(assets.meshes.add(mesh)),
             MeshMaterial3d(painted.clone()),
         ));
-        spawn_train(world, pack, path, 1, &mut seed);
+        spawn_train(world, pack, path, 1, false, &mut seed);
     }
     let mut taken = Vec::new();
     for headframe in mine.headframes {
@@ -311,6 +338,11 @@ fn spawn_mine(
             pack,
             &mut assets.mirrored,
         ));
+    }
+    for entrance in mine.entrances {
+        let placed = entrance_placed(track, terrain, entrance);
+        spawn_piece(world, pack, ENTRANCE, placed, &mut assets.mirrored);
+        taken.push((Vec2::new(placed.translation.x, placed.translation.z), 12.0));
     }
     spawn_lanterns(world, track, terrain, mine, pack, assets);
     for pile in mine.piles {
@@ -344,30 +376,55 @@ pub(crate) fn spawn_piece(
     mirrored.extend(piece.surface.iter().map(|point| point.placed(&placed)));
 }
 
-/// A train of `count` ore carts (Meshy's) on `path`.
+/// A train on `path`: `count` ore carts and, if `locomotive`, a locomotive
+/// at their head, its chimney to the fore, all rolling up and down the
+/// line together.
 fn spawn_train(
     world: &mut ChildSpawnerCommands,
     pack: &PropPack,
     path: RailPath,
     count: u32,
+    locomotive: bool,
     seed: &mut u32,
 ) {
     let path = Arc::new(path);
     let cart = pack.piece(ORE_CART);
     *seed += 1;
     let phase = random01(*seed * 31) * 60.0;
-    for place in 0..count as usize {
+    let last = CART_SPACING * count.saturating_sub(1) as f32;
+    let span = if locomotive {
+        last + LOCOMOTIVE_GAP
+    } else {
+        last
+    };
+    let at = |offset| Cart {
+        path: path.clone(),
+        offset,
+        span,
+        phase,
+    };
+    for place in 0..count {
         world.spawn((
-            Cart {
-                path: path.clone(),
-                place,
-                phase,
-            },
+            at(CART_SPACING * place as f32),
             Transform::from_translation(path.at(0.0).0),
             Visibility::default(),
             Mesh3d(cart.mesh.clone()),
             MeshMaterial3d(pack.material.clone()),
         ));
+    }
+    if locomotive {
+        world
+            .spawn((
+                at(span),
+                Transform::from_translation(path.at(0.0).0),
+                Visibility::default(),
+            ))
+            .with_child((
+                Mesh3d(pack.piece(LOCOMOTIVE).mesh.clone()),
+                MeshMaterial3d(pack.material.clone()),
+                // Its chimney (-X) the way the line goes on (-Z).
+                Transform::from_rotation(Quat::from_rotation_y(-FRAC_PI_2)),
+            ));
     }
 }
 
@@ -533,6 +590,23 @@ fn spawn_headframe(
             ));
         });
     (ground, 12.0)
+}
+
+/// Where an adit stands: its front's face [`ENTRANCE_FACE`] from the
+/// road's centre line, facing it, its rock reaching back into the wall, its
+/// floor a little under the ground in front of it.
+fn entrance_placed(track: &Track, terrain: &Terrain, entrance: &Entrance) -> Transform {
+    let side = entrance.side.sign();
+    let (_, rotation) = beside_road(track, entrance.along, side * ENTRANCE_FACE);
+    // Its front (+Z) towards the road.
+    let rotation = rotation * Quat::from_rotation_y(FRAC_PI_2);
+    let (front, _) = beside_road(track, entrance.along, side * (WALL_DISTANCE + 1.0));
+    let (spot, _) = beside_road(
+        track,
+        entrance.along,
+        side * (ENTRANCE_FACE + ENTRANCE_FRONT),
+    );
+    Transform::from_xyz(spot.x, terrain.height(front) - 0.3, spot.y).with_rotation(rotation)
 }
 
 /// Lanterns on wooden posts along the road, each hanging from an arm over
@@ -766,5 +840,65 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn adits_stand_at_the_foot_of_the_rock_and_go_into_it() {
+        crate::game::register();
+        let adit = piece_corners(ENTRANCE);
+        let front = adit.iter().map(|point| point.z).fold(f32::MIN, f32::max);
+        let top = adit.iter().map(|point| point.y).fold(0.0, f32::max);
+        // Its rails reach out before its face, still short of the walls.
+        assert!(front > ENTRANCE_FRONT && ENTRANCE_FACE + ENTRANCE_FRONT - front > WALL_DISTANCE);
+        let mut found = false;
+        for circuit in CIRCUITS.iter() {
+            let Some(mine) = circuit.scenery.themes.get::<Mine>() else {
+                continue;
+            };
+            let track = Track::new(&circuit.layout);
+            let terrain = Terrain::new(&track, &circuit.scenery);
+            for entrance in mine.entrances {
+                found = true;
+                let placed = entrance_placed(&track, &terrain, entrance);
+                // Its rock, from a little behind its face to its back,
+                // under the wall's.
+                for point in &adit {
+                    if point.z > ENTRANCE_FRONT - 4.0 || point.y < 1.0 {
+                        continue;
+                    }
+                    let at = placed.transform_point(*point);
+                    let rock = terrain.height(Vec2::new(at.x, at.z));
+                    assert!(
+                        rock > at.y,
+                        "{} at {}: {at} under rock at {rock}",
+                        circuit.name,
+                        entrance.along
+                    );
+                }
+                assert!(top > 8.0);
+            }
+        }
+        assert!(found);
+    }
+
+    #[test]
+    fn a_locomotive_runs_on_the_carts_rails() {
+        let locomotive = piece_corners(LOCOMOTIVE);
+        let length = locomotive
+            .iter()
+            .map(|point| point.x)
+            .fold(f32::MIN, f32::max)
+            - locomotive
+                .iter()
+                .map(|point| point.x)
+                .fold(f32::MAX, f32::min);
+        // Clear of the last cart behind it (its length along its Z).
+        let cart = piece_corners(ORE_CART);
+        let cart = cart.iter().map(|point| point.z).fold(f32::MIN, f32::max)
+            - cart.iter().map(|point| point.z).fold(f32::MAX, f32::min);
+        assert!(
+            LOCOMOTIVE_GAP > (length + cart) / 2.0 + 0.2,
+            "{length} {cart}"
+        );
     }
 }

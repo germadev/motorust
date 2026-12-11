@@ -714,6 +714,18 @@
                 overpasses: [(along: 1300.0, height: 14.0)],
                 // On the outside of the bend at the foot of the pueblo's easing.
                 pueblos: [(along: 5450.0, side: Left, lateral: 34.0)],
+                // The mining town's: its general store and the stamp mill
+                // across the road from it on the way in, its assay office on
+                // the start straight and its water tower behind the rails;
+                // and windpumps in the dunes and by the pueblo.
+                buildings: [
+                    (kind: GeneralStore, along: 5665.0, side: Right, lateral: 28.0),
+                    (kind: AssayOffice, along: 215.0, side: Left, lateral: 20.0),
+                    (kind: WaterTower, along: 135.0, side: Right, lateral: 25.0),
+                    (kind: StampMill, along: 5650.0, side: Left, lateral: 32.0),
+                    (kind: Windpump, along: 430.0, side: Left, lateral: 26.0),
+                    (kind: Windpump, along: 5400.0, side: Left, lateral: 30.0),
+                ],
                 // Diamond warning signs before the bends, on the outside of
                 // each: green for a bend, yellow for a sharp one, red for a
                 // hairpin.
@@ -770,6 +782,8 @@
                 ],
                 // In the canyon, just before the east mouth.
                 trestles: [(along: 1625.0)],
+                // An adit into the canyon's wall.
+                entrances: [(along: 1450.0, side: Left)],
                 headframes: [
                     // Over a shaft on the top of the mountain.
                     (along: 4890.0, side: Left, lateral: 48.0),
