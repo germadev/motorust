@@ -119,6 +119,12 @@ SIZES = {
     "gm_windmill": ("height", 12.0),
     "gm_mine_entrance": ("height", 9.5),
     "gm_locomotive": ("length", 2.9),
+    # Extras about the desert: the covered wagon, the powder house, the
+    # skull on its post, and the sandstone arch far off.
+    "gm_wagon": ("height", 3.6),
+    "gm_dynamite_shed": ("height", 4.0),
+    "gm_skull_sign": ("height", 2.5),
+    "gm_rock_arch": ("height", 30.0),
 }
 
 # Where the pumpjack's crank turns on its frame, in the frame's own units:

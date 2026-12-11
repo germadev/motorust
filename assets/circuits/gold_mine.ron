@@ -725,6 +725,17 @@
                     (kind: StampMill, along: 5650.0, side: Left, lateral: 32.0),
                     (kind: Windpump, along: 430.0, side: Left, lateral: 26.0),
                     (kind: Windpump, along: 5400.0, side: Left, lateral: 30.0),
+                    // Covered wagons in town and across from the pueblo, a
+                    // powder house on its own in the dunes, cattle skulls on
+                    // posts by the road through them, and a sandstone arch
+                    // far off across them.
+                    (kind: Wagon, along: 5875.0, side: Right, lateral: 22.0),
+                    (kind: Wagon, along: 5400.0, side: Right, lateral: 22.0),
+                    (kind: DynamiteShed, along: 650.0, side: Left, lateral: 35.0),
+                    (kind: SkullSign, along: 350.0, side: Right, lateral: 16.0),
+                    (kind: SkullSign, along: 800.0, side: Left, lateral: 16.0),
+                    (kind: SkullSign, along: 925.0, side: Right, lateral: 16.0),
+                    (kind: RockArch, along: 475.0, side: Right, lateral: 220.0),
                 ],
                 // Diamond warning signs before the bends, on the outside of
                 // each: green for a bend, yellow for a sharp one, red for a

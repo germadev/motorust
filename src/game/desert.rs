@@ -218,6 +218,14 @@ pub enum BuildingKind {
     StampMill,
     /// A farm windpump, its many-bladed wheel turning to face the road.
     Windpump,
+    /// An old covered wagon, side on to the road.
+    Wagon,
+    /// A small stone powder house, its iron door to the road.
+    DynamiteShed,
+    /// A cattle skull nailed to a post.
+    SkullSign,
+    /// A natural arch of red sandstone, 30 m high, far off.
+    RockArch,
 }
 
 impl BuildingKind {
@@ -230,6 +238,10 @@ impl BuildingKind {
             Self::WaterTower => ("gm_water_tower", Vec2::new(2.8, 3.4)),
             Self::StampMill => ("gm_stamp_mill", Vec2::new(5.65, 6.15)),
             Self::Windpump => (WINDPUMP, Vec2::new(1.55, 2.75)),
+            Self::Wagon => ("gm_wagon", Vec2::new(1.35, 2.55)),
+            Self::DynamiteShed => ("gm_dynamite_shed", Vec2::new(1.8, 1.8)),
+            Self::SkullSign => ("gm_skull_sign", Vec2::new(0.4, 0.9)),
+            Self::RockArch => ("gm_rock_arch", Vec2::new(4.35, 14.55)),
         }
     }
 }
@@ -935,6 +947,10 @@ mod tests {
             BuildingKind::WaterTower,
             BuildingKind::StampMill,
             BuildingKind::Windpump,
+            BuildingKind::Wagon,
+            BuildingKind::DynamiteShed,
+            BuildingKind::SkullSign,
+            BuildingKind::RockArch,
         ] {
             let (name, half) = kind.piece();
             for point in piece_corners(name) {
@@ -1078,6 +1094,26 @@ mod tests {
                 building.along,
                 high - low
             );
+        }
+        // None on another, nor on a pumpjack.
+        let spots: Vec<(Vec2, f32)> = desert
+            .buildings
+            .iter()
+            .map(|building| {
+                let lateral = building.side.sign() * building.lateral;
+                (
+                    beside_road(&track, building.along, lateral).0,
+                    building.kind.piece().1.length(),
+                )
+            })
+            .collect();
+        for (k, (spot, reach)) in spots.iter().enumerate() {
+            for (other, far) in &spots[k + 1..] {
+                assert!(spot.distance(*other) > reach + far, "{spot} and {other}");
+            }
+            for jack in desert.pumpjacks {
+                assert!(spot.distance(jack.position) > reach + 8.0, "{spot}");
+            }
         }
         // The pumpjacks stand on fairly level ground, away from the roads.
         for jack in desert.pumpjacks {
