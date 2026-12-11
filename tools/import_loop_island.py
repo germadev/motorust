@@ -14,13 +14,15 @@ a grid.
 Meshy's flat triangles it did not paint (their texture plain mid grey)
 are taken away from every prop, as for Gold Mine's (`without_unpainted`).
 The bush, which Meshy made as a relief with a flat back, is made round
-(`rounded`).
+(`rounded`). The torch's flame and the lighthouse's lantern glass are split
+off as pieces of their own (`GLOWING`), which the game lights.
 
 Every prop has to be given each time (there is no `--keep`).
 
 Usage: python3 tools/import_loop_island.py NAME=PROP.glb [NAME=PROP.glb ...]
 with the names of `SIZES`. Needs numpy and Pillow, and tools/import_props.py,
-tools/import_trees.py and tools/import_gold_mine.py beside it.
+tools/import_trees.py, tools/import_gold_mine.py and tools/import_bay.py
+(and what it needs) beside it.
 """
 
 import sys
@@ -30,6 +32,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import import_props  # noqa: E402
+import import_bay  # noqa: E402
 from import_gold_mine import without_unpainted  # noqa: E402
 from import_trees import read_glb  # noqa: E402
 
@@ -48,6 +51,23 @@ SIZES = {
     "li_bush": ("height", 2.5),
     "li_flower_patch": ("height", 1.2),
     "li_rock_arch": ("length", 26.0),
+    # The torch and the lighthouse as tall as the list asks; the balloon to
+    # the bottom of its basket, and the floating island across.
+    "li_tiki_torch": ("height", 2.5),
+    "li_lighthouse": ("height", 14.0),
+    "li_hot_air_balloon": ("height", 18.0),
+    "li_floating_island": ("length", 12.0),
+    "li_floating_island_wide": ("length", 24.0),
+    "li_floating_island_twin": ("length", 14.0),
+}
+
+# What glows, split off as a piece of its own that the game lights (as
+# the bay's lanterns, `import_bay.glass`): the band of height it is in (in
+# the prop's own units, -0.5 to 0.5 up), the colour it is painted (each
+# channel's least, and red over blue by at least).
+GLOWING = {
+    "li_tiki_torch": ("li_tiki_flame", (0.31, 0.51), (0.6, 0.2, 0.0), 0.3),
+    "li_lighthouse": ("li_lighthouse_glass", (0.12, 0.32), (0.75, 0.45, 0.0), 0.3),
 }
 
 # How near the back of the bush its flat back is (of the unit box).
@@ -110,7 +130,8 @@ def main():
     import_props.SIZES = SIZES
     import_props.SLIM = {}
     import_props.TONED = {}
-    import_props.PARTS = {}
+    import_bay.GLASS = GLOWING
+    import_props.PARTS = {name: import_bay.glass(name) for name in GLOWING}
     import_props.OUT = import_props.ROOT / "assets" / "models" / "loop_island"
     import_props.CELL = 512
     import_props.COLUMNS = 5

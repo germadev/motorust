@@ -389,6 +389,25 @@
                 ],
                 // The arch in the open sea beside the bridge on the beach road.
                 arches: [(along: 2130.0, side: Left, lateral: 70.0)],
+                // Tiki torches along the start straight, just past its hedges.
+                torches: [
+                    (span: Span(2300.0, 40.0), side: Right, lateral: 13.5, every: 25.0),
+                    (span: Span(2300.0, 15.0), side: Left, lateral: 13.5, every: 25.0),
+                ],
+                // The lighthouse on the islet in the round bay.
+                lighthouses: [(300.0, 260.0)],
+                // Balloons drifting over the island, and floating islands
+                // beyond the waterfalls.
+                balloons: [
+                    (along: 300.0, side: Right, lateral: 120.0, above: 60.0),
+                    (along: 1500.0, side: Right, lateral: 150.0, above: 80.0),
+                    (along: 2100.0, side: Left, lateral: 200.0, above: 70.0),
+                ],
+                floating_islands: [
+                    (along: 945.0, side: Left, lateral: 110.0, above: 40.0),
+                    (along: 1175.0, side: Right, lateral: 110.0, above: 45.0),
+                    (along: 1060.0, side: Left, lateral: 160.0, above: 55.0),
+                ],
                 totems: [
                     (along: 40.0, side: Left),
                     (along: 690.0, side: Right),

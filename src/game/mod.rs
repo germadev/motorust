@@ -85,6 +85,7 @@ impl Plugin for GamePlugin {
         app.add_plugins((
             costa::CostaPlugin,
             desert::DesertPlugin,
+            loop_island::LoopIslandPlugin,
             mine::MinePlugin,
             neon::NeonPlugin,
             space::SpacePlugin,
