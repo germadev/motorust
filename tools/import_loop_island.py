@@ -15,7 +15,9 @@ Meshy's flat triangles it did not paint (their texture plain mid grey)
 are taken away from every prop, as for Gold Mine's (`without_unpainted`).
 The bush, which Meshy made as a relief with a flat back, is made round
 (`rounded`). The torch's flame and the lighthouse's lantern glass are split
-off as pieces of their own (`GLOWING`), which the game lights.
+off as pieces of their own (`GLOWING`), which the game lights. The
+footbridge, its deck left without planks at one end but for a middle strip,
+gets them back (`with_whole_deck`).
 
 Every prop has to be given each time (there is no `--keep`).
 
@@ -59,7 +61,18 @@ SIZES = {
     "li_floating_island": ("length", 12.0),
     "li_floating_island_wide": ("length", 24.0),
     "li_floating_island_twin": ("length", 14.0),
+    # The footbridge as long as the lagoon it crosses is wide, bank to bank.
+    "li_track_bridge": ("length", 28.0),
 }
+
+# The footbridge's deck, along Z (its own units): Meshy left it without
+# its planks but for a middle strip from its -Z end to `DECK_FULL`; the
+# whole deck's planks over the stretch as long after it (`DECK_COPIED`),
+# and how far across it goes, are copied there, as far down as it slopes.
+DECK_FULL = -0.325
+DECK_COPIED = 0.155
+DECK_ACROSS = (-0.135, 0.145)
+DECK_TOP = (-0.02, 0.025)
 
 # What glows, split off as a piece of its own that the game lights (as
 # the bay's lanterns, `import_bay.glass`): the band of height it is in (in
@@ -111,6 +124,46 @@ def rounded(prop):
     return positions, normals, uvs, triangles.ravel().astype(indices.dtype), color
 
 
+def with_whole_deck(prop):
+    """The footbridge with its deck whole: its planks over the stretch
+    after where Meshy left them out copied there, as far lower as the
+    deck slopes down over that stretch, top and bottom."""
+    positions, normals, uvs, indices, color = prop
+    triangles = indices.reshape(-1, 3)
+    corners = positions[triangles]
+    middle = corners.mean(axis=1)
+    facing = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    facing /= np.linalg.norm(facing, axis=1, keepdims=True).clip(1e-12)
+    deck = (
+        (middle[:, 2] > DECK_FULL)
+        & (middle[:, 2] < DECK_FULL + DECK_COPIED)
+        & (corners[:, :, 0].min(axis=1) > DECK_ACROSS[0])
+        & (corners[:, :, 0].max(axis=1) < DECK_ACROSS[1])
+        & (corners[:, :, 1].min(axis=1) > DECK_TOP[0])
+        & (corners[:, :, 1].max(axis=1) < DECK_TOP[1])
+        & (np.abs(facing[:, 1]) > 0.7)
+    )
+    copied = triangles[deck]
+    print(f"li_track_bridge: {len(copied)} triangles of its deck copied to its end")
+    used = np.unique(copied)
+    # How much lower the deck is a stretch before: its height at the
+    # copied stretch's two ends.
+    ends = positions[used]
+    near = ends[ends[:, 2] < DECK_FULL + 0.02][:, 1].mean()
+    far = ends[ends[:, 2] > DECK_FULL + DECK_COPIED - 0.02][:, 1].mean()
+    shift = np.array([0.0, -(far - near), -DECK_COPIED])
+    renumbered = np.full(len(positions), -1)
+    renumbered[used] = np.arange(len(used)) + len(positions)
+    top = renumbered[copied]
+    bottom = renumbered[copied][:, ::-1] + len(used)
+    below = np.array([0.0, -0.002, 0.0])
+    positions = np.concatenate([positions, positions[used] + shift, positions[used] + shift + below])
+    normals = np.concatenate([normals, normals[used], -normals[used]])
+    uvs = np.concatenate([uvs, uvs[used], uvs[used]])
+    triangles = np.concatenate([triangles, top, bottom])
+    return positions, normals, uvs, triangles.ravel().astype(indices.dtype), color
+
+
 def mend(name, prop):
     """The prop as read, without what Meshy did not paint, and mended where
     it needs it (see the top)."""
@@ -118,6 +171,8 @@ def mend(name, prop):
     prop = positions, normals, uvs, without_unpainted(uvs, indices, color), color
     if name == "li_bush":
         prop = rounded(prop)
+    if name == "li_track_bridge":
+        prop = with_whole_deck(prop)
     return prop
 
 

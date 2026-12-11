@@ -18,7 +18,8 @@
 //! sea, and the arch in the sea, its opening to the road; the torches in
 //! rows, their flames lit; the lighthouse, its lantern lit; the balloons
 //! drifting round in wide circles and the floating islands bobbing
-//! ([`Drifting`], moved by [`LoopIslandPlugin`]).
+//! ([`Drifting`], moved by [`LoopIslandPlugin`]); a wooden footbridge
+//! across the lagoon from the road to the far bank.
 
 use std::f32::consts::{FRAC_PI_2, TAU};
 
@@ -74,6 +75,10 @@ const BALLOON_ROUND_TIME: f32 = 240.0;
 const BALLOON_BOB: f32 = 3.0;
 const ISLAND_BOB: f32 = 1.5;
 const BOB_TIME: f32 = 12.0;
+/// The footbridge, 28 m long along Z, and how high its deck is at its ends
+/// over its foot (m).
+const FOOTBRIDGE: &str = "li_track_bridge";
+const FOOTBRIDGE_DECK: f32 = 2.4;
 /// How far the pillars and the arch stand into the ground under them (m),
 /// so that no gap shows where it is not level.
 const ROCK_SUNK: f32 = 0.5;
@@ -94,7 +99,8 @@ const TORCH_ROOM: f32 = 0.8;
 /// `sunflowers` and `totems`), and its rows of bushes and of tulips, its
 /// rock pillars and its rock arches (where each stands), its rows of tiki
 /// torches, its lighthouses (where each stands), its balloons and its
-/// floating islands (where each floats).
+/// floating islands (where each floats), and its footbridges (where each
+/// stands).
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LoopIsland {
@@ -120,6 +126,8 @@ pub struct LoopIsland {
     pub balloons: &'static [Aloft],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub floating_islands: &'static [Aloft],
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub footbridges: &'static [Spot],
 }
 
 /// Where something floats: `lateral` metres from the road's middle on
@@ -269,6 +277,11 @@ impl Theme for LoopIsland {
         for spot in self.arches {
             let placed = arch_placed(track, terrain, spot, arch);
             place(ARCH, placed, arch.max_element() + ROCK_MARGIN, &mut taken);
+        }
+        let footbridge = half(FOOTBRIDGE);
+        for spot in self.footbridges {
+            let placed = footbridge_placed(track, terrain, spot, footbridge);
+            place(FOOTBRIDGE, placed, footbridge.max_element(), &mut taken);
         }
         let flame = assets.materials.add(StandardMaterial {
             base_color: Color::srgb(1.0, 0.6, 0.15),
@@ -458,6 +471,20 @@ fn lighthouse_placed(terrain: &Terrain, spot: Vec2, half: Vec2) -> Transform {
     Transform::from_xyz(spot.x, ground - ROCK_SUNK, spot.y).with_rotation(rotation)
 }
 
+/// A footbridge at `spot`, across from the road to the far bank, its deck
+/// at its ends a metre over the water or on the banks there, whichever is
+/// higher; `half` its width and length.
+fn footbridge_placed(track: &Track, terrain: &Terrain, spot: &Spot, half: Vec2) -> Transform {
+    let (spot, road) = spot.points(track);
+    let rotation = facing(road - spot);
+    let along = rotation * Vec3::Z * half.y;
+    let deck = [spot + along.xz(), spot - along.xz(), spot]
+        .into_iter()
+        .map(|point| terrain.height(point).max(terrain.water_level(point) + 1.0))
+        .fold(f32::NEG_INFINITY, f32::max);
+    Transform::from_xyz(spot.x, deck - FOOTBRIDGE_DECK, spot.y).with_rotation(rotation)
+}
+
 /// How the `k`th thing in the sky drifts, from where it is put, `aloft`.
 fn drifting(
     track: &Track,
@@ -544,7 +571,14 @@ mod tests {
         for name in PALMS
             .into_iter()
             .chain([SUNFLOWER, TOTEM, BUSH, FLOWERS, PILLAR, ARCH])
-            .chain([TORCH, FLAME, LIGHTHOUSE, LIGHTHOUSE_GLASS, BALLOON])
+            .chain([
+                TORCH,
+                FLAME,
+                LIGHTHOUSE,
+                LIGHTHOUSE_GLASS,
+                BALLOON,
+                FOOTBRIDGE,
+            ])
             .chain(FLOATING_ISLANDS)
         {
             assert!(
@@ -793,5 +827,43 @@ mod tests {
             count += 1;
         }
         assert_eq!(count, 6);
+    }
+
+    #[test]
+    fn the_footbridge_crosses_the_lagoon_from_the_road_to_the_far_bank() {
+        let (circuit, island) = island();
+        let track = Track::new(&circuit.layout);
+        let terrain = Terrain::new(&track, &circuit.scenery);
+        let (half, _) = size(FOOTBRIDGE);
+        assert_eq!(island.footbridges.len(), 1);
+        for spot in island.footbridges {
+            let placed = footbridge_placed(&track, &terrain, spot, half);
+            let at = placed.translation.xz();
+            assert!(faces(&placed, &track) > 0.95, "across from the road");
+            assert!(
+                terrain.height(at) < terrain.water_level(at) - 0.5,
+                "over water"
+            );
+            let deck = placed.translation.y + FOOTBRIDGE_DECK;
+            assert!(
+                deck > terrain.water_level(at) + 0.8,
+                "its deck over the water"
+            );
+            let along = placed.rotation * Vec3::Z * half.y;
+            for end in [at + along.xz(), at - along.xz()] {
+                assert!(
+                    terrain.height(end) > terrain.water_level(end),
+                    "an end on a bank"
+                );
+                assert!(
+                    placed.translation.y < terrain.height(end),
+                    "an end's piles in its bank"
+                );
+                assert!(
+                    track.nearest(end).distance > WALL_DISTANCE + 2.0,
+                    "clear of the wall"
+                );
+            }
+        }
     }
 }

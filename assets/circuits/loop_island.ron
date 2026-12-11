@@ -408,6 +408,9 @@
                     (along: 1175.0, side: Right, lateral: 110.0, above: 45.0),
                     (along: 1060.0, side: Left, lateral: 160.0, above: 55.0),
                 ],
+                // A wooden footbridge across the lagoon, from the road to the
+                // far bank, just before the bridge on the beach road.
+                footbridges: [(along: 2010.0, side: Right, lateral: 30.0)],
                 totems: [
                     (along: 40.0, side: Left),
                     (along: 690.0, side: Right),
