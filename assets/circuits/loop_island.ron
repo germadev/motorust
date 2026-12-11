@@ -363,6 +363,32 @@
                     (span: Span(640.0, 740.0), side: Right, lateral: 14.0, every: 14.0),
                     (span: Span(1982.4, 2282.4), side: Right, lateral: 14.0, every: 12.0),
                 ],
+                // Bushes on the hills by the road, behind the palms.
+                bushes: [
+                    (span: Span(110.0, 280.0), side: Left, lateral: 26.0, every: 18.0),
+                    (span: Span(520.0, 740.0), side: Right, lateral: 30.0, every: 24.0),
+                    (span: Span(1250.0, 1650.0), side: Right, lateral: 24.0, every: 20.0),
+                    (span: Span(1700.0, 1950.0), side: Left, lateral: 26.0, every: 22.0),
+                ],
+                // Clumps of tulips on the grassy slopes.
+                flowers: [
+                    (span: Span(300.0, 520.0), side: Right, lateral: 26.0, every: 16.0),
+                    (span: Span(560.0, 740.0), side: Left, lateral: 27.0, every: 16.0),
+                    (span: Span(1250.0, 1650.0), side: Right, lateral: 32.0, every: 14.0),
+                    (span: Span(2290.0, 2380.0), side: Right, lateral: 22.0, every: 12.0),
+                ],
+                // Rock pillars on the hills inside the lap, and standing in the
+                // sea off the south shore.
+                pillars: [
+                    (along: 600.0, side: Left, lateral: 48.0),
+                    (along: 1100.0, side: Right, lateral: 62.0),
+                    (along: 1450.0, side: Right, lateral: 80.0),
+                    (along: 1380.0, side: Left, lateral: 60.0),
+                    (along: 1560.0, side: Left, lateral: 90.0),
+                    (along: 1800.0, side: Left, lateral: 85.0),
+                ],
+                // The arch in the open sea beside the bridge on the beach road.
+                arches: [(along: 2130.0, side: Left, lateral: 70.0)],
                 totems: [
                     (along: 40.0, side: Left),
                     (along: 690.0, side: Right),
