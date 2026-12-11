@@ -67,10 +67,12 @@ const CRANK: Vec3 = Vec3::new(-0.12, 1.35, -2.35);
 const BEAM_PIVOT: Vec3 = Vec3::new(-0.13, 3.94, -0.08);
 const CRANK_AXLE: Vec3 = Vec3::new(0.0, 1.16, -0.18);
 /// The diamond signs: their side, corner to corner (m), how high their
-/// middle stands over the ground (m), and how far out from the centre line
-/// of the road (m).
+/// board's middle stands over the ground and how far its front is before
+/// its post's middle, as `tools/import_gold_mine.py` prints them (m), and
+/// how far out from the centre line of the road they stand (m).
 const SIGN_SIZE: f32 = 3.2;
-const SIGN_HEIGHT: f32 = 6.2;
+const SIGN_HEIGHT: f32 = 6.18;
+const SIGN_FRONT: f32 = 0.16;
 const SIGN_LATERAL: f32 = WALL_DISTANCE + 2.4;
 /// Pixels across a diamond sign's picture.
 const SIGN_PIXELS: u32 = 128;
@@ -79,8 +81,12 @@ const SIGN_PIXELS: u32 = 128;
 /// most this far from that of the road they are put by (m).
 const CACTUS_NEAR: f32 = WALL_DISTANCE + 4.0;
 const CACTUS_FAR: f32 = 75.0;
-/// How many cacti of different shapes there are.
-const CACTUS_SHAPES: u32 = 3;
+/// The cacti of different shapes (Meshy's): a saguaro with one arm, one
+/// with two, and a young one without.
+const CACTI: [&str; 3] = ["gm_cactus_a", "gm_cactus_b", "gm_cactus_c"];
+const CACTUS_SHAPES: u32 = CACTI.len() as u32;
+/// The sign's post and board (Meshy's).
+const CURVE_SIGN: &str = "gm_curve_sign";
 /// Tumbleweeds: how fast they roll (m/s), their radius (m), how high they
 /// bounce (m) and every how far (m), and how high they hop over the walls
 /// (m).
@@ -92,9 +98,7 @@ const WALL_HOP: f32 = 1.4;
 /// How far apart the points of a tumbleweed's way are (m).
 const TUMBLE_STEP: f32 = 1.0;
 
-/// The colours of the cacti and the tumbleweeds (sRGB).
-const SAGUARO: Color = Color::srgb(0.3, 0.46, 0.22);
-const SAGUARO_RIB: Color = Color::srgb(0.22, 0.36, 0.17);
+/// The colour of the tumbleweeds (sRGB).
 const STRAW: Color = Color::srgb(0.66, 0.53, 0.33);
 
 /// The roadside of a desert of the American West, as in West Way (Moto
@@ -356,16 +360,15 @@ fn spawn_desert(
         spawn_piece(world, pack, PUEBLO, placed, mirrored);
         taken.push((spot, 24.0));
     }
-    spawn_curve_signs(world, track, terrain, desert.curve_signs, assets);
     taken.extend(spawn_cacti(
         world,
         track,
         terrain,
         &desert.cacti,
         &taken,
-        &painted,
-        assets,
+        pack,
     ));
+    spawn_curve_signs(world, track, terrain, desert.curve_signs, pack, assets);
     spawn_tumbleweeds(world, track, terrain, desert.tumbleweeds, &painted, assets);
     taken
 }
@@ -499,97 +502,6 @@ fn viaduct_placed(track: &Track, overpass: &Overpass) -> Transform {
     )))
 }
 
-/// A prism of `sides` faces about the line from `a` to `b`, `radius` out,
-/// its faces alternately in `color` and `rib` (the ribs of a cactus), capped
-/// at `b` with a low point.
-fn ribbed(
-    mesh: &mut MeshBuilder,
-    a: Vec3,
-    b: Vec3,
-    radius: f32,
-    sides: usize,
-    color: Color,
-    rib: Color,
-) {
-    let along = (b - a).normalize_or(Vec3::Y);
-    let side = if along.y.abs() > 0.9 {
-        Vec3::X
-    } else {
-        Vec3::Y
-    };
-    let u = along.cross(side).normalize();
-    let v = along.cross(u);
-    let ring = |k: usize| {
-        let angle = k as f32 / sides as f32 * TAU;
-        (u * angle.cos() + v * angle.sin()) * radius
-    };
-    let tip = b + along * radius * 0.6;
-    for k in 0..sides {
-        let (p, q) = (ring(k), ring(k + 1));
-        let out = (p + q).normalize_or_zero();
-        let tone = if k % 2 == 0 { color } else { rib };
-        mesh.quad(
-            [
-                (a + p, Vec2::ZERO),
-                (b + p, Vec2::ZERO),
-                (b + q, Vec2::ZERO),
-                (a + q, Vec2::ZERO),
-            ],
-            out,
-            tone,
-        );
-        mesh.triangle(
-            [(b + p, Vec2::ZERO), (b + q, Vec2::ZERO), (tip, Vec2::ZERO)],
-            out + along,
-            tone,
-        );
-    }
-}
-
-/// A saguaro of shape `shape`: a tall ribbed trunk with arms that bend up.
-fn cactus_mesh(shape: u32) -> Mesh {
-    let mut mesh = MeshBuilder::default();
-    let r = |k: u32| random01(shape * 31 + k);
-    let height = 4.0 + 2.5 * r(0);
-    ribbed(
-        &mut mesh,
-        Vec3::Y * -0.5,
-        Vec3::Y * height,
-        0.38,
-        10,
-        SAGUARO,
-        SAGUARO_RIB,
-    );
-    let arms = shape + 1;
-    for arm in 0..arms {
-        let angle = arm as f32 / arms as f32 * TAU + r(10 + arm) * 1.2;
-        let out = Vec3::new(angle.cos(), 0.0, angle.sin());
-        let from = 1.4 + (height - 2.8) * r(20 + arm);
-        let reach = 0.8 + 0.5 * r(30 + arm);
-        let up = 1.0 + 1.6 * r(40 + arm);
-        let elbow = Vec3::Y * from + out * reach;
-        ribbed(
-            &mut mesh,
-            Vec3::Y * from,
-            elbow,
-            0.24,
-            8,
-            SAGUARO,
-            SAGUARO_RIB,
-        );
-        ribbed(
-            &mut mesh,
-            elbow - Vec3::Y * 0.2,
-            elbow + Vec3::Y * up,
-            0.24,
-            8,
-            SAGUARO,
-            SAGUARO_RIB,
-        );
-    }
-    mesh.build()
-}
-
 /// Where the cacti stand: the point, which way each is turned, how big it is
 /// and its shape. Along the spans, either side, scattered out from the
 /// road, on fairly level dry ground clear of every road and of the ground
@@ -631,29 +543,25 @@ fn cactus_spots(
     spots
 }
 
-/// The cacti, sharing the meshes of their shapes. Returns the ground they
-/// take.
+/// The cacti (Meshy's), sharing the pieces of their shapes. Returns the
+/// ground they take.
 fn spawn_cacti(
     world: &mut ChildSpawnerCommands,
     track: &Track,
     terrain: &Terrain,
     cacti: &Cacti,
     taken: &[Footprint],
-    painted: &Handle<StandardMaterial>,
-    assets: &mut Assets3d,
+    pack: &PropPack,
 ) -> Vec<Footprint> {
     let spots = cactus_spots(track, terrain, cacti, taken);
-    let shapes: Vec<Handle<Mesh>> = (0..CACTUS_SHAPES)
-        .map(|shape| assets.meshes.add(cactus_mesh(shape)))
-        .collect();
     for &(point, turn, size, shape) in &spots {
+        let piece = pack.piece(CACTI[shape as usize]);
         world.spawn((
-            Transform::from_xyz(point.x, terrain.height(point), point.y)
+            Transform::from_xyz(point.x, terrain.height(point) - SUNK, point.y)
                 .with_rotation(Quat::from_rotation_y(turn))
                 .with_scale(Vec3::splat(size)),
-            Visibility::default(),
-            Mesh3d(shapes[shape as usize].clone()),
-            MeshMaterial3d(painted.clone()),
+            Mesh3d(piece.mesh.clone()),
+            MeshMaterial3d(pack.material.clone()),
         ));
     }
     spots.iter().map(|&(point, ..)| (point, 2.0)).collect()
@@ -745,46 +653,37 @@ fn spawn_curve_signs(
     track: &Track,
     terrain: &Terrain,
     signs: &[CurveSign],
+    pack: &PropPack,
     assets: &mut Assets3d,
 ) {
     if signs.is_empty() {
         return;
     }
+    // Its picture just before the board's front.
+    let front = SIGN_FRONT + 0.02;
     let mut face = MeshBuilder::default();
     let half = SIGN_SIZE / 2.0;
     face.quad(
         [
             (
-                Vec3::new(-half, SIGN_HEIGHT - half, 0.0),
+                Vec3::new(-half, SIGN_HEIGHT - half, front),
                 Vec2::new(0.0, 1.0),
             ),
             (
-                Vec3::new(half, SIGN_HEIGHT - half, 0.0),
+                Vec3::new(half, SIGN_HEIGHT - half, front),
                 Vec2::new(1.0, 1.0),
             ),
             (
-                Vec3::new(half, SIGN_HEIGHT + half, 0.0),
+                Vec3::new(half, SIGN_HEIGHT + half, front),
                 Vec2::new(1.0, 0.0),
             ),
-            (Vec3::new(-half, SIGN_HEIGHT + half, 0.0), Vec2::ZERO),
+            (Vec3::new(-half, SIGN_HEIGHT + half, front), Vec2::ZERO),
         ],
         Vec3::Z,
         Color::WHITE,
     );
     let face = assets.meshes.add(face.build());
-    let mut post = MeshBuilder::default();
-    post.beam(
-        Vec3::new(0.0, -0.8, -0.12),
-        Vec3::new(0.0, SIGN_HEIGHT, -0.12),
-        0.2,
-        0.2,
-        Color::srgb(0.5, 0.52, 0.55),
-    );
-    let post = assets.meshes.add(post.build());
-    let metal = assets.materials.add(StandardMaterial {
-        perceptual_roughness: 0.6,
-        ..default()
-    });
+    let post = pack.piece(CURVE_SIGN);
     let mut faces: Vec<((SignColor, ChevronDirection), Handle<StandardMaterial>)> = Vec::new();
     for sign in signs {
         let key = (sign.color, sign.direction);
@@ -819,7 +718,10 @@ fn spawn_curve_signs(
             Visibility::default(),
             children![
                 (Mesh3d(face.clone()), MeshMaterial3d(material)),
-                (Mesh3d(post.clone()), MeshMaterial3d(metal.clone())),
+                (
+                    Mesh3d(post.mesh.clone()),
+                    MeshMaterial3d(pack.material.clone())
+                ),
             ],
         ));
     }
@@ -924,9 +826,21 @@ mod tests {
     #[test]
     fn the_viaduct_leaves_the_road_clear_and_the_buildings_take_their_ground() {
         use crate::game::mine::piece_corners;
-        for name in [PUMPJACK_BASE, PUMPJACK_BEAM, PUMPJACK_CRANK] {
+        for name in [PUMPJACK_BASE, PUMPJACK_BEAM, PUMPJACK_CRANK]
+            .into_iter()
+            .chain(CACTI)
+        {
             assert!(!piece_corners(name).is_empty(), "{name}");
         }
+        // The sign's picture over its board: as high, just before it.
+        let sign = piece_corners(CURVE_SIGN);
+        let top = sign.iter().map(|point| point.y).fold(0.0, f32::max);
+        assert!(
+            (top - (SIGN_HEIGHT + SIGN_SIZE / 2.0)).abs() < 0.15,
+            "{top}"
+        );
+        let front = sign.iter().map(|point| point.z).fold(f32::MIN, f32::max);
+        assert!((front - SIGN_FRONT).abs() < 0.02, "{front}");
         // Nothing of the viaduct under its deck between the road's walls:
         // its columns stand beyond them; and its deck as long as it is said.
         let viaduct = piece_corners(VIADUCT);

@@ -48,6 +48,12 @@ The viaduct (`gm_viaduct`) stands on its columns' feet; the importer prints
 how high the underside of its deck and its top are over them
 (`VIADUCT_UNDERSIDE`, and the deck's depth `VIADUCT_DEPTH`).
 
+The diamond sign (`gm_curve_sign`) came with its board plain yellow, as
+asked: the game lays its own picture on it, its colour and its arrow, just
+in front of the board's front; the importer prints where the board's
+middle is (`SIGN_HEIGHT`, `SIGN_FRONT`). The young saguaro's spines came
+unpainted, and go with the rest of what Meshy did not paint.
+
 Every prop has to be given each time (there is no `--keep`).
 
 Usage: python3 tools/import_gold_mine.py NAME=PROP.glb [NAME=PROP.glb ...]
@@ -82,6 +88,12 @@ SIZES = {
     "gm_pumpjack_crank": ("length", 2.4),
     "gm_viaduct": ("length", 59.0),
     "gm_pueblo": ("length", 25.0),
+    # The saguaros, and the diamond sign by its board's width, corner to
+    # corner.
+    "gm_cactus_a": ("height", 7.0),
+    "gm_cactus_b": ("height", 9.0),
+    "gm_cactus_c": ("height", 3.0),
+    "gm_curve_sign": ("length", 3.2),
 }
 
 # Where the pumpjack's crank turns on its frame, in the frame's own units:
@@ -241,6 +253,14 @@ def paired_crank_arms(positions, normals, uvs, indices):
     return with_mirrored(positions, normals, uvs, indices, side >= 0, side > 0, 0, middle)
 
 
+def sign_board(positions, indices):
+    """The middle of the front of the sign's board: the piece of more than a
+    hundred triangles (its post is in fewer), at its front (+Z)."""
+    (board,) = pieces_in(positions, indices, lambda corners, count: count > 100)
+    middle = piece_middle(board[1])
+    return np.array([middle[0], middle[1], board[1][:, 2].max()])
+
+
 def viaduct_deck_top(positions):
     """The top of the viaduct's deck, its railings left out: the highest
     point within a quarter of its length of its middle and a quarter of its
@@ -339,6 +359,7 @@ def mend(name, prop):
         ("gm_pumpjack_crank", lambda: crank_axle(positions, indices), "CRANK_AXLE"),
         ("gm_viaduct", lambda: viaduct_underside(positions), "VIADUCT_UNDERSIDE"),
         ("gm_viaduct", lambda: viaduct_deck_top(positions), "the deck's top"),
+        ("gm_curve_sign", lambda: sign_board(positions, indices), "SIGN_HEIGHT, SIGN_FRONT"),
     ]:
         if name == wanted:
             x, y, z = place_of(name, positions, where())
