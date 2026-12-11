@@ -236,6 +236,16 @@ The reflector came tilted 31 degrees, its receiver held on two bent struts on on
 
 In the circuit the observatories stand half as big again as made (31 m across, 36 m high), as big as the code's were, the biodomes scaled to each one's radius; the rockets, the observatories and the dishes on concrete plinths down into the slope. Those of priorities B and C (the habitats, the lander and its pad, the mining rig, the cargo pods, the assembly building, mission control, the crawler, the fuel tanks, the mast and the orbital station) are in the pack, not placed yet.
 
+## Props of Gold Mine
+
+Gold Mine's props are being made with Meshy, as listed in [gold-mine-props.md](gold-mine-props.md), in place of what `src/game/mine.rs` and `src/game/desert.rs` build in code. In so far: the headframe and its winding wheel, the trestle and the ore cart, which `src/game/mine.rs` places in place of its own.
+
+`tools/import_gold_mine.py` turns the GLB files into `assets/models/gold_mine/` as `tools/import_props.py` does Ghost Island's (`props.bin`, and `color.jpg`, an atlas of each prop's texture at 512 × 512), each by its size in `SIZES`: the headframe 20 m high, its wheel 3.6 m across, the trestle 49 m long (28 m high at Meshy's proportions, its bents' inner faces 12 m from its middle), the cart 1.7 m high, its wheels then on the rails' gauge.
+
+Meshy filled some gaps that should be open, between the wheel's spokes and inside the timbers' crossed braces, with flat triangles it did not paint, their texture plain mid grey: the importer takes them away from every prop (`without_unpainted`). The cart came with one of its wheels turned a quarter round and out of line with the others: it is turned back into line (`straightened_wheel`). The importer prints where the wheel's axle is on the headframe, between its two bearings, and how high the trestle's deck is over its feet, which `src/game/mine.rs` keeps (`SHEAVE_AXLE`, `TRESTLE_DECK`).
+
+In the circuit the trestle's deck is put just under the rails the game lays on it, 7 m over the road, its feet down in the rock beyond the walls (6 m clear under it between them); the headframe's back leg leans away from the road, and its wheel turns between its bearings, face on to the road. The carts' gold nuggets of the code are gone: Meshy's ore has its gold flecks painted.
+
 ## Textures
 
 The scenery textures are CC0 (public domain) photos from [Poly Haven](https://polyhaven.com), reduced in size and retouched to look closer to 90s games: more saturation, less contrast in the asphalt cracks and the grass recoloured to a brighter green. Mipmaps are computed at startup so distant surfaces do not flicker (`motorust-engine/src/world/textures.rs`).

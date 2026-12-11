@@ -57,4 +57,5 @@ The flowers, the lawn in flower and the snow are painted in code.
 - The motocross circuit's props (`assets/models/motocross/`): made with Meshy by the author, prepared by `tools/import_motocross.py`.
 - The Great Wall circuit's props (`assets/models/great_wall/`): made with Meshy by the author, prepared by `tools/import_wall.py`.
 - Space Station's props (`assets/models/space_station/`): made with Meshy by the author, prepared by `tools/import_space.py`.
+- Gold Mine's props (`assets/models/gold_mine/`): made with Meshy by the author, prepared by `tools/import_gold_mine.py`.
 - Puerto Neón's props (`assets/models/neon/`): made with Meshy by the author, prepared by `tools/import_neon.py`. Their GLBs, the hover bikes' and the song are attached to the release [Assets-NeonPort](https://github.com/germadev/motorust/releases/tag/Assets-NeonPort).

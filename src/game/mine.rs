@@ -4,14 +4,16 @@
 //! over and back, headframes over the shafts with their winding wheels
 //! turning, lanterns on posts, and piles of crates, barrels and ore.
 //!
-//! Every rail line, trestle and headframe is one mesh coloured vertex by
-//! vertex, so each costs a single draw; the carts share theirs.
+//! The trestles, the headframes with their winding wheels and the ore carts
+//! are Meshy's models, in the pack [`PACK`] (see `docs/gold-mine-props.md`);
+//! the rails, the lanterns and the piles are built here, each one mesh
+//! coloured vertex by vertex, so each costs a single draw.
 //!
 //! A theme of the game's (see [`motorust_engine::world::themes`]): a circuit's file
 //! writes it in its `themes` as `"mine": (...)`. The halls of its
 //! excavation are the engine's ([`motorust_engine::world::scenery::Scenery::halls`]).
 
-use std::f32::consts::{FRAC_PI_2, TAU};
+use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use std::sync::Arc;
 
 use bevy::prelude::*;
@@ -20,6 +22,8 @@ use motorust_engine::geometry::{forward, random01};
 use motorust_engine::track::{Track, WALL_DISTANCE};
 use motorust_engine::world::Assets3d;
 use motorust_engine::world::landmarks::Spin;
+use motorust_engine::world::mirror::MirrorPoint;
+use motorust_engine::world::prop_pack::PropPack;
 use motorust_engine::world::props::{Footprint, row_points};
 use motorust_engine::world::quads::MeshBuilder;
 use motorust_engine::world::scenery::{Row, Scenery, Side, Span};
@@ -109,9 +113,25 @@ const TRESTLE_RUN: f32 = WALL_DISTANCE + 10.0;
 /// train are (m).
 const CART_SPEED: f32 = 4.0;
 const CART_SPACING: f32 = 2.2;
-/// Height of a headframe up to its wheels (m), and their radius (m).
-const HEADFRAME_HEIGHT: f32 = 17.0;
+/// The pack of Gold Mine's props (Meshy's), and the pieces of it placed
+/// here.
+const PACK: &str = "gold_mine";
+const HEADFRAME: &str = "gm_headframe";
+const SHEAVE_WHEEL: &str = "gm_sheave_wheel";
+const TRESTLE: &str = "gm_trestle";
+const ORE_CART: &str = "gm_ore_cart";
+/// Where the headframe's winding wheel turns, between its two bearings,
+/// from the headframe's origin (m), as `tools/import_gold_mine.py` prints
+/// it; and the wheel's radius (m): its middle is that high over its own
+/// origin.
+const SHEAVE_AXLE: Vec3 = Vec3::new(-3.34, 19.14, 0.01);
 const SHEAVE_RADIUS: f32 = 1.8;
+/// How high the top of the trestle's deck is over its feet (m), as
+/// `tools/import_gold_mine.py` prints it.
+const TRESTLE_DECK: f32 = 21.88;
+/// How far the rails' sleepers reach under the line their carts roll on
+/// (m): the deck's top is this far under it.
+const SLEEPER_DEPTH: f32 = 0.06;
 /// How fast the winding wheels turn (rad/s).
 const SHEAVE_SPIN: f32 = 0.9;
 /// Height of a lantern post (m).
@@ -122,10 +142,8 @@ const WOOD: Color = Color::srgb(0.46, 0.32, 0.2);
 const DARK_WOOD: Color = Color::srgb(0.3, 0.2, 0.13);
 const STEEL: Color = Color::srgb(0.42, 0.42, 0.44);
 const GRAVEL: Color = Color::srgb(0.36, 0.3, 0.27);
-const RUSTY_IRON: Color = Color::srgb(0.45, 0.24, 0.15);
 const IRON: Color = Color::srgb(0.17, 0.15, 0.14);
 const ORE: Color = Color::srgb(0.34, 0.27, 0.22);
-const SHEAVE_RED: Color = Color::srgb(0.62, 0.12, 0.08);
 const TNT_RED: Color = Color::srgb(0.75, 0.1, 0.07);
 
 /// A line of rails in the world: points along it, and how far along it each
@@ -223,6 +241,10 @@ impl Theme for Mine {
         Stage::AfterHouses
     }
 
+    fn packs() -> &'static [&'static str] {
+        &[PACK]
+    }
+
     /// Builds the works of the mine, and returns the ground they take.
     fn spawn(
         &self,
@@ -255,12 +277,10 @@ fn spawn_mine(
         perceptual_roughness: 0.3,
         ..default()
     });
-    let cart = Cart3d {
-        body: assets.meshes.add(cart_mesh()),
-        nuggets: assets.meshes.add(nugget_mesh()),
-        painted: painted.clone(),
-        gold: gold.clone(),
-    };
+    // The pack's reference copied out of `assets`, so that its pieces can
+    // be placed while `assets` is lent on.
+    let packs = assets.packs;
+    let pack = packs.get(PACK);
     let mut seed = 0;
     for rails in mine.rails {
         let path = rail_path(track, terrain, rails);
@@ -270,20 +290,26 @@ fn spawn_mine(
             Mesh3d(assets.meshes.add(builder.build())),
             MeshMaterial3d(painted.clone()),
         ));
-        spawn_train(world, &cart, path, rails.carts, &mut seed);
+        spawn_train(world, pack, path, rails.carts, &mut seed);
     }
     for trestle in mine.trestles {
-        let (mesh, path) = trestle_mesh(track, terrain, trestle);
+        let (placed, mesh, path) = trestle_rails(track, trestle);
+        spawn_piece(world, pack, TRESTLE, placed, &mut assets.mirrored);
         world.spawn((
             Mesh3d(assets.meshes.add(mesh)),
             MeshMaterial3d(painted.clone()),
         ));
-        spawn_train(world, &cart, path, 1, &mut seed);
+        spawn_train(world, pack, path, 1, &mut seed);
     }
     let mut taken = Vec::new();
     for headframe in mine.headframes {
         taken.push(spawn_headframe(
-            world, track, terrain, headframe, &painted, assets,
+            world,
+            track,
+            terrain,
+            headframe,
+            pack,
+            &mut assets.mirrored,
         ));
     }
     spawn_lanterns(world, track, terrain, mine, &painted, assets);
@@ -295,42 +321,48 @@ fn spawn_mine(
     taken
 }
 
-/// The shared meshes and materials of the ore carts.
-struct Cart3d {
-    body: Handle<Mesh>,
-    nuggets: Handle<Mesh>,
-    painted: Handle<StandardMaterial>,
-    gold: Handle<StandardMaterial>,
+/// Puts the piece `name` of `pack` as `placed`, and its mirror's surface
+/// with it.
+fn spawn_piece(
+    world: &mut ChildSpawnerCommands,
+    pack: &PropPack,
+    name: &str,
+    placed: Transform,
+    mirrored: &mut Vec<MirrorPoint>,
+) {
+    let piece = pack.piece(name);
+    world.spawn((
+        Mesh3d(piece.mesh.clone()),
+        MeshMaterial3d(pack.material.clone()),
+        placed,
+    ));
+    mirrored.extend(piece.surface.iter().map(|point| point.placed(&placed)));
 }
 
-/// A train of `count` carts on `path`.
+/// A train of `count` ore carts (Meshy's) on `path`.
 fn spawn_train(
     world: &mut ChildSpawnerCommands,
-    cart: &Cart3d,
+    pack: &PropPack,
     path: RailPath,
     count: u32,
     seed: &mut u32,
 ) {
     let path = Arc::new(path);
+    let cart = pack.piece(ORE_CART);
     *seed += 1;
     let phase = random01(*seed * 31) * 60.0;
     for place in 0..count as usize {
-        world
-            .spawn((
-                Cart {
-                    path: path.clone(),
-                    place,
-                    phase,
-                },
-                Transform::from_translation(path.at(0.0).0),
-                Visibility::default(),
-                Mesh3d(cart.body.clone()),
-                MeshMaterial3d(cart.painted.clone()),
-            ))
-            .with_child((
-                Mesh3d(cart.nuggets.clone()),
-                MeshMaterial3d(cart.gold.clone()),
-            ));
+        world.spawn((
+            Cart {
+                path: path.clone(),
+                place,
+                phase,
+            },
+            Transform::from_translation(path.at(0.0).0),
+            Visibility::default(),
+            Mesh3d(cart.mesh.clone()),
+            MeshMaterial3d(pack.material.clone()),
+        ));
     }
 }
 
@@ -433,121 +465,6 @@ fn cylinder(builder: &mut MeshBuilder, a: Vec3, b: Vec3, radius: f32, sides: usi
     }
 }
 
-/// An ore cart, on its origin on the rails (X across, Y up, Z along): an
-/// iron bin wider at the top, with a dark rim and straps, on a frame with
-/// four wheels, heaped with ore.
-fn cart_mesh() -> Mesh {
-    let mut cart = MeshBuilder::default();
-    for x in [-GAUGE, GAUGE] {
-        for z in [-0.55, 0.55] {
-            cylinder(
-                &mut cart,
-                Vec3::new(x - 0.04, 0.24, z),
-                Vec3::new(x + 0.04, 0.24, z),
-                0.22,
-                10,
-                IRON,
-            );
-        }
-    }
-    for x in [-0.35, 0.35] {
-        cart.beam(
-            Vec3::new(x, 0.38, -0.8),
-            Vec3::new(x, 0.38, 0.8),
-            0.12,
-            0.12,
-            IRON,
-        );
-    }
-    // The bin: wider at the top than at the bottom.
-    let (bottom, top) = (0.45, 1.25);
-    let low = Vec2::new(0.5, 0.7);
-    let high = Vec2::new(0.66, 0.92);
-    let corner = |sx: f32, sz: f32, y: f32, half: Vec2| Vec3::new(sx * half.x, y, sz * half.y);
-    for (sx, sz, tx, tz, out) in [
-        (-1.0, -1.0, 1.0, -1.0, Vec3::NEG_Z),
-        (1.0, -1.0, 1.0, 1.0, Vec3::X),
-        (1.0, 1.0, -1.0, 1.0, Vec3::Z),
-        (-1.0, 1.0, -1.0, -1.0, Vec3::NEG_X),
-    ] {
-        cart.quad(
-            [
-                (corner(sx, sz, bottom, low), Vec2::ZERO),
-                (corner(tx, tz, bottom, low), Vec2::X),
-                (corner(tx, tz, top, high), Vec2::ONE),
-                (corner(sx, sz, top, high), Vec2::Y),
-            ],
-            out + Vec3::Y * 0.2,
-            RUSTY_IRON,
-        );
-        // The rim round the top, and a strap down each corner.
-        cart.beam(
-            corner(sx, sz, top, high),
-            corner(tx, tz, top, high),
-            0.09,
-            0.09,
-            IRON,
-        );
-        cart.beam(
-            corner(sx, sz, bottom, low),
-            corner(sx, sz, top, high),
-            0.07,
-            0.07,
-            IRON,
-        );
-    }
-    cart.quad(
-        [
-            (corner(-1.0, -1.0, bottom, low), Vec2::ZERO),
-            (corner(1.0, -1.0, bottom, low), Vec2::X),
-            (corner(1.0, 1.0, bottom, low), Vec2::ONE),
-            (corner(-1.0, 1.0, bottom, low), Vec2::Y),
-        ],
-        Vec3::NEG_Y,
-        RUSTY_IRON,
-    );
-    // The ore, heaped in lumps over the rim.
-    for k in 0..14u32 {
-        let r = |n: u32| random01(k * 7 + n);
-        let x = (r(0) - 0.5) * 1.0;
-        let z = (r(1) - 0.5) * 1.4;
-        let hump = 1.0 - (x * x / 0.3 + z * z / 0.5).min(1.0);
-        let y = top - 0.12 + 0.25 * hump;
-        let size = 0.22 + 0.16 * r(2);
-        let tilt = Vec3::new(r(3) - 0.5, 0.0, r(4) - 0.5) * size;
-        cart.beam(
-            Vec3::new(x, y, z) - tilt,
-            Vec3::new(x, y, z) + tilt + Vec3::Y * 0.01,
-            size,
-            size * 0.8,
-            ORE,
-        );
-    }
-    cart.build()
-}
-
-/// The gold glinting in a cart's ore.
-fn nugget_mesh() -> Mesh {
-    let mut gold = MeshBuilder::default();
-    for k in 0..7u32 {
-        let r = |n: u32| random01(1000 + k * 7 + n);
-        let x = (r(0) - 0.5) * 0.8;
-        let z = (r(1) - 0.5) * 1.1;
-        let hump = 1.0 - (x * x / 0.3 + z * z / 0.5).min(1.0);
-        let y = 1.25 + 0.22 * hump;
-        let size = 0.09 + 0.07 * r(2);
-        let at = Vec3::new(x, y, z);
-        gold.beam(
-            at - Vec3::new(size, 0.0, size * 0.4),
-            at + Vec3::new(size, 0.02, size * 0.4),
-            size,
-            size,
-            Color::WHITE,
-        );
-    }
-    gold.build()
-}
-
 /// The point of the road `along` a lap: its index, its centre, which way it
 /// goes and which way is left.
 fn road_frame(track: &Track, along: f32) -> (usize, Vec3, Vec3, Vec3) {
@@ -564,120 +481,49 @@ fn road_frame(track: &Track, along: f32) -> (usize, Vec3, Vec3, Vec3) {
     )
 }
 
-/// A timber trestle across the road: a truss over it on a bent of posts
-/// just beyond each wall, carrying rails from one rock wall into the
-/// other. Returns its mesh and the line its cart rolls on.
-fn trestle_mesh(track: &Track, terrain: &Terrain, trestle: &Trestle) -> (Mesh, RailPath) {
-    let (_, center, ahead, left) = road_frame(track, trestle.along);
+/// A timber trestle across the road (Meshy's): where it stands, its deck's
+/// top just under the rails, its bents beyond the walls, its feet down in
+/// the rock; and the rails laid along its deck, from one rock wall into
+/// the other, and the line its cart rolls on.
+fn trestle_rails(track: &Track, trestle: &Trestle) -> (Transform, Mesh, RailPath) {
+    let (_, center, _, left) = road_frame(track, trestle.along);
     let deck = center.y + TRESTLE_HEIGHT;
-    let at = |lateral: f32, along: f32, y: f32| {
-        Vec3::new(center.x, y, center.z) + left * lateral + ahead * along
-    };
-    let ground = |p: Vec3| terrain.height(Vec2::new(p.x, p.z));
+    let at = |lateral: f32| Vec3::new(center.x, deck, center.z) + left * lateral;
+    // Its length (X) across the road.
+    let placed = Transform::from_translation(Vec3::new(
+        center.x,
+        deck - SLEEPER_DEPTH - TRESTLE_DECK,
+        center.z,
+    ))
+    .with_rotation(Quat::from_mat3(&Mat3::from_cols(
+        left,
+        Vec3::Y,
+        left.cross(Vec3::Y),
+    )));
     let mut mesh = MeshBuilder::default();
-    // The stringers, under the sleepers, from rock to rock.
-    for side in [-0.7, 0.7] {
-        mesh.beam(
-            at(-TRESTLE_REACH, side, deck - 0.25),
-            at(TRESTLE_REACH, side, deck - 0.25),
-            0.3,
-            0.4,
-            WOOD,
-        );
-    }
-    // A truss on each side over the road: top chord, posts and diagonals.
-    let span = WALL_DISTANCE + 2.0;
-    const BAYS: usize = 10;
-    for side in [-1.1, 1.1] {
-        mesh.beam(
-            at(-span, side, deck + 1.4),
-            at(span, side, deck + 1.4),
-            0.2,
-            0.2,
-            WOOD,
-        );
-        for bay in 0..=BAYS {
-            let lateral = -span + 2.0 * span * bay as f32 / BAYS as f32;
-            mesh.beam(
-                at(lateral, side, deck - 0.4),
-                at(lateral, side, deck + 1.4),
-                0.18,
-                0.18,
-                WOOD,
-            );
-            if bay < BAYS {
-                let next = lateral + 2.0 * span / BAYS as f32;
-                let (from, to) = if bay < BAYS / 2 {
-                    (at(lateral, side, deck + 1.4), at(next, side, deck - 0.4))
-                } else {
-                    (at(lateral, side, deck - 0.4), at(next, side, deck + 1.4))
-                };
-                mesh.beam(from, to, 0.14, 0.14, DARK_WOOD);
-            }
-        }
-    }
-    // The bents beyond the walls, down to the ground, braced across.
-    for lateral in [-(WALL_DISTANCE + 1.2), WALL_DISTANCE + 1.2] {
-        let feet: Vec<Vec3> = [-0.9, 0.9]
-            .into_iter()
-            .map(|side| {
-                let top = at(lateral, side, deck - 0.4);
-                Vec3::new(top.x, ground(top) - 0.3, top.z)
-            })
-            .collect();
-        for (side, foot) in [-0.9, 0.9].into_iter().zip(&feet) {
-            mesh.beam(*foot, at(lateral, side, deck - 0.3), 0.32, 0.32, WOOD);
-        }
-        mesh.beam(
-            at(lateral, -1.0, deck - 0.5),
-            at(lateral, 1.0, deck - 0.5),
-            0.25,
-            0.3,
-            WOOD,
-        );
-        let low = feet[0].y.max(feet[1].y) + 0.8;
-        mesh.beam(
-            Vec3::new(feet[0].x, low, feet[0].z),
-            at(lateral, 0.9, deck - 0.6),
-            0.16,
-            0.16,
-            DARK_WOOD,
-        );
-        mesh.beam(
-            Vec3::new(feet[1].x, low, feet[1].z),
-            at(lateral, -0.9, deck - 0.6),
-            0.16,
-            0.16,
-            DARK_WOOD,
-        );
-    }
-    let path = RailPath::new(vec![
-        at(-TRESTLE_RUN, 0.0, deck),
-        at(TRESTLE_RUN, 0.0, deck),
-    ]);
-    let rails = RailPath::new(vec![
-        at(-TRESTLE_REACH, 0.0, deck),
-        at(TRESTLE_REACH, 0.0, deck),
-    ]);
+    let rails = RailPath::new(vec![at(-TRESTLE_REACH), at(TRESTLE_REACH)]);
     lay_rails(&mut mesh, &rails, false);
-    (mesh.build(), path)
+    let path = RailPath::new(vec![at(-TRESTLE_RUN), at(TRESTLE_RUN)]);
+    (placed, mesh.build(), path)
 }
 
-/// A headframe: a tapering timber tower over the shaft, with two struts
-/// leaning back to the winding house beside it along the road, and the two
-/// winding wheels on top, turning, seen side on from the road.
+/// A headframe (Meshy's): a timber tower over the shaft, its back leg
+/// leaning away from the road, and its winding wheel turning on top,
+/// between its bearings, seen face on from the road.
 fn spawn_headframe(
     world: &mut ChildSpawnerCommands,
     track: &Track,
     terrain: &Terrain,
     headframe: &Headframe,
-    painted: &Handle<StandardMaterial>,
-    assets: &mut Assets3d,
+    pack: &PropPack,
+    mirrored: &mut Vec<MirrorPoint>,
 ) -> Footprint {
     let (index, ..) = road_frame(track, headframe.along);
     let ground = track.offset_point(index, headframe.side.sign() * headframe.lateral);
     let base = Vec3::new(ground.x, terrain.height(ground), ground.y);
-    // Local frame: X towards the road, Z along it.
+    // Local frame: X towards the road, Z along it. The headframe's back leg
+    // is along its +X, and its wheel's axle too: turned half round, so
+    // that the leg leans away from the road.
     let toward_road = {
         let center = track.offset_point(index, 0.0) - ground;
         Vec3::new(center.x, 0.0, center.y).normalize_or(Vec3::X)
@@ -686,117 +532,33 @@ fn spawn_headframe(
         toward_road,
         Vec3::Y,
         toward_road.cross(Vec3::Y),
-    ));
-    let mut tower = MeshBuilder::default();
-    let height = HEADFRAME_HEIGHT;
-    let corner = |sx: f32, sz: f32, y: f32| {
-        let half = 3.0 - 1.7 * y / height;
-        Vec3::new(sx * half, y, sz * half)
-    };
-    let corners = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)];
-    for &(sx, sz) in &corners {
-        tower.beam(corner(sx, sz, -0.5), corner(sx, sz, height), 0.4, 0.4, WOOD);
-    }
-    for level in 1..=4 {
-        let y = height * level as f32 / 4.0;
-        let below = y - height / 4.0;
-        for k in 0..4 {
-            let (a, b) = (corners[k], corners[(k + 1) % 4]);
-            tower.beam(corner(a.0, a.1, y), corner(b.0, b.1, y), 0.25, 0.25, WOOD);
-            tower.beam(
-                corner(a.0, a.1, below),
-                corner(b.0, b.1, y),
-                0.16,
-                0.16,
-                DARK_WOOD,
-            );
-        }
-    }
-    // The back struts, leaning down to the winding house, along the road.
-    for sx in [-1.0, 1.0] {
-        tower.beam(
-            corner(sx, 1.0, height - 0.5),
-            Vec3::new(sx * 1.8, -0.5, 11.0),
-            0.35,
-            0.35,
-            WOOD,
-        );
-    }
-    // The platform on top, and the winding house.
-    tower.beam(
-        Vec3::new(0.0, height, -1.6),
-        Vec3::new(0.0, height, 1.6),
-        3.2,
-        0.3,
-        DARK_WOOD,
-    );
-    tower.beam(
-        Vec3::new(0.0, -0.5, 12.5),
-        Vec3::new(0.0, -0.5, 18.5),
-        5.0,
-        9.5,
-        Color::srgb(0.55, 0.4, 0.28),
-    );
-    tower.beam(
-        Vec3::new(0.0, 4.35, 12.2),
-        Vec3::new(0.0, 4.35, 18.8),
-        5.6,
-        0.5,
-        Color::srgb(0.32, 0.26, 0.24),
-    );
-    // The cables, from the tops of the wheels to the winding house.
-    for x in [-0.8, 0.8] {
-        tower.beam(
-            Vec3::new(x, height + 1.0 + 2.0 * SHEAVE_RADIUS, 0.0),
-            Vec3::new(x, 3.5, 12.5),
-            0.05,
-            0.05,
-            IRON,
-        );
-    }
-    let mut wheel = MeshBuilder::default();
-    const RIM: usize = 20;
-    for k in 0..RIM {
-        let angle = |k: usize| k as f32 / RIM as f32 * TAU;
-        let point = |k: usize| Vec3::new(angle(k).cos(), 0.0, angle(k).sin()) * SHEAVE_RADIUS;
-        wheel.beam(point(k), point(k + 1), 0.16, 0.22, SHEAVE_RED);
-        if k % 4 == 0 {
-            wheel.beam(Vec3::ZERO, point(k), 0.08, 0.08, SHEAVE_RED);
-        }
-    }
-    cylinder(
-        &mut wheel,
-        Vec3::new(0.0, -0.2, 0.0),
-        Vec3::new(0.0, 0.2, 0.0),
-        0.25,
-        8,
-        IRON,
-    );
-    let wheel = assets.meshes.add(wheel.build());
+    )) * Quat::from_rotation_y(PI);
+    let placed = Transform::from_translation(base).with_rotation(rotation);
+    spawn_piece(world, pack, HEADFRAME, placed, mirrored);
+    let wheel = pack.piece(SHEAVE_WHEEL);
     world
         .spawn((
-            Transform::from_translation(base).with_rotation(rotation),
+            // Turned so that the wheel's turning (about its own up) is about
+            // the axle, along the headframe's X.
+            Transform::from_translation(placed.transform_point(SHEAVE_AXLE))
+                .with_rotation(rotation * Quat::from_rotation_z(-FRAC_PI_2)),
             Visibility::default(),
-            Mesh3d(assets.meshes.add(tower.build())),
-            MeshMaterial3d(painted.clone()),
         ))
-        .with_children(|frame| {
-            for x in [-0.8, 0.8] {
-                // Turned so that the wheel's own up is across the tower: it
-                // turns about it, in the plane along the road.
-                frame
-                    .spawn((
-                        Transform::from_xyz(x, height + 1.0 + SHEAVE_RADIUS, 0.0)
-                            .with_rotation(Quat::from_rotation_z(FRAC_PI_2)),
-                        Visibility::default(),
-                    ))
-                    .with_child((
-                        Mesh3d(wheel.clone()),
-                        MeshMaterial3d(painted.clone()),
-                        Transform::default(),
-                        Spin(if x < 0.0 { SHEAVE_SPIN } else { -SHEAVE_SPIN }),
-                    ));
-            }
+        .with_children(|axle| {
+            axle.spawn((
+                Transform::default(),
+                Visibility::default(),
+                Spin(SHEAVE_SPIN),
+            ))
+            .with_child((
+                Mesh3d(wheel.mesh.clone()),
+                MeshMaterial3d(pack.material.clone()),
+                // The wheel's axle is along its Z, its middle its radius
+                // over its origin: laid on its turning's up, and its
+                // middle on the axle.
+                Transform::from_rotation(Quat::from_rotation_x(FRAC_PI_2))
+                    .with_translation(Vec3::new(0.0, 0.0, -SHEAVE_RADIUS)),
+            ));
         });
     (ground, 12.0)
 }
@@ -1005,6 +767,52 @@ fn spawn_pile(
 mod tests {
     use super::*;
     use crate::game::CIRCUITS;
+    use motorust_engine::bike::model::imported::read;
+
+    /// The piece `name` of the props' pack, read as the game reads it: its
+    /// corners.
+    fn corners(name: &str) -> Vec<Vec3> {
+        crate::game::register();
+        let mesh = read(motorust_engine::content::file(&format!(
+            "models/{PACK}/props.bin"
+        )))
+        .meshes
+        .into_iter()
+        .find(|piece| piece.name == name)
+        .unwrap_or_else(|| panic!("{name} is in the pack"))
+        .mesh;
+        let Some(bevy::render::mesh::VertexAttributeValues::Float32x3(points)) =
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("{name} has positions");
+        };
+        points.iter().map(|point| Vec3::from(*point)).collect()
+    }
+
+    #[test]
+    fn the_trestle_leaves_the_road_clear_and_the_wheel_turns_on_its_headframe() {
+        for name in [HEADFRAME, SHEAVE_WHEEL, TRESTLE, ORE_CART] {
+            assert!(!corners(name).is_empty(), "{name}");
+        }
+        // Nothing of the trestle less than 5 m over the road, between its
+        // walls: its bents stand beyond them.
+        let lowest = corners(TRESTLE)
+            .iter()
+            .filter(|point| point.x.abs() < WALL_DISTANCE)
+            .map(|point| point.y)
+            .fold(f32::MAX, f32::min);
+        let clear = lowest - (TRESTLE_DECK + SLEEPER_DEPTH - TRESTLE_HEIGHT);
+        assert!(clear > 5.0, "{clear}");
+        // The wheel is as big as it is said to be, and its axle is up on the
+        // headframe's top, in the middle of its depth.
+        let wheel = corners(SHEAVE_WHEEL);
+        let top = wheel.iter().map(|point| point.y).fold(0.0, f32::max);
+        assert!((top - 2.0 * SHEAVE_RADIUS).abs() < 0.05, "{top}");
+        let headframe = corners(HEADFRAME);
+        let height = headframe.iter().map(|point| point.y).fold(0.0, f32::max);
+        assert!(SHEAVE_AXLE.y > 0.9 * height && SHEAVE_AXLE.y < height);
+        assert!(SHEAVE_AXLE.z.abs() < 0.2);
+    }
 
     #[test]
     fn trains_go_up_and_down_their_line_gently() {

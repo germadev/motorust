@@ -220,6 +220,8 @@ models/great_wall/props.bin
 models/great_wall/color.jpg
 models/space_station/props.bin
 models/space_station/color.jpg
+models/gold_mine/props.bin
+models/gold_mine/color.jpg
 
 # The game's identity (src/game_info.rs).
 game.ron
