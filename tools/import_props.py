@@ -98,6 +98,12 @@ SLIM = {
 # great maple's reds came so saturated they glared, and toned down they
 # need a little more light.
 TONED = {"great_maple": (0.8, 1.12)}
+# Props split into pieces other than the water wheel's, each placed with the
+# whole: the prop's name to a function of its positions, texture
+# coordinates, triangles and colour texture that gives its pieces, each as
+# its name and triangles (a flat list). None here; another importer that
+# runs this one may give some.
+PARTS = {}
 CELL = 512
 COLUMNS = 5
 MARGIN = 2
@@ -264,6 +270,8 @@ def main():
             positions, normals = slim(positions, normals, *SLIM[name])
         parts = [(name, indices)]
         axle = None
+        if name in PARTS:
+            parts = PARTS[name](positions, uvs, indices, color)
         if name == "water_wheel":
             wheel, frame, axle = wheel_and_frame(positions, indices)
             parts = [("water_wheel", wheel), ("water_wheel_frame", frame)]

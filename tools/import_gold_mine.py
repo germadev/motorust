@@ -54,6 +54,13 @@ in front of the board's front; the importer prints where the board's
 middle is (`SIGN_HEIGHT`, `SIGN_FRONT`). The young saguaro's spines came
 unpainted, and go with the rest of what Meshy did not paint.
 
+The lantern (`gm_lantern_post`) hangs from its post's arm, out to +Z: it
+is split in two pieces, the post with the lantern's cage
+(`gm_lantern_post`) and the lantern's glass (`gm_lantern_glass`), which the
+game lights (`lantern_glass`); the importer prints where the post's foot is
+(`POST_FOOT` in `src/game/mine.rs`). The piles of crates (`gm_crates`) and
+barrels (`gm_barrels`) and the heap of ore (`gm_ore_heap`) need nothing.
+
 Every prop has to be given each time (there is no `--keep`).
 
 Usage: python3 tools/import_gold_mine.py NAME=PROP.glb [NAME=PROP.glb ...]
@@ -94,6 +101,13 @@ SIZES = {
     "gm_cactus_b": ("height", 9.0),
     "gm_cactus_c": ("height", 3.0),
     "gm_curve_sign": ("length", 3.2),
+    # The mine's lantern on its post, by the post's height, and its piles:
+    # the stacked crates and the barrels, by their length, and the heap of
+    # ore across.
+    "gm_lantern_post": ("height", 3.6),
+    "gm_crates": ("length", 3.2),
+    "gm_barrels": ("length", 2.6),
+    "gm_ore_heap": ("length", 5.2),
 }
 
 # Where the pumpjack's crank turns on its frame, in the frame's own units:
@@ -336,6 +350,46 @@ def without_unpainted(uvs, indices, color):
     return triangles[~unpainted].ravel()
 
 
+def lantern_glass(positions, uvs, indices, color):
+    """The lantern's post and its glass, apart, so that the game can light
+    the glass: the triangles inside the lantern's cage (out at the arm's
+    end, +Z, below its cap and above its foot) painted the glass's bright
+    amber (a channel over 0.6 and blue under 0.5) at a fifth of the points
+    looked at (`SAMPLES`) or more."""
+    image = np.asarray(color.convert("RGB"), dtype=np.float64) / 255.0
+    height, width = image.shape[:2]
+    triangles = indices.reshape(-1, 3)
+    points = np.einsum("sk,tkc->tsc", SAMPLES, uvs[triangles])
+    rows = (np.clip(points[..., 1], 0.0, 1.0) * (height - 1)).astype(int)
+    columns = (np.clip(points[..., 0], 0.0, 1.0) * (width - 1)).astype(int)
+    texels = image[rows, columns]
+    amber = ((texels.max(axis=-1) > 0.6) & (texels[..., 2] < 0.5)).mean(axis=1) >= 0.2
+    middle = positions[triangles].mean(axis=1)
+    low, high = positions.min(axis=0), positions.max(axis=0)
+    across = (middle - low) / (high - low)
+    cage = (
+        (across[:, 2] > 0.76)
+        & (across[:, 2] < 0.96)
+        & (np.abs(middle[:, 0] - (low[0] + high[0]) / 2.0) < 0.36 * (high[0] - low[0]))
+        & (across[:, 1] > 0.555)
+        & (across[:, 1] < 0.656)
+    )
+    glass = amber & cage
+    return [
+        ("gm_lantern_post", triangles[~glass].ravel()),
+        ("gm_lantern_glass", triangles[glass].ravel()),
+    ]
+
+
+def post_foot(positions, indices):
+    """The middle of the foot of the lantern's post: of its lowest tenth,
+    the post being all that reaches down there."""
+    low, high = positions.min(axis=0), positions.max(axis=0)
+    foot = positions[positions[:, 1] < low[1] + 0.1 * (high[1] - low[1])]
+    middle = (foot.min(axis=0) + foot.max(axis=0)) / 2.0
+    return np.array([middle[0], low[1], middle[2]])
+
+
 def mend(name, prop):
     """The prop as read, mended where it needs it (see the top)."""
     positions, normals, uvs, indices, color = prop
@@ -360,6 +414,7 @@ def mend(name, prop):
         ("gm_viaduct", lambda: viaduct_underside(positions), "VIADUCT_UNDERSIDE"),
         ("gm_viaduct", lambda: viaduct_deck_top(positions), "the deck's top"),
         ("gm_curve_sign", lambda: sign_board(positions, indices), "SIGN_HEIGHT, SIGN_FRONT"),
+        ("gm_lantern_post", lambda: post_foot(positions, indices), "POST_FOOT"),
     ]:
         if name == wanted:
             x, y, z = place_of(name, positions, where())
@@ -376,6 +431,7 @@ def main():
     import_props.SIZES = SIZES
     import_props.SLIM = {}
     import_props.TONED = {}
+    import_props.PARTS = {"gm_lantern_post": lantern_glass}
     import_props.OUT = import_props.ROOT / "assets" / "models" / "gold_mine"
     import_props.CELL = 512
     import_props.COLUMNS = 5

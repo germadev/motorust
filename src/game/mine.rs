@@ -4,9 +4,9 @@
 //! over and back, headframes over the shafts with their winding wheels
 //! turning, lanterns on posts, and piles of crates, barrels and ore.
 //!
-//! The trestles, the headframes with their winding wheels and the ore carts
-//! are Meshy's models, in the pack [`PACK`] (see `docs/gold-mine-props.md`);
-//! the rails, the lanterns and the piles are built here, each one mesh
+//! The trestles, the headframes with their winding wheels, the ore carts,
+//! the lanterns and the piles are Meshy's models, in the pack [`PACK`] (see
+//! `docs/gold-mine-props.md`); the rails are built here, each line one mesh
 //! coloured vertex by vertex, so each costs a single draw.
 //!
 //! A theme of the game's (see [`motorust_engine::world::themes`]): a circuit's file
@@ -82,7 +82,7 @@ pub struct Headframe {
 /// What a pile beside the road is made of.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Deserialize)]
 pub enum PileKind {
-    /// Crates, barrels and a box of dynamite.
+    /// Stacked crates, and barrels beside them.
     Supplies,
     /// A heap of ore with gold glinting in it.
     Ore,
@@ -134,17 +134,24 @@ const TRESTLE_DECK: f32 = 21.88;
 const SLEEPER_DEPTH: f32 = 0.06;
 /// How fast the winding wheels turn (rad/s).
 const SHEAVE_SPIN: f32 = 0.9;
-/// Height of a lantern post (m).
-const LANTERN_HEIGHT: f32 = 3.4;
+/// The lantern on its post and the lantern's glass, which glows, and where
+/// the post's foot is from their origin (m), as `tools/import_gold_mine.py`
+/// prints it.
+const LANTERN_POST: &str = "gm_lantern_post";
+const LANTERN_GLASS: &str = "gm_lantern_glass";
+const POST_FOOT: Vec3 = Vec3::new(-0.01, 0.0, -0.54);
+/// The piles' pieces: the stacked crates, the barrels and the heap of ore;
+/// and how far they are sunk into the ground, so that none stands on a
+/// corner over a slope (m).
+const CRATES: &str = "gm_crates";
+const BARRELS: &str = "gm_barrels";
+const ORE_HEAP: &str = "gm_ore_heap";
+const PILE_SUNK: f32 = 0.15;
 
 /// The colours of the works (sRGB).
-const WOOD: Color = Color::srgb(0.46, 0.32, 0.2);
 const DARK_WOOD: Color = Color::srgb(0.3, 0.2, 0.13);
 const STEEL: Color = Color::srgb(0.42, 0.42, 0.44);
 const GRAVEL: Color = Color::srgb(0.36, 0.3, 0.27);
-const IRON: Color = Color::srgb(0.17, 0.15, 0.14);
-const ORE: Color = Color::srgb(0.34, 0.27, 0.22);
-const TNT_RED: Color = Color::srgb(0.75, 0.1, 0.07);
 
 /// A line of rails in the world: points along it, and how far along it each
 /// one is (m).
@@ -270,13 +277,6 @@ fn spawn_mine(
         perceptual_roughness: 0.85,
         ..default()
     });
-    let gold = assets.materials.add(StandardMaterial {
-        base_color: Color::srgb(1.0, 0.78, 0.22),
-        emissive: LinearRgba::rgb(0.5, 0.36, 0.05),
-        metallic: 0.8,
-        perceptual_roughness: 0.3,
-        ..default()
-    });
     // The pack's reference copied out of `assets`, so that its pieces can
     // be placed while `assets` is lent on.
     let packs = assets.packs;
@@ -312,10 +312,15 @@ fn spawn_mine(
             &mut assets.mirrored,
         ));
     }
-    spawn_lanterns(world, track, terrain, mine, &painted, assets);
+    spawn_lanterns(world, track, terrain, mine, pack, assets);
     for pile in mine.piles {
         taken.push(spawn_pile(
-            world, track, terrain, pile, &painted, &gold, assets,
+            world,
+            track,
+            terrain,
+            pile,
+            pack,
+            &mut assets.mirrored,
         ));
     }
     taken
@@ -432,39 +437,6 @@ fn lay_rails(builder: &mut MeshBuilder, path: &RailPath, ballast: bool) {
     }
 }
 
-/// Adds a cylinder round the axis from `a` to `b`, of `radius`, with `sides`
-/// flat sides and its ends closed.
-fn cylinder(builder: &mut MeshBuilder, a: Vec3, b: Vec3, radius: f32, sides: usize, color: Color) {
-    let axis = (b - a).normalize_or(Vec3::Y);
-    let u = axis.any_orthonormal_vector();
-    let v = axis.cross(u);
-    let ring = |k: usize| {
-        let angle = k as f32 / sides as f32 * TAU;
-        (u * angle.cos() + v * angle.sin()) * radius
-    };
-    for k in 0..sides {
-        let (p, q) = (ring(k), ring(k + 1));
-        let out = (p + q).normalize_or(u);
-        builder.quad(
-            [
-                (a + p, Vec2::ZERO),
-                (b + p, Vec2::X),
-                (b + q, Vec2::ONE),
-                (a + q, Vec2::Y),
-            ],
-            out,
-            color,
-        );
-        for (end, facing) in [(a, -axis), (b, axis)] {
-            builder.triangle(
-                [(end, Vec2::ZERO), (end + p, Vec2::X), (end + q, Vec2::Y)],
-                facing,
-                color,
-            );
-        }
-    }
-}
-
 /// The point of the road `along` a lap: its index, its centre, which way it
 /// goes and which way is left.
 fn road_frame(track: &Track, along: f32) -> (usize, Vec3, Vec3, Vec3) {
@@ -564,65 +536,19 @@ fn spawn_headframe(
 }
 
 /// Lanterns on wooden posts along the road, each hanging from an arm over
-/// it, glowing orange.
+/// it, its glass glowing orange.
 fn spawn_lanterns(
     world: &mut ChildSpawnerCommands,
     track: &Track,
     terrain: &Terrain,
     mine: &Mine,
-    painted: &Handle<StandardMaterial>,
+    pack: &PropPack,
     assets: &mut Assets3d,
 ) {
     if mine.lanterns.is_empty() {
         return;
     }
-    // The post with its arm towards +X, and the lantern hanging from it.
-    let mut post = MeshBuilder::default();
-    post.beam(
-        Vec3::new(0.0, -0.4, 0.0),
-        Vec3::new(0.0, LANTERN_HEIGHT, 0.0),
-        0.2,
-        0.2,
-        WOOD,
-    );
-    post.beam(
-        Vec3::new(-0.1, LANTERN_HEIGHT - 0.15, 0.0),
-        Vec3::new(1.0, LANTERN_HEIGHT - 0.15, 0.0),
-        0.12,
-        0.12,
-        WOOD,
-    );
-    post.beam(
-        Vec3::new(0.0, LANTERN_HEIGHT - 0.9, 0.0),
-        Vec3::new(0.6, LANTERN_HEIGHT - 0.2, 0.0),
-        0.08,
-        0.08,
-        DARK_WOOD,
-    );
-    post.beam(
-        Vec3::new(0.9, LANTERN_HEIGHT - 0.22, 0.0),
-        Vec3::new(0.9, LANTERN_HEIGHT - 0.55, 0.0),
-        0.03,
-        0.03,
-        IRON,
-    );
-    post.beam(
-        Vec3::new(0.9, LANTERN_HEIGHT - 0.58, 0.0),
-        Vec3::new(0.9, LANTERN_HEIGHT - 0.52, 0.0),
-        0.34,
-        0.34,
-        IRON,
-    );
-    let mut lamp = MeshBuilder::default();
-    lamp.beam(
-        Vec3::new(0.9, LANTERN_HEIGHT - 1.0, 0.0),
-        Vec3::new(0.9, LANTERN_HEIGHT - 0.58, 0.0),
-        0.26,
-        0.26,
-        Color::WHITE,
-    );
-    let post = assets.meshes.add(post.build());
-    let lamp = assets.meshes.add(lamp.build());
+    let glass = pack.piece(LANTERN_GLASS).mesh.clone();
     let glow = assets.materials.add(StandardMaterial {
         base_color: Color::srgb(1.0, 0.75, 0.4),
         emissive: LinearRgba::rgb(10.0, 5.0, 1.3),
@@ -631,134 +557,44 @@ fn spawn_lanterns(
     for row in mine.lanterns {
         for (index, point) in row_points(track, row) {
             let toward = track.offset_point(index, 0.0) - point;
-            let rotation = Quat::from_rotation_y((-toward.y).atan2(toward.x));
-            world
-                .spawn((
-                    Transform::from_xyz(point.x, terrain.height(point), point.y)
-                        .with_rotation(rotation),
-                    Visibility::default(),
-                    Mesh3d(post.clone()),
-                    MeshMaterial3d(painted.clone()),
-                ))
-                .with_child((Mesh3d(lamp.clone()), MeshMaterial3d(glow.clone())));
+            // The arm (+Z) towards the road.
+            let rotation = Quat::from_rotation_y((-toward.y).atan2(toward.x) + FRAC_PI_2);
+            let foot = Vec3::new(point.x, terrain.height(point), point.y);
+            let placed =
+                Transform::from_translation(foot - rotation * POST_FOOT).with_rotation(rotation);
+            spawn_piece(world, pack, LANTERN_POST, placed, &mut assets.mirrored);
+            world.spawn((placed, Mesh3d(glass.clone()), MeshMaterial3d(glow.clone())));
         }
     }
 }
 
-/// A pile beside the road: crates, barrels and a red box of dynamite, or a
-/// heap of ore with gold in it.
+/// A pile beside the road: stacked crates with barrels beside them, or a
+/// heap of ore with gold in it, turned as its place along the road has it.
 fn spawn_pile(
     world: &mut ChildSpawnerCommands,
     track: &Track,
     terrain: &Terrain,
     pile: &Pile,
-    painted: &Handle<StandardMaterial>,
-    gold: &Handle<StandardMaterial>,
-    assets: &mut Assets3d,
+    pack: &PropPack,
+    mirrored: &mut Vec<MirrorPoint>,
 ) -> Footprint {
     let index = track.index_at(pile.along);
     let ground = track.offset_point(index, pile.side.sign() * pile.lateral);
-    let base = Vec3::new(ground.x, terrain.height(ground), ground.y);
+    let base = Vec3::new(ground.x, terrain.height(ground) - PILE_SUNK, ground.y);
     let seed = (pile.along * 10.0) as u32;
-    let r = |n: u32| random01(seed * 13 + n);
-    let mut mesh = MeshBuilder::default();
-    let mut nuggets = MeshBuilder::default();
-    match pile.kind {
-        PileKind::Supplies => {
-            let crate_wood = Color::srgb(0.62, 0.46, 0.3);
-            for k in 0..5u32 {
-                let size = 0.9 + 0.3 * r(k * 5);
-                let at = Vec3::new((r(k * 5 + 1) - 0.5) * 4.0, 0.0, (r(k * 5 + 2) - 0.5) * 4.0);
-                let turn = Quat::from_rotation_y(r(k * 5 + 3) * TAU);
-                let half = turn * Vec3::new(size * 0.5, 0.0, 0.0);
-                mesh.beam(at - half, at + half, size, size, crate_wood);
-                // A plank across each face, darker.
-                mesh.beam(
-                    at - half * 1.02 + Vec3::Y * size * 0.5,
-                    at + half * 1.02 + Vec3::Y * size * 0.5,
-                    size * 1.04,
-                    0.12,
-                    DARK_WOOD,
-                );
-                if k == 0 {
-                    // Another crate on top of the first.
-                    let top = at + Vec3::Y * size * 0.5;
-                    mesh.beam(
-                        top - half * 0.8,
-                        top + half * 0.8,
-                        size * 0.8,
-                        size * 0.8,
-                        crate_wood,
-                    );
-                }
-            }
-            for k in 0..4u32 {
-                let at = Vec3::new(2.6 + (r(40 + k) - 0.5) * 1.6, 0.0, (k as f32 - 1.5) * 0.85);
-                cylinder(
-                    &mut mesh,
-                    at,
-                    at + Vec3::Y * 1.1,
-                    0.38,
-                    10,
-                    Color::srgb(0.5, 0.33, 0.2),
-                );
-                for y in [0.2, 0.9] {
-                    cylinder(
-                        &mut mesh,
-                        at + Vec3::Y * y,
-                        at + Vec3::Y * (y + 0.06),
-                        0.395,
-                        10,
-                        IRON,
-                    );
-                }
-            }
-            // The dynamite: a red box, banded in black.
-            let at = Vec3::new(-2.6, 0.0, 0.4);
-            mesh.beam(at, at + Vec3::X * 1.1, 0.7, 0.6, TNT_RED);
-            mesh.beam(
-                at + Vec3::new(0.45, 0.0, 0.0),
-                at + Vec3::new(0.65, 0.0, 0.0),
-                0.72,
-                0.62,
-                IRON,
-            );
-        }
-        PileKind::Ore => {
-            // A heap of lumps, highest in the middle.
-            for k in 0..40u32 {
-                let angle = r(k * 3) * TAU;
-                let out = r(k * 3 + 1).sqrt() * 3.2;
-                let x = angle.cos() * out;
-                let z = angle.sin() * out;
-                let y = (3.2 - out) * 0.55;
-                let size = 0.5 + 0.5 * r(k * 3 + 2);
-                let tilt = Vec3::new(r(k + 200) - 0.5, 0.0, r(k + 300) - 0.5) * size;
-                mesh.beam(
-                    Vec3::new(x, y - size * 0.4, z) - tilt,
-                    Vec3::new(x, y - size * 0.4, z) + tilt + Vec3::Y * 0.01,
-                    size,
-                    size * 0.8,
-                    ORE,
-                );
-                if k % 3 == 0 {
-                    let at = Vec3::new(x * 1.05, y + size * 0.35, z * 1.05);
-                    nuggets.beam(at, at + Vec3::new(0.2, 0.03, 0.1), 0.16, 0.14, Color::WHITE);
-                }
-            }
-        }
-    }
-    let mut entity = world.spawn((
-        Transform::from_translation(base),
-        Visibility::default(),
-        Mesh3d(assets.meshes.add(mesh.build())),
-        MeshMaterial3d(painted.clone()),
-    ));
-    if !nuggets.is_empty() {
-        entity.with_child((
-            Mesh3d(assets.meshes.add(nuggets.build())),
-            MeshMaterial3d(gold.clone()),
-        ));
+    let turn = |n: u32| Quat::from_rotation_y(random01(seed * 13 + n) * TAU);
+    let pieces: &[(&str, Vec3)] = match pile.kind {
+        PileKind::Supplies => &[
+            (CRATES, Vec3::new(-1.0, 0.0, 0.0)),
+            (BARRELS, Vec3::new(2.0, 0.0, 0.0)),
+        ],
+        PileKind::Ore => &[(ORE_HEAP, Vec3::ZERO)],
+    };
+    let whole = turn(0);
+    for (n, &(name, at)) in pieces.iter().enumerate() {
+        let placed =
+            Transform::from_translation(base + whole * at).with_rotation(turn(n as u32 + 1));
+        spawn_piece(world, pack, name, placed, mirrored);
     }
     (ground, 5.0)
 }
@@ -812,6 +648,30 @@ mod tests {
         let height = headframe.iter().map(|point| point.y).fold(0.0, f32::max);
         assert!(SHEAVE_AXLE.y > 0.9 * height && SHEAVE_AXLE.y < height);
         assert!(SHEAVE_AXLE.z.abs() < 0.2);
+    }
+
+    #[test]
+    fn lanterns_stand_on_their_posts_foot_and_hang_their_glass_out() {
+        let post = piece_corners(LANTERN_POST);
+        let lowest = post.iter().map(|point| point.y).fold(f32::MAX, f32::min);
+        assert!(lowest.abs() < 0.01, "{lowest}");
+        let foot: Vec<_> = post.iter().filter(|point| point.y < 0.2).collect();
+        assert!(foot.iter().all(|point| point.distance(POST_FOOT) < 0.3));
+        let glass = piece_corners(LANTERN_GLASS);
+        // Out on the arm, the road's side of the post, and hanging below it.
+        assert!(
+            glass.iter().all(|point| point.z > POST_FOOT.z + 0.8),
+            "{glass:?}"
+        );
+        assert!(glass.iter().all(|point| point.y > 1.5 && point.y < 3.0));
+        for name in [CRATES, BARRELS, ORE_HEAP] {
+            let corners = piece_corners(name);
+            let reach = corners
+                .iter()
+                .map(|point| point.xz().length())
+                .fold(0.0, f32::max);
+            assert!(reach < 5.0, "{name} reaches {reach} m");
+        }
     }
 
     #[test]
