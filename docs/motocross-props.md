@@ -122,6 +122,41 @@ Each followed by the classic motocross ending.
 - **`mx_windsock`:** An orange and white striped windsock on a tall thin metal pole, blowing out horizontally.
 - **`mx_dirt_pile`:** A heap of loose brown earth and clods, roughly conical, with a few stones.
 
+
+### A second list for the classic circuit
+
+All twenty of the first list are made. These add what the circuit still lacks once it is built: the edge between the spectators and the track, a podium, and the valley's farm round the track. Their prompts take the classic motocross ending too.
+
+| Name | What | Size in the game | Triangles | Priority | Where |
+|---|---|---|---|---|---|
+| `mx_spectator_fence` | Orange plastic mesh safety fence on metal posts | 1.2 m high, 10 m long | 300 | A | Between the spectators and the track, many copies |
+| `mx_podium` | Three-step winners' podium, plain, blank faces | 2 m high, 5 m wide | 600 | A | By the finish tower |
+| `mx_round_bales` | Three big round hay bales lying in a field, wrapped in twine | 1.6 m high | 500 | B | The fields of the valley, many copies |
+| `mx_barn` | Old wooden farm barn with a gambrel roof and big doors | 10 m high | 2,000 | B | The farm on the valley's side |
+| `mx_tractor_harrow` | Farm tractor pulling a wide track-grooming harrow | 7 m long | 2,500 | B | Parked outside the track, by the water truck |
+| `mx_quad` | Marshal's quad bike with a rack at the back | 2 m long | 1,500 | B | By the flag stands, a few |
+| `mx_bike_wash` | Bike wash bay: a concrete pad, a frame of pipes with hoses hanging, a drain | 3.5 m high, 6 m wide | 800 | B | The paddock |
+| `mx_pickup_trailer` | Pickup truck towing an open bike trailer, no markings | 10 m long | 2,500 | B | The spectators' parking, several copies |
+| `mx_generator` | Towable generator on two wheels, cables coiled on it | 2.5 m long | 500 | B | The paddock, by the light towers |
+| `mx_camping_tent` | Dome tent with two folding camp chairs and a cool box | 4 m across | 600 | C | On the hillside where the spectators camp, several copies |
+| `mx_farm_fence` | Wooden rail fence of the fields | 1.4 m high, 10 m long | 200 | C | Round the fields, many copies |
+| `mx_medical_truck` | Medical 4x4 truck, white with plain red and yellow bands, no crosses, no text | 6 m long | 2,000 | C | By the start, parked |
+| `mx_big_screen` | Big outdoor video screen on a trailer, its screen blank and black | 8 m high | 600 | C | Facing the bleachers |
+
+- **`mx_spectator_fence`:** A length of orange plastic mesh safety fencing stretched between thin metal posts driven into the ground, slightly sagging between the posts.
+- **`mx_podium`:** A three-step winners' podium, the middle step highest, the left second and the right lowest, plain white and blue panels, the faces of the steps blank with no numbers.
+- **`mx_round_bales`:** Three big round hay bales lying on their sides in a loose group, golden straw rolled tight, a little loose straw at their edges.
+- **`mx_barn`:** An old wooden farm barn, red-brown weathered planks, a gambrel roof of grey corrugated metal, two big sliding doors at the front, a small hayloft door above them.
+- **`mx_tractor_harrow`:** A green farm tractor with big rear wheels and a small cab, towing a wide steel harrow of chains and tines for levelling dirt, dusty, no markings.
+- **`mx_quad`:** A sturdy four-wheeled quad bike, knobbly tyres, plain red bodywork, a steel rack at the back with a small toolbox strapped on, no markings.
+- **`mx_bike_wash`:** An outdoor bike wash bay, a square concrete pad with a drain in the middle, a frame of steel pipes over it with three hoses and spray guns hanging, a small water tank beside it.
+- **`mx_pickup_trailer`:** A plain white pickup truck towing an open flat trailer with rails for three bikes, the trailer empty, no markings.
+- **`mx_generator`:** A small towable diesel generator, a yellow steel box on two wheels with a tow bar, a vent grille, coiled black cables on top.
+- **`mx_camping_tent`:** A green dome camping tent with its door unzipped, two folding camp chairs and a blue cool box in front of it.
+- **`mx_farm_fence`:** A length of rustic wooden farm fence, three horizontal rails nailed to rough posts, weathered grey wood.
+- **`mx_medical_truck`:** A boxy white 4x4 medical response truck, plain red and yellow chequered bands along its sides, a light bar on the roof, rear doors, no crosses, no text.
+- **`mx_big_screen`:** A big outdoor video screen on a road trailer, a tall black screen in a steel frame on a telescopic mast, outrigger legs down, the screen blank and dark.
+
 ## The Great Wall circuit (`wall_`)
 
 **Made and imported** (`tools/import_wall.py`, see [models.md](models.md#props-of-the-great-wall)): the four of priority A. The towers the road runs through are sized otherwise than asked: the road on the wall is narrow, as the deck is, and narrower through a tower (the circuit's walls close in there), not the 23 m of the other circuits; their passages are widened to it, 8.5 m through the watchtower (18 m high) and 10.5 m through the fortress gate (30 m high), rather than 26 m. Of priority B, all five: the stairway 20 m long (13 m high, as Meshy made it, rather than 8), the pavilion 7 m, the paifang 16 m high with its middle bay widened to 10.5 m (9 m clear) for the same narrow road, the banner pole 9 m, the stone lion 3 m. Of priority C, all five: the war drum 3 m high, the supply cart 2 m, the scaffold 10 m (9 m long), the village house 6 m (15 m square), the terraced fields 24 m across (9 m high, at Meshy's proportions).
@@ -163,6 +198,39 @@ Each followed by the Great Wall ending.
 - **`wall_scaffold`:** Traditional wooden scaffolding of bamboo poles lashed together with rope, with planks at two levels, leaning against a stretch of grey brick wall.
 - **`wall_village_house`:** A traditional northern Chinese courtyard house, grey brick walls, a grey tiled roof with gently upturned eaves, red wooden doors and lattice windows, a low courtyard wall.
 - **`wall_terrace_steps`:** Three stepped terraced farm fields on a hillside, each level held by a dry stone retaining wall, brown earth with rows of young green crops.
+
+
+### A second list for the Great Wall
+
+All fourteen of the first list are made. These add the wall going on over the far ridges, beyond where the bikes ride, and fill the valley below it. Their prompts take the Great Wall ending too.
+
+| Name | What | Size in the game | Triangles | Priority | Where |
+|---|---|---|---|---|---|
+| `wall_far_stretch` | A stretch of the wall following a ridge, with a square tower at one end, simple, for far off | 60 m long, 15 m high to the tower's top | 1,500 | A | On the far ridges, end to end, many copies |
+| `wall_lantern_post` | Red paper lantern hanging from a short wooden post with an arm | 3.5 m high | 300 | A | Along the deck, by the battlements, many copies |
+| `wall_rock_spire` | Weathered granite crag, tall and jagged | 25 m high | 600 | B | On the ridge tops beside the wall |
+| `wall_cannon` | Old bronze cannon on a wooden carriage with two wheels | 1.2 m high, 2.5 m long | 600 | B | On the deck by the towers, aimed outwards |
+| `wall_army_tent` | Round army tent of felt with a pointed top and a small pennant | 4 m high | 800 | B | A camp in the valley below the fortress, several copies |
+| `wall_pagoda` | Brick pagoda of seven tiers with eaves | 30 m high | 2,000 | B | On a hill in the valley |
+| `wall_temple` | Small temple hall on a stone platform, a hipped roof, red columns | 12 m high | 2,500 | B | Below the pagoda |
+| `wall_stone_bridge` | Arched stone footbridge over a stream | 20 m long | 1,000 | B | The village in the valley |
+| `wall_stele_turtle` | Stone stele on the back of a stone turtle, its face blank | 5 m high | 1,200 | C | By the temple and the fortress gate |
+| `wall_incense_burner` | Bronze incense burner on three legs, a lid with a knob | 2.5 m high | 800 | C | Before the temple |
+| `wall_well` | Village well of stone with a wooden windlass and a bucket | 2.5 m high | 400 | C | The village |
+| `wall_millet_stacks` | Stooks of harvested millet standing in a field | 2 m high, 6 m across | 400 | C | The terraced fields, many copies |
+
+- **`wall_far_stretch`:** A straight stretch of the Great Wall of China running along a mountain ridge, a grey brick wall with crenellated battlements on both sides of its walkway, a square two-storey watchtower with arched windows at one end, simple shapes for viewing from far away.
+- **`wall_lantern_post`:** A short dark wooden post with a curved arm at the top, a round red paper lantern with gold bands at top and bottom and a red tassel hanging from the arm, the lantern glowing softly.
+- **`wall_rock_spire`:** A tall jagged granite rock spire, weathered grey stone with vertical cracks, a few small pine shrubs clinging to its ledges.
+- **`wall_cannon`:** An old bronze cannon of the Ming dynasty, a long barrel with raised rings, on a low wooden carriage with two spoked wheels, green patina on the bronze.
+- **`wall_army_tent`:** A round ancient Chinese army tent of off-white felt, straight sides and a pointed conical top, a door flap open, a small red pennant on a pole at the top.
+- **`wall_pagoda`:** A tall slender brick pagoda of seven tiers, octagonal, each tier with short upturned eaves of grey tiles, a small spire on top, weathered grey and brown brick.
+- **`wall_temple`:** A small Chinese Buddhist temple hall on a raised stone platform with steps, red lacquered columns along its front, lattice doors, a hipped roof of grey tiles with upturned corners and ornaments on the ridge.
+- **`wall_stone_bridge`:** An old Chinese arched stone footbridge, a single high half-round arch, stone railings with small carved posts, steps up both sides, grey weathered stone.
+- **`wall_stele_turtle`:** A tall stone stele with a rounded carved top, its face plain and blank, standing on the back of a large stone turtle, grey weathered stone, no characters.
+- **`wall_incense_burner`:** An ancient Chinese bronze incense burner, a round bowl on three legs, two handles, a pierced domed lid with a knob, dark green patina.
+- **`wall_well`:** A village well of round grey stone, a wooden windlass frame over it with a crank handle, a rope and a wooden bucket.
+- **`wall_millet_stacks`:** Several stooks of harvested millet standing in a field, bundles of golden stalks leaning together in cones, a few heads of grain.
 
 ### Trees for the mountains (B)
 
@@ -253,9 +321,13 @@ Like the other trees of the game (see [models.md](models.md#trees)): one mesh of
 | Motocross bikes | 8 (3 first) | 120,000 |
 | Their riders | 8 (3 first) | 80,000 |
 | Classic motocross props | 20 | 29,000 |
+| Classic motocross, second list | 13 | 15,000 |
 | Great Wall props | 14 | 27,000 |
+| Great Wall, second list | 12 | 12,000 |
 | Trees | 3 | 1,200 |
 | Egypt props | 20 | 26,000 |
 | Egypt trees | 3 | 1,200 |
 
 To start with, the **A** rows: the three bikes `shogun_mx`, `azura_mx` and `falcon_mx`, the eight `mx_` props and the four `wall_` props. For Egypt, the nine `eg_` props of priority A and the date palm.
+
+Of the second lists, the **A** rows first: the spectator fence and the podium, the wall's far stretches and its lanterns.
