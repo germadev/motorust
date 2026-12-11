@@ -1,9 +1,10 @@
 # Motocross: models to make with Meshy
 
-These are the models to make with Meshy for the two motocross circuits and their bikes:
+These are the models to make with Meshy for the motocross circuits and their bikes:
 
 - **The classic motocross circuit** (working name *Valle MX*): a dirt track cut into a valley of rolling hills, with tabletops, doubles, whoops, berms and a sand section, a paddock of tents and vans, hay bales and tape along the lap.
 - **The Great Wall circuit** (working name *La Gran Muralla*): ridden along the top of an ancient fortified wall that climbs and drops over steep mountain ridges, through its watchtowers, down to dirt and back up, with a fortress pass at the start.
+- **The Egypt circuit** (working name *Arenas de Giza*): a sand track over the dunes on the edge of the desert, the pyramids and the sphinx on the skyline, through a temple's gateway at the start, along an avenue of columns and statues half buried in sand, down to the palms and mud-brick village of an oasis by the Nile, and back up the dunes.
 
 Every model is a generic, original design. None carries a brand, a logo, a sponsor, a team's emblem, a race number or lettering of any kind, real or invented: the game paints its own texts. The bikes in particular must look like no maker's bike: no orange-and-black, yellow-and-blue or red-and-white livery copied from a factory team, no maker's tank shape or graphics.
 
@@ -26,6 +27,8 @@ Each circuit has its own ending, added to the end of every prompt of its table:
   > stylized low-poly game asset, sunny outdoor motocross race look, bright saturated colours, dusty and a little worn, simple readable silhouette, single object, centered, no ground plane, no base, no text, no letters, no logos
 - **Great Wall** (`wall_` models):
   > stylized low-poly game asset, ancient Chinese architecture, weathered grey brick and stone, dark grey roof tiles, red lacquered wood and gold accents, warm afternoon light, simple readable silhouette, single object, centered, no ground plane, no base, no text, no letters, no calligraphy, no logos
+- **Egypt** (`eg_` models):
+  > stylized low-poly game asset, ancient Egypt in the desert, weathered sandstone and limestone, warm golden sand, faded painted ochre, turquoise and gold accents, bright midday sun, simple readable silhouette, single object, centered, no ground plane, no base, no text, no letters, no readable hieroglyphs, no logos
 
 Check each result before sending it: Meshy sometimes invents letters on banners, signs, vans and fuel tanks, and Chinese characters on plaques and flags. Where it does, regenerate it.
 
@@ -177,6 +180,72 @@ Like the other trees of the game (see [models.md](models.md#trees)): one mesh of
 
 The trees of the classic motocross circuit are the ones the game already has (poplars, broadleaves, maritime pines).
 
+## The Egypt circuit (`eg_`)
+
+The track is the game's, as the classic circuit's: sand rather than dirt, its jumps, whoops and berms over the dunes. The start gate, the finish tower, the flags, the tyre walls, the plastic barriers, the hay bales and the paddock are the classic circuit's (`mx_`); Meshy makes Egypt round them. "Wide" is across the track, as on the classic circuit: what the bikes ride through leaves 14 m clear, as the inflatable arch does.
+
+| Name | What | Size in the game | Triangles | Priority | Where |
+|---|---|---|---|---|---|
+| `eg_temple_pylon` | Temple gateway: two massive sloping towers either side of a tall gate | 14 m between the gate's inner faces, 9 m clear under its lintel, 24 m high | 2,500 | A | Over the track at the start and finish |
+| `eg_pyramid` | Great pyramid of limestone blocks, its tip a little broken | 140 m high | 800 | A | On the skyline, three of them in a row, far off |
+| `eg_sphinx` | Great sphinx: a lying lion with a pharaoh's head in a striped headdress, weathered | 20 m high | 3,000 | A | Beside the track below the pyramids |
+| `eg_colonnade` | Row of temple columns with papyrus capitals under a broken lintel, one column fallen | 12 m high, 25 m long | 2,000 | A | Along the avenue, either side of the track |
+| `eg_colossus` | Seated colossus of a pharaoh on a throne, hands on its knees | 18 m high | 2,500 | A | A pair facing the track at the avenue's end |
+| `eg_obelisk` | Obelisk of red granite on a low plinth, its tip gilded | 21 m high | 300 | A | By the temple gate, a pair |
+| `eg_sphinx_small` | Small ram-headed sphinx on a plinth, for an avenue | 3 m high, 5 m long | 1,200 | A | Lining the avenue, many copies |
+| `eg_stone_blocks` | Pile of big cut limestone blocks, as left in a quarry | 3 m high | 500 | A | On the outside of the bends, as the classic circuit's hay bales |
+| `eg_mudbrick_house` | Flat-roofed mud-brick house with a roof terrace, palm-trunk beams and a blue door | 6 m high | 1,500 | A | The oasis village, several copies |
+| `eg_felucca` | Nile sailing boat with a tall slanted white sail | 12 m long | 1,200 | B | On the Nile beside the oasis |
+| `eg_market_stall` | Market stall under a striped awning, baskets of spices and dates, clay pots | 3.5 m high | 1,200 | B | The oasis village |
+| `eg_camel` | Camel lying down, a saddle blanket on its hump | 2.2 m high | 1,200 | B | By the tents and the village, a few |
+| `eg_bedouin_tent` | Bedouin tent of dark woven cloth on poles, rugs in front | 3 m high, 10 m long | 1,000 | B | On the dunes by the track |
+| `eg_ruined_wall` | Broken temple wall of sandstone blocks with faded carved figures | 8 m high, 20 m long | 1,200 | B | Half buried in the dunes |
+| `eg_column_fallen` | Single fallen column broken in three drums | 2 m high, 12 m long | 600 | B | In the sand beside the track |
+| `eg_statue_head` | Huge fallen statue head in a pharaoh's headdress, half in the sand | 5 m high | 1,500 | B | On a dune by the track |
+| `eg_shaduf` | Shaduf: a wooden water-lifting pole on a frame, a bucket at one end | 5 m high | 500 | C | On the Nile's bank |
+| `eg_water_jars` | Group of big clay water jars, one lying on its side | 1.5 m high | 500 | C | The oasis village |
+| `eg_well` | Oasis well of stone with a wooden frame and a pulley | 3.5 m high | 600 | C | The oasis village |
+| `eg_expedition_truck` | Old canvas-covered expedition truck, dusty, without markings | 7 m long | 2,000 | C | In the paddock |
+
+### Their prompts
+
+Each followed by the Egypt ending.
+
+- **`eg_temple_pylon`:** A massive ancient Egyptian temple pylon gateway, two tall sloping trapezoid stone towers with flat tops and a cornice, a tall rectangular gate between them with a heavy lintel, a wide open passage through the gate, faded carved reliefs of figures on the towers, a pair of tall flagpoles against each tower.
+- **`eg_pyramid`:** A great Egyptian pyramid of weathered limestone blocks, smooth steep faces with visible courses of blocks, its very tip a little broken, sand drifted at its foot.
+- **`eg_sphinx`:** The great sphinx of Egypt, a huge lying lion with its front paws stretched forward and the head of a pharaoh in a striped nemes headdress, weathered sandstone, its nose broken.
+- **`eg_colonnade`:** A row of five massive ancient Egyptian temple columns with open papyrus capitals, a broken stone lintel across their tops, one column fallen in pieces at the end, faded painted bands, weathered sandstone.
+- **`eg_colossus`:** A colossal seated statue of an ancient Egyptian pharaoh on a block throne, hands resting flat on its knees, a nemes headdress and a false beard, weathered sandstone, eroded features.
+- **`eg_obelisk`:** A tall ancient Egyptian obelisk of red granite on a low square plinth, a slender four-sided shaft tapering to a gilded pyramid tip, worn carved symbols down its faces.
+- **`eg_sphinx_small`:** A small ram-headed sphinx lying on a rectangular stone plinth, curled ram horns, front paws forward, weathered sandstone.
+- **`eg_stone_blocks`:** A pile of big rough-cut limestone blocks, as left in an ancient quarry, stacked unevenly, chipped edges, pale sandy stone.
+- **`eg_mudbrick_house`:** A traditional Egyptian village house of mud brick, flat roof with a low parapet and a roof terrace, palm-trunk beams sticking out, small windows, a bright blue wooden door, ochre plaster.
+- **`eg_felucca`:** A traditional Nile felucca sailing boat, a long wooden hull painted white and blue, one tall slanted triangular white sail on a long yard, a rudder, no people.
+- **`eg_market_stall`:** A small Egyptian market stall under a striped cloth awning on wooden poles, a wooden counter with baskets of colourful spices and dates, clay pots and woven rugs.
+- **`eg_camel`:** A dromedary camel lying down with its legs folded under it, head up, a colourful woven saddle blanket over its hump.
+- **`eg_bedouin_tent`:** A long low Bedouin tent of dark brown woven goat-hair cloth on wooden poles, its front open, patterned rugs and cushions in front.
+- **`eg_ruined_wall`:** A broken section of an ancient Egyptian temple wall of sandstone blocks, its top ragged and crumbling, faded carved reliefs of figures in profile, half buried in sand.
+- **`eg_column_fallen`:** A single fallen ancient Egyptian column lying on its side, broken into three thick drums, its papyrus capital at one end, weathered sandstone.
+- **`eg_statue_head`:** A huge fallen stone head of a pharaoh statue in a striped nemes headdress, lying tilted and half sunk in the sand, weathered and cracked.
+- **`eg_shaduf`:** A traditional Egyptian shaduf, a long wooden pole balanced on a frame of two posts, a clay counterweight at one end and a leather bucket on a rope at the other.
+- **`eg_water_jars`:** A group of large clay water jars with rounded bodies and narrow necks, one lying on its side, terracotta.
+- **`eg_well`:** An old oasis well, a round low wall of stones, a wooden frame over it with a pulley, a rope and a bucket.
+- **`eg_expedition_truck`:** An old desert expedition truck, a boxy cab and a canvas-covered cargo bed, big off-road tyres, jerrycans on its side, dusty sand-coloured paint, no markings.
+
+### Trees for the oasis (A)
+
+Like the other trees of the game (see [models.md](models.md#trees)): one mesh of about **400 triangles**, base colour only, standing, no ground. Added to `tools/import_trees.py` with `--keep`.
+
+| Name | What | Height in the game | Triangles | Priority |
+|---|---|---|---|---|
+| `date_palm` | Date palm, a tall rough trunk and a crown of long fronds with clusters of dates | 15 m | 400 | A |
+| `doum_palm` | Doum palm, its trunk forking into two or three branches each with a fan crown | 10 m | 400 | B |
+| `acacia_desert` | Desert acacia, flat-topped and thorny, sparse small leaves | 6 m | 400 | B |
+
+- **`date_palm`:** A tall date palm tree, a slender rough trunk with the stubs of old fronds, a crown of long arching green fronds, clusters of orange dates under them, stylized low-poly game tree, single object, no ground.
+- **`doum_palm`:** A doum palm tree, its trunk forking into two or three branches, each ending in a round crown of stiff fan-shaped leaves, stylized low-poly game tree, single object, no ground.
+- **`acacia_desert`:** A desert acacia tree, a short twisted trunk, a wide flat-topped umbrella crown of sparse small green leaves, thorny branches, stylized low-poly game tree, single object, no ground.
+
 ## Summary
 
 | Group | Models | Triangles in all (about) |
@@ -186,5 +255,7 @@ The trees of the classic motocross circuit are the ones the game already has (po
 | Classic motocross props | 20 | 29,000 |
 | Great Wall props | 14 | 27,000 |
 | Trees | 3 | 1,200 |
+| Egypt props | 20 | 26,000 |
+| Egypt trees | 3 | 1,200 |
 
-To start with, the **A** rows: the three bikes `shogun_mx`, `azura_mx` and `falcon_mx`, the eight `mx_` props and the four `wall_` props.
+To start with, the **A** rows: the three bikes `shogun_mx`, `azura_mx` and `falcon_mx`, the eight `mx_` props and the four `wall_` props. For Egypt, the nine `eg_` props of priority A and the date palm.
