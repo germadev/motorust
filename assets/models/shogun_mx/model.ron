@@ -1,0 +1,15 @@
+// The shogun_mx, made with Meshy and prepared by tools/import_models.py --motocross.
+(
+    geometry: (
+        front_axle: (0.0, 0.3261, -0.7),
+        rear_axle: (0.0, 0.3201, 0.78),
+        front_radius: 0.3294,
+        rear_radius: 0.3261,
+        steering_head: (0.0, 1.081, -0.2489),
+        grip: (0.3322, 1.131, -0.1961),
+        peg: (0.16, 0.4536, 0.195),
+        seat: (0.0, 1.004, 0.125),
+    ),
+    steers: true,
+    tyres: Knobby,
+)

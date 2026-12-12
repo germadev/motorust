@@ -18,7 +18,8 @@ measurements and downsizes their textures.
 
 The trees (`models/trees/`: stone pine, cypress, olive, tall forest tree,
 leafy broadleaf, maritime pine, poplar, almond, Nordmann fir, and the
-Japanese momiji, ginkgo, sakura, black pine, sugi and bamboo) were made by
+Japanese momiji, ginkgo, sakura, black pine, sugi and bamboo, and the Chinese pine, wild apricot and
+autumn oak) were made by
 the project's author with [Meshy](https://www.meshy.ai);
 `tools/import_trees.py` stands them on the ground at the game's sizes and puts
 their colour textures together.
@@ -52,4 +53,11 @@ The flowers, the lawn in flower and the snow are painted in code.
 
 - The hover bikes (`assets/models/*_hover/`): made with Meshy by the author, prepared by `tools/import_hoverbike.py`.
 - "Apex Velocity" (`assets/music/apex_velocity.mp3`), Puerto Neón's song: provided by the author.
+- The motocross bikes and their riders (`assets/models/*_mx/`): made with Meshy by the author, prepared by `tools/import_models.py --motocross`.
+- The motocross circuit's props (`assets/models/motocross/`): made with Meshy by the author, prepared by `tools/import_motocross.py`.
+- The Great Wall circuit's props (`assets/models/great_wall/`): made with Meshy by the author, prepared by `tools/import_wall.py`.
+- Space Station's props (`assets/models/space_station/`, not used by the game): made with Meshy by the author, prepared by `tools/import_space.py`.
+- Gold Mine's props (`assets/models/gold_mine/`): made with Meshy by the author, prepared by `tools/import_gold_mine.py`.
+- La Bahía's and Turbo Bay's props (`assets/models/bay/`): made with Meshy by the author, prepared by `tools/import_bay.py`.
+- Loop Island's props (`assets/models/loop_island/`): made with Meshy by the author, prepared by `tools/import_loop_island.py`.
 - Puerto Neón's props (`assets/models/neon/`): made with Meshy by the author, prepared by `tools/import_neon.py`. Their GLBs, the hover bikes' and the song are attached to the release [Assets-NeonPort](https://github.com/germadev/motorust/releases/tag/Assets-NeonPort).

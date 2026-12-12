@@ -1,0 +1,15 @@
+// The falcon_mx, made with Meshy and prepared by tools/import_models.py --motocross.
+(
+    geometry: (
+        front_axle: (0.0, 0.3291, -0.7),
+        rear_axle: (0.0, 0.317, 0.78),
+        front_radius: 0.3358,
+        rear_radius: 0.3302,
+        steering_head: (0.0, 0.8714, -0.319),
+        grip: (0.3413, 1.113, -0.2119),
+        peg: (0.16, 0.4536, 0.17),
+        seat: (0.0, 1.004, 0.1),
+    ),
+    steers: true,
+    tyres: Knobby,
+)

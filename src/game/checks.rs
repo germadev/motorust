@@ -1235,8 +1235,11 @@ mod world_terrain {
     #[test]
     fn the_road_dives_to_the_foot_of_a_lighthouse_in_full_view() {
         crate::game::register();
+        // Turbo Bay's lighthouse on its northern cape is its theme's (`bay`),
+        // not the engine's.
         motorust_engine::world::terrain::tests::the_road_dives_to_the_foot_of_a_lighthouse_in_full_view_on(
             &CIRCUITS,
+            bevy::math::Vec2::new(480.0, -1046.0),
         );
     }
 
