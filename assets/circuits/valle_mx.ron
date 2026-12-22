@@ -266,7 +266,24 @@
         ],
         // The tape's two colours.
         curbs: [(0.93, 0.16, 0.1), (0.97, 0.97, 0.95)],
+        // Trenches between banks of earth higher than a rider, for it to go by
+        // close at hand: before the horseshoe, over the waves and the triple;
+        // on one side alone, by the double and up the east side. Boards round
+        // the outside of the bends to be seen from afar (`boards`, below).
+        // Elsewhere tape, and the valley open.
         walls: [
+            (span: Span(664.0, 724.0), side: Left, style: Bank),
+            (span: Span(798.0, 872.0), side: Left, style: Bank),
+            (span: Span(798.0, 972.0), side: Right, style: Bank),
+            (span: Span(1106.0, 1206.0), side: Left, style: Bank),
+            (span: Span(1106.0, 1242.0), side: Right, style: Bank),
+            (span: Span(1395.0, 1560.0), side: Right, style: Bank),
+            (span: Span(1490.0, 1560.0), side: Left, style: Bank),
+            (span: Span(2312.0, 2434.0), side: Left, style: Bank),
+            (span: Span(2306.0, 2440.0), side: Right, style: Bank),
+            (span: Span(236.0, 358.4), side: Left, style: Bare),
+            (span: Span(1575.0, 1639.8), side: Right, style: Bare),
+            (span: Span(2845.0, 2935.0), side: Right, style: Bare),
             (span: Lap, side: Left, style: Tape),
             (span: Lap, side: Right, style: Tape),
         ],
@@ -338,7 +355,7 @@
                     (model: FlagStand, spot: Road(along: 767.0, lateral: -9.5)),
                     (model: FlagStand, spot: Road(along: 1098.0, lateral: 9.5)),
                     (model: FlagStand, spot: Road(along: 1379.0, lateral: 9.5)),
-                    (model: FlagStand, spot: Road(along: 1480.0, lateral: -9.5)),
+                    (model: FlagStand, spot: Road(along: 1480.0, lateral: 9.5)),
                     (model: FlagStand, spot: Road(along: 1697.0, lateral: 9.5)),
                     (model: FlagStand, spot: Road(along: 1797.0, lateral: 9.5)),
                     (model: FlagStand, spot: Road(along: 1926.0, lateral: 9.5)),
@@ -351,12 +368,8 @@
                     (model: LightTower, spot: Road(along: 1259.0, lateral: 13.0)),
                 ],
                 rows: [
-                    // Bales round the outside of the berms.
-                    (model: HayBales, row: (span: Span(236.0, 358.0), side: Left, lateral: 7.6, every: 1.7)),
+                    // Bales round the outside of a berm.
                     (model: HayBales, row: (span: Span(578.0, 646.0), side: Right, lateral: 7.6, every: 1.7)),
-                    (model: HayBales, row: (span: Span(880.0, 969.0), side: Right, lateral: 7.6, every: 1.7)),
-                    (model: HayBales, row: (span: Span(1575.0, 1639.0), side: Right, lateral: 7.6, every: 1.7)),
-                    (model: HayBales, row: (span: Span(2845.0, 2933.0), side: Right, lateral: 7.6, every: 1.7)),
                     // Old tyres where the others end.
                     (model: TyreWall, row: (span: Span(978.0, 1088.0), side: Left, lateral: 7.4, every: 1.1)),
                     (model: TyreWall, row: (span: Span(2229.0, 2291.0), side: Right, lateral: 7.4, every: 1.1)),
@@ -364,6 +377,17 @@
                     (model: PlasticBarrier, row: (span: Span(12.0, 100.0), side: Left, lateral: 7.2, every: 2.1)),
                     (model: PlasticBarrier, row: (span: Span(14.0, 100.0), side: Right, lateral: 7.2, every: 2.1)),
                     (model: PlasticBarrier, row: (span: Span(1259.0, 1319.0), side: Right, lateral: 7.3, every: 2.1)),
+                ],
+                // Round the outside of the bends that end a straight.
+                boards: [
+                    (span: Span(236.0, 358.4), side: Left),
+                    (span: Span(881.0, 967.4), side: Right),
+                    (span: Span(1575.0, 1639.8), side: Right),
+                    (span: Span(2845.0, 2935.0), side: Right),
+                ],
+                // Out of the trench, into the horseshoe.
+                arches: [
+                    (along: 850.0, text: "VALLE MX"),
                 ],
             ),
             // The spectators, those of Costa Bits.
