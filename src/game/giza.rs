@@ -40,9 +40,8 @@ const PACK: &str = "egypt";
 const LIMESTONE: Color = Color::srgb(1.32, 1.14, 0.84);
 const CASING: Color = Color::srgb(1.5, 1.38, 1.12);
 const SANDSTONE: Color = Color::srgb(1.36, 1.08, 0.74);
-/// And of what is not masonry: red granite, gilding, the faded paint of the
+/// And of what is not masonry: gilding, the faded paint of the
 /// temple's bands, and its flagpoles.
-const GRANITE: Color = Color::srgb(0.5, 0.29, 0.22);
 const GOLD: Color = Color::srgb(0.9, 0.68, 0.26);
 const PAINT_BLUE: Color = Color::srgb(0.2, 0.36, 0.46);
 const PAINT_RED: Color = Color::srgb(0.52, 0.2, 0.13);
@@ -119,6 +118,7 @@ pub struct Pyramid {
 pub enum GizaModel {
     /// The temple's gate, over the track, a model.
     Gate,
+    /// A model too.
     Obelisk,
     /// A flat-topped tomb with sloping sides.
     Mastaba,
@@ -136,7 +136,8 @@ impl GizaModel {
             GizaModel::Colossus => Some("eg_colossus"),
             GizaModel::Camel => Some("eg_camel"),
             GizaModel::Gate => Some("eg_temple_pylon"),
-            GizaModel::Obelisk | GizaModel::Mastaba => None,
+            GizaModel::Obelisk => Some("eg_obelisk"),
+            GizaModel::Mastaba => None,
         }
     }
 }
@@ -318,44 +319,6 @@ fn flagpoles(plain: &mut MeshBuilder, frame: &Transform) {
             }
         }
     }
-}
-
-/// An obelisk of red granite, its tip gilded, `frame`'s ground at its foot.
-fn obelisk(stone: &mut MeshBuilder, plain: &mut MeshBuilder, frame: &Transform) {
-    let square =
-        |half: f32, y: (f32, f32)| (Vec3::new(-half, y.0, -half), Vec3::new(half, y.1, half));
-    block(
-        stone,
-        frame,
-        square(2.1, (-SUNK, 1.0)),
-        Vec2::ZERO,
-        2.0,
-        SANDSTONE,
-    );
-    block(
-        stone,
-        frame,
-        square(1.7, (1.0, 1.8)),
-        Vec2::ZERO,
-        2.0,
-        SANDSTONE,
-    );
-    block(
-        plain,
-        frame,
-        square(1.2, (1.8, 18.6)),
-        Vec2::splat(0.42),
-        1.0,
-        GRANITE,
-    );
-    block(
-        plain,
-        frame,
-        square(0.8, (18.6, 20.6)),
-        Vec2::splat(0.78),
-        1.0,
-        GOLD,
-    );
 }
 
 /// A flat-topped tomb, its door on the side it faces.
@@ -676,7 +639,8 @@ fn placed(track: &Track, terrain: &Terrain, prop: &Prop<GizaModel>) -> Transform
         GizaModel::Sphinx | GizaModel::Colossus => SUNK,
         GizaModel::Camel => 0.12,
         GizaModel::Gate => 0.4,
-        GizaModel::Obelisk | GizaModel::Mastaba => 0.0,
+        GizaModel::Obelisk => 0.3,
+        GizaModel::Mastaba => 0.0,
     };
     Transform::from_xyz(position.x, ground - sunk, position.y)
         .with_rotation(turned)
@@ -687,7 +651,7 @@ fn placed(track: &Track, terrain: &Terrain, prop: &Prop<GizaModel>) -> Transform
 fn reach(model: GizaModel) -> f32 {
     match model {
         GizaModel::Gate => 0.0,
-        GizaModel::Obelisk => 3.5,
+        GizaModel::Obelisk => 4.0,
         GizaModel::Mastaba => 12.0,
         GizaModel::Sphinx => 21.0,
         GizaModel::Colossus => 7.0,
@@ -734,10 +698,10 @@ impl Giza {
                     }
                     flagpoles(&mut plain, &frame);
                 }
-                GizaModel::Obelisk => obelisk(&mut stone, &mut plain, &frame),
                 GizaModel::Mastaba => mastaba(&mut stone, &mut plain, &frame),
                 // (Models, spawned one by one.)
-                GizaModel::Sphinx | GizaModel::Colossus | GizaModel::Camel => {}
+                GizaModel::Obelisk | GizaModel::Sphinx | GizaModel::Colossus | GizaModel::Camel => {
+                }
             }
         }
         for row in self.blocks {

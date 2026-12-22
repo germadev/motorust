@@ -50,6 +50,7 @@ SIZES = {
     "eg_pyramid": ("height", 100.0),
     "eg_colonnade": ("height", 13.0),
     "eg_colossus": ("height", 18.0),
+    "eg_obelisk": ("height", 21.0),
     "eg_mudbrick_house": ("height", 6.0),
     "eg_market_stall": ("height", 3.5),
     "eg_market_stall_blue": ("height", 3.5),
@@ -65,6 +66,7 @@ CELLS = {
     "eg_pyramid": 1024,
     "eg_colonnade": 1024,
     "eg_colossus": 1024,
+    "eg_obelisk": 1024,
     "eg_mudbrick_house": 1024,
 }
 # How saturated and how bright each texture is left (1 as it came).
@@ -74,6 +76,7 @@ TONED = {
     "eg_pyramid": (0.72, 1.2),
     "eg_colonnade": (0.85, 1.05),
     "eg_colossus": (0.72, 1.4),
+    "eg_obelisk": (0.65, 1.1),
     "eg_mudbrick_house": (0.58, 1.2),
     "eg_market_stall": (0.8, 1.05),
     "eg_market_stall_blue": (0.8, 1.05),
@@ -156,7 +159,7 @@ def main():
     import_toys.CELLS = CELLS
     import_toys.TURNED = set()
     import_toys.TUNNELS = set()
-    import_toys.WIDTH = 2048
+    import_toys.WIDTH = 4096
     import_toys.pack_of = lambda name: import_toys.MODELS / "egypt"
     import_toys.__doc__ = __doc__
     import_toys.main()
