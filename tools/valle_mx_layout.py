@@ -83,27 +83,34 @@ def row(into, height, up, down, count, every):
 
 
 # The lap, from the finish line. `None`: as long as it takes to close it.
+#
+# Its jumps are shared out as on a real one (the MXGP of Darwin's: 21 and
+# nine waves in 1.6 km): two or three things on every straight, a table at
+# the finish, and rollers where the bikes come out of a bend.
 LAP = [
-    # The start straight, wide open into the first bend.
-    S(235),
+    # The start straight, wide open over the finish table into the first bend.
+    S(235, table(96, 1.8, 13, 22, 24)),
     # The first bend, a big berm all the way round.
     R(40, 180),
-    # Down the hill: the big table, over the paddock road.
-    S(215, table(52, 2.2, 15, 30, 28)),
+    # Out of it over two rollers and down the hill: the big table, over the
+    # paddock road.
+    S(215, row(14, 0.5, 7, 7, 2, 14), table(72, 2.4, 15, 32, 28)),
     L(46, 90),
     # The double, up onto the east bank.
-    S(150, row(34, 1.5, 13, 16, 2, 36)),
+    S(150, row(18, 1.9, 13, 18, 2, 35)),
     # The horseshoe round the pond, tight one way and then the other.
     L(32, 170),
     R(40, 170),
-    # The rollers, skimmed from top to top flat out.
-    S(165, row(26, 0.5, 7, 7, 6, 14)),
+    # The waves, skimmed from top to top flat out.
+    S(165, row(14, 0.42, 6.5, 6.5, 9, 13)),
     L(52, 90),
-    # Up to the ridge over the step-up.
-    S(150, table(38, 2.0, 14, 26, 26)),
+    # Up to the ridge: a kicker, and the step-up.
+    S(150, table(6, 0.9, 9, 0, 11), table(50, 2.2, 14, 26, 26)),
     L(44, 90),
-    # Along the ridge flat out: the longest flight of the lap...
-    S(None, table(66, 2.6, 17, 36, 32), name="ridge"),
+    # Along the ridge flat out: three in a row, the middle one the longest
+    # flight of the lap...
+    S(None, table(14, 1.3, 11, 0, 14), table(66, 2.8, 17, 36, 32),
+      table(164, 1.5, 12, 14, 22), name="ridge"),
     # ...and the esses down off it, taken without lifting.
     R(100, 32),
     L(100, 64),
@@ -111,7 +118,7 @@ LAP = [
     S(30),
     L(42, 90),
     # The way back down the west side: the triple, and more esses.
-    S(175, row(40, 1.4, 12, 15, 3, 36)),
+    S(175, row(20, 1.6, 12, 16, 3, 34)),
     R(105, 30),
     L(105, 60),
     R(105, 30),

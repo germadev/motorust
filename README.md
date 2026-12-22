@@ -116,10 +116,11 @@ ride all the way round, upside down, among towers, cranes and airships
 modelled with Meshy.
 
 **Valle MX** ("Valley MX") is a motocross track cut into a green valley, on
-motocross bikes: beaten earth between tapes on stakes, berms, a big table, a
-double, rollers, a step-up, a long jump along the ridge at the head of the
-valley and a triple, every one of them cleared flat out, past a paddock of
-tents and vans, bleachers, hay bales and diggers modelled with Meshy.
+motocross bikes: beaten earth between tapes on stakes, berms, and some twenty
+jumps a lap: a table at the finish and a bigger one, a double, nine waves, a
+step-up, three in a row along the ridge at the head of the valley and a triple,
+past a paddock of tents and vans, bleachers, hay bales and diggers modelled
+with Meshy.
 
 More about each one in [docs/tracks.md](docs/tracks.md).
 

@@ -1,20 +1,21 @@
 // Valle MX: a motocross track cut into a green valley, all beaten earth:
-// tabletops, a double, a triple, rollers and berms, tape on stakes along it,
+// tabletops, a double, a triple, waves and berms, tape on stakes along it,
 // and a paddock in the middle. Its bikes are motocross ones (`motocross`).
 //
 // It is laid out to be ridden fast: every jump can be cleared flat out, and
 // comes down where the way down from it is; the esses are taken without
 // lifting; the brakes are for the ends of the straights.
 //
-// 1. The start straight runs north up the valley, the paddock on its right.
-// 2. The first bend, a berm half way round, and down the big table, over
-//    the paddock's road.
+// 1. The start straight runs north up the valley, over the finish table, the
+//    paddock on its right.
+// 2. The first bend, a berm half way round, out of it over two rollers, and
+//    down the big table, over the paddock's road.
 // 3. The double, across the south of the valley, and the horseshoe, one way
 //    and then the other.
-// 4. The rollers, skimmed from top to top, and up the east side by the
-//    step-up.
-// 5. Along the ridge at the head of the valley, over its longest jump, and
-//    down off it through the esses.
+// 4. The nine waves, skimmed from top to top, and up the east side by a
+//    kicker and the step-up.
+// 5. Along the ridge at the head of the valley, over three in a row, its
+//    longest jump among them, and down off it through the esses.
 // 6. Down the west side: the triple, more esses, and round the last bend,
 //    the tightest, onto the start straight.
 //
@@ -193,12 +194,17 @@
             (from: 2464.4, to: 2578.4, factor: 1.37, grip: 1.2, steep: 2.4),
         ],
         jumps: [
-            (along: 412.1, height: 2.20, up: 15.0, top: 30.0, down: 28.0),
-            (along: 682.1, height: 1.50, up: 13.0, down: 16.0, count: 2, every: 36.0),
-            (along: 1038.2, height: 0.50, up: 7.0, down: 7.0, count: 6, every: 14.0),
-            (along: 1296.2, height: 2.00, up: 14.0, top: 26.0, down: 26.0),
-            (along: 1542.2, height: 2.60, up: 17.0, top: 36.0, down: 32.0),
-            (along: 2074.3, height: 1.40, up: 12.0, down: 15.0, count: 3, every: 36.0),
+            (along: 96.0, height: 1.80, up: 13.0, top: 22.0, down: 24.0),
+            (along: 374.1, height: 0.50, up: 7.0, down: 7.0, count: 2, every: 14.0),
+            (along: 432.1, height: 2.40, up: 15.0, top: 32.0, down: 28.0),
+            (along: 666.1, height: 1.90, up: 13.0, down: 18.0, count: 2, every: 35.0),
+            (along: 1026.2, height: 0.42, up: 6.5, down: 6.5, count: 9, every: 13.0),
+            (along: 1264.2, height: 0.90, up: 9.0, down: 11.0),
+            (along: 1308.2, height: 2.20, up: 14.0, top: 26.0, down: 26.0),
+            (along: 1490.2, height: 1.30, up: 11.0, down: 14.0),
+            (along: 1542.2, height: 2.80, up: 17.0, top: 36.0, down: 32.0),
+            (along: 1640.2, height: 1.50, up: 12.0, top: 14.0, down: 22.0),
+            (along: 2054.3, height: 1.60, up: 12.0, down: 16.0, count: 3, every: 34.0),
         ],
     ),
     scenery: (
@@ -303,12 +309,14 @@
                     (model: Bulldozer, spot: Road(along: 726.0, lateral: -17.0), turn: 0.7),
                     (model: WaterTruck, spot: Road(along: 1222.0, lateral: -15.0)),
                     // The marshals, at the jumps.
-                    (model: FlagStand, spot: Road(along: 404.0, lateral: 9.5)),
-                    (model: FlagStand, spot: Road(along: 672.0, lateral: 9.5)),
-                    (model: FlagStand, spot: Road(along: 1030.0, lateral: 9.5)),
-                    (model: FlagStand, spot: Road(along: 1288.0, lateral: 9.5)),
+                    (model: FlagStand, spot: Road(along: 104.0, lateral: -9.5)),
+                    (model: FlagStand, spot: Road(along: 424.0, lateral: 9.5)),
+                    (model: FlagStand, spot: Road(along: 657.0, lateral: 9.5)),
+                    (model: FlagStand, spot: Road(along: 1018.0, lateral: 9.5)),
+                    (model: FlagStand, spot: Road(along: 1300.0, lateral: 9.5)),
                     (model: FlagStand, spot: Road(along: 1532.0, lateral: 9.5)),
-                    (model: FlagStand, spot: Road(along: 2064.0, lateral: 9.5)),
+                    (model: FlagStand, spot: Road(along: 1632.0, lateral: 9.5)),
+                    (model: FlagStand, spot: Road(along: 2045.0, lateral: 9.5)),
                     (model: Windsock, spot: Road(along: 1520.0, lateral: 14.0)),
                     (model: Windsock, spot: Road(along: 400.0, lateral: -12.0)),
                     (model: LightTower, spot: Road(along: 1180.0, lateral: 13.0)),

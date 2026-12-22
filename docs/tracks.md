@@ -221,12 +221,14 @@ Valle MX ("Valley MX") is a motocross track cut into a green valley among mounta
 
 It is laid out to be ridden fast: every jump can be cleared flat out and comes down where its way down is, the esses are taken without lifting, and the brakes are for the ends of the straights. The way up a jump is damp and dark and its lip chalked across, to be seen from afar. Its walls stand 6.2 m from the middle, and are tape on stakes in two colours (`Tape`), to go by close at hand. Round the lap:
 
-- **0 m, the start straight,** north up the valley, under the inflatable arch: the bleachers and the crowd on its left, the finish tower, the announcer and the paddock (tents, vans, motorhomes, a food truck) on its right.
-- **224 m, the first bend,** a berm half way round, and down over **the big table** (412 m: 2.2 m high, its top 30 m long).
-- **682 m, the double,** two mounds 36 m apart, across the south of the valley, and **the horseshoe** (788 to 1022 m), one way and then the other.
-- **1038 m, the rollers,** six low ones 14 m apart, skimmed from top to top, and up the east side over **the step-up** (1296 m).
-- **1542 m, the ridge jump,** the longest, at the head of the valley, 17 m up: 2.6 m high and 36 m of top; then down off the ridge through **the esses** (1704 to 1948 m).
-- **2074 m, the triple,** down the west side, more esses, and **the last bend** (2464 m), the tightest, onto the start straight.
+- **0 m, the start straight,** north up the valley, under the inflatable arch: the bleachers and the crowd on its left, the finish tower, the announcer and the paddock (tents, vans, motorhomes, a food truck) on its right; and over **the finish table** (96 m).
+- **224 m, the first bend,** a berm half way round, out of it over two rollers (374 m), and down over **the big table** (432 m: 2.4 m high, its top 32 m long).
+- **666 m, the double,** two mounds 35 m apart, from the one onto the way down of the other, across the south of the valley, and **the horseshoe** (788 to 1022 m), one way and then the other.
+- **1026 m, the waves,** nine low ones 13 m apart, skimmed from top to top, and up the east side over a kicker (1264 m) and **the step-up** (1308 m).
+- **1490 m, the ridge,** at the head of the valley, 17 m up: three in a row, a kicker, **the ridge jump** (1542 m, the longest: 2.8 m high and 36 m of top) and a short table (1640 m); then down off it through **the esses** (1704 to 1948 m).
+- **2054 m, the triple,** down the west side, each from the way down of the one before, more esses, and **the last bend** (2464 m), the tightest, onto the start straight.
+
+They are shared out as on a real track: the plan of the MXGP of Darwin (Hidden Valley, 2025) has 21 jumps and nine waves in 1.61 km, two or three on every straight, a table at the finish and rollers out of the bends. A good rider flies 21 times a lap here, a fifth of the time in the air.
 
 Checkpoints at 660, 1244 and 1950 m. Its props are Meshy's (`themes: {"motocross": …}`, `src/game/motocross.rs`; listed in [motocross-props.md](motocross-props.md)): what is above, the marshals' stands at the jumps, a digger and a bulldozer by their heaps of earth, the light towers, and rows of hay bales, stacks of tyres and barriers round the outsides of the bends. Its data is in `assets/circuits/valle_mx.ron`, its lap, jumps, berms and hills written there by `tools/valle_mx_layout.py`; its song is "Orange Asphalt".
 
