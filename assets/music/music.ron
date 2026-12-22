@@ -36,10 +36,6 @@
             song: (file: "sunset_victory_lap.mp3", length: 176.2, loudness: -14.4),
         ),
         (
-            name: "Crown of the Track",
-            song: (file: "crown_of_the_track.mp3", length: 172.9, loudness: -14.4),
-        ),
-        (
             name: "Pursuit at the High Pass",
             song: (file: "pursuit_at_the_high_pass.mp3", length: 166.7, loudness: -18.4),
         ),

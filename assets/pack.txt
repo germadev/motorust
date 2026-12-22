@@ -48,6 +48,7 @@ circuits/costa_bits.ron
 circuits/puerto_neon.ron
 circuits/valle_mx.ron
 circuits/gran_muralla.ron
+circuits/arenas_giza.ron
 
 # The bikes' roster.
 bikes/roster.ron

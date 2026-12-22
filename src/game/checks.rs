@@ -1136,7 +1136,7 @@ mod world_sea {
     fn the_sea_is_blue_the_water_of_a_mine_red_and_a_river_green_grey() {
         crate::game::register();
         motorust_engine::world::sea::tests::the_sea_is_blue_the_water_of_a_mine_red_and_a_river_green_grey_on(
-            &CIRCUITS, &["Fellowship Road", "Valle MX", "La Gran Muralla"],
+            &CIRCUITS, &["Fellowship Road", "Valle MX", "La Gran Muralla", "Arenas de Giza"],
         );
     }
 

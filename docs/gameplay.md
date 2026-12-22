@@ -105,7 +105,7 @@ On Puerto Neón (see [tracks.md](tracks.md#puerto-neón)) the bikes hover: far f
 
 ### Motocross bikes
 
-On Valle MX and La Gran Muralla (see [tracks.md](tracks.md#valle-mx)) the bikes are motocross ones, up to 180 km/h (on a speedometer that reads to 240 km/h, or 180 mph): quicker off the mark and on the brakes and turning tighter than the road ones, on earth and on stone. They float over the jumps longer than a road bike does over a crest: flat out, each jump is cleared and lands on its way down. The rider stands on the pegs in the air, and puts a foot out in the bends.
+On Valle MX, La Gran Muralla and Arenas de Giza (see [tracks.md](tracks.md#valle-mx)) the bikes are motocross ones, up to 180 km/h (on a speedometer that reads to 240 km/h, or 180 mph): quicker off the mark and on the brakes and turning tighter than the road ones, on earth and on stone. They float over the jumps longer than a road bike does over a crest: flat out, each jump is cleared and lands on its way down. The rider stands on the pegs in the air, and puts a foot out in the bends.
 
 ### Jumps, wheelies and suspension
 

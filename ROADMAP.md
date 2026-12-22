@@ -134,7 +134,7 @@ Content over what the engine has for them (`RECORD/2026-12-10.motocross-circuits
 
 - **Valle MX**, the first: made, to be ridden and corrected by what the ride logs and their marks say (see [docs/gameplay.md](docs/gameplay.md#options), "Performance log").
 - **La Gran Muralla**, the second: made, along the top of an ancient wall over steep ridges, to be ridden and corrected as Valle MX. Not made: the second list of its props (lanterns, cannons, a pagoda, a temple; see [docs/motocross-props.md](docs/motocross-props.md)).
-- **Arenas de Giza**, the third: over the dunes by the pyramids. Its props are listed in [docs/motocross-props.md](docs/motocross-props.md), none made.
+- **Arenas de Giza**, the third: made, over the dunes by the pyramids, to be ridden and corrected as Valle MX. The pyramids, the temple's gate, the columns, the obelisks, the tombs, the village with its market and the blocks are built in code; Meshy's are to take their place, and bring what it has not (the sphinx, the colossi, the date palms, the camels, the feluccas): they are listed in [docs/motocross-props.md](docs/motocross-props.md), none made.
 
 ## Alongside: Juguetería's toys
 

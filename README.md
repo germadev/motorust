@@ -129,6 +129,12 @@ over humps of stone between war banners, up to a summit 70 m over the valley
 and in a dive off it, with a run on earth round the village below and other
 stretches of the wall winding over the ridges round about.
 
+**Arenas de Giza** ("Sands of Giza") is the third motocross track, the widest
+and the fastest: over the dunes at the foot of the pyramids, out of a temple's
+gate and down an avenue of columns, over whoops between banks of sand, up a
+great dune jumping from crest to crest and off its top, and along the river
+through a village, a long flight landing in its market.
+
 More about each one in [docs/tracks.md](docs/tracks.md).
 
 ## Quick start

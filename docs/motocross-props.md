@@ -250,11 +250,13 @@ The trees of the classic motocross circuit are the ones the game already has (po
 
 ## The Egypt circuit (`eg_`)
 
-The track is the game's, as the classic circuit's: sand rather than dirt, its jumps, whoops and berms over the dunes. The start gate, the finish tower, the flags, the tyre walls, the plastic barriers, the hay bales and the paddock are the classic circuit's (`mx_`); Meshy makes Egypt round them. "Wide" is across the track, as on the classic circuit: what the bikes ride through leaves 14 m clear, as the inflatable arch does.
+The track is the game's, as the classic circuit's: sand rather than dirt, its jumps, whoops and berms over the dunes. The start gate, the finish tower, the flags, the tyre walls, the plastic barriers, the hay bales and the paddock are the classic circuit's (`mx_`); Meshy makes Egypt round them. "Wide" is across the track, as on the classic circuit: what the bikes ride through leaves 14 m clear, as the inflatable arch does; but the track was made wider than the classic circuit's (15 m between its tapes), so the temple's gate must leave 17 m clear between its inner faces.
+
+Until they are made, the game builds some of them in code (`src/game/giza.rs`): the gate, the pyramids, the columns, the obelisks, the village's houses, the market's stalls, the water jars and the blocks, and tombs besides.
 
 | Name | What | Size in the game | Triangles | Priority | Where |
 |---|---|---|---|---|---|
-| `eg_temple_pylon` | Temple gateway: two massive sloping towers either side of a tall gate | 14 m between the gate's inner faces, 9 m clear under its lintel, 24 m high | 2,500 | A | Over the track at the start and finish |
+| `eg_temple_pylon` | Temple gateway: two massive sloping towers either side of a tall gate | 17 m between the gate's inner faces, 9 m clear under its lintel, 24 m high | 2,500 | A | Over the track at the start and finish |
 | `eg_pyramid` | Great pyramid of limestone blocks, its tip a little broken | 140 m high | 800 | A | On the skyline, three of them in a row, far off |
 | `eg_sphinx` | Great sphinx: a lying lion with a pharaoh's head in a striped headdress, weathered | 20 m high | 3,000 | A | Beside the track below the pyramids |
 | `eg_colonnade` | Row of temple columns with papyrus capitals under a broken lintel, one column fallen | 12 m high, 25 m long | 2,000 | A | Along the avenue, either side of the track |
