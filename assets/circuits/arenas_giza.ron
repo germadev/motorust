@@ -320,12 +320,18 @@
                 ],
                 // The avenue, from the obelisks to the first bend.
                 columns: [
-                    (span: Span(38.0, 290.0), side: Left, lateral: 14.2, every: 21.0),
-                    (span: Span(38.0, 290.0), side: Right, lateral: 14.2, every: 21.0),
+                    (span: Span(38.0, 290.0), side: Left, lateral: 16.5, every: 21.0),
+                    (span: Span(38.0, 290.0), side: Right, lateral: 16.5, every: 21.0),
                     // What is left of other temples, by the track.
                     (span: Span(664.0, 742.0), side: Right, lateral: 15.0, every: 26.0),
                     (span: Span(1530.0, 1625.0), side: Left, lateral: 15.0, every: 23.7),
                     (span: Span(1541.0, 1613.0), side: Left, lateral: 25.0, every: 24.0),
+                ],
+                // Between them and the track, but where the spectators are.
+                sphinxes: [
+                    (span: Span(42.0, 290.0), side: Left, lateral: 10.9, every: 8.0),
+                    (span: Span(42.0, 130.0), side: Right, lateral: 10.9, every: 8.0),
+                    (span: Span(178.0, 290.0), side: Right, lateral: 10.9, every: 8.0),
                 ],
                 // The village by the river, either side of the long flight:
                 // the track is its street, and the market is where it lands.
@@ -383,7 +389,7 @@
                     (model: Bulldozer, spot: Road(along: 612.0, lateral: 19.0), turn: 0.6),
                     (model: WaterTruck, spot: Road(along: 2440.0, lateral: -19.0)),
                     // The marshals, at the jumps.
-                    (model: FlagStand, spot: Road(along: 105.0, lateral: 10.5)),
+                    (model: FlagStand, spot: Road(along: 106.0, lateral: 10.5)),
                     (model: FlagStand, spot: Road(along: 218.0, lateral: -10.5)),
                     (model: FlagStand, spot: Road(along: 662.0, lateral: 10.5)),
                     (model: FlagStand, spot: Road(along: 1256.0, lateral: 10.5)),

@@ -79,6 +79,9 @@ pub struct Giza {
     /// fallen.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub columns: &'static [Row],
+    /// Rows of small ram-headed sphinxes on their plinths, facing the track.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub sphinxes: &'static [Row],
     /// The village: rows of mud-brick houses, most with their doors to the
     /// track; of market stalls; and of cloths hung over it, for
     /// their shade (a row's side and lateral say nothing of these).
@@ -387,8 +390,10 @@ const STALLS: [&str; 3] = [
     "eg_market_stall_ochre",
 ];
 const PALM: &str = "date_palm";
-/// A row of columns under a lintel, one fallen at its end; and a pyramid.
+/// A row of columns under a lintel, one fallen at its end; a small ram-headed
+/// sphinx; and a pyramid.
 const COLONNADE: &str = "eg_colonnade";
+const RAM: &str = "eg_sphinx_small";
 const PYRAMID: &str = "eg_pyramid";
 /// The plaster of the houses, as tints of their model's.
 const PLASTERS: [Color; 4] = [
@@ -579,6 +584,15 @@ fn colonnades(track: &Track, terrain: &Terrain, row: &Row) -> Vec<Transform> {
             frame.rotate_local_y(PI);
         }
         frame.translation.y -= 0.25;
+    }
+    all
+}
+
+/// The small sphinxes of a row, their plinths a little in the sand.
+fn rams(track: &Track, terrain: &Terrain, row: &Row) -> Vec<Transform> {
+    let mut all = to_the_track(track, terrain, row, Vec2::new(0.8, 2.2));
+    for frame in &mut all {
+        frame.translation.y -= 0.1;
     }
     all
 }
@@ -813,6 +827,13 @@ impl Theme for Giza {
                 let mirrored = &mut assets.mirrored;
                 spawn_model(world, pack, name, &pack.material, frame, mirrored);
                 taken.push((frame.translation.xz(), 2.8));
+            }
+        }
+        for row in self.sphinxes {
+            for frame in rams(track, terrain, row) {
+                let mirrored = &mut assets.mirrored;
+                spawn_model(world, pack, RAM, &pack.material, frame, mirrored);
+                taken.push((frame.translation.xz(), 3.0));
             }
         }
         for row in self.palms {
@@ -1071,6 +1092,48 @@ mod tests {
                     );
                     let nearest = track.nearest(corner.xz());
                     assert!(nearest.distance > 30.0, "{corner}");
+                }
+            }
+        });
+    }
+
+    #[test]
+    fn the_small_sphinxes_lie_between_the_colonnades_and_the_track_and_face_it() {
+        let (ram, colonnade) = (piece(RAM), piece(COLONNADE));
+        each(|theme, track, terrain| {
+            let all: Vec<_> = (theme.sphinxes.iter())
+                .flat_map(|row| rams(track, terrain, row))
+                .collect();
+            assert!(all.len() > 40, "{}", all.len());
+            let stones: Vec<Vec2> = (theme.columns.iter())
+                .flat_map(|row| colonnades(track, terrain, row))
+                .flat_map(|frame| {
+                    colonnade
+                        .iter()
+                        .map(move |&p| frame.transform_point(p).xz())
+                })
+                .collect();
+            for (k, frame) in all.iter().enumerate() {
+                let at = frame.translation.xz();
+                let nearest = track.nearest(at);
+                let to = (track.offset_point(nearest.index, 0.0) - at).normalize();
+                assert!((frame.rotation * Vec3::Z).xz().dot(to) > 0.98);
+                for p in ram.iter().map(|&p| frame.transform_point(p)) {
+                    let nearest = track.nearest(p.xz());
+                    let past = nearest.distance - track.wall_at(nearest.index);
+                    assert!(past > 1.0, "{past} m past the tape at {p}");
+                    if p.y < frame.translation.y + 0.05 {
+                        let buried = terrain.height(p.xz()) - p.y;
+                        assert!((-0.05..0.8).contains(&buried), "{buried} m at {p}");
+                    }
+                }
+                let near = stones
+                    .iter()
+                    .map(|p| p.distance(at))
+                    .fold(f32::MAX, f32::min);
+                assert!(near > 1.8, "{near} m from the columns at {at}");
+                for other in &all[k + 1..] {
+                    assert!(at.distance(other.translation.xz()) > 4.0);
                 }
             }
         });
