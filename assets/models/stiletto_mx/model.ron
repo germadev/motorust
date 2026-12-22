@@ -12,4 +12,11 @@
     ),
     steers: true,
     tyres: Knobby,
+    running_gear: Some((
+        pivot: (0.0, 0.4405, 0.21),
+        rake: 24.9,
+        tubes: (x: 0.106, behind: 0.017, from: 0.363),
+        rim: (0.3, 0.3, 0.31),
+        hub: (0.76, 0.0, 0.0),
+    )),
 )

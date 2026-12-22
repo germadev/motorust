@@ -114,6 +114,7 @@ On Valle MX (see [tracks.md](tracks.md#valle-mx)) the bikes are motocross ones, 
 - **Suspension and inertia.** The bike has weight you can feel:
   - The rear squats under acceleration and the fork dives under braking. Braking hard at speed lifts the rear.
   - In the air the suspension unloads and the wheels hang. On landing it compresses and rebounds while the wheels stay on the ground.
+  - A motocross bike's suspension travels 30 cm, as a real 450's, against the 19 of the road ones here, and is softer: it sinks on the way up a jump, hangs 10 cm in the air and gives 17 to 19 on the big landings, the fork sliding and the swingarm turning. It dives as much further on the brakes, but turns in on them as the others do.
   - Inertia also moves the rider, back under acceleration and onto the tank under braking. It moves the camera too, which drops back as you accelerate and closes in as you brake.
 - **Brakes.** The brake slows you down and, once stopped, reverses.
 - **Engine braking.** Letting go of the throttle slows the bike down, and harder the faster you go, as the engine revs higher and the air pushes back: about 4 m/s² at 50 km/h and 7–8 m/s² at 250 km/h, still far from the brake.

@@ -32,8 +32,11 @@ bikes are motocross ones): scaled to a length first, whatever size Meshy
 gave it, to a longer wheelbase (`MX_WHEELBASE`); its tyres found with more
 room for their knobs; its handlebar straightened if Meshy turned it (the
 pieces over the steering head turned back round the steering axis, until
-its two ends are level); its grips looked for higher, on its risers; and
-in its `model.ron`, `tyres: Knobby` (the game makes them again, knobbly).
+its two ends are level); its grips looked for higher, on its risers; its
+running gear taken apart (`motocross_gear.py`: no wheels, chain nor brakes,
+which the game makes, and its swingarm and its fork's legs as parts of their
+own, `swingarm` and `fork_legs`); and in its `model.ron`, `tyres: Knobby`
+and `running_gear`.
 Where Meshy gave no metal-roughness or normal texture, flat ones are
 written. With `--rider CARPETA` it has no rider of its own: it carries
 the one of the bike in that folder (`rider` in its `model.ron`). Al acabar imprime las medidas de la moto (ejes,
@@ -56,6 +59,8 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+import motocross_gear
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "models"
@@ -670,7 +675,6 @@ def import_bike(path, out, motocross=False):
         print("  sin silenciadores reconocibles: no se abren bocas de escape")
     else:
         parts.append(exhaust)
-    write_mesh_pack(out / "bike.bin", parts)
 
     material = glb.json["materials"][0]
     pbr = material["pbrMetallicRoughness"]
@@ -727,6 +731,14 @@ def import_bike(path, out, motocross=False):
     }
     for name, value in measures.items():
         print(f"  {name}: {np.round(value, 4).tolist() if not isinstance(value, bool) else value}")
+    if motocross:
+        # Its wheels left out, for the game to make them, and its swingarm
+        # and its fork's legs on their own.
+        color = np.asarray(Image.open(out / "base_color.jpg").convert("RGB"))
+        parts, gear, dropped = motocross_gear.take_apart(parts, measures, color)
+        print("  " + ", ".join(f"{part['name']}: {len(part['idx'])}" for part in parts) + f" ({len(dropped)} left out)")
+        measures["running_gear"] = gear
+    write_mesh_pack(out / "bike.bin", parts)
     return measures
 
 
@@ -847,7 +859,7 @@ if __name__ == "__main__":
         "    geometry: (",
     ]
     for name, value in measures.items():
-        if name != "steers":
+        if name not in ("steers", "running_gear"):
             lines.append(f"        {name}: " + (vector(value) if np.ndim(value) else f"{value:.4f}") + ",")
     lines += [
         "    ),",
@@ -856,6 +868,8 @@ if __name__ == "__main__":
     ]
     if rider is not None:
         lines.append(f'    rider: Some("{rider}"),')
+    if motocross:
+        lines += motocross_gear.described(measures["running_gear"])
     lines.append(")")
     previous.write_text("\n".join(lines) + "\n")
     print(f"\nMedidas, en {previous}:\n")
