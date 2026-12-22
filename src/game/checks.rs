@@ -1163,6 +1163,18 @@ mod world_sea {
     }
 }
 
+mod camera_speed_blur {
+    use super::*;
+
+    #[test]
+    fn only_the_road_blurs_from_edge_to_edge() {
+        crate::game::register();
+        motorust_engine::camera::speed_blur::tests::only_the_road_blurs_from_edge_to_edge_on(
+            &CIRCUITS,
+        );
+    }
+}
+
 mod world_shoulders {
     use super::*;
 
