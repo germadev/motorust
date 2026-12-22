@@ -11,6 +11,7 @@ mod checks;
 pub mod circuits;
 pub mod costa;
 pub mod desert;
+pub mod great_wall;
 pub mod japan;
 pub mod loop_island;
 pub mod middle_earth;
@@ -68,6 +69,7 @@ pub fn register() {
     themes::register::<bay::Bay>("bay");
     themes::register::<costa::Costa>("costa");
     themes::register::<desert::Desert>("desert");
+    themes::register::<great_wall::GreatWall>("great_wall");
     themes::register::<japan::Japan>("japan");
     themes::register::<loop_island::LoopIsland>("loop_island");
     themes::register::<middle_earth::MiddleEarth>("middle_earth");

@@ -122,6 +122,13 @@ step-up, three in a row along the ridge at the head of the valley and a triple,
 past a paddock of tents and vans, bleachers, hay bales and diggers modelled
 with Meshy.
 
+**La Gran Muralla** ("The Great Wall") is the second motocross track, in homage
+to *Moto Racer*'s: along the top of an ancient wall over the mountains at
+sunset, between its battlements, through its watchtowers and its fortress,
+over humps of stone between war banners, up to a summit 70 m over the valley
+and in a dive off it, with a run on earth round the village below and other
+stretches of the wall winding over the ridges round about.
+
 More about each one in [docs/tracks.md](docs/tracks.md).
 
 ## Quick start

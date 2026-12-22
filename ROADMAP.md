@@ -133,7 +133,7 @@ Next:
 Content over what the engine has for them (`RECORD/2026-12-10.motocross-circuits.WIP.md`): roads of beaten earth, jumps, tape, and motocross bikes.
 
 - **Valle MX**, the first: made, to be ridden and corrected by what the ride logs and their marks say (see [docs/gameplay.md](docs/gameplay.md#options), "Performance log").
-- **La Gran Muralla**, the second: along the top of an ancient wall over steep ridges. Its fourteen props are in (`assets/models/great_wall/`); its lap is not designed, nor the wall under it.
+- **La Gran Muralla**, the second: made, along the top of an ancient wall over steep ridges, to be ridden and corrected as Valle MX. Not made: the second list of its props (lanterns, cannons, a pagoda, a temple; see [docs/motocross-props.md](docs/motocross-props.md)).
 - **Arenas de Giza**, the third: over the dunes by the pyramids. Its props are listed in [docs/motocross-props.md](docs/motocross-props.md), none made.
 
 ## Alongside: Juguetería's toys

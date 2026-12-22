@@ -115,7 +115,7 @@ python3 tools/import_hoverbike.py shogun_hover HOVERBIKE.glb shogun
 
 ## Motocross bikes
 
-On a motocross circuit (Valle MX) each bike of the roster is its motocross model (`assets/models/NAME_mx/`; `assets/bikes/roster.ron`: `motocross: Some(Model("shogun_mx"))`), made with Meshy from the prompts in [motocross-props.md](motocross-props.md), as the hover bikes are its `hover` one. All eight are imported (2026-12-10), each with its own rider in motocross gear (peaked helmet, goggles, jersey, knee braces, tall boots) in its colours. `--rider FOLDER` imports a bike with no rider of its own, carrying the one of the bike in that folder (`rider: Some("ronin")` in its `model.ron`).
+On a motocross circuit (Valle MX, La Gran Muralla) each bike of the roster is its motocross model (`assets/models/NAME_mx/`; `assets/bikes/roster.ron`: `motocross: Some(Model("shogun_mx"))`), made with Meshy from the prompts in [motocross-props.md](motocross-props.md), as the hover bikes are its `hover` one. All eight are imported (2026-12-10), each with its own rider in motocross gear (peaked helmet, goggles, jersey, knee braces, tall boots) in its colours. `--rider FOLDER` imports a bike with no rider of its own, carrying the one of the bike in that folder (`rider: Some("ronin")` in its `model.ron`).
 
 ```sh
 python3 tools/import_models.py --motocross shogun_mx BIKE.glb RIDER.glb
