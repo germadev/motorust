@@ -165,16 +165,16 @@
             (2843.8, 28.50),
             (2933.8, 26.00),
         ],
-        // Narrow, as the wall's deck is.
-        wall: 6.2,
+        // Narrow, as the wall's deck is: some four and a half bikes long.
+        wall: 5.0,
         // Its towers: the walls close in to their passages.
         narrows: [
             (from: 405.0, to: 419.0, wall: 4.05, ease: 14.0),
             (from: 938.0, to: 952.0, wall: 4.05, ease: 13.0),
             (from: 1240.0, to: 1254.0, wall: 4.05, ease: 14.0),
             (from: 1738.0, to: 1752.0, wall: 4.05, ease: 13.0),
-            (from: 2500.0, to: 2510.0, wall: 4.85, ease: 12.0),
-            (from: 2908.0, to: 2930.0, wall: 5.05, ease: 12.0),
+            (from: 2500.0, to: 2510.0, wall: 4.65, ease: 12.0),
+            (from: 2908.0, to: 2930.0, wall: 4.05, ease: 12.0),
         ],
         // The bends on the wall are banked as those on the earth are.
         banking: [
@@ -281,8 +281,8 @@
                     (model: Fortress, spot: Over(along: 2919.0)),
                     // Its lions, on the masonry before its gate, and the
                     // drums behind it.
-                    (model: StoneLion, spot: Road(along: 2907.0, lateral: 5.75), scale: 0.75, turn: 1.57),
-                    (model: StoneLion, spot: Road(along: 2907.0, lateral: -5.75), scale: 0.75, turn: -1.57),
+                    (model: StoneLion, spot: Road(along: 2907.0, lateral: 4.8), scale: 0.75, turn: 1.57),
+                    (model: StoneLion, spot: Road(along: 2907.0, lateral: -4.8), scale: 0.75, turn: -1.57),
                     // Beside the wall, on its ridges.
                     (model: RuinedTower, spot: Road(along: 560.0, lateral: -38.0)),
                     (model: BeaconTower, spot: Road(along: 640.0, lateral: -34.0)),
@@ -290,8 +290,8 @@
                     (model: BeaconTower, spot: Road(along: 1160.0, lateral: -30.0)),
                     (model: Pavilion, spot: Road(along: 300.0, lateral: 30.0)),
                     (model: Pavilion, spot: Road(along: 1560.0, lateral: 32.0)),
-                    (model: Scaffold, spot: Road(along: 760.0, lateral: 11.0)),
-                    (model: Scaffold, spot: Road(along: 1840.0, lateral: 11.5)),
+                    (model: Scaffold, spot: Road(along: 760.0, lateral: 9.8)),
+                    (model: Scaffold, spot: Road(along: 1840.0, lateral: 10.3)),
                     // The village in the valley, and its fields.
                     (model: VillageHouse, spot: Road(along: 2030.0, lateral: 22.0)),
                     (model: VillageHouse, spot: Road(along: 2140.0, lateral: 21.0)),
@@ -309,8 +309,8 @@
                     (model: TerraceSteps, spot: Road(along: 2310.0, lateral: 36.0)),
                 ],
                 banners: [
-                    (span: Span(2938.0, 60.0), side: Left, lateral: 6.5, every: 18.0),
-                    (span: Span(2938.0, 60.0), side: Right, lateral: 6.5, every: 18.0),
+                    (span: Span(2938.0, 60.0), side: Left, lateral: 5.3, every: 18.0),
+                    (span: Span(2938.0, 60.0), side: Right, lateral: 5.3, every: 18.0),
                 ],
                 far_walls: [
                     (

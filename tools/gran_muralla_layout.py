@@ -65,7 +65,7 @@ HILLS = [
     (15, 0.0, 9.0), (16, 0.0, 16.5), (17, 0.0, 26.0), (18, 0.0, 28.5), (18, 0.6, 26.0),
 ]
 
-DESIGN = Design("gran_muralla.ron", LAP, HILLS)
+DESIGN = Design("gran_muralla.ron", LAP, HILLS, wall=5.0)
 
 
 if __name__ == "__main__":
