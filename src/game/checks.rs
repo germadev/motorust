@@ -511,6 +511,12 @@ mod bike_model_pilot {
     }
 
     #[test]
+    fn motocross_riders_ride_as_in_a_race() {
+        crate::game::register();
+        motorust_engine::bike::model::pilot::tests::motocross_riders_ride_as_in_a_race_on(&ROSTER);
+    }
+
+    #[test]
     fn inner_knee_goes_out_in_a_corner() {
         crate::game::register();
         motorust_engine::bike::model::pilot::tests::inner_knee_goes_out_in_a_corner_on(&ROSTER);
