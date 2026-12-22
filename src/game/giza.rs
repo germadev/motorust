@@ -7,9 +7,9 @@
 //! cloths hung from side to side for their shade.
 //!
 //! All of it is built here, in code, until Meshy's models of Egypt are made
-//! (`docs/motocross-props.md`, "The Egypt circuit"). The sand, its dunes and
-//! the track are the engine's; what a motocross track has beside it, the
-//! theme `motocross`'s ([`super::motocross`]).
+//! (`docs/egypt-props.md`). The sand, its dunes and the track are the
+//! engine's; what a motocross track has beside it, the theme `motocross`'s
+//! ([`super::motocross`]).
 //!
 //! A theme of the game's (see [`motorust_engine::world::themes`]): a
 //! circuit's file writes it in its `themes` as `"giza": (...)`.

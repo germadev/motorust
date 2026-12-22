@@ -264,7 +264,7 @@ Arenas de Giza ("Sands of Giza") is the third motocross track: over the dunes at
 - **1992 m, the river:** over two rollers and a table down to it, and through **the village**, the track its street, between houses of mud brick: a checkpoint (2182 m) and another long flight (2231 m) past the palms, which lands in its market, between the stalls and under the cloths hung from side to side.
 - **2507 m,** a table between banks of sand, round the last bend, long and fast, and over two rollers and a table back to the temple.
 
-Its 27 jumps are of sand, and so are its banks. A good rider flies 22 times a lap, 20 % of the time in the air, and is never slower than 125 km/h. What stands round it is built in code (`themes: {"giza": …}`, `src/game/giza.rs`) until Meshy's models are made (see [motocross-props.md](motocross-props.md)); the paddock, the bleachers and the marshals' stands are Valle MX's. Its ground is a desert's (`Soil::Dunes`, with `dunes`). Its data is in `assets/circuits/arenas_giza.ron`, its lap, jumps, banks and hills written there by `tools/arenas_giza_layout.py`; its song is "Crown of the Track".
+Its 27 jumps are of sand, and so are its banks. A good rider flies 22 times a lap, 20 % of the time in the air, and is never slower than 125 km/h. What stands round it is built in code (`themes: {"giza": …}`, `src/game/giza.rs`) until Meshy's models are made (see [egypt-props.md](egypt-props.md)); the paddock, the bleachers and the marshals' stands are Valle MX's. Its ground is a desert's (`Soil::Dunes`, with `dunes`). Its data is in `assets/circuits/arenas_giza.ron`, its lap, jumps, banks and hills written there by `tools/arenas_giza_layout.py`; its song is "Crown of the Track".
 
 ## Editing or adding a track
 
