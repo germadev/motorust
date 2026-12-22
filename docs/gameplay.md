@@ -32,7 +32,7 @@ Every screen has the same legend at the bottom, with no panel behind it: each ke
 
 | Mode | Players | What it is |
 |---|---|---|
-| Arcade | 1 | The nine tracks in order, five laps each, with points for each place (10, 8, 6, 5, 4, 3, 2, 1) and the standings after each race. It always starts from the first track. |
+| Arcade | 1 | All the tracks in order, five laps each, with points for each place (10, 8, 6, 5, 4, 3, 2, 1) and the standings after each race. It always starts from the first track. |
 | Race | 1 or 2 | A race on the track chosen, of 1 to 9 laps (5 at first), chosen with up and down on the track screen. |
 | Elimination | 1 or 2 | Seven laps on the track chosen. Each lap, as soon as all but the last two still in have crossed the line, the one further back of those two is out: a rival leaves the race, a player's bike rolls to a stop. The last lap is raced by the two left, for the win. |
 | Checkpoint | 1 | Against the clock: the clock starts with the seconds to reach the first checkpoint, and each checkpoint (the track's red "CHECKPOINT" arches, also on the minimap, and the finish line) adds the seconds of the stretch to the next one (more of them on a slower track, as Juguetería's narrow, twisting road). At nought it is over; the laps done are the score. |
@@ -102,6 +102,10 @@ On Puerto Neón (see [tracks.md](tracks.md#puerto-neón)) the bikes hover: far f
 - **Nitro.** The pink bar over the speedometer, a bottle of gas at its left. Drifting fills it: while you drift, a paler stretch after it shows what letting go will add, and throbs once the drift has been long enough (0.6 s) to give any; let go and it is added. The pink bars across the road on the recharge stretches fill it too, as you ride over them. The nitro control (A, ✕ on PlayStation; E on the keyboard) burns it, for a push and a higher top speed while it lasts: the bar lights up, and a beam of pink light trails the bike on the road from under it. Full, the bar throbs. Falling off keeps what you had, to get going again.
 - **The tube.** In the glass tube the bike is held to run along it, the more firmly the faster it goes: it turns as the tube does, and steering only points it a little off its line, to move round the tube's wall.
 - **Speed pads.** The green chevrons on the road push the bike on as it rides over them.
+
+### Motocross bikes
+
+On Valle MX (see [tracks.md](tracks.md#valle-mx)) the bikes are motocross ones, up to 180 km/h: quicker off the mark and on the brakes and turning tighter than the road ones, on earth. They float over the jumps longer than a road bike does over a crest: flat out, each jump is cleared and lands on its way down. The rider stands on the pegs in the air, and puts a foot out in the bends.
 
 ### Jumps, wheelies and suspension
 
@@ -246,6 +250,7 @@ Options that are on or off (fullscreen, the controls legend, pipelined rendering
     - **Lighter far props.** On (the default): the props modelled with Meshy (Puerto Neón's city, the towers, the grandstands) are drawn with lighter meshes of the same shape and texture from four and ten times their size away: on a base M4 Mac mini Puerto Neón runs 18 % faster with one player, 9 % with two. Off: every prop drawn whole.
     - **Less detail for two players.** On (the default): with the screen split the world is drawn twice, so it is drawn lighter: the sun's shadows nearer and coarser, the grass, flowers and petals less far, and, if the lighter far trees are on, the trees lighter sooner. Off: as with one player.
     - **Performance log.** On (the default, not in the browser): every five seconds a line with the frame rate (average, slowest 1 %, frame times), how much of each frame the simulation took, the CPU and memory used by the game and the whole system, and what was being played with which options and at which resolution, in a file of its own for each session, named after when it began, the system, the CPU and the GPU (`2026-10-16_1830_macos-26-3-1_apple-m1-pro.perf.log`) and headed with the game's version and commit, beside the settings (`~/Library/Application Support/motorust/logs` on macOS, `%APPDATA%\motorust\logs` on Windows, `~/.config/motorust/logs` on Linux; the game names it in its output when it starts writing). A line ends early when the screen, the mode or an option changes, so each one is for one of them.
+      With it on, each session also writes a ride log (`….ride.log`, in the same folder): where each player's bike was ten times a second, and every bend, flight, hit, fall, slow stretch, late frame and lap. In a race, **B on the keyboard, or the right stick pressed in, marks a moment that feels wrong**: its number shows on screen. The engine's `tools/ride_report.py` tells from it where each track is ridden badly, and what was going on in the five seconds before each mark (`python3 "$(tools/engine_dir.sh)/tools/ride_report.py" --last` for the last session). Nothing leaves the computer: to have a session looked at, send its file.
     - **Pipelined rendering.** On (the default), each frame is drawn while the next one is simulated: more frames per second when the processor holds them back, a frame more between the controls and the screen. Off, each frame is drawn right after it is simulated, with less lag.
     - **Frame latency.** How many frames may wait to go to the graphics card: 1 (least lag), 2 (Bevy's own, the default) or 3 (steadiest).
 

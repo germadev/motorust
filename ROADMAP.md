@@ -103,7 +103,7 @@ Done (`RECORD/2026-11-03.costa-del-sol-track.completed.md`, and the engine's `RE
   - the trees and palms as flat pixel art;
   - an arcade road with bands, striped curbs, banded walls and flat verges in bands of green;
   - `sky: Synthwave`, the retro sunset.
-- **A music player** in Options > Sound (the engine's `RECORD/2026-11-04.music-player.WIP.md`): every song, with the track it is played for, or the menus, chill, or "Loose" for the five that no track uses (`music.ron`'s `loose`), kept rather than removed.
+- **A music player** in Options > Sound (the engine's `RECORD/2026-11-04.music-player.WIP.md`): every song, with the track it is played for, or the menus, chill, or "Loose" for the four that no track uses (`music.ron`'s `loose`), kept rather than removed.
 - **A pixel filter**, tried first, was dropped (the engine's `RECORD/2026-11-03.pixel-art-look.completed.md`). Its pixels stood still on the screen, where they should move with the ground.
 
 Next:
@@ -127,6 +127,14 @@ Done (`RECORD/2026-11-04.new-website-and-updates.completed.md`, and the engine's
 Next:
 
 - **The first update taken end to end.** The release that brings this is the first with `version.txt` and the sums on the site, so the check is made from it to the release after it, on Linux, Windows and macOS (the `.app`). Until then, the updater has been tried only by its tests.
+
+## Alongside: the motocross circuits
+
+Content over what the engine has for them (`RECORD/2026-12-10.motocross-circuits.WIP.md`): roads of beaten earth, jumps, tape, and motocross bikes.
+
+- **Valle MX**, the first: made, to be ridden and corrected by what the ride logs and their marks say (see [docs/gameplay.md](docs/gameplay.md#options), "Performance log").
+- **La Gran Muralla**, the second: along the top of an ancient wall over steep ridges. Its fourteen props are in (`assets/models/great_wall/`); its lap is not designed, nor the wall under it.
+- **Arenas de Giza**, the third: over the dunes by the pyramids. Its props are listed in [docs/motocross-props.md](docs/motocross-props.md), none made.
 
 ## Alongside: Juguetería's toys
 

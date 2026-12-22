@@ -7,7 +7,7 @@ Arcade motorcycle racing inspired by *Moto Racer* (1997), written in Rust with
 
 **Play it in the browser:** <https://motorust.germade.dev>
 
-- **Ten tracks** with steep slopes, crests and banked curves (see
+- **Eleven tracks** with steep slopes, crests and banked curves (see
   [below](#tracks)).
 - **Eight bikes and riders.** You race seven AI rivals that overtake, brake
   for corners and dodge you.
@@ -107,12 +107,19 @@ through a fork before the line, in homage to the 8- and 16-bit arcade racers.
 **Puerto Neón** ("Neon Harbor") is an anti-gravity circuit through a harbour
 city by night, in homage to the anti-gravity racers: its bikes hover, far
 faster than those on wheels and whining as turbines (the wheelie's button
-drifts in the bends instead, charging a boost), all of it in the air between
-buildings with their windows lit, on a skyway of plates that change design
+drifts in the bends instead, charging a boost), between buildings with their
+windows lit: 2.4 km of it on the sea itself, throwing up spray between rows of
+buoys, and the rest in the air, on a skyway of plates that change design
 stretch after stretch, round a chain of three loops that crosses itself
 twice, the way back through a tube of glass a kilometre long the bikes can
 ride all the way round, upside down, among towers, cranes and airships
 modelled with Meshy.
+
+**Valle MX** ("Valley MX") is a motocross track cut into a green valley, on
+motocross bikes: beaten earth between tapes on stakes, berms, a big table, a
+double, rollers, a step-up, a long jump along the ridge at the head of the
+valley and a triple, every one of them cleared flat out, past a paddock of
+tents and vans, bleachers, hay bales and diggers modelled with Meshy.
 
 More about each one in [docs/tracks.md](docs/tracks.md).
 
