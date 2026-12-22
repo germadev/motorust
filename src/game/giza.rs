@@ -8,7 +8,7 @@
 //!
 //! Meshy's models of Egypt (`docs/egypt-props.md`) are in the pack `egypt`
 //! (`tools/import_egypt.py`) as they are made: the great sphinx, the
-//! village's houses, its market's stalls, the camels and the date palms so
+//! temple's gate, the village's houses, its market's stalls, the camels and the date palms so
 //! far. The rest is built here, in code, until theirs are. The sand, its dunes and
 //! the track are the engine's; what a motocross track has beside it, the
 //! theme `motocross`'s ([`super::motocross`]).
@@ -60,13 +60,13 @@ const BURIED: f32 = 6.0;
 /// Its tip is gone, down to this much of its base across.
 const TIP: f32 = 0.045;
 
-/// The temple's gate (m): how far past the bikes' walls its towers begin,
-/// how wide, deep and high each is, and how much each side slopes in.
-const GATE_PAST: f32 = 1.1;
-const TOWER: Vec3 = Vec3::new(13.0, 6.4, 19.0);
-const BATTER: f32 = 1.5;
-/// Its lintel: how high over the track its foot is, how high and deep it is.
-const LINTEL: Vec3 = Vec3::new(9.6, 3.0, 4.6);
+/// The plinth under each tower of the temple's gate (m): its corners from
+/// the gate's middle, on one side, down into the ground, which falls away
+/// either side of the track there.
+const PLINTH: (Vec3, Vec3) = (Vec3::new(8.6, -3.0, -6.4), Vec3::new(23.4, 0.55, 6.4));
+/// Where the flagpoles of the temple's gate stand (m): how far from its
+/// middle, across and along the track, and how high they are.
+const FLAGPOLES: Vec3 = Vec3::new(13.8, 6.05, 30.0);
 
 /// Egypt, round a motocross track.
 #[derive(serde::Deserialize)]
@@ -111,7 +111,7 @@ pub struct Pyramid {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Deserialize)]
 pub enum GizaModel {
-    /// The temple's gate, over the track.
+    /// The temple's gate, over the track, a model.
     Gate,
     Obelisk,
     /// A flat-topped tomb with sloping sides.
@@ -127,7 +127,8 @@ impl GizaModel {
         match self {
             GizaModel::Sphinx => Some("eg_sphinx"),
             GizaModel::Camel => Some("eg_camel"),
-            GizaModel::Gate | GizaModel::Obelisk | GizaModel::Mastaba => None,
+            GizaModel::Gate => Some("eg_temple_pylon"),
+            GizaModel::Obelisk | GizaModel::Mastaba => None,
         }
     }
 }
@@ -281,175 +282,29 @@ fn pyramid_mesh(pyramid: &Pyramid, ground: f32) -> Mesh {
     mesh.build()
 }
 
-/// The temple's gate over a track whose walls stand `wall` metres from its
-/// middle, in `frame` (x across, y up): what of it is masonry, and what is
-/// painted.
-fn gate(stone: &mut MeshBuilder, plain: &mut MeshBuilder, frame: &Transform, wall: f32) {
-    let inner = wall + GATE_PAST;
-    let deep = TOWER.y / 2.0;
+/// The flagpoles of the temple's gate, two against each face of it, before
+/// the niches its towers have for them, with their pennants.
+fn flagpoles(plain: &mut MeshBuilder, frame: &Transform) {
+    let (out, face, tall) = (FLAGPOLES.x, FLAGPOLES.y, FLAGPOLES.z);
     for side in [1.0, -1.0] {
-        let span = |a: f32, b: f32| (side * a).min(side * b)..(side * a).max(side * b);
-        let part = |mesh: &mut MeshBuilder,
-                    x: std::ops::Range<f32>,
-                    y: (f32, f32),
-                    z: f32,
-                    inset: f32,
-                    color: Color| {
-            block(
-                mesh,
-                frame,
-                (Vec3::new(x.start, y.0, -z), Vec3::new(x.end, y.1, z)),
-                Vec2::splat(inset),
-                2.0,
-                color,
-            );
-        };
-        // The tower, its sides sloping in; a band of paint under its cornice,
-        // which flares out over it.
-        let outer = inner + TOWER.x;
-        let tall = TOWER.z;
-        part(
-            stone,
-            span(inner, outer),
-            (-3.0, tall),
-            deep,
-            BATTER,
-            SANDSTONE,
-        );
-        let (a, b, z) = (inner + BATTER, outer - BATTER, deep - BATTER);
-        part(
-            plain,
-            span(a - 0.12, b + 0.12),
-            (tall - 0.9, tall - 0.55),
-            z + 0.12,
-            0.0,
-            PAINT_RED,
-        );
-        part(
-            plain,
-            span(a - 0.1, b + 0.1),
-            (tall - 0.5, tall - 0.1),
-            z + 0.1,
-            0.0,
-            PAINT_BLUE,
-        );
-        part(stone, span(a, b), (tall, tall + 1.3), z, -0.8, SANDSTONE);
-        part(
-            stone,
-            span(a - 0.8, b + 0.8),
-            (tall + 1.3, tall + 1.75),
-            z + 0.8,
-            0.0,
-            SANDSTONE,
-        );
-        // The jamb the lintel rests on.
-        part(
-            stone,
-            span(inner - 0.5, inner + 2.4),
-            (-3.0, LINTEL.x),
-            LINTEL.z / 2.0,
-            0.0,
-            SANDSTONE,
-        );
-        // Two flagpoles against each face of it, with their pennants.
-        for face in [1.0, -1.0] {
-            for share in [0.28, 0.72] {
-                let x = side * (inner + share * TOWER.x);
-                let at = |up: f32, out: f32| {
-                    frame.transform_point(Vec3::new(x, up, face * (deep + 0.35 + out)))
-                };
-                plain.beam(at(-0.5, 0.0), at(tall + 6.0, 0.0), 0.34, 0.34, CEDAR);
-                plain.beam(at(tall + 6.0, 0.0), at(tall + 6.7, 0.0), 0.2, 0.2, GOLD);
-                let cloth = |up: f32, along: f32| {
-                    frame.transform_point(Vec3::new(x + along, up, face * (deep + 0.35)))
-                };
-                let color = if share < 0.5 { PAINT_RED } else { PAINT_BLUE };
-                for way in [1.0, -1.0] {
-                    plain.triangle(
-                        [
-                            (cloth(tall + 5.8, 0.0), Vec2::ZERO),
-                            (cloth(tall + 3.6, 0.0), Vec2::ZERO),
-                            (cloth(tall + 4.9, 4.2), Vec2::ZERO),
-                        ],
-                        frame.rotation * Vec3::Z * way,
-                        color,
-                    );
-                }
-            }
-        }
-    }
-    // The lintel, its cornice, and the gilded disc of the sun on it.
-    let (foot, high, z) = (LINTEL.x, LINTEL.y, LINTEL.z / 2.0);
-    let x = inner + 0.6;
-    let across = |mesh: &mut MeshBuilder, y: (f32, f32), z: f32, inset: Vec2, color: Color| {
-        block(
-            mesh,
-            frame,
-            (Vec3::new(-x, y.0, -z), Vec3::new(x, y.1, z)),
-            inset,
-            2.0,
-            color,
-        );
-    };
-    across(stone, (foot, foot + high), z, Vec2::ZERO, SANDSTONE);
-    across(
-        plain,
-        (foot + 0.1, foot + 0.35),
-        z + 0.06,
-        Vec2::ZERO,
-        PAINT_BLUE,
-    );
-    across(
-        plain,
-        (foot + high - 0.3, foot + high - 0.05),
-        z + 0.06,
-        Vec2::ZERO,
-        PAINT_RED,
-    );
-    across(
-        stone,
-        (foot + high, foot + high + 0.9),
-        z,
-        Vec2::new(0.0, -0.6),
-        SANDSTONE,
-    );
-    across(
-        stone,
-        (foot + high + 0.9, foot + high + 1.2),
-        z + 0.6,
-        Vec2::ZERO,
-        SANDSTONE,
-    );
-    for face in [1.0, -1.0] {
-        let middle = Vec3::new(0.0, foot + high / 2.0, face * (z + 0.12));
-        let rim = |k: usize| {
-            let turn = k as f32 / 20.0 * TAU;
-            middle + 0.95 * Vec3::new(turn.cos(), turn.sin(), 0.0)
-        };
-        for k in 0..20 {
-            plain.triangle(
-                [middle, rim(k), rim(k + 1)].map(|p| (frame.transform_point(p), Vec2::ZERO)),
-                frame.rotation * Vec3::Z * face,
-                GOLD,
-            );
-        }
-        // Its wings, feather upon feather.
-        for side in [1.0, -1.0] {
-            for (k, color) in [PAINT_BLUE, PAINT_RED, GOLD].into_iter().enumerate() {
-                let k = k as f32;
-                let y = foot + high / 2.0 + 0.5 - 0.36 * k;
-                let corner = |x: f32, y: f32| {
-                    let p = Vec3::new(side * x, y, face * (z + 0.08));
-                    (frame.transform_point(p), Vec2::ZERO)
-                };
-                plain.quad(
+        for front in [1.0, -1.0] {
+            let at = |x: f32, up: f32| frame.transform_point(Vec3::new(x, up, front * face));
+            let x = side * out;
+            plain.beam(at(x, -1.0), at(x, tall), 0.36, 0.36, CEDAR);
+            plain.beam(at(x, tall), at(x, tall + 0.7), 0.2, 0.2, GOLD);
+            let color = if side * front > 0.0 {
+                PAINT_RED
+            } else {
+                PAINT_BLUE
+            };
+            for way in [1.0, -1.0] {
+                plain.triangle(
                     [
-                        corner(1.0, y - 0.3),
-                        corner(5.6 - 1.1 * k, y - 0.12),
-                        corner(6.0 - 1.1 * k, y),
-                        corner(1.0, y),
+                        (at(x, tall - 0.2), Vec2::ZERO),
+                        (at(x, tall - 2.6), Vec2::ZERO),
+                        (at(x + 4.4, tall - 1.2), Vec2::ZERO),
                     ],
-                    frame.rotation * Vec3::Z * face,
+                    frame.rotation * Vec3::Z * way,
                     color,
                 );
             }
@@ -898,7 +753,8 @@ fn placed(track: &Track, terrain: &Terrain, prop: &Prop<GizaModel>) -> Transform
     let sunk = match prop.model {
         GizaModel::Sphinx => SUNK,
         GizaModel::Camel => 0.12,
-        GizaModel::Gate | GizaModel::Obelisk | GizaModel::Mastaba => 0.0,
+        GizaModel::Gate => 0.4,
+        GizaModel::Obelisk | GizaModel::Mastaba => 0.0,
     };
     Transform::from_xyz(position.x, ground - sunk, position.y)
         .with_rotation(turned)
@@ -947,11 +803,13 @@ impl Giza {
             let frame = placed(track, terrain, prop);
             match prop.model {
                 GizaModel::Gate => {
-                    let wall = match prop.spot {
-                        Spot::Over { along } => track.wall_at(track.index_at(along)),
-                        _ => track.wall(),
-                    };
-                    gate(&mut stone, &mut plain, &frame, wall);
+                    let (low, high) = PLINTH;
+                    let mirrored = |p: Vec3, x: f32| Vec3::new(x, p.y, p.z);
+                    let left = (mirrored(low, -high.x), mirrored(high, -low.x));
+                    for corners in [(low, high), left] {
+                        block(&mut stone, &frame, corners, Vec2::ZERO, 2.0, SANDSTONE);
+                    }
+                    flagpoles(&mut plain, &frame);
                 }
                 GizaModel::Obelisk => obelisk(&mut stone, &mut plain, &frame),
                 GizaModel::Mastaba => mastaba(&mut stone, &mut plain, &frame),
@@ -1183,6 +1041,18 @@ mod tests {
                 for p in points.iter().map(|&p| frame.transform_point(p)) {
                     let nearest = track.nearest(p.xz());
                     let past = nearest.distance - track.wall_at(nearest.index);
+                    if prop.model == GizaModel::Gate {
+                        // The track goes through it: under its lintel, high
+                        // over the camera, and between its towers.
+                        let up = p.y - track.height_beside(&nearest);
+                        assert!(past > 1.0 || up > 12.0, "{past} m past, {up} m up");
+                        if p.y < frame.translation.y + 0.1 {
+                            let buried = terrain.height(p.xz()) - p.y;
+                            assert!(buried > PLINTH.0.y + 0.3, "{buried} m at {p}");
+                            assert!(buried < 1.5, "{buried} m at {p}");
+                        }
+                        continue;
+                    }
                     let least = if prop.model == GizaModel::Sphinx {
                         3.0
                     } else {

@@ -20,9 +20,15 @@ The market's stall, given once, goes in three times (`DYED`): with its red
 awning, and with it dyed blue and ochre (the red texels of the triangles over
 the counter), so that a row of stalls is not all alike.
 
+The temple's gate came with a passage for people, 6 m wide at its height in
+the game, and the track runs through it: it is made somewhat wider as
+a whole (`WIDER`), and its passage then widened to the track as the Great
+Wall's towers' are (`widen_passage`), its lintel stretched.
+
 Usage: python3 tools/import_egypt.py [--keep] NAME=PROP.glb [NAME=PROP.glb ...]
 with the names of `SIZES`. Needs numpy and Pillow, and tools/import_toys.py,
-tools/import_props.py and tools/import_trees.py beside it.
+tools/import_props.py, tools/import_trees.py and tools/import_wall.py beside
+it.
 """
 
 import sys
@@ -34,10 +40,12 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import import_toys  # noqa: E402
 from import_trees import read_glb  # noqa: E402
+from import_wall import widen_passage  # noqa: E402
 
 # How big each prop is in the game (m), by its height or its length.
 SIZES = {
     "eg_sphinx": ("height", 20.0),
+    "eg_temple_pylon": ("height", 24.0),
     "eg_mudbrick_house": ("height", 6.0),
     "eg_market_stall": ("height", 3.5),
     "eg_market_stall_blue": ("height", 3.5),
@@ -49,11 +57,13 @@ SIZES = {
 # The cells of the great ones (px); the others' are 512.
 CELLS = {
     "eg_sphinx": 1024,
+    "eg_temple_pylon": 1024,
     "eg_mudbrick_house": 1024,
 }
 # How saturated and how bright each texture is left (1 as it came).
 TONED = {
     "eg_sphinx": (0.55, 1.3),
+    "eg_temple_pylon": (0.85, 1.05),
     "eg_mudbrick_house": (0.58, 1.2),
     "eg_market_stall": (0.8, 1.05),
     "eg_market_stall_blue": (0.8, 1.05),
@@ -68,6 +78,19 @@ DYED = {
     "eg_market_stall_ochre": (186, 122, 34),
 }
 AWNING = 0.62
+# How much wider each gate is made, all of it, and then how far from its
+# middle its passage's sides stand (m).
+WIDER = {"eg_temple_pylon": (1.3, 8.65)}
+
+
+def widened(name, prop):
+    """The gate with its passage as wide as the track."""
+    positions, normals, uvs, indices, color = prop
+    wider, half = WIDER[name]
+    positions, normals = positions * [wider, 1.0, 1.0], normals / [wider, 1.0, 1.0]
+    normals /= np.linalg.norm(normals, axis=1, keepdims=True).clip(1e-9)
+    positions = widen_passage(positions, indices, SIZES[name][1], half)
+    return positions, normals, uvs, indices, color
 
 
 def dyed(prop, dye):
@@ -96,6 +119,8 @@ def toned(name, prop):
     """The prop as read, its texture toned if it needs it."""
     if name in DYED:
         prop = dyed(prop, DYED[name])
+    if name in WIDER:
+        prop = widened(name, prop)
     *mesh, color = prop
     if name in TONED:
         saturation, brightness = TONED[name]
