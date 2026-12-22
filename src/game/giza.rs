@@ -6,10 +6,11 @@
 //! the track its street: houses of mud brick, the market's stalls, and
 //! cloths hung from side to side for their shade.
 //!
-//! All of it is built here, in code, until Meshy's models of Egypt are made
-//! (`docs/egypt-props.md`). The sand, its dunes and the track are the
-//! engine's; what a motocross track has beside it, the theme `motocross`'s
-//! ([`super::motocross`]).
+//! Meshy's models of Egypt (`docs/egypt-props.md`) are in the pack `egypt`
+//! (`tools/import_egypt.py`) as they are made: the great sphinx so far. The
+//! rest is built here, in code, until theirs are. The sand, its dunes and
+//! the track are the engine's; what a motocross track has beside it, the
+//! theme `motocross`'s ([`super::motocross`]).
 //!
 //! A theme of the game's (see [`motorust_engine::world::themes`]): a
 //! circuit's file writes it in its `themes` as `"giza": (...)`.
@@ -18,6 +19,7 @@ use std::f32::consts::TAU;
 
 use bevy::prelude::*;
 
+use super::mine::spawn_piece;
 use motorust_engine::geometry::random01;
 use motorust_engine::track::Track;
 use motorust_engine::world::Assets3d;
@@ -28,6 +30,9 @@ use motorust_engine::world::scenery::{Prop, Row, Scenery, Spot};
 use motorust_engine::world::terrain::Terrain;
 use motorust_engine::world::textures::MASONRY;
 use motorust_engine::world::themes::Theme;
+
+/// The folder of its models (`assets/models/egypt/`).
+const PACK: &str = "egypt";
 
 /// The colours of its stones, as tints over the masonry's texture:
 /// limestone, that of the pyramids' last casing, and sandstone.
@@ -107,6 +112,18 @@ pub enum GizaModel {
     Obelisk,
     /// A flat-topped tomb with sloping sides.
     Mastaba,
+    /// The great sphinx, a model.
+    Sphinx,
+}
+
+impl GizaModel {
+    /// Its piece's name in the pack, if it is a model.
+    fn piece(self) -> Option<&'static str> {
+        match self {
+            GizaModel::Sphinx => Some("eg_sphinx"),
+            GizaModel::Gate | GizaModel::Obelisk | GizaModel::Mastaba => None,
+        }
+    }
 }
 
 /// The texture's place at `u` metres along a wall and `v` up it, its blocks
@@ -1041,7 +1058,13 @@ fn placed(track: &Track, terrain: &Terrain, prop: &Prop<GizaModel>) -> Transform
         Spot::Over { along } => track.surface_point(track.index_at(along), 0.0).y,
         _ => terrain.height(position),
     };
-    Transform::from_xyz(position.x, ground, position.y)
+    // A model's foot is not quite flat: a little of it is under the sand.
+    let sunk = if prop.model.piece().is_some() {
+        SUNK
+    } else {
+        0.0
+    };
+    Transform::from_xyz(position.x, ground - sunk, position.y)
         .with_rotation(turned)
         .with_scale(Vec3::splat(prop.scale))
 }
@@ -1052,6 +1075,7 @@ fn reach(model: GizaModel) -> f32 {
         GizaModel::Gate => 0.0,
         GizaModel::Obelisk => 3.5,
         GizaModel::Mastaba => 12.0,
+        GizaModel::Sphinx => 21.0,
     }
 }
 
@@ -1094,6 +1118,8 @@ impl Giza {
                 }
                 GizaModel::Obelisk => obelisk(&mut stone, &mut plain, &frame),
                 GizaModel::Mastaba => mastaba(&mut stone, &mut plain, &frame),
+                // (Models, spawned one by one.)
+                GizaModel::Sphinx => {}
             }
         }
         for row in self.columns {
@@ -1140,6 +1166,10 @@ impl Giza {
 }
 
 impl Theme for Giza {
+    fn packs() -> &'static [&'static str] {
+        &[PACK]
+    }
+
     fn spawn(
         &self,
         world: &mut ChildSpawnerCommands,
@@ -1196,8 +1226,12 @@ impl Theme for Giza {
                 MeshMaterial3d(assets.materials.add(mud)),
             ));
         }
+        let packs = assets.packs;
         for prop in self.props {
             let frame = placed(track, terrain, prop);
+            if let Some(name) = prop.model.piece() {
+                spawn_piece(world, packs.get(PACK), name, frame, &mut assets.mirrored);
+            }
             let reach = reach(prop.model) * prop.scale;
             taken.push((frame.translation.xz(), reach + 1.5));
         }
@@ -1229,6 +1263,7 @@ impl Theme for Giza {
 mod tests {
     use super::*;
     use crate::game::CIRCUITS;
+    use motorust_engine::bike::model::imported::read;
 
     /// Every circuit with this theme, with its track and its ground.
     fn each(check: impl Fn(&Giza, &Track, &Terrain)) {
@@ -1268,6 +1303,54 @@ mod tests {
                 let up = p.y - track.height_beside(&nearest);
                 let clear = nearest.distance > track.wall_at(nearest.index) + 0.3;
                 assert!(clear || !(-1.0..=6.8).contains(&up), "{p}, {up} m up");
+            }
+        });
+    }
+
+    /// The points of a piece of the pack.
+    fn piece(name: &str) -> Vec<Vec3> {
+        crate::game::register();
+        let path = format!("models/{PACK}/props.bin");
+        let pack = read(motorust_engine::content::file(&path));
+        let piece = pack.meshes.into_iter().find(|piece| piece.name == name);
+        of(&piece
+            .unwrap_or_else(|| panic!("no {name} in the pack"))
+            .mesh)
+    }
+
+    #[test]
+    fn its_models_stand_on_the_ground_clear_of_the_track_and_the_sphinx_faces_the_riders() {
+        each(|theme, track, terrain| {
+            let models = || {
+                theme
+                    .props
+                    .iter()
+                    .filter(|prop| prop.model.piece().is_some())
+            };
+            assert!(models().any(|prop| prop.model == GizaModel::Sphinx));
+            for prop in models() {
+                let points = piece(prop.model.piece().unwrap());
+                let low = points.iter().map(|p| p.y).fold(f32::MAX, f32::min);
+                assert!(low.abs() < 0.01, "{low}");
+                let frame = placed(track, terrain, prop);
+                for p in points.iter().map(|&p| frame.transform_point(p)) {
+                    let nearest = track.nearest(p.xz());
+                    let past = nearest.distance - track.wall_at(nearest.index);
+                    assert!(past > 3.0, "{past} m past the tape at {p}");
+                    if p.y < frame.translation.y + 0.1 {
+                        let buried = terrain.height(p.xz()) - p.y;
+                        assert!((0.0..1.5).contains(&buried), "{buried} m at {p}");
+                    }
+                    let out = p.xz().distance(frame.translation.xz());
+                    assert!(out < reach(prop.model) * prop.scale, "{out}");
+                }
+                if prop.model == GizaModel::Sphinx {
+                    // Down the avenue, from the middle of it.
+                    let riders = track.offset_point(track.index_at(150.0), 0.0);
+                    let looks = (frame.rotation * Vec3::Z).xz();
+                    let to = (riders - frame.translation.xz()).normalize();
+                    assert!(looks.dot(to) > 0.95, "{looks} to {to}");
+                }
             }
         });
     }

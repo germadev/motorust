@@ -219,6 +219,8 @@ models/costa/checkpoint_banner.jpg
 models/costa/crowd.png
 models/motocross/props.bin
 models/motocross/color.jpg
+models/egypt/props.bin
+models/egypt/color.jpg
 models/great_wall/props.bin
 models/great_wall/color.jpg
 models/gold_mine/props.bin

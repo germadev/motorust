@@ -227,6 +227,12 @@ The Great Wall circuit's props were made with Meshy, as listed in [motocross-pro
 
 `tools/import_wall.py` turns the GLB files into `assets/models/great_wall/` as `tools/import_props.py` does Ghost Island's (`props.bin`, and `color.jpg`, an atlas of each prop's texture at 512 × 512), each by its height in `SIZES`. The road runs along the top of the wall and through the towers on it, by the arched passage each has from front to back; a tower's lowest point is the deck's surface. Meshy made those passages for people (the watchtower's 3.4 m wide at 18 m high, the fortress gate's 6.6 m at 30 m): the road on the wall is narrow, as the deck is, and narrower still through a tower, where the circuit's walls close in (a `Narrowing`), so each passage is widened to match it (`widen_passage`: what lies either side moved out, the band over it stretched across), to 8.5 m through a watchtower and 10.5 m through the fortress gate. The watchtower came with a hole through it beside its passage, daylight showing through a triangle beside its arch: as a symmetric tower, its right half is replaced by its left one mirrored, the mesh clipped at the middle of its roof's finial. The ruined tower's windows came pink inside, and are painted a dark grey. The paifang stands over the road where it comes down to dirt, 16 m high: its middle bay is widened as a tower's passage is, to 10.5 m, with 9 m clear under its beam.
 
+## Props of Egypt
+
+Arenas de Giza's props are made with Meshy one by one, as listed in [egypt-props.md](egypt-props.md) with their sizes and prompts: so far, the great sphinx. What the others will take the place of is built in code (`src/game/giza.rs`).
+
+`tools/import_egypt.py` turns the GLB files into `assets/models/egypt/` with the toy store's importer: `props.bin`, and `color.jpg`, an atlas of each prop's texture, at 1024 × 1024 for the great ones. With `--keep`, those already in the pack stay. The sphinx (20 m high, 37 m long, 3,078 triangles) came a bright orange: its texture is toned down to the sandstone round it (`TONED`: 0.55 as saturated, 1.3 as bright).
+
 ## Props of Space Station
 
 **Not used by the game.** The author preferred the works `src/game/space.rs` builds in code, which Space Station keeps; the pack stays in the repository (`assets/models/space_station/`, out of `assets/pack.txt`), with its importer, should it be wanted again. What follows is how it was made and placed.

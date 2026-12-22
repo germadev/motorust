@@ -235,6 +235,8 @@
             (center: (70.0, -650.0), radius: 165.0, height: 15.0, skirt: 70.0),
             (center: (-190.0, -790.0), radius: 165.0, height: 19.0, skirt: 70.0),
             (center: (-430.0, -775.0), radius: 92.0, height: 17.0, skirt: 60.0),
+            // The great sphinx's.
+            (center: (14.0, -404.0), radius: 23.0, height: 15.5, skirt: 14.0),
             // The two small ones, by the horseshoe.
             (center: (-745.0, 70.0), radius: 40.0, height: 17.0, skirt: 45.0),
             (center: (-765.0, 165.0), radius: 36.0, height: 16.0, skirt: 45.0),
@@ -296,6 +298,9 @@
                     (model: Gate, spot: Over(along: 0.0)),
                     (model: Obelisk, spot: Road(along: 20.0, lateral: 13.0)),
                     (model: Obelisk, spot: Road(along: 20.0, lateral: -13.0)),
+                    // Outside the first bend, looking down the avenue at the
+                    // riders, the great pyramid behind it.
+                    (model: Sphinx, spot: At(position: (14.0, -404.0), heading: 3.05)),
                     // Before the dive off the great dune.
                     (model: Obelisk, spot: Road(along: 1262.0, lateral: 14.0)),
                     (model: Obelisk, spot: Road(along: 1262.0, lateral: -15.0)),
@@ -335,7 +340,7 @@
                 ],
                 // Left lying round the outside of the bends.
                 blocks: [
-                    (span: Span(335.0, 440.0), side: Right, lateral: 11.5, every: 7.0),
+                    (span: Span(398.0, 446.0), side: Right, lateral: 11.5, every: 7.0),
                     (span: Span(780.0, 935.0), side: Right, lateral: 11.5, every: 9.0),
                     (span: Span(1155.0, 1230.0), side: Left, lateral: 11.5, every: 7.0),
                     (span: Span(1836.0, 1985.0), side: Right, lateral: 11.5, every: 8.0),
