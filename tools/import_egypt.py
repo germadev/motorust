@@ -46,6 +46,10 @@ from import_wall import widen_passage  # noqa: E402
 SIZES = {
     "eg_sphinx": ("height", 20.0),
     "eg_temple_pylon": ("height", 24.0),
+    # As high as it says here, and then as the circuit says of each.
+    "eg_pyramid": ("height", 100.0),
+    "eg_colonnade": ("height", 13.0),
+    "eg_colossus": ("height", 18.0),
     "eg_mudbrick_house": ("height", 6.0),
     "eg_market_stall": ("height", 3.5),
     "eg_market_stall_blue": ("height", 3.5),
@@ -58,12 +62,18 @@ SIZES = {
 CELLS = {
     "eg_sphinx": 1024,
     "eg_temple_pylon": 1024,
+    "eg_pyramid": 1024,
+    "eg_colonnade": 1024,
+    "eg_colossus": 1024,
     "eg_mudbrick_house": 1024,
 }
 # How saturated and how bright each texture is left (1 as it came).
 TONED = {
     "eg_sphinx": (0.55, 1.3),
     "eg_temple_pylon": (0.85, 1.05),
+    "eg_pyramid": (0.72, 1.2),
+    "eg_colonnade": (0.85, 1.05),
+    "eg_colossus": (0.72, 1.4),
     "eg_mudbrick_house": (0.58, 1.2),
     "eg_market_stall": (0.8, 1.05),
     "eg_market_stall_blue": (0.8, 1.05),

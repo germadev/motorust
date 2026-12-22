@@ -1,6 +1,6 @@
 # Egypt: models to make with Meshy
 
-The models for Arenas de Giza, the motocross circuit over the dunes by the pyramids (see [tracks.md](tracks.md#arenas-de-giza)): 20 props and 3 trees. Made so far: the great sphinx (`eg_sphinx`), the village's house (`eg_mudbrick_house`), its market's stall (`eg_market_stall`), the camel (`eg_camel`) the temple's gate (`eg_temple_pylon`) and the date palm (`date_palm`). What else the track cannot do without is built in code meanwhile (`src/game/giza.rs`), and each model takes its place as it comes; the last column of the tables says what stands there now.
+The models for Arenas de Giza, the motocross circuit over the dunes by the pyramids (see [tracks.md](tracks.md#arenas-de-giza)): 20 props and 3 trees. Made so far: the great sphinx (`eg_sphinx`), the village's house (`eg_mudbrick_house`), its market's stall (`eg_market_stall`), the camel (`eg_camel`) the temple's gate (`eg_temple_pylon`), the pyramid (`eg_pyramid`), the colonnade (`eg_colonnade`), the colossus (`eg_colossus`) and the date palm (`date_palm`). What else the track cannot do without is built in code meanwhile (`src/game/giza.rs`), and each model takes its place as it comes; the last column of the tables says what stands there now.
 
 The bikes, their riders and what a motocross track has beside it (bleachers, flags, barriers, the paddock) are in [motocross-props.md](motocross-props.md).
 
@@ -27,10 +27,10 @@ Sizes are in real metres: the importer scales each model to its size, so in Mesh
 | Name | What | Size in the game | Triangles | Priority | Where | There now |
 |---|---|---|---|---|---|---|
 | `eg_temple_pylon` | Temple gateway: two massive sloping towers either side of a tall gate | 17 m between the gate's inner faces, 9 m clear under its lintel, 24 m high | 2,500 | A | Over the finish line, the track through it | **Made**: the model, on a plinth and with flagpoles built in code |
-| `eg_pyramid` | Great pyramid of limestone blocks, its tip a little broken | 127 m high (its base some 200 m wide) | 800 | A | Five of the one model: 127, 119 and 62 m high north of the start straight, 33 and 27 m by the horseshoe | Built in code |
+| `eg_pyramid` | Great pyramid of limestone blocks, its tip a little broken | 127 m high (its base some 200 m wide) | 800 | A | Five of the one model: 127, 119 and 62 m high north of the start straight, 33 and 27 m by the horseshoe | **Made**: the model for the two by the horseshoe; the three great ones stay built in code, as with its blocks, 9 m high at their size, they look small |
 | `eg_sphinx` | Great sphinx: a lying lion with a pharaoh's head in a striped headdress, weathered | 20 m high | 3,000 | A | Outside the first bend (320 to 450 m), below the great pyramid, looking down the avenue | **Made**: the model |
-| `eg_colonnade` | Row of temple columns with papyrus capitals under a broken lintel, one column fallen | 12 m high, 25 m long | 2,000 | A | Along the avenue (44 to 286 m), both sides, and as ruins at 664 and 1530 m | Built in code, column by column |
-| `eg_colossus` | Seated colossus of a pharaoh on a throne, hands on its knees | 18 m high | 2,500 | A | A pair facing the riders at the avenue's end (about 300 m) | Nothing |
+| `eg_colonnade` | Row of temple columns with papyrus capitals under a broken lintel, one column fallen | 12 m high, 25 m long | 2,000 | A | Along the avenue (44 to 286 m), both sides, and as ruins at 664 and 1530 m | **Made**: the model, 13 m high and 18 m long |
+| `eg_colossus` | Seated colossus of a pharaoh on a throne, hands on its knees | 18 m high | 2,500 | A | A pair facing the riders at the avenue's end (about 300 m) | **Made**: the model |
 | `eg_obelisk` | Obelisk of red granite on a low plinth, its tip gilded | 21 m high | 300 | A | A pair past the gate (20 m) and another before the dive off the great dune (1262 m) | Built in code |
 | `eg_sphinx_small` | Small ram-headed sphinx on a plinth, for an avenue | 3 m high, 5 m long | 1,200 | A | Lining the avenue, between the columns and the tape, many copies | Nothing |
 | `eg_stone_blocks` | Pile of big cut limestone blocks, as left in a quarry | 3 m high | 500 | A | Round the outside of the bends, many copies | Built in code |
@@ -47,7 +47,7 @@ Sizes are in real metres: the importer scales each model to its size, so in Mesh
 | `eg_well` | Oasis well of stone with a wooden frame and a pulley | 3.5 m high | 600 | C | In the village | Nothing |
 | `eg_expedition_truck` | Old canvas-covered expedition truck, dusty, without markings | 7 m long | 2,000 | C | In the paddock | Nothing |
 
-Next: `eg_colossus` and `eg_sphinx_small` for the avenue, and `eg_felucca` for the river: there is nothing in their places.
+Next: `eg_sphinx_small` for the avenue and `eg_felucca` for the river: there is nothing in their places. Then `eg_obelisk` and `eg_stone_blocks`, built in code.
 
 They come one by one: `python3 tools/import_egypt.py --keep NAME=PROP.glb` puts each in the pack `assets/models/egypt/`, beside those already in it, once its size is in the tool's `SIZES`.
 

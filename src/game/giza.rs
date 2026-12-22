@@ -76,7 +76,8 @@ pub struct Giza {
     pub pyramids: &'static [Pyramid],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub props: &'static [Prop<GizaModel>],
-    /// Rows of columns, a lintel over those that still stand side by side.
+    /// Rows of colonnades, each of four columns under their lintel and one
+    /// fallen.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub columns: &'static [Row],
     /// The village: rows of mud-brick houses, most with their doors to the
@@ -107,6 +108,11 @@ pub struct Pyramid {
     /// How much of it, from its tip down, still has its smooth casing.
     #[serde(default)]
     pub cased: f32,
+    /// Whether it is the model: its blocks are a fourteenth of its height,
+    /// right for a small one, but a great one looks small with them. The
+    /// others are built here, course by course.
+    #[serde(default)]
+    pub model: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Deserialize)]
@@ -116,8 +122,9 @@ pub enum GizaModel {
     Obelisk,
     /// A flat-topped tomb with sloping sides.
     Mastaba,
-    /// Models: the great sphinx, and a camel lying down.
+    /// Models: the great sphinx, a seated colossus, and a camel lying down.
     Sphinx,
+    Colossus,
     Camel,
 }
 
@@ -126,6 +133,7 @@ impl GizaModel {
     fn piece(self) -> Option<&'static str> {
         match self {
             GizaModel::Sphinx => Some("eg_sphinx"),
+            GizaModel::Colossus => Some("eg_colossus"),
             GizaModel::Camel => Some("eg_camel"),
             GizaModel::Gate => Some("eg_temple_pylon"),
             GizaModel::Obelisk | GizaModel::Mastaba => None,
@@ -381,123 +389,6 @@ fn mastaba(stone: &mut MeshBuilder, plain: &mut MeshBuilder, frame: &Transform) 
     }
 }
 
-/// A column's outline, from its foot to its open flower: how high and how
-/// far from its middle (m).
-const COLUMN: [(f32, f32); 11] = [
-    (-SUNK, 1.4),
-    (0.4, 1.4),
-    (0.45, 1.08),
-    (1.0, 1.14),
-    (6.9, 0.9),
-    (7.0, 1.02),
-    (7.5, 1.02),
-    (7.6, 0.9),
-    (8.6, 1.12),
-    (9.4, 1.62),
-    (9.6, 1.66),
-];
-/// The block on top of it, and the lintel between two (m).
-const ABACUS: (f32, f32) = (1.0, 10.1);
-const ARCHITRAVE: (f32, f32) = (0.85, 11.3);
-const COLUMN_SIDES: usize = 14;
-/// How many of them are broken.
-const BROKEN: f32 = 0.34;
-
-/// How much of column `k` of a row is left: all of it, or up to so many
-/// metres.
-fn left_of(k: usize, seed: u32) -> Option<f32> {
-    let roll = random01(seed + 97 * k as u32);
-    (roll < BROKEN).then(|| 1.6 + 4.6 * roll / BROKEN)
-}
-
-/// A column in `frame`, whole or broken off `at` so many metres.
-fn column(stone: &mut MeshBuilder, frame: &Transform, broken: Option<f32>) {
-    let height = broken.unwrap_or(f32::MAX);
-    let ring = |k: usize| k as f32 / COLUMN_SIDES as f32 * TAU;
-    // Broken off aslant.
-    let cut = |turn: f32| height + 0.55 * (turn + 0.7).cos();
-    let mut outline: Vec<(f32, f32)> = COLUMN.to_vec();
-    if broken.is_some() {
-        outline.retain(|&(up, _)| up < height - 0.8);
-        outline.push((height, 1.02));
-    }
-    for (k, pair) in outline.windows(2).enumerate() {
-        let ((y0, r0), (y1, r1)) = (pair[0], pair[1]);
-        let last = k + 2 == outline.len();
-        let slope = (r0 - r1) / (y1 - y0).max(1e-3);
-        for s in 0..COLUMN_SIDES {
-            let point = |s: usize, up: bool| {
-                let turn = ring(s);
-                let (r, y) = if up { (r1, y1) } else { (r0, y0) };
-                let y = if broken.is_some() && up && last {
-                    cut(turn)
-                } else {
-                    y
-                };
-                let out = Vec3::new(turn.cos(), 0.0, turn.sin());
-                (
-                    frame.transform_point(out * r + Vec3::Y * y),
-                    frame.rotation * (out + Vec3::Y * slope).normalize(),
-                    uv(turn, y, 1.6),
-                )
-            };
-            // The bands under its flower, painted once.
-            let color = match k {
-                5 => Color::srgb(1.0, 0.78, 0.62),
-                7 | 8 => Color::srgb(1.12, 1.06, 0.82),
-                _ => SANDSTONE,
-            };
-            let corners = [
-                point(s, false),
-                point(s + 1, false),
-                point(s + 1, true),
-                point(s, true),
-            ];
-            stone.smooth_quad(corners, if broken.is_some() { SANDSTONE } else { color });
-        }
-    }
-    if broken.is_some() {
-        let middle = frame.transform_point(Vec3::Y * height);
-        for s in 0..COLUMN_SIDES {
-            let rim = |s: usize| {
-                let turn = ring(s);
-                let p = Vec3::new(1.02 * turn.cos(), cut(turn), 1.02 * turn.sin());
-                (frame.transform_point(p), uv(p.x, p.z, 1.6))
-            };
-            stone.triangle(
-                [(middle, Vec2::ZERO), rim(s), rim(s + 1)],
-                Vec3::Y,
-                LIMESTONE,
-            );
-        }
-    } else {
-        let (half, top) = ABACUS;
-        block(
-            stone,
-            frame,
-            (Vec3::new(-half, 9.6, -half), Vec3::new(half, top, half)),
-            Vec2::ZERO,
-            2.0,
-            SANDSTONE,
-        );
-    }
-}
-
-/// Where the columns of `row` stand, facing along it, and what is left of
-/// each.
-fn columns(track: &Track, terrain: &Terrain, row: &Row) -> Vec<(Transform, Option<f32>)> {
-    let seed = (row.span.from as u32) * 5 + (row.side.sign() > 0.0) as u32;
-    row_points(track, row)
-        .into_iter()
-        .enumerate()
-        .map(|(k, (index, point))| {
-            let turned = Quat::from_rotation_y(track.pose_at(index).1);
-            let at = Transform::from_xyz(point.x, terrain.height(point), point.y);
-            (at.with_rotation(turned), left_of(k, seed))
-        })
-        .collect()
-}
-
 /// The blocks of `row`: lying this way and that, one now and then on two
 /// others.
 fn stones(track: &Track, terrain: &Terrain, row: &Row) -> Vec<(Transform, Vec3)> {
@@ -533,6 +424,9 @@ const STALLS: [&str; 3] = [
     "eg_market_stall_ochre",
 ];
 const PALM: &str = "date_palm";
+/// A row of columns under a lintel, one fallen at its end; and a pyramid.
+const COLONNADE: &str = "eg_colonnade";
+const PYRAMID: &str = "eg_pyramid";
 /// The plaster of the houses, as tints of their model's.
 const PLASTERS: [Color; 4] = [
     Color::srgb(1.0, 1.0, 1.0),
@@ -712,6 +606,34 @@ fn stalls(track: &Track, terrain: &Terrain, row: &Row) -> Vec<Transform> {
     all
 }
 
+/// The colonnades of a row, along the track, some with their fallen column
+/// at one end and some at the other.
+fn colonnades(track: &Track, terrain: &Terrain, row: &Row) -> Vec<Transform> {
+    let seed = row.span.from as u32 * 5 + (row.side.sign() > 0.0) as u32;
+    let mut all = to_the_track(track, terrain, row, Vec2::new(8.6, 1.6));
+    for (k, frame) in all.iter_mut().enumerate() {
+        if random01(seed + 97 * k as u32) < 0.5 {
+            frame.rotate_local_y(PI);
+        }
+        frame.translation.y -= 0.25;
+    }
+    all
+}
+
+/// Where the model of `pyramid`, of `size` as made, stands, `ground` high, and
+/// how big it is there:
+/// not all with the same face to the south.
+fn pyramid_placed(pyramid: &Pyramid, ground: f32, size: Vec3) -> Transform {
+    let quarter = (pyramid.base * 7.0) as u32 % 4;
+    Transform::from_xyz(pyramid.center.x, ground - 0.5, pyramid.center.y)
+        .with_rotation(Quat::from_rotation_y(quarter as f32 * FRAC_PI_2))
+        .with_scale(Vec3::new(
+            pyramid.base / size.x,
+            pyramid.height / size.y,
+            pyramid.base / size.z,
+        ))
+}
+
 /// The date palms of a row, turned and sized each its own way: none in the
 /// water.
 fn palms(track: &Track, terrain: &Terrain, row: &Row) -> Vec<Transform> {
@@ -751,7 +673,7 @@ fn placed(track: &Track, terrain: &Terrain, prop: &Prop<GizaModel>) -> Transform
     };
     // A model's foot is not quite flat: a little of it is under the sand.
     let sunk = match prop.model {
-        GizaModel::Sphinx => SUNK,
+        GizaModel::Sphinx | GizaModel::Colossus => SUNK,
         GizaModel::Camel => 0.12,
         GizaModel::Gate => 0.4,
         GizaModel::Obelisk | GizaModel::Mastaba => 0.0,
@@ -768,6 +690,7 @@ fn reach(model: GizaModel) -> f32 {
         GizaModel::Obelisk => 3.5,
         GizaModel::Mastaba => 12.0,
         GizaModel::Sphinx => 21.0,
+        GizaModel::Colossus => 7.0,
         GizaModel::Camel => 1.7,
     }
 }
@@ -814,30 +737,7 @@ impl Giza {
                 GizaModel::Obelisk => obelisk(&mut stone, &mut plain, &frame),
                 GizaModel::Mastaba => mastaba(&mut stone, &mut plain, &frame),
                 // (Models, spawned one by one.)
-                GizaModel::Sphinx | GizaModel::Camel => {}
-            }
-        }
-        for row in self.columns {
-            let all = columns(track, terrain, row);
-            for (frame, broken) in &all {
-                column(&mut stone, frame, *broken);
-            }
-            for pair in all.windows(2) {
-                let [(a, None), (b, None)] = pair else {
-                    continue;
-                };
-                // (Not over a gap in the row.)
-                if a.translation.distance(b.translation) < 1.5 * row.every {
-                    let (half, top) = ARCHITRAVE;
-                    let up = Vec3::Y * (ABACUS.1 + top) / 2.0;
-                    stone.beam(
-                        a.translation + up,
-                        b.translation + up,
-                        2.0 * half,
-                        top - ABACUS.1,
-                        SANDSTONE,
-                    );
-                }
+                GizaModel::Sphinx | GizaModel::Colossus | GizaModel::Camel => {}
             }
         }
         for row in self.blocks {
@@ -881,6 +781,16 @@ impl Theme for Giza {
         });
         let mut taken = Vec::new();
         for pyramid in self.pyramids {
+            if pyramid.model {
+                let pack = assets.packs.get(PACK);
+                let piece = pack.piece(PYRAMID);
+                let placed =
+                    pyramid_placed(pyramid, foot(terrain, pyramid), piece.high - piece.low);
+                let mirrored = &mut assets.mirrored;
+                spawn_model(world, pack, PYRAMID, &pack.material, placed, mirrored);
+                taken.push((pyramid.center, 0.75 * pyramid.base));
+                continue;
+            }
             let mesh = pyramid_mesh(pyramid, foot(terrain, pyramid));
             world.spawn((
                 Mesh3d(assets.meshes.add(mesh)),
@@ -949,10 +859,14 @@ impl Theme for Giza {
             }
         }
         for row in self.columns {
-            taken.extend(
-                (columns(track, terrain, row).iter())
-                    .map(|(frame, _)| (frame.translation.xz(), 3.0)),
-            );
+            for frame in colonnades(track, terrain, row) {
+                let mirrored = &mut assets.mirrored;
+                spawn_model(world, pack, COLONNADE, &pack.material, frame, mirrored);
+                for along in [-6.0, 0.0, 6.0] {
+                    let at = frame.transform_point(Vec3::X * along);
+                    taken.push((at.xz(), 4.0));
+                }
+            }
         }
         for row in self.blocks {
             taken.extend(
@@ -1162,11 +1076,22 @@ mod tests {
 
     #[test]
     fn a_pyramid_stands_on_its_ground_clear_of_the_track_as_high_as_it_is() {
+        let model = piece(PYRAMID);
+        let bounds = |points: &[Vec3]| {
+            let low = points.iter().copied().reduce(Vec3::min).unwrap();
+            (low, points.iter().copied().reduce(Vec3::max).unwrap())
+        };
         each(|theme, track, terrain| {
             assert!(!theme.pyramids.is_empty());
             for pyramid in theme.pyramids {
                 let ground = foot(terrain, pyramid);
-                let all = of(&pyramid_mesh(pyramid, ground));
+                let all = if pyramid.model {
+                    let (low, high) = bounds(&model);
+                    let frame = pyramid_placed(pyramid, ground, high - low);
+                    model.iter().map(|&p| frame.transform_point(p)).collect()
+                } else {
+                    of(&pyramid_mesh(pyramid, ground))
+                };
                 let top = all.iter().map(|p| p.y).fold(f32::MIN, f32::max) - ground;
                 assert!(
                     (0.9 * pyramid.height..=pyramid.height).contains(&top),
@@ -1188,16 +1113,27 @@ mod tests {
     }
 
     #[test]
-    fn of_each_row_of_columns_some_are_broken_and_some_whole() {
+    fn the_colonnades_stand_on_the_ground_apart_and_clear_of_the_track() {
+        let colonnade = piece(COLONNADE);
         each(|theme, track, terrain| {
-            for row in theme.columns {
-                let all = columns(track, terrain, row);
-                let broken = all.iter().filter(|(_, left)| left.is_some()).count();
-                assert!(
-                    broken > 0 && broken < all.len(),
-                    "{broken} of {}",
-                    all.len()
-                );
+            let all: Vec<_> = (theme.columns.iter())
+                .flat_map(|row| colonnades(track, terrain, row))
+                .collect();
+            assert!(all.len() > 20, "{}", all.len());
+            for (k, frame) in all.iter().enumerate() {
+                for p in colonnade.iter().map(|&p| frame.transform_point(p)) {
+                    let nearest = track.nearest(p.xz());
+                    let past = nearest.distance - track.wall_at(nearest.index);
+                    assert!(past > 2.0, "{past} m past the tape at {p}");
+                    if p.y < frame.translation.y + 0.1 {
+                        let buried = terrain.height(p.xz()) - p.y;
+                        assert!((-0.1..1.8).contains(&buried), "{buried} m at {p}");
+                    }
+                }
+                for other in &all[k + 1..] {
+                    let apart = frame.translation.distance(other.translation);
+                    assert!(apart > 8.0, "{apart} m apart at {}", frame.translation);
+                }
             }
         });
     }
