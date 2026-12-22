@@ -46,6 +46,7 @@ circuits/fellowship_road.ron
 circuits/toy_store.ron
 circuits/costa_bits.ron
 circuits/puerto_neon.ron
+circuits/valle_mx.ron
 
 # The bikes' roster.
 bikes/roster.ron

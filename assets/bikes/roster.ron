@@ -12,7 +12,9 @@
 // src/bike/model/livery.rs); and, as `hover`, the model it is on a circuit
 // whose bikes hover (Puerto Neón): its own hover version (the Shogun's, the
 // Azura's and the Falcon's are made, tools/import_hoverbike.py), or, until
-// its own is, the one of those three nearest its colours.
+// its own is, the one of those three nearest its colours; and, as
+// `motocross`, the one it is on a motocross circuit (Valle MX), its own, with
+// its rider (tools/import_models.py --motocross).
 [
     (
         name: "Shogun TZ",
@@ -21,6 +23,7 @@
         color: (0.35, 0.6, 1.0),
         design: Model("shogun"),
         hover: Some(Model("shogun_hover")),
+        motocross: Some(Model("shogun_mx")),
         livery: "cover",
     ),
     (
@@ -30,6 +33,7 @@
         color: (1.0, 0.3, 0.35),
         design: Model("legend"),
         hover: Some(Model("falcon_hover")),
+        motocross: Some(Model("legend_mx")),
         livery: "flecha",
     ),
     (
@@ -39,6 +43,7 @@
         color: (1.0, 0.85, 0.15),
         design: Model("azura"),
         hover: Some(Model("azura_hover")),
+        motocross: Some(Model("azura_mx")),
         livery: "diagonal",
     ),
     (
@@ -48,6 +53,7 @@
         color: (0.5, 0.95, 0.2),
         design: Model("kraken"),
         hover: Some(Model("azura_hover")),
+        motocross: Some(Model("kraken_mx")),
         livery: "verde",
     ),
     (
@@ -57,6 +63,7 @@
         color: (1.0, 0.25, 0.25),
         design: Model("falcon"),
         hover: Some(Model("falcon_hover")),
+        motocross: Some(Model("falcon_mx")),
         livery: "tricolor",
     ),
     (
@@ -66,6 +73,7 @@
         color: (0.95, 0.15, 0.15),
         design: Model("stiletto"),
         hover: Some(Model("falcon_hover")),
+        motocross: Some(Model("stiletto_mx")),
         livery: "rosso",
     ),
     (
@@ -75,6 +83,7 @@
         color: (1.0, 0.5, 0.1),
         design: Model("cobra"),
         hover: Some(Model("azura_hover")),
+        motocross: Some(Model("cobra_mx")),
         livery: "rosso",
     ),
     (
@@ -84,6 +93,7 @@
         color: (0.25, 0.45, 1.0),
         design: Model("ronin"),
         hover: Some(Model("shogun_hover")),
+        motocross: Some(Model("ronin_mx")),
         livery: "cover",
     ),
 ]

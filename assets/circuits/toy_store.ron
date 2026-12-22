@@ -613,29 +613,28 @@
         // rose and fell from side to side, felt as bumps; banked round the
         // helix and down the slide; level on top of the shelves.
         wall: 7.5,
+        // The toys' plastic grips the tyres harder than a road, all the way
+        // round: its walls are a good deal closer than on the other tracks
+        // for the same speeds, and with a road's grip it was a crawl from
+        // bend to bend (over three quarters of the top speed for 58 % of the
+        // lap; with this, 76 %; the others, 86 to 99 %).
         banking: [
-            (from: 0.0, to: 410.0, factor: 1.5, raised: true),
-            (from: 410.0, to: 512.0, factor: 0.7),
-            (from: 512.0, to: 724.0, factor: 1.5, raised: true),
-            (from: 724.0, to: 908.0, factor: 0.0),
-            (from: 908.0, to: 995.0, factor: 0.7),
-            (from: 995.0, to: 1031.0, factor: 1.5, raised: true),
-            // Hot Wheels' banked track: steep, and gripping a little harder,
-            // enough to climb the helix flat out; eased in and out, so that
-            // the bike does not of a sudden turn tighter as it rides onto it
-            // (on the way in still on the diorama, banked raised as on it).
-            (from: 1031.0, to: 1041.0, factor: 1.5, raised: true, grip: 1.08),
-            (from: 1041.0, to: 1047.0, factor: 1.5, raised: true, grip: 1.16),
-            (from: 1047.0, to: 1502.0, factor: 2.5, grip: 1.25),
-            (from: 1502.0, to: 1508.0, factor: 2.5, grip: 1.16),
-            (from: 1508.0, to: 1514.0, factor: 2.5, grip: 1.08),
-            (from: 1514.0, to: 1639.0, factor: 0.0),
-            (from: 1639.0, to: 2074.0, factor: 2.0),
-            (from: 2074.0, to: 2104.0, factor: 1.5, raised: true),
-            (from: 2104.0, to: 2352.0, factor: 0.0),
-            (from: 2352.0, to: 2612.0, factor: 1.5, raised: true),
-            (from: 2612.0, to: 2714.0, factor: 0.0),
-            (from: 2714.0, to: 3.4028235e38, factor: 1.5, raised: true),
+            (from: 0.0, to: 410.0, factor: 1.5, raised: true, grip: 1.25),
+            (from: 410.0, to: 512.0, factor: 0.7, grip: 1.25),
+            (from: 512.0, to: 724.0, factor: 1.5, raised: true, grip: 1.25),
+            (from: 724.0, to: 908.0, factor: 0.0, grip: 1.25),
+            (from: 908.0, to: 995.0, factor: 0.7, grip: 1.25),
+            (from: 995.0, to: 1031.0, factor: 1.5, raised: true, grip: 1.25),
+            // Hot Wheels' banked track, steep.
+            (from: 1031.0, to: 1047.0, factor: 1.5, raised: true, grip: 1.25),
+            (from: 1047.0, to: 1514.0, factor: 2.5, grip: 1.25),
+            (from: 1514.0, to: 1639.0, factor: 0.0, grip: 1.25),
+            (from: 1639.0, to: 2074.0, factor: 2.0, grip: 1.25),
+            (from: 2074.0, to: 2104.0, factor: 1.5, raised: true, grip: 1.25),
+            (from: 2104.0, to: 2352.0, factor: 0.0, grip: 1.25),
+            (from: 2352.0, to: 2612.0, factor: 1.5, raised: true, grip: 1.25),
+            (from: 2612.0, to: 2714.0, factor: 0.0, grip: 1.25),
+            (from: 2714.0, to: 3.4028235e38, factor: 1.5, raised: true, grip: 1.25),
         ],
         branches: [
             // Through the castle on the diorama, as the lap swings round it.

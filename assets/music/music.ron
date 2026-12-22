@@ -44,10 +44,6 @@
             song: (file: "last_lap_of_the_quest.mp3", length: 167.8, loudness: -15.8),
         ),
         (
-            name: "Orange Asphalt",
-            song: (file: "orange_asphalt.mp3", length: 168.7, loudness: -14.6),
-        ),
-        (
             name: "Pursuit at the High Pass",
             song: (file: "pursuit_at_the_high_pass.mp3", length: 166.7, loudness: -18.4),
         ),

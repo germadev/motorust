@@ -15,6 +15,7 @@ pub mod japan;
 pub mod loop_island;
 pub mod middle_earth;
 pub mod mine;
+pub mod motocross;
 pub mod neon;
 pub mod shopfront;
 pub mod space;
@@ -71,6 +72,7 @@ pub fn register() {
     themes::register::<loop_island::LoopIsland>("loop_island");
     themes::register::<middle_earth::MiddleEarth>("middle_earth");
     themes::register::<mine::Mine>("mine");
+    themes::register::<motocross::Motocross>("motocross");
     themes::register::<neon::Neon>("neon");
     themes::register::<space::Space>("space");
     themes::register::<toys::ToyStore>("toys");

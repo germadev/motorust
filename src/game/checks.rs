@@ -104,6 +104,14 @@ mod bike_ai {
         motorust_engine::bike::ai::tests::jumps_on_the_track_are_short_on(&CIRCUITS);
     }
 
+    /// Prints, with `--nocapture`, how each track is ridden (see
+    /// [`motorust_engine::ride_log`]).
+    #[test]
+    fn every_track_is_ridden_fast() {
+        crate::game::register();
+        motorust_engine::ride_log::tests::every_track_is_ridden_fast_on(&CIRCUITS);
+    }
+
     #[test]
     fn a_seafront_runs_into_its_first_bend_with_no_crest() {
         crate::game::register();
@@ -671,6 +679,7 @@ mod circuits {
             circuits[9].checkpoints(),
             vec![1757.8, 3807.6, 4907.5, 6457.3]
         );
+        assert_eq!(circuits[10].checkpoints(), vec![660.0, 1244.0, 1950.0]);
     }
 }
 
@@ -805,6 +814,12 @@ mod track {
         motorust_engine::track::tests::the_banking_puts_no_bumps_off_the_middle_of_the_road_on(
             &CIRCUITS,
         );
+    }
+
+    #[test]
+    fn jumps_can_be_ridden_up_and_stand_apart() {
+        crate::game::register();
+        motorust_engine::track::tests::jumps_can_be_ridden_up_and_stand_apart_on(&CIRCUITS);
     }
 
     #[test]
@@ -1115,7 +1130,7 @@ mod world_sea {
     fn the_sea_is_blue_the_water_of_a_mine_red_and_a_river_green_grey() {
         crate::game::register();
         motorust_engine::world::sea::tests::the_sea_is_blue_the_water_of_a_mine_red_and_a_river_green_grey_on(
-            &CIRCUITS, "Fellowship Road",
+            &CIRCUITS, &["Fellowship Road", "Valle MX"],
         );
     }
 
