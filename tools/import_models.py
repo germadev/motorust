@@ -108,6 +108,10 @@ AXLE_TO_HEAD = 0.66
 HIPS_ABOVE_SEAT = 0.125
 ANKLE_FROM_HIPS = (0.16, -0.55, 0.07)
 HAND_INSET = 0.035
+# On a motocross bike the hand's middle goes this far in from the bar's end
+# (m), on the grip's own axis: its bar is wide and straight, with nothing
+# past the grip, and with less the hand hung half off it.
+MX_HAND_FROM_END = 0.065
 
 # Silenciadores: piezas del chasis alargadas hacia atrás (largo en m), más o
 # menos redondas (radio en m) y a un lado, con una tapa al final de al menos
@@ -233,6 +237,45 @@ def components(positions, triangles):
         parent[find(b)] = ra
         parent[find(c)] = ra
     return np.array([find(weld[t[0]]) for t in triangles])
+
+
+def grip_of(pos, triangles, head):
+    """Where the right hand goes on a motocross bike's handlebar (`pos`,
+    `triangles`), its steering head at `head`: on the axis of its grip, the
+    thickest piece (not a lever) of those that reach the bar's end,
+    `MX_HAND_FROM_END` in from it."""
+    over = pos[triangles][:, :, 1].min(1) > head[1] - 0.15
+    pieces = components(pos, triangles)
+    ends = {}
+    for piece in np.unique(pieces[over]):
+        points = pos[triangles[(pieces == piece) & over]].reshape(-1, 3)
+        end = points[:, 0].max()
+        if end < 0.25:
+            continue
+        # How thick it is, over its last 12 cm: its section, square to
+        # the way it runs.
+        last = points[points[:, 0] > end - 0.12]
+        middle = last.mean(0)
+        _, _, axes = np.linalg.svd(last - middle, full_matrices=False)
+        along = axes[0] * np.sign(axes[0][0])
+        across = (last - middle) - np.outer((last - middle) @ along, along)
+        ends[piece] = (end, np.sqrt((across**2).sum(1)).max(), points)
+    far = max(end for end, _, _ in ends.values())
+    end, _, points = max(
+        (found for found in ends.values() if found[0] > far - 0.06), key=lambda found: found[1]
+    )
+    # Its axis, by the middles of its section near its end and further in.
+    def middle_at(x):
+        near = points[np.abs(points[:, 0] - x) < 0.02]
+        return (near.min(0) + near.max(0)) / 2 if len(near) else None
+
+    outer = middle_at(end - 0.01)
+    inner = next(
+        (m for m in (middle_at(end - x) for x in (0.13, 0.12, 0.11, 0.1, 0.09)) if m is not None),
+        outer - [0.1, 0, 0],
+    )
+    along = (inner - outer) / np.linalg.norm(inner - outer)
+    return outer + along * (MX_HAND_FROM_END - 0.01)
 
 
 def top_profile(pos, triangles, zs):
@@ -658,6 +701,8 @@ def import_bike(path, out, motocross=False):
     # weight, its lever), or, if nothing is there, its end itself.
     near_end = bars[(bars[:, 0] > end - 0.1) & (bars[:, 0] < end - 0.02)]
     grip = (near_end if len(near_end) else bars[bars[:, 0] > end - 0.1]).mean(0) - [HAND_INSET, 0, 0]
+    if motocross and steers:
+        grip = grip_of(parts[1]["pos"], parts[1]["idx"].reshape(-1, 3), top)
 
     # Asiento: el punto más bajo de la parte de arriba del chasis entre el
     # depósito y el colín (el primero, si es plano).
