@@ -215,8 +215,10 @@
             ],
         ),
         hills: 9.0,
-        greens: Lush,
-        grass_shade: 0.95,
+        // As photographs of tracks in green hills show them: leaning to
+        // yellow, neither pure nor vivid.
+        greens: Countryside,
+        grass_shade: 0.5,
         massifs: [
             // Round the valley: east, north, west and south of it.
             (center: (640.0, -190.0), radius: 105.0, height: 46.0),
@@ -354,7 +356,7 @@
             ),
         },
         soil: Rock,
-        sky: Day,
+        sky: Temperate,
         paving: Dirt(Earth),
         water: River,
     ),
