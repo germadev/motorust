@@ -7,23 +7,24 @@
 //! cloths hung from side to side for their shade.
 //!
 //! Meshy's models of Egypt (`docs/egypt-props.md`) are in the pack `egypt`
-//! (`tools/import_egypt.py`) as they are made: the great sphinx so far. The
-//! rest is built here, in code, until theirs are. The sand, its dunes and
+//! (`tools/import_egypt.py`) as they are made: the great sphinx, the
+//! village's houses, its market's stalls, the camels and the date palms so
+//! far. The rest is built here, in code, until theirs are. The sand, its dunes and
 //! the track are the engine's; what a motocross track has beside it, the
 //! theme `motocross`'s ([`super::motocross`]).
 //!
 //! A theme of the game's (see [`motorust_engine::world::themes`]): a
 //! circuit's file writes it in its `themes` as `"giza": (...)`.
 
-use std::f32::consts::TAU;
+use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use bevy::prelude::*;
 
-use super::mine::spawn_piece;
 use motorust_engine::geometry::random01;
 use motorust_engine::track::Track;
 use motorust_engine::world::Assets3d;
-use motorust_engine::world::prop_pack::spot;
+use motorust_engine::world::mirror::MirrorPoint;
+use motorust_engine::world::prop_pack::{PropPack, spot};
 use motorust_engine::world::props::{Footprint, row_points};
 use motorust_engine::world::quads::MeshBuilder;
 use motorust_engine::world::scenery::{Prop, Row, Scenery, Spot};
@@ -78,8 +79,8 @@ pub struct Giza {
     /// Rows of columns, a lintel over those that still stand side by side.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub columns: &'static [Row],
-    /// The village: rows of mud-brick houses, their doors to the track; of
-    /// market stalls, their counters to it; and of cloths hung over it, for
+    /// The village: rows of mud-brick houses, most with their doors to the
+    /// track; of market stalls; and of cloths hung over it, for
     /// their shade (a row's side and lateral say nothing of these).
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub houses: &'static [Row],
@@ -87,6 +88,9 @@ pub struct Giza {
     pub stalls: &'static [Row],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub shades: &'static [Row],
+    /// Rows of date palms: none in the water.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub palms: &'static [Row],
     /// Rows of blocks of stone, lying about.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub blocks: &'static [Row],
@@ -112,8 +116,9 @@ pub enum GizaModel {
     Obelisk,
     /// A flat-topped tomb with sloping sides.
     Mastaba,
-    /// The great sphinx, a model.
+    /// Models: the great sphinx, and a camel lying down.
     Sphinx,
+    Camel,
 }
 
 impl GizaModel {
@@ -121,6 +126,7 @@ impl GizaModel {
     fn piece(self) -> Option<&'static str> {
         match self {
             GizaModel::Sphinx => Some("eg_sphinx"),
+            GizaModel::Camel => Some("eg_camel"),
             GizaModel::Gate | GizaModel::Obelisk | GizaModel::Mastaba => None,
         }
     }
@@ -663,20 +669,23 @@ fn stones(track: &Track, terrain: &Terrain, row: &Row) -> Vec<(Transform, Vec3)>
     all
 }
 
-/// The village's plaster, its doors and shutters, the cloths of its market
-/// and what is sold there.
-const PLASTERS: [Color; 5] = [
-    Color::srgb(0.8, 0.62, 0.42),
-    Color::srgb(0.86, 0.72, 0.52),
-    Color::srgb(0.72, 0.53, 0.35),
-    Color::srgb(0.88, 0.8, 0.66),
-    Color::srgb(0.78, 0.56, 0.4),
+/// The village's house and the market's stalls, one after another along a
+/// row, and the date palm: their pieces in the pack.
+const HOUSE: &str = "eg_mudbrick_house";
+const STALLS: [&str; 3] = [
+    "eg_market_stall",
+    "eg_market_stall_blue",
+    "eg_market_stall_ochre",
 ];
-const DOORS: [Color; 3] = [
-    Color::srgb(0.16, 0.38, 0.52),
-    Color::srgb(0.2, 0.42, 0.4),
-    Color::srgb(0.36, 0.23, 0.14),
+const PALM: &str = "date_palm";
+/// The plaster of the houses, as tints of their model's.
+const PLASTERS: [Color; 4] = [
+    Color::srgb(1.0, 1.0, 1.0),
+    Color::srgb(1.06, 1.08, 1.12),
+    Color::srgb(0.88, 0.84, 0.8),
+    Color::srgb(1.0, 0.92, 0.84),
 ];
+/// The cloths hung over the street, and the clay of the jars.
 const CLOTHS: [Color; 5] = [
     Color::srgb(0.62, 0.2, 0.14),
     Color::srgb(0.2, 0.4, 0.48),
@@ -685,16 +694,7 @@ const CLOTHS: [Color; 5] = [
     Color::srgb(0.3, 0.42, 0.26),
 ];
 const LINEN: Color = Color::srgb(0.86, 0.8, 0.68);
-const SPICES: [Color; 5] = [
-    Color::srgb(0.75, 0.3, 0.1),
-    Color::srgb(0.82, 0.58, 0.12),
-    Color::srgb(0.45, 0.16, 0.1),
-    Color::srgb(0.4, 0.45, 0.2),
-    Color::srgb(0.3, 0.17, 0.12),
-];
 const CLAY: Color = Color::srgb(0.6, 0.34, 0.22);
-/// A stall (m): how wide and deep it is, and how high its awning is behind.
-const STALL: Vec3 = Vec3::new(4.4, 2.7, 2.4);
 /// The cloths over the street (m): how high they hang from their poles, how
 /// much lower their middle is, how long each is along the track, and how far
 /// past the walls the poles stand.
@@ -766,229 +766,6 @@ fn jar(plain: &mut MeshBuilder, frame: &Transform, at: Vec3, size: f32) {
     turned(plain, &place, &outline, CLAY);
 }
 
-/// How big house `seed` is: half its front, half its depth, and its height.
-fn house_size(seed: u32) -> Vec3 {
-    let floors = if random01(seed + 3) < 0.45 { 2.0 } else { 1.0 };
-    Vec3::new(
-        3.4 + 1.1 * random01(seed + 1),
-        3.0 + 0.6 * random01(seed + 2),
-        0.4 + 3.1 * floors + 0.5 * random01(seed + 4),
-    )
-}
-
-/// A house of mud brick, its door on +Z: a flat roof behind a parapet, the
-/// ends of its beams out of the wall, a room on the roof of some, jars by
-/// the door.
-fn house(plaster: &mut MeshBuilder, plain: &mut MeshBuilder, frame: &Transform, seed: u32) {
-    let random = |n: u32| random01(seed * 11 + n);
-    let pick = |n: u32, of: usize| ((random(n) * of as f32) as usize).min(of - 1);
-    let size = house_size(seed);
-    let (x, z, high) = (size.x, size.y, size.z);
-    let walls = PLASTERS[pick(1, PLASTERS.len())];
-    let paint = DOORS[pick(2, DOORS.len())];
-    let dark = Color::srgb(0.13, 0.1, 0.08);
-    let part = |mesh: &mut MeshBuilder, low: Vec3, high: Vec3, inset: f32, color: Color| {
-        block(mesh, frame, (low, high), Vec2::splat(inset), 1.0, color);
-    };
-    let v = Vec3::new;
-    // Its walls lean in a little; the parapet round the roof.
-    part(plaster, v(-x, -1.6, -z), v(x, high, z), 0.16, walls);
-    let (px, pz) = (x - 0.16, z - 0.16);
-    for (low, up) in [
-        (v(-px, high, pz - 0.28), v(px, high + 0.6, pz)),
-        (v(-px, high, -pz), v(px, high + 0.6, 0.28 - pz)),
-        (v(-px, high, 0.28 - pz), v(0.28 - px, high + 0.6, pz - 0.28)),
-        (v(px - 0.28, high, 0.28 - pz), v(px, high + 0.6, pz - 0.28)),
-    ] {
-        part(plaster, low, up, 0.0, walls);
-    }
-    if random(3) < 0.5 {
-        let side = if random(4) < 0.5 { 1.0 } else { -1.0 };
-        let (a, b) = (side * 0.1 * x, side * 0.86 * x);
-        part(
-            plaster,
-            v(a.min(b), high, 0.3 - pz),
-            v(a.max(b), high + 2.4, 0.25 * z),
-            0.08,
-            walls,
-        );
-    }
-    // The beams of each floor, out of its front.
-    let floors = if high > 5.0 { 2 } else { 1 };
-    for floor in 1..=floors {
-        let up = high - 0.35 - 3.1 * (floors - floor) as f32;
-        for k in 0..6 {
-            let at = -0.84 * x + 0.336 * x * k as f32;
-            let at = |out: f32| frame.transform_point(v(at, up, z + out));
-            plain.beam(at(-0.4), at(0.42), 0.17, 0.17, CEDAR);
-        }
-    }
-    // The door, and windows with their shutters.
-    let door = (random(5) - 0.5) * 0.7 * x;
-    let face = z - 0.08;
-    part(
-        plain,
-        v(door - 0.72, -0.3, face),
-        v(door + 0.72, 2.3, z + 0.07),
-        0.0,
-        LINEN,
-    );
-    part(
-        plain,
-        v(door - 0.55, -0.3, face),
-        v(door + 0.55, 2.15, z + 0.12),
-        0.0,
-        paint,
-    );
-    for floor in 0..floors {
-        let foot = 1.15 + 3.1 * floor as f32;
-        for side in [-1.0, 1.0] {
-            let at = side * 0.66 * x;
-            if floor == 0 && (at - door).abs() < 1.7 {
-                continue;
-            }
-            let window = |half: f32, out: f32| {
-                (
-                    v(at - half, foot, face - 0.1),
-                    v(at + half, foot + 1.05, z + out),
-                )
-            };
-            let (low, up) = window(0.75, 0.0);
-            part(plain, low, up, 0.0, paint);
-            let (low, up) = window(0.36, 0.03);
-            part(plain, low, up, 0.0, dark);
-        }
-    }
-    // Small ones on its sides, seen on the way up to it.
-    for floor in 0..floors {
-        let foot = 1.6 + 3.1 * floor as f32;
-        for side in [-1.0, 1.0] {
-            for deep in [-0.45 * z, 0.4 * z] {
-                let across = |out: f32| (side * (x - 0.3), side * (x + out));
-                for (half, out, tall, color) in [(0.42, 0.0, 0.9, LINEN), (0.27, 0.03, 0.75, dark)]
-                {
-                    let (a, b) = across(out);
-                    let low = v(a.min(b), foot + 0.9 - tall, deep - half);
-                    let high = v(a.max(b), foot + tall, deep + half);
-                    part(plain, low, high, 0.0, color);
-                }
-            }
-        }
-    }
-    let out = if door > 0.0 { -1.0 } else { 1.0 };
-    for k in 0..pick(6, 4) as u32 {
-        let at = v(door + out * (1.15 + 0.62 * k as f32), 0.0, z + 0.4);
-        jar(plain, frame, at, 0.65 + 0.4 * random(7 + k));
-    }
-}
-
-/// A market stall, its counter towards +Z: a striped awning on four poles,
-/// baskets of spices, and rugs hung from its back or jars beside it.
-fn stall(plain: &mut MeshBuilder, frame: &Transform, seed: u32) {
-    let random = |n: u32| random01(seed * 13 + n);
-    let pick = |n: u32, of: usize| ((random(n) * of as f32) as usize).min(of - 1);
-    let (x, z) = (STALL.x / 2.0, STALL.y / 2.0);
-    let v = Vec3::new;
-    let place = |p: Vec3| frame.transform_point(p);
-    let cloth = CLOTHS[pick(1, CLOTHS.len())];
-    // The awning falls towards the street, over its front poles.
-    let height = |z_at: f32| STALL.z + 0.5 - 0.7 * (z_at + z) / (2.0 * z);
-    for side in [-1.0, 1.0] {
-        for back in [-1.0, 1.0] {
-            let (px, pz) = (side * (x - 0.1), back * (z - 0.25));
-            plain.beam(
-                place(v(px, -0.8, pz)),
-                place(v(px, height(pz), pz)),
-                0.1,
-                0.1,
-                CEDAR,
-            );
-        }
-    }
-    const STRIPES: usize = 8;
-    for k in 0..STRIPES {
-        let edge = |k: usize| -x + 2.0 * x * k as f32 / STRIPES as f32;
-        let (a, b) = (edge(k), edge(k + 1));
-        let color = if k % 2 == 0 { cloth } else { LINEN };
-        let (back, front) = (-z, z);
-        let fall = height(front) - 0.42;
-        for up in [1.0, -1.0] {
-            let lift = 0.02 * up;
-            plain.quad(
-                [
-                    v(a, height(back) + lift, back),
-                    v(b, height(back) + lift, back),
-                    v(b, height(front) + lift, front),
-                    v(a, height(front) + lift, front),
-                ]
-                .map(|p| (place(p), Vec2::ZERO)),
-                frame.rotation * Vec3::Y * up,
-                color,
-            );
-            plain.quad(
-                [
-                    v(a, height(front), front + lift),
-                    v(b, height(front), front + lift),
-                    v(b, fall, front + lift),
-                    v(a, fall, front + lift),
-                ]
-                .map(|p| (place(p), Vec2::ZERO)),
-                frame.rotation * Vec3::Z * up,
-                color,
-            );
-        }
-    }
-    // The counter, and on it baskets heaped with what is sold.
-    let counter = (v(0.2 - x, -0.6, z - 1.15), v(x - 0.2, 0.85, z - 0.35));
-    block(
-        plain,
-        frame,
-        counter,
-        Vec2::ZERO,
-        1.0,
-        Color::srgb(0.42, 0.28, 0.17),
-    );
-    for k in 0..5 {
-        let at = v(-0.72 * x + 0.36 * x * k as f32, 0.85, z - 0.75);
-        let basket = *frame * Transform::from_translation(at);
-        let straw = Color::srgb(0.66, 0.5, 0.28);
-        turned(plain, &basket, &[(0.0, 0.2), (0.22, 0.32)], straw);
-        let heap = SPICES[pick(10 + k, SPICES.len())];
-        turned(
-            plain,
-            &basket,
-            &[(0.2, 0.31), (0.34, 0.17), (0.42, 0.0)],
-            heap,
-        );
-    }
-    // Rugs on a line behind it.
-    for k in 0..3 {
-        let middle = 0.62 * x * (k as f32 - 1.0);
-        let color = CLOTHS[pick(20 + k, CLOTHS.len())];
-        for (half, low, high, out, color) in [
-            (0.58, 0.45, 2.3, 0.0, color),
-            (0.4, 0.75, 2.0, 0.015, LINEN),
-            (0.3, 0.9, 1.85, 0.03, color),
-        ] {
-            plain.quad(
-                [
-                    v(middle - half, low, 0.3 - z + out),
-                    v(middle + half, low, 0.3 - z + out),
-                    v(middle + half, high, 0.3 - z + out),
-                    v(middle - half, high, 0.3 - z + out),
-                ]
-                .map(|p| (place(p), Vec2::ZERO)),
-                frame.rotation * Vec3::Z,
-                color,
-            );
-        }
-    }
-    if random(30) < 0.6 {
-        jar(plain, frame, v(x + 0.45, 0.0, z - 0.8), 0.95);
-        jar(plain, frame, v(x + 0.4, 0.0, z - 1.6), 0.75);
-    }
-}
-
 /// The cloth over the street at lap index `index`: hung between two poles
 /// either side and sagging, in one colour or striped with linen.
 fn shade(plain: &mut MeshBuilder, track: &Track, terrain: &Terrain, index: usize, seed: u32) {
@@ -1035,20 +812,79 @@ fn shade(plain: &mut MeshBuilder, track: &Track, terrain: &Terrain, index: usize
     }
 }
 
-/// The houses of `row`, each with what makes it different from the others.
+/// The houses of a row, each of its own size (its doors' and all), and
+/// which it is: some a little back from the others, none nearer the track,
+/// and one in four with its side to it.
 fn houses(track: &Track, terrain: &Terrain, row: &Row) -> Vec<(Transform, u32)> {
     let seed = row.span.from as u32 * 3 + (row.side.sign() > 0.0) as u32 * 101;
-    to_the_track(track, terrain, row, Vec2::new(4.0, 3.3))
+    to_the_track(track, terrain, row, Vec2::splat(3.6))
         .into_iter()
         .enumerate()
         .map(|(k, mut frame)| {
             let seed = seed + 17 * k as u32;
-            // Not all in line, but none nearer the track.
-            let back = frame.rotation * Vec3::NEG_Z * 1.2 * random01(seed + 9);
+            let random = |n: u32| random01(seed * 11 + n);
+            let back = frame.rotation * Vec3::NEG_Z * 1.2 * random(1);
             frame.translation += back;
+            if side_on(seed) {
+                let way = if random(2) < 0.5 { 1.0 } else { -1.0 };
+                frame.rotate_local_y(way * FRAC_PI_2);
+            }
+            frame.scale = Vec3::new(
+                0.95 + 0.2 * random(3),
+                0.88 + 0.34 * random(4),
+                0.95 + 0.2 * random(5),
+            );
             (frame, seed)
         })
         .collect()
+}
+
+/// Whether house `seed` stands with its side to the track.
+fn side_on(seed: u32) -> bool {
+    random01(seed * 11 + 6) < 0.25
+}
+
+/// The stalls of a row: some show the riders their other side, which has
+/// its rug and its sacks too, and none is quite straight.
+fn stalls(track: &Track, terrain: &Terrain, row: &Row) -> Vec<Transform> {
+    let seed = row.span.from as u32;
+    let mut all = to_the_track(track, terrain, row, Vec2::new(1.8, 1.35));
+    for (k, frame) in all.iter_mut().enumerate() {
+        let random = |n: u32| random01(seed + 29 * k as u32 + n);
+        let half = if random(1) < 0.35 { PI } else { 0.0 };
+        frame.rotate_local_y(half + 0.2 * (random(2) - 0.5));
+    }
+    all
+}
+
+/// The date palms of a row, turned and sized each its own way: none in the
+/// water.
+fn palms(track: &Track, terrain: &Terrain, row: &Row) -> Vec<Transform> {
+    row_points(track, row)
+        .into_iter()
+        .enumerate()
+        .filter(|(_, (_, point))| terrain.height(*point) >= terrain.water_level(*point) + 1.0)
+        .map(|(k, (_, point))| {
+            let random = |n: u32| random01(k as u32 * 8 + n + 73_000 + row.lateral as u32);
+            Transform::from_xyz(point.x, terrain.height(point) - 0.25, point.y)
+                .with_rotation(Quat::from_rotation_y(random(0) * TAU))
+                .with_scale(Vec3::splat(0.62 + 0.38 * random(1)))
+        })
+        .collect()
+}
+
+/// Spawns the model `name` in `material`, lighter from afar.
+fn spawn_model(
+    world: &mut ChildSpawnerCommands,
+    pack: &PropPack,
+    name: &str,
+    material: &Handle<StandardMaterial>,
+    placed: Transform,
+    mirrored: &mut Vec<MirrorPoint>,
+) {
+    let piece = pack.piece(name);
+    world.spawn((piece.drawn(), MeshMaterial3d(material.clone()), placed));
+    mirrored.extend(piece.surface.iter().map(|point| point.placed(&placed)));
 }
 
 /// Where `prop` stands: on its ground, or over the track.
@@ -1059,10 +895,10 @@ fn placed(track: &Track, terrain: &Terrain, prop: &Prop<GizaModel>) -> Transform
         _ => terrain.height(position),
     };
     // A model's foot is not quite flat: a little of it is under the sand.
-    let sunk = if prop.model.piece().is_some() {
-        SUNK
-    } else {
-        0.0
+    let sunk = match prop.model {
+        GizaModel::Sphinx => SUNK,
+        GizaModel::Camel => 0.12,
+        GizaModel::Gate | GizaModel::Obelisk | GizaModel::Mastaba => 0.0,
     };
     Transform::from_xyz(position.x, ground - sunk, position.y)
         .with_rotation(turned)
@@ -1076,23 +912,24 @@ fn reach(model: GizaModel) -> f32 {
         GizaModel::Obelisk => 3.5,
         GizaModel::Mastaba => 12.0,
         GizaModel::Sphinx => 21.0,
+        GizaModel::Camel => 1.7,
     }
 }
 
 impl Giza {
-    /// The village: what of it is plastered, and what is not.
-    fn village(&self, track: &Track, terrain: &Terrain) -> (MeshBuilder, MeshBuilder) {
-        let (mut plaster, mut plain) = (MeshBuilder::default(), MeshBuilder::default());
+    /// What of the village is built here: the jars by its doors and the
+    /// cloths over its street.
+    fn village(&self, track: &Track, terrain: &Terrain) -> MeshBuilder {
+        let mut plain = MeshBuilder::default();
         for row in self.houses {
             for (frame, seed) in houses(track, terrain, row) {
-                house(&mut plaster, &mut plain, &frame, seed);
-            }
-        }
-        for row in self.stalls {
-            let half = STALL.xy() / 2.0;
-            let all = to_the_track(track, terrain, row, half);
-            for (k, frame) in all.iter().enumerate() {
-                stall(&mut plain, frame, row.span.from as u32 + 29 * k as u32);
+                let random = |n: u32| random01(seed * 11 + n);
+                // (Its door is right of its middle.)
+                let some = if side_on(seed) { 0.0 } else { 4.0 * random(7) };
+                for k in 0..some as u32 {
+                    let at = Vec3::new(-0.3 - 0.62 * k as f32, 0.0, 3.0);
+                    jar(&mut plain, &frame, at, 0.65 + 0.4 * random(8 + k));
+                }
             }
         }
         for row in self.shades {
@@ -1100,7 +937,7 @@ impl Giza {
                 shade(&mut plain, track, terrain, index, k as u32);
             }
         }
-        (plaster, plain)
+        plain
     }
 
     /// The rest of it but the pyramids: what is of masonry, and what is not.
@@ -1119,7 +956,7 @@ impl Giza {
                 GizaModel::Obelisk => obelisk(&mut stone, &mut plain, &frame),
                 GizaModel::Mastaba => mastaba(&mut stone, &mut plain, &frame),
                 // (Models, spawned one by one.)
-                GizaModel::Sphinx => {}
+                GizaModel::Sphinx | GizaModel::Camel => {}
             }
         }
         for row in self.columns {
@@ -1205,8 +1042,7 @@ impl Theme for Giza {
             reflectance: 0.3,
             ..default()
         });
-        let (walls, wares) = self.village(track, terrain);
-        for mesh in [plain, wares] {
+        for mesh in [plain, self.village(track, terrain)] {
             if !mesh.is_empty() {
                 world.spawn((
                     Mesh3d(assets.meshes.add(mesh.build())),
@@ -1214,34 +1050,45 @@ impl Theme for Giza {
                 ));
             }
         }
-        if !walls.is_empty() {
-            let mud = StandardMaterial {
-                base_color_texture: Some(assets.textures.plaster.clone()),
-                perceptual_roughness: 0.95,
-                reflectance: 0.15,
-                ..default()
-            };
-            world.spawn((
-                Mesh3d(assets.meshes.add(walls.build())),
-                MeshMaterial3d(assets.materials.add(mud)),
-            ));
-        }
-        let packs = assets.packs;
+        let pack = assets.packs.get(PACK);
         for prop in self.props {
             let frame = placed(track, terrain, prop);
             if let Some(name) = prop.model.piece() {
-                spawn_piece(world, packs.get(PACK), name, frame, &mut assets.mirrored);
+                let mirrored = &mut assets.mirrored;
+                spawn_model(world, pack, name, &pack.material, frame, mirrored);
             }
             let reach = reach(prop.model) * prop.scale;
             taken.push((frame.translation.xz(), reach + 1.5));
         }
+        let plaster = (assets.materials.get(&pack.material).cloned()).unwrap_or_default();
+        let plasters = PLASTERS.map(|tint| {
+            assets.materials.add(StandardMaterial {
+                base_color: tint,
+                ..plaster.clone()
+            })
+        });
         for row in self.houses {
-            let all = houses(track, terrain, row);
-            taken.extend((all.iter()).map(|(frame, _)| (frame.translation.xz(), 5.5)));
+            for (frame, seed) in houses(track, terrain, row) {
+                let tint = (random01(seed * 11 + 12) * PLASTERS.len() as f32) as usize;
+                let plaster = &plasters[tint.min(PLASTERS.len() - 1)];
+                spawn_model(world, pack, HOUSE, plaster, frame, &mut assets.mirrored);
+                taken.push((frame.translation.xz(), 5.5));
+            }
         }
         for row in self.stalls {
-            let all = row_points(track, row);
-            taken.extend(all.into_iter().map(|(_, point)| (point, 2.8)));
+            for (k, frame) in stalls(track, terrain, row).into_iter().enumerate() {
+                let name = STALLS[k % STALLS.len()];
+                let mirrored = &mut assets.mirrored;
+                spawn_model(world, pack, name, &pack.material, frame, mirrored);
+                taken.push((frame.translation.xz(), 2.8));
+            }
+        }
+        for row in self.palms {
+            for frame in palms(track, terrain, row) {
+                let mirrored = &mut assets.mirrored;
+                spawn_model(world, pack, PALM, &pack.material, frame, mirrored);
+                taken.push((frame.translation.xz(), 3.0));
+            }
         }
         for row in self.columns {
             taken.extend(
@@ -1297,8 +1144,8 @@ mod tests {
     fn nothing_of_egypt_stands_in_the_bikes_way() {
         each(|theme, track, terrain| {
             let (stone, plain) = theme.meshes(track, terrain);
-            let (walls, wares) = theme.village(track, terrain);
-            for p in [stone, plain, walls, wares].into_iter().flat_map(points) {
+            let village = theme.village(track, terrain);
+            for p in [stone, plain, village].into_iter().flat_map(points) {
                 let nearest = track.nearest(p.xz());
                 let up = p.y - track.height_beside(&nearest);
                 let clear = nearest.distance > track.wall_at(nearest.index) + 0.3;
@@ -1336,10 +1183,15 @@ mod tests {
                 for p in points.iter().map(|&p| frame.transform_point(p)) {
                     let nearest = track.nearest(p.xz());
                     let past = nearest.distance - track.wall_at(nearest.index);
-                    assert!(past > 3.0, "{past} m past the tape at {p}");
+                    let least = if prop.model == GizaModel::Sphinx {
+                        3.0
+                    } else {
+                        1.0
+                    };
+                    assert!(past > least, "{past} m past the tape at {p}");
                     if p.y < frame.translation.y + 0.1 {
                         let buried = terrain.height(p.xz()) - p.y;
-                        assert!((0.0..1.5).contains(&buried), "{buried} m at {p}");
+                        assert!((-0.1..1.5).contains(&buried), "{buried} m at {p}");
                     }
                     let out = p.xz().distance(frame.translation.xz());
                     assert!(out < reach(prop.model) * prop.scale, "{out}");
@@ -1371,21 +1223,68 @@ mod tests {
     }
 
     #[test]
-    fn the_village_s_houses_stand_apart_and_on_the_ground() {
+    fn the_village_s_houses_stalls_and_palms_stand_apart_on_the_ground_clear_of_the_track() {
+        let house = piece(HOUSE);
+        let palm = piece(PALM);
+        let stall = STALLS.map(piece);
         each(|theme, track, terrain| {
+            let clear = |points: &[Vec3], frame: &Transform, past: f32| {
+                for p in points.iter().map(|&p| frame.transform_point(p)) {
+                    let nearest = track.nearest(p.xz());
+                    let out = nearest.distance - track.wall_at(nearest.index);
+                    let up = p.y - track.height_beside(&nearest);
+                    assert!(out > past || up > 6.8, "{out} m past the tape at {p}");
+                    if p.y < frame.translation.y + 0.1 {
+                        let buried = terrain.height(p.xz()) - p.y;
+                        assert!((-0.2..1.5).contains(&buried), "{buried} m at {p}");
+                    }
+                }
+            };
             let rows = || theme.houses.iter().map(|row| houses(track, terrain, row));
             let all: Vec<_> = rows().flatten().collect();
             assert!(all.len() > 20, "{}", all.len());
-            for (k, (frame, seed)) in all.iter().enumerate() {
-                let size = house_size(*seed);
-                for (x, z) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
-                    let corner = frame.transform_point(Vec3::new(x * size.x, 0.0, z * size.y));
-                    let buried = terrain.height(corner.xz()) - corner.y;
-                    assert!((-1.5..1.5).contains(&buried), "{buried} m at {corner}");
-                }
+            for (k, (frame, _)) in all.iter().enumerate() {
+                clear(&house, frame, 2.0);
                 for (other, _) in &all[k + 1..] {
                     let apart = frame.translation.xz().distance(other.translation.xz());
                     assert!(apart > 8.0, "{apart} m apart at {}", frame.translation);
+                }
+            }
+            for row in theme.stalls {
+                for (k, frame) in stalls(track, terrain, row).iter().enumerate() {
+                    clear(&stall[k % STALLS.len()], frame, 0.5);
+                    for (house, _) in &all {
+                        let apart = frame.translation.xz().distance(house.translation.xz());
+                        assert!(
+                            apart > 4.2,
+                            "{apart} m from a house at {}",
+                            frame.translation
+                        );
+                    }
+                }
+            }
+            let camels = || (theme.props.iter()).filter(|prop| prop.model == GizaModel::Camel);
+            assert!(camels().count() > 5);
+            for camel in camels() {
+                let at = placed(track, terrain, camel).translation.xz();
+                for (house, _) in &all {
+                    let apart = at.distance(house.translation.xz());
+                    assert!(apart > 6.0, "a camel {apart} m from a house at {at}");
+                }
+            }
+            let palms: Vec<_> = (theme.palms.iter())
+                .flat_map(|row| palms(track, terrain, row))
+                .collect();
+            assert!(palms.len() > 40, "{}", palms.len());
+            for frame in &palms {
+                clear(&palm, frame, 0.5);
+                for (house, _) in &all {
+                    let apart = frame.translation.xz().distance(house.translation.xz());
+                    assert!(
+                        apart > 5.0,
+                        "{apart} m from a house at {}",
+                        frame.translation
+                    );
                 }
             }
         });

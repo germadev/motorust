@@ -1,6 +1,6 @@
 # Egypt: models to make with Meshy
 
-The models for Arenas de Giza, the motocross circuit over the dunes by the pyramids (see [tracks.md](tracks.md#arenas-de-giza)): 20 props and 3 trees. Made so far: the great sphinx (`eg_sphinx`). What else the track cannot do without is built in code meanwhile (`src/game/giza.rs`), and each model takes its place as it comes; the last column of the tables says what stands there now.
+The models for Arenas de Giza, the motocross circuit over the dunes by the pyramids (see [tracks.md](tracks.md#arenas-de-giza)): 20 props and 3 trees. Made so far: the great sphinx (`eg_sphinx`), the village's house (`eg_mudbrick_house`), its market's stall (`eg_market_stall`), the camel (`eg_camel`) and the date palm (`date_palm`). What else the track cannot do without is built in code meanwhile (`src/game/giza.rs`), and each model takes its place as it comes; the last column of the tables says what stands there now.
 
 The bikes, their riders and what a motocross track has beside it (bleachers, flags, barriers, the paddock) are in [motocross-props.md](motocross-props.md).
 
@@ -34,9 +34,9 @@ Sizes are in real metres: the importer scales each model to its size, so in Mesh
 | `eg_obelisk` | Obelisk of red granite on a low plinth, its tip gilded | 21 m high | 300 | A | A pair past the gate (20 m) and another before the dive off the great dune (1262 m) | Built in code |
 | `eg_sphinx_small` | Small ram-headed sphinx on a plinth, for an avenue | 3 m high, 5 m long | 1,200 | A | Lining the avenue, between the columns and the tape, many copies | Nothing |
 | `eg_stone_blocks` | Pile of big cut limestone blocks, as left in a quarry | 3 m high | 500 | A | Round the outside of the bends, many copies | Built in code |
-| `eg_mudbrick_house` | Flat-roofed mud-brick house with a roof terrace, palm-trunk beams and a blue door | 6 m high | 1,500 | A | The village, both sides of the track (2116 to 2440 m), some forty copies | Built in code |
-| `eg_market_stall` | Market stall under a striped awning, baskets of spices and dates, clay pots | 3.5 m high | 1,200 | A | The market, both sides of the track (2309 to 2388 m), many copies | Built in code |
-| `eg_camel` | Camel lying down, a saddle blanket on its hump | 2.2 m high | 1,200 | A | In the village and by the tents, a few | Nothing |
+| `eg_mudbrick_house` | Flat-roofed mud-brick house with a roof terrace, palm-trunk beams and a blue door | 6 m high | 1,500 | A | The village, both sides of the track (2116 to 2440 m), some forty copies | **Made**: the model, in four tints and each of its own size |
+| `eg_market_stall` | Market stall under a striped awning, baskets of spices and dates, clay pots | 3.5 m high | 1,200 | A | The market, both sides of the track (2309 to 2388 m), many copies | **Made**: the model, its awning red, blue or ochre |
+| `eg_camel` | Camel lying down, a saddle blanket on its hump | 2.2 m high | 1,200 | A | At the village's ends and by the river, nine | **Made**: the model |
 | `eg_felucca` | Nile sailing boat with a tall slanted white sail | 12 m long | 1,200 | B | On the river beside the village | Nothing |
 | `eg_bedouin_tent` | Bedouin tent of dark woven cloth on poles, rugs in front | 3 m high, 10 m long | 1,000 | B | On the dunes by the track | Nothing |
 | `eg_ruined_wall` | Broken temple wall of sandstone blocks with faded carved figures | 8 m high, 20 m long | 1,200 | B | Half buried, by the ruins at 664 and 1530 m | Nothing |
@@ -47,17 +47,17 @@ Sizes are in real metres: the importer scales each model to its size, so in Mesh
 | `eg_well` | Oasis well of stone with a wooden frame and a pulley | 3.5 m high | 600 | C | In the village | Nothing |
 | `eg_expedition_truck` | Old canvas-covered expedition truck, dusty, without markings | 7 m long | 2,000 | C | In the paddock | Nothing |
 
-Next: `eg_mudbrick_house`, `eg_market_stall` and `eg_camel` for the village, with the `date_palm`.
+Next: `eg_colossus` and `eg_sphinx_small` for the avenue, and `eg_felucca` for the river: there is nothing in their places.
 
 They come one by one: `python3 tools/import_egypt.py --keep NAME=PROP.glb` puts each in the pack `assets/models/egypt/`, beside those already in it, once its size is in the tool's `SIZES`.
 
 ## The trees
 
-One mesh of about 400 triangles each, base colour only, standing, no ground (see [models.md](models.md#trees)). They are added with `tools/import_trees.py --keep`.
+One mesh of about 400 triangles each, base colour only, standing, no ground (see [models.md](models.md#trees)). The date palm is in the props' pack (`tools/import_egypt.py`), as the circuit plants it in rows (`palms`) and not as a wood.
 
 | Name | What | Height in the game | Triangles | Priority | Where | There now |
 |---|---|---|---|---|---|---|
-| `date_palm` | Date palm, a tall rough trunk and a crown of long fronds with clusters of dates | 15 m | 400 | A | Along the river and round the village, many copies | The engine's own palms |
+| `date_palm` | Date palm, a tall rough trunk and a crown of long fronds with clusters of dates | 15 m | 400 | A | Along the river and round the village, many copies | **Made**: the model, 398 triangles, 9 to 15 m high |
 | `doum_palm` | Doum palm, its trunk forking into two or three branches each with a fan crown | 10 m | 400 | B | Among them | Nothing |
 | `acacia_desert` | Desert acacia, flat-topped and thorny, sparse small leaves | 6 m | 400 | B | Alone on the dunes | Nothing |
 

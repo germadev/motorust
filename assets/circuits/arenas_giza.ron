@@ -273,15 +273,6 @@
             (along: 1462.0, color: (0.62, 0.36, 0.12), text: Some("CHECKPOINT")),
             (along: 2182.0, color: (0.62, 0.36, 0.12), text: Some("CHECKPOINT")),
         ],
-        // Along the river, as an oasis.
-        palms: [
-            (span: Span(2100.0, 2420.0), side: Right, lateral: 27.0, every: 10.0),
-            (span: Span(2216.0, 2300.0), side: Right, lateral: 14.5, every: 12.0),
-            (span: Span(2130.0, 2400.0), side: Left, lateral: 28.0, every: 17.0),
-            (span: Span(2505.0, 2650.0), side: Right, lateral: 21.0, every: 14.0),
-            // And a few by the temple.
-            (span: Span(2965.0, 3010.0), side: Right, lateral: 17.0, every: 11.0),
-        ],
         trees: [],
         // None: the engine's have tiled roofs.
         houses: (max: 0, paints: [], style: Cottage),
@@ -304,6 +295,17 @@
                     // Before the dive off the great dune.
                     (model: Obelisk, spot: Road(along: 1262.0, lateral: 14.0)),
                     (model: Obelisk, spot: Road(along: 1262.0, lateral: -15.0)),
+                    // The camels, at the village's ends and in its square, by
+                    // the river, under the long flight.
+                    (model: Camel, spot: Road(along: 2104.0, lateral: -11.5), turn: 0.5),
+                    (model: Camel, spot: Road(along: 2098.0, lateral: 12.0), turn: -0.7),
+                    (model: Camel, spot: Road(along: 2230.0, lateral: -11.0), turn: 1.2),
+                    (model: Camel, spot: Road(along: 2237.0, lateral: -12.2), turn: 0.4),
+                    (model: Camel, spot: Road(along: 2262.0, lateral: -11.0), turn: -0.9),
+                    (model: Camel, spot: Road(along: 2284.0, lateral: -11.6), turn: 0.8),
+                    (model: Camel, spot: Road(along: 2397.0, lateral: -11.2), turn: -0.5),
+                    (model: Camel, spot: Road(along: 2404.0, lateral: -12.4), turn: 0.9),
+                    (model: Camel, spot: Road(along: 2414.0, lateral: -11.2), turn: 0.2),
                     // The tombs at the foot of the great pyramid.
                     (model: Mastaba, spot: At(position: (-50.0, -522.0), heading: 0.0)),
                     (model: Mastaba, spot: At(position: (-22.0, -522.0), heading: 0.0)),
@@ -331,12 +333,21 @@
                     (span: Span(2308.0, 2390.0), side: Right, lateral: 15.5, every: 10.5),
                 ],
                 stalls: [
-                    (span: Span(2309.0, 2388.0), side: Right, lateral: 9.9, every: 6.6),
-                    (span: Span(2312.0, 2388.0), side: Left, lateral: 9.9, every: 13.2),
+                    (span: Span(2309.0, 2388.0), side: Right, lateral: 10.4, every: 6.6),
+                    (span: Span(2312.0, 2388.0), side: Left, lateral: 10.4, every: 13.2),
                 ],
                 shades: [
                     (span: Span(2140.0, 2172.0), side: Left, lateral: 0.0, every: 10.0),
                     (span: Span(2320.0, 2392.0), side: Left, lateral: 0.0, every: 9.0),
+                ],
+                // Along the river, as an oasis.
+                palms: [
+                    (span: Span(2100.0, 2420.0), side: Right, lateral: 27.0, every: 10.0),
+                    (span: Span(2216.0, 2300.0), side: Right, lateral: 14.5, every: 12.0),
+                    (span: Span(2130.0, 2400.0), side: Left, lateral: 28.0, every: 17.0),
+                    (span: Span(2505.0, 2650.0), side: Right, lateral: 21.0, every: 14.0),
+                    // And a few by the temple.
+                    (span: Span(2965.0, 3010.0), side: Right, lateral: 17.0, every: 11.0),
                 ],
                 // Left lying round the outside of the bends.
                 blocks: [

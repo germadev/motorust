@@ -13,8 +13,12 @@ on the ground, facing +Z; and `color.jpg`, their colour textures together,
 The models come one by one: with `--keep`, those already in the pack stay as
 they are, and only those given are added or replaced.
 
-A prop whose colours are not those of the stone round it is toned (`TONED`):
-the great sphinx came a bright orange.
+A prop whose colours are more vivid than what is round it is toned (`TONED`):
+the great sphinx and the house came a bright orange.
+
+The market's stall, given once, goes in three times (`DYED`): with its red
+awning, and with it dyed blue and ochre (the red texels of the triangles over
+the counter), so that a row of stalls is not all alike.
 
 Usage: python3 tools/import_egypt.py [--keep] NAME=PROP.glb [NAME=PROP.glb ...]
 with the names of `SIZES`. Needs numpy and Pillow, and tools/import_toys.py,
@@ -24,7 +28,8 @@ tools/import_props.py and tools/import_trees.py beside it.
 import sys
 from pathlib import Path
 
-from PIL import ImageEnhance
+import numpy as np
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import import_toys  # noqa: E402
@@ -33,19 +38,64 @@ from import_trees import read_glb  # noqa: E402
 # How big each prop is in the game (m), by its height or its length.
 SIZES = {
     "eg_sphinx": ("height", 20.0),
+    "eg_mudbrick_house": ("height", 6.0),
+    "eg_market_stall": ("height", 3.5),
+    "eg_market_stall_blue": ("height", 3.5),
+    "eg_market_stall_ochre": ("height", 3.5),
+    "eg_camel": ("height", 2.2),
+    # Centred on the foot of its trunk.
+    "date_palm": ("height", 15.0, "foot"),
 }
 # The cells of the great ones (px); the others' are 512.
 CELLS = {
     "eg_sphinx": 1024,
+    "eg_mudbrick_house": 1024,
 }
 # How saturated and how bright each texture is left (1 as it came).
 TONED = {
     "eg_sphinx": (0.55, 1.3),
+    "eg_mudbrick_house": (0.58, 1.2),
+    "eg_market_stall": (0.8, 1.05),
+    "eg_market_stall_blue": (0.8, 1.05),
+    "eg_market_stall_ochre": (0.8, 1.05),
+    "eg_camel": (0.72, 1.1),
+    "date_palm": (0.7, 1.05),
 }
+# The colours the stall's awning is dyed, and how high it starts (of the
+# stall's height).
+DYED = {
+    "eg_market_stall_blue": (62, 90, 116),
+    "eg_market_stall_ochre": (186, 122, 34),
+}
+AWNING = 0.62
+
+
+def dyed(prop, dye):
+    """The stall with the red of its awning dyed, as light and dark as it
+    was."""
+    positions, normals, uvs, indices, color = prop
+    pixels = np.asarray(color.convert("RGB")).astype(np.float64)
+    low, high = positions[:, 1].min(), positions[:, 1].max()
+    triangles = indices.reshape(-1, 3)
+    up = (positions[triangles][:, :, 1].mean(axis=1) - low) / (high - low)
+    mask = Image.new("L", color.size)
+    draw = ImageDraw.Draw(mask)
+    for triangle in triangles[up > AWNING]:
+        draw.polygon([tuple(uvs[k] * color.size) for k in triangle], fill=255)
+    over = np.asarray(mask.filter(ImageFilter.MaxFilter(5))) > 0
+    red, green, blue = pixels[..., 0], pixels[..., 1], pixels[..., 2]
+    # (Its poles, brown, are darker.)
+    cloth = over & (red > 150) & (red > 1.9 * green) & (red > 1.9 * blue)
+    light = pixels[cloth].mean(axis=1, keepdims=True)
+    pixels[cloth] = (light / light.mean() * np.array(dye)).clip(0, 255)
+    print(f"{cloth.mean() * 100:.1f}% of its texture dyed")
+    return positions, normals, uvs, indices, Image.fromarray(pixels.astype(np.uint8))
 
 
 def toned(name, prop):
     """The prop as read, its texture toned if it needs it."""
+    if name in DYED:
+        prop = dyed(prop, DYED[name])
     *mesh, color = prop
     if name in TONED:
         saturation, brightness = TONED[name]
@@ -55,12 +105,18 @@ def toned(name, prop):
 
 
 def main():
-    names = {}
+    files, arguments = {}, []
     for argument in sys.argv[1:]:
-        if argument != "--keep":
-            name, path = argument.split("=", 1)
-            names[path] = name
-    import_toys.read_glb = lambda path: toned(names[path], read_glb(path))
+        if argument == "--keep":
+            arguments.append(argument)
+            continue
+        given, path = argument.split("=", 1)
+        dyes = [name for name in DYED if name.startswith(f"{given}_")]
+        for name in [given, *dyes]:
+            files[name] = path
+            arguments.append(f"{name}={name}")
+    sys.argv[1:] = arguments
+    import_toys.read_glb = lambda name: toned(name, read_glb(files[name]))
     import_toys.SIZES = SIZES
     import_toys.CELLS = CELLS
     import_toys.TURNED = set()
