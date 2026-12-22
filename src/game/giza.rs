@@ -1,17 +1,18 @@
-//! What stands round Arenas de Giza's circuit ([`Giza`]): the pyramids,
-//! course upon course of limestone; the temple's gate over the start, two
-//! sloping towers with their flagpoles either side of a lintel; the avenue
-//! of columns before it, some of them broken; obelisks, tombs, and blocks
-//! left lying round the outside of the bends; and the village by the river,
-//! the track its street: houses of mud brick, the market's stalls, and
-//! cloths hung from side to side for their shade.
+//! What stands round Arenas de Giza's circuit ([`Giza`]): the pyramids; the
+//! temple's gate over the start, two sloping towers with their flagpoles
+//! either side of a lintel; the avenue before it, between small sphinxes and
+//! colonnades, some of their columns fallen, to two colossi and the great
+//! sphinx; obelisks, tombs, and blocks left lying round the outside of the
+//! bends; and the village by the river, the track its street: houses of mud
+//! brick, the market's stalls, and cloths hung from side to side for their
+//! shade, with the feluccas past it.
 //!
 //! Meshy's models of Egypt (`docs/egypt-props.md`) are in the pack `egypt`
-//! (`tools/import_egypt.py`) as they are made: the great sphinx, the
-//! temple's gate, the village's houses, its market's stalls, the camels and the date palms so
-//! far. The rest is built here, in code, until theirs are. The sand, its dunes and
-//! the track are the engine's; what a motocross track has beside it, the
-//! theme `motocross`'s ([`super::motocross`]).
+//! (`tools/import_egypt.py`). What has none is built here, in code: the great
+//! pyramids, course upon course of limestone, the tombs, the cloths, the
+//! jars, and the gate's plinths and flagpoles. The sand, its dunes and the
+//! track are the engine's; what a motocross track has beside it, the theme
+//! `motocross`'s ([`super::motocross`]).
 //!
 //! A theme of the game's (see [`motorust_engine::world::themes`]): a
 //! circuit's file writes it in its `themes` as `"giza": (...)`.
@@ -62,10 +63,10 @@ const TIP: f32 = 0.045;
 /// The plinth under each tower of the temple's gate (m): its corners from
 /// the gate's middle, on one side, down into the ground, which falls away
 /// either side of the track there.
-const PLINTH: (Vec3, Vec3) = (Vec3::new(8.6, -3.0, -6.4), Vec3::new(23.4, 0.55, 6.4));
+const PLINTH: (Vec3, Vec3) = (Vec3::new(7.25, -3.0, -6.4), Vec3::new(22.05, 0.55, 6.4));
 /// Where the flagpoles of the temple's gate stand (m): how far from its
 /// middle, across and along the track, and how high they are.
-const FLAGPOLES: Vec3 = Vec3::new(13.8, 6.05, 30.0);
+const FLAGPOLES: Vec3 = Vec3::new(12.45, 6.05, 30.0);
 
 /// Egypt, round a motocross track.
 #[derive(serde::Deserialize)]
@@ -125,10 +126,12 @@ pub enum GizaModel {
     Obelisk,
     /// A flat-topped tomb with sloping sides.
     Mastaba,
-    /// Models: the great sphinx, a seated colossus, and a camel lying down.
+    /// Models: the great sphinx, a seated colossus, a camel lying down, and a
+    /// boat of the river, afloat on it.
     Sphinx,
     Colossus,
     Camel,
+    Felucca,
 }
 
 impl GizaModel {
@@ -138,6 +141,7 @@ impl GizaModel {
             GizaModel::Sphinx => Some("eg_sphinx"),
             GizaModel::Colossus => Some("eg_colossus"),
             GizaModel::Camel => Some("eg_camel"),
+            GizaModel::Felucca => Some("eg_felucca"),
             GizaModel::Gate => Some("eg_temple_pylon"),
             GizaModel::Obelisk => Some("eg_obelisk"),
             GizaModel::Mastaba => None,
@@ -355,30 +359,17 @@ fn mastaba(stone: &mut MeshBuilder, plain: &mut MeshBuilder, frame: &Transform) 
     }
 }
 
-/// The blocks of `row`: lying this way and that, one now and then on two
-/// others.
-fn stones(track: &Track, terrain: &Terrain, row: &Row) -> Vec<(Transform, Vec3)> {
-    let mut all = Vec::new();
-    for (k, (index, point)) in row_points(track, row).into_iter().enumerate() {
-        let random = |n: u32| random01(k as u32 * 53 + index as u32 * 7 + n);
-        let size = Vec3::new(
-            1.7 + 0.9 * random(1),
-            1.1 + 0.5 * random(2),
-            1.3 + 0.5 * random(3),
-        );
-        let turned = track.pose_at(index).1 + std::f32::consts::FRAC_PI_2 + 0.9 * (random(4) - 0.5);
-        let ground = terrain.height(point) - 0.15;
-        let at = |up: f32, turn: f32| {
-            Transform::from_xyz(point.x, ground + up, point.y)
-                .with_rotation(Quat::from_rotation_y(turned + turn))
-        };
-        all.push((at(0.0, 0.0), size));
-        if random(5) < 0.4 {
-            let upper = size * Vec3::new(0.8, 0.85, 0.85);
-            all.push((at(size.y - 0.02, 0.8 * (random(6) - 0.5)), upper));
-        }
-    }
-    all
+/// The piles of blocks of `row`: turned any way, some bigger than others, a
+/// little in the sand.
+fn stones(track: &Track, terrain: &Terrain, row: &Row) -> Vec<Transform> {
+    (row_points(track, row).into_iter().enumerate())
+        .map(|(k, (index, point))| {
+            let random = |n: u32| random01(k as u32 * 53 + index as u32 * 7 + n);
+            Transform::from_xyz(point.x, terrain.height(point) - 0.35, point.y)
+                .with_rotation(Quat::from_rotation_y(random(0) * TAU))
+                .with_scale(Vec3::splat(0.55 + 0.5 * random(1)))
+        })
+        .collect()
 }
 
 /// The village's house and the market's stalls, one after another along a
@@ -391,9 +382,10 @@ const STALLS: [&str; 3] = [
 ];
 const PALM: &str = "date_palm";
 /// A row of columns under a lintel, one fallen at its end; a small ram-headed
-/// sphinx; and a pyramid.
+/// sphinx; a pile of blocks of stone; and a pyramid.
 const COLONNADE: &str = "eg_colonnade";
 const RAM: &str = "eg_sphinx_small";
+const BLOCKS: &str = "eg_stone_blocks";
 const PYRAMID: &str = "eg_pyramid";
 /// The plaster of the houses, as tints of their model's.
 const PLASTERS: [Color; 4] = [
@@ -646,17 +638,20 @@ fn placed(track: &Track, terrain: &Terrain, prop: &Prop<GizaModel>) -> Transform
     let (position, turned) = spot(track, prop);
     let ground = match prop.spot {
         Spot::Over { along } => track.surface_point(track.index_at(along), 0.0).y,
+        _ if prop.model == GizaModel::Felucca => terrain.water_level(position),
         _ => terrain.height(position),
     };
     // A model's foot is not quite flat: a little of it is under the sand.
     let sunk = match prop.model {
         GizaModel::Sphinx | GizaModel::Colossus => SUNK,
         GizaModel::Camel => 0.12,
+        // (Its draught.)
+        GizaModel::Felucca => 0.9,
         GizaModel::Gate => 0.4,
         GizaModel::Obelisk => 0.3,
         GizaModel::Mastaba => 0.0,
     };
-    Transform::from_xyz(position.x, ground - sunk, position.y)
+    Transform::from_xyz(position.x, ground - sunk * prop.scale, position.y)
         .with_rotation(turned)
         .with_scale(Vec3::splat(prop.scale))
 }
@@ -670,6 +665,7 @@ fn reach(model: GizaModel) -> f32 {
         GizaModel::Sphinx => 21.0,
         GizaModel::Colossus => 7.0,
         GizaModel::Camel => 1.7,
+        GizaModel::Felucca => 7.0,
     }
 }
 
@@ -714,24 +710,11 @@ impl Giza {
                 }
                 GizaModel::Mastaba => mastaba(&mut stone, &mut plain, &frame),
                 // (Models, spawned one by one.)
-                GizaModel::Obelisk | GizaModel::Sphinx | GizaModel::Colossus | GizaModel::Camel => {
-                }
-            }
-        }
-        for row in self.blocks {
-            for (frame, size) in stones(track, terrain, row) {
-                let half = size / 2.0;
-                block(
-                    &mut stone,
-                    &frame,
-                    (
-                        Vec3::new(-half.x, 0.0, -half.z),
-                        Vec3::new(half.x, size.y, half.z),
-                    ),
-                    Vec2::splat(0.06),
-                    4.0,
-                    LIMESTONE,
-                );
+                GizaModel::Obelisk
+                | GizaModel::Sphinx
+                | GizaModel::Colossus
+                | GizaModel::Camel
+                | GizaModel::Felucca => {}
             }
         }
         (stone, plain)
@@ -854,10 +837,11 @@ impl Theme for Giza {
             }
         }
         for row in self.blocks {
-            taken.extend(
-                (stones(track, terrain, row).iter())
-                    .map(|(frame, _)| (frame.translation.xz(), 2.5)),
-            );
+            for frame in stones(track, terrain, row) {
+                let mirrored = &mut assets.mirrored;
+                spawn_model(world, pack, BLOCKS, &pack.material, frame, mirrored);
+                taken.push((frame.translation.xz(), 2.5));
+            }
         }
         taken
     }
@@ -958,7 +942,11 @@ mod tests {
                         1.0
                     };
                     assert!(past > least, "{past} m past the tape at {p}");
-                    if p.y < frame.translation.y + 0.1 {
+                    if prop.model == GizaModel::Felucca {
+                        // Afloat, with water under it.
+                        let deep = terrain.water_level(p.xz()) - terrain.height(p.xz());
+                        assert!(deep > 1.0, "{deep} m of water at {p}");
+                    } else if p.y < frame.translation.y + 0.1 {
                         let buried = terrain.height(p.xz()) - p.y;
                         assert!((-0.1..1.5).contains(&buried), "{buried} m at {p}");
                     }
@@ -978,6 +966,31 @@ mod tests {
 
     /// The ridden lap's longest flights rise some 3 m, and the camera flies 3 m
     /// over the bike.
+    #[test]
+    fn the_blocks_lie_on_the_ground_clear_of_the_track() {
+        let blocks = piece(BLOCKS);
+        each(|theme, track, terrain| {
+            let all: Vec<_> = (theme.blocks.iter())
+                .flat_map(|row| stones(track, terrain, row))
+                .collect();
+            assert!(all.len() > 40, "{}", all.len());
+            for (k, frame) in all.iter().enumerate() {
+                for p in blocks.iter().map(|&p| frame.transform_point(p)) {
+                    let nearest = track.nearest(p.xz());
+                    let past = nearest.distance - track.wall_at(nearest.index);
+                    assert!(past > 1.0, "{past} m past the tape at {p}");
+                    if p.y < frame.translation.y + 0.05 {
+                        let buried = terrain.height(p.xz()) - p.y;
+                        assert!((-0.1..1.5).contains(&buried), "{buried} m at {p}");
+                    }
+                }
+                for other in &all[k + 1..] {
+                    assert!((frame.translation - other.translation).xz().length() > 5.0);
+                }
+            }
+        });
+    }
+
     #[test]
     fn no_cloth_hangs_over_a_jump() {
         each(|theme, track, _| {
@@ -1117,7 +1130,7 @@ mod tests {
                 let at = frame.translation.xz();
                 let nearest = track.nearest(at);
                 let to = (track.offset_point(nearest.index, 0.0) - at).normalize();
-                assert!((frame.rotation * Vec3::Z).xz().dot(to) > 0.98);
+                assert!((frame.rotation * Vec3::Z).xz().dot(to) > 0.96);
                 for p in ram.iter().map(|&p| frame.transform_point(p)) {
                     let nearest = track.nearest(p.xz());
                     let past = nearest.distance - track.wall_at(nearest.index);

@@ -14,40 +14,42 @@ from motocross_layout import Design, L, R, S, main, row, table
 
 # The lap, from the finish line. `None`: as long as it takes to close it.
 #
-# Wide, and with long bends round the dunes: the fastest of the motocross
-# ones, ridden from crest to crest. What is on its straights is of sand: long
-# tables, and waves as the wind makes them.
+# With long bends round the dunes: the fastest of the motocross ones, ridden
+# from crest to crest. What is on its straights is of sand: long tables, and
+# waves as the wind makes them. The last table before a long bend (75 m round
+# or more) is flown into it: off its lip on the straight, down on its way down
+# already turning. (Never into a tighter one: in the air a bike hardly turns.)
 LAP = [
     # The avenue, out of the temple's gate, straight at the pyramids.
-    S(320, table(122, 1.9, 14, 26, 40), table(236, 1.2, 12, 20, 36)),
-    # Round the foot of the first of them.
+    S(320, table(94, 1.9, 14, 26, 40), table(194, 1.2, 12, 20, 36), table(282, 1.4, 12, 22, 40)),
+    # Round the foot of the first of them, into which the last table lands.
     L(85, 90),
     # The whoops, skimmed from top to top.
     S(140, row(18, 0.42, 6.5, 6.5, 8, 13), name="whoops"),
     R(55, 55),
-    S(120, table(32, 1.3, 12, 18, 36)),
-    L(70, 150),
+    S(120, table(8, 1.2, 12, 14, 34), table(76, 1.4, 12, 22, 40)),
+    L(80, 150),
     # Up the great dune, crest after crest.
-    S(200, row(24, 1.5, 12, 22, 2, 36), table(96, 1.5, 12, 20, 50), name="dune"),
-    R(70, 70),
+    S(200, row(24, 1.5, 12, 22, 2, 36), table(142, 1.5, 12, 24, 50), name="dune"),
+    R(80, 70),
     # And off its top: the longest flight.
     S(170, table(40, 2.6, 16, 36, 50)),
     L(42, 90),
     # A double over the hollow, and a table out of it.
-    S(170, row(14, 1.4, 12, 16, 2, 28), table(114, 0.9, 11, 12, 28)),
-    R(70, 55),
+    S(170, row(14, 1.4, 12, 16, 2, 28), table(130, 1.1, 11, 18, 34)),
+    R(80, 55),
     S(120, table(34, 1.2, 12, 16, 36)),
     # The horseshoe.
     L(52, 180),
-    S(None, row(16, 0.5, 7, 7, 2, 14), table(62, 1.0, 11, 14, 30)),
+    S(None, row(16, 0.5, 7, 7, 2, 14), table(100, 1.1, 11, 18, 36)),
     R(110, 40),
     # Along the river, by the palms.
-    S(None, table(34, 2.2, 15, 30, 44), name="river"),
+    S(None, table(14, 2.2, 15, 30, 44), name="river"),
     R(70, 90),
-    S(140, table(40, 1.4, 12, 20, 40)),
-    L(60, 160),
+    S(140, table(14, 1.0, 11, 14, 32), table(96, 1.4, 12, 22, 42)),
+    L(78, 160),
     # Two rollers out of the last bend, towards the temple.
-    S(215, row(14, 0.5, 7, 7, 2, 14), table(60, 1.3, 12, 18, 36), name="grid"),
+    S(230, row(14, 0.5, 7, 7, 2, 14), table(60, 1.3, 12, 18, 36), name="grid"),
 ]
 # The hills under it: heights (m) at places, as (piece, share of it, height).
 HILLS = [
@@ -61,7 +63,7 @@ HILLS = [
     (20, 0.1, 10.0), (20, 0.6, 9.0),
 ]
 
-DESIGN = Design("arenas_giza.ron", LAP, HILLS, wall=7.5)
+DESIGN = Design("arenas_giza.ron", LAP, HILLS, wall=6.0)
 
 
 if __name__ == "__main__":

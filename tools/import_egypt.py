@@ -52,6 +52,8 @@ SIZES = {
     "eg_colossus": ("height", 18.0),
     "eg_obelisk": ("height", 21.0),
     "eg_sphinx_small": ("height", 3.2),
+    "eg_stone_blocks": ("height", 3.0),
+    "eg_felucca": ("height", 12.0),
     "eg_mudbrick_house": ("height", 6.0),
     "eg_market_stall": ("height", 3.5),
     "eg_market_stall_blue": ("height", 3.5),
@@ -79,6 +81,8 @@ TONED = {
     "eg_colossus": (0.72, 1.4),
     "eg_obelisk": (0.65, 1.1),
     "eg_sphinx_small": (0.72, 1.25),
+    "eg_stone_blocks": (0.62, 1.0),
+    "eg_felucca": (0.85, 1.15),
     "eg_mudbrick_house": (0.58, 1.2),
     "eg_market_stall": (0.8, 1.05),
     "eg_market_stall_blue": (0.8, 1.05),
@@ -93,9 +97,12 @@ DYED = {
     "eg_market_stall_ochre": (186, 122, 34),
 }
 AWNING = 0.62
+# What was left grey in a texture, as nothing was there (what is past the
+# edge of the boat's sail, on its triangles), and the colour it is given.
+FILLED = {"eg_felucca": (238, 214, 180)}
 # How much wider each gate is made, all of it, and then how far from its
 # middle its passage's sides stand (m).
-WIDER = {"eg_temple_pylon": (1.3, 8.65)}
+WIDER = {"eg_temple_pylon": (1.3, 7.3)}
 
 
 def widened(name, prop):
@@ -130,10 +137,22 @@ def dyed(prop, dye):
     return positions, normals, uvs, indices, Image.fromarray(pixels.astype(np.uint8))
 
 
+def filled(prop, given):
+    """The prop with the grey of its texture in the colour `given`."""
+    *mesh, color = prop
+    pixels = np.asarray(color.convert("RGB")).astype(int)
+    grey = (np.ptp(pixels, axis=2) < 14) & (abs(pixels.mean(axis=2) - 127) < 24)
+    grey = np.asarray(Image.fromarray(grey).filter(ImageFilter.MaxFilter(5)))
+    pixels[grey] = given
+    return *mesh, Image.fromarray(pixels.astype(np.uint8))
+
+
 def toned(name, prop):
     """The prop as read, its texture toned if it needs it."""
     if name in DYED:
         prop = dyed(prop, DYED[name])
+    if name in FILLED:
+        prop = filled(prop, FILLED[name])
     if name in WIDER:
         prop = widened(name, prop)
     *mesh, color = prop
