@@ -301,3 +301,7 @@ The textures and the font are the engine's (its content pack, `motorust-engine/a
 ## Props of the Frozen Canyon
 
 Cañón Helado's twenty-six props are made with Meshy from the prompts of [frozen-canyon-props.md](frozen-canyon-props.md), which has their sizes, and prepared by `tools/import_canyon.py` into the pack `models/canyon/`: it stands each on the ground at its size, turns it to face as the game needs, widens the passages of the gantry, the arch and the iceberg with a hole to the track's walls (15 m either side of its middle) and puts their colours together. The wind turbine came with its blades bent: they are made again, straight, as a piece of their own that turns. They are drawn from both sides.
+
+The Caldera's twenty-eight, from the prompts of [caldera-props.md](caldera-props.md), are prepared the same way by `tools/import_caldera.py` into the pack `models/caldera/`, which nothing loads yet: its circuit is still to be made, and the pack is not in `assets/pack.txt` until then. What was put right in them is in that list.
+
+Those of the city in the clouds, from the prompts of [cloud-city-props.md](cloud-city-props.md), go the same way through `tools/import_clouds.py` into `models/clouds/`, twenty-five of its twenty-eight so far; nothing loads it yet either.

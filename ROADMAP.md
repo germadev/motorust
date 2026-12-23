@@ -144,12 +144,12 @@ The second circuit for the hover bikes, Cañón Helado ([docs/tracks.md](docs/tr
 
 ## Alongside: circuits to come
 
-Nine ideas, three for each kind of bike. The Caldera goes first; its lap waits for what the ride logs of the circuits there are say about bends, grip and jumps, and its models can be made meanwhile. After it, in the order proposed: the Maya jungle and the Alpine pass, with the supercross in between, which needs few models.
+Nine ideas, three for each kind of bike. The Caldera goes first, and the city in the clouds after it; the Caldera's lap waits for what the ride logs of the circuits there are say about bends, grip and jumps, and its models can be made meanwhile. After them, in the order proposed: the Maya jungle and the Alpine pass, with the supercross in between, which needs few models.
 
 **Hover bikes**
 
-- **Caldera** *(next)*: inside a living volcano at night: a foundry hung on its wall, a lava lake, a gorge of basalt columns, a lava tube and a leap across the crater. Its models are listed, with their prompts, in [docs/caldera-props.md](docs/caldera-props.md).
-- **City in the clouds:** floating platforms at dawn, among balloons and airships, with long drops from one island to the next and a stretch inside a storm.
+- **Caldera** *(next)*: inside a living volcano at night: a foundry hung on its wall, a lava lake, a gorge of basalt columns, a lava tube and a leap across the crater. Its twenty-eight models are made and prepared (see [docs/caldera-props.md](docs/caldera-props.md)), and so are its lava, sky, rock and ash in the engine; its lap is what is left.
+- **City in the clouds:** floating platforms at dawn, among balloons and airships, with long drops from one island to the next and a stretch inside a storm. Its models are nearly all made (see [docs/cloud-city-props.md](docs/cloud-city-props.md)), and its sea of clouds, dawn and storms are in the engine.
 - **Abyssal trench:** glass tunnels under the sea, past a reef, whales and a sunken submarine, and a jump up out of the water.
 
 **Motocross**

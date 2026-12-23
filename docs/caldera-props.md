@@ -1,6 +1,6 @@
 # The Caldera: props to make with Meshy
 
-These are the props to model with Meshy for the Caldera, the third circuit planned for the hover bikes, inside a living volcano at night: nothing of it is made yet. Its lap, some 7 km as planned:
+These are the props of the Caldera, the third circuit planned for the hover bikes, inside a living volcano at night, with the prompts they were modelled from with Meshy. All twenty-eight are made and prepared for the game by `tools/import_caldera.py`; the engine has its lava, its sky, its rock and its ash; its lap is still to be made. Its lap, some 7 km as planned:
 
 1. **The foundry:** the start straight between furnaces and smokestacks, on a shelf hung on the crater's wall, and a jump off its end.
 2. **The way down:** a long banked spiral round the inside of the crater, falls of lava beside it.
@@ -13,6 +13,16 @@ These are the props to model with Meshy for the Caldera, the third circuit plann
 It is the opposite of Cañón Helado and stands on the same engine: its jumps, its cave and its bridges. Its light comes from below, from the lava, under a dark sky of smoke; its rock is black and grey, and only the lava, the lamps and the hot metal have colour, a deep orange and not a red neon.
 
 A hover bike is about 2 m long, and the track's walls stand 15 m from its middle, as Cañón Helado's: what the bikes ride through must leave **35 m** clear.
+
+## As they came
+
+- **They came nearly black**, for the prompts ask for dark rock and steel: the importer brings each up to the brightness of its kind, and leaves what glows as it came;
+- **the rock came in several colours**, blue, ochre and brown, and the slab of crust in spots like camouflage: all of it is dulled to one grey;
+- **the start gate** had two beams low across its passage: they are left out, and 35 m are clear between its legs;
+- **the arch** was 27 m wide inside: it is widened to 35;
+- **the ladle, the ore carrier and the ore ship** faced other ways, and are turned to the front;
+- **the edge's lamp** hung a little over its post: it is brought down onto it;
+- **the lava mouth** is narrower than asked for (20 m by 24 high), and **the pipes** higher for their length: they are 14 m long and 8 high.
 
 ## Settings
 
