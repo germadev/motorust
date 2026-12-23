@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import ImageEnhance
+from PIL import Image, ImageEnhance
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import import_toys  # noqa: E402
@@ -66,6 +66,8 @@ SIZES = {
     "cl_statue": ("height", 28.0),
     "cl_beacon": ("height", 48.0),
     "cl_light_marker": ("height", 3.0),
+    "cl_cypress": ("height", 9.0),
+    "cl_planter": ("length", 8.0),
 }
 # The cells of the great ones and of those the riders pass closest (px); the
 # others' are 512.
@@ -85,7 +87,7 @@ CELLS = {
 # How saturated and how bright each texture is left (1 as it came).
 STONE = (0.85, 1.0)
 GRASS = (0.55, 0.95)
-TONED = {"cl_island_big": GRASS, "cl_island_small": GRASS, "cl_rock_arch": (0.75, 1.0)}
+TONED = {"cl_island_big": GRASS, "cl_island_small": GRASS, "cl_rock_arch": (0.75, 1.0), "cl_planter": (0.7, 1.0)}
 # Where the foot of those with something under it is (y, in the model's
 # units): a loose spike under the houses, and the points of those that came as
 # if to hang from a wall.
@@ -115,6 +117,16 @@ def opened(prop):
     return positions[used], normals[used], uvs[used], indices, color
 
 
+def leaves(color):
+    """The cypress's texture with its leaves, which came a pure dark green, in
+    the green of a tree; its pot as it came."""
+    texels = np.asarray(color.convert("RGB"), dtype=np.float32)
+    grey = np.asarray(color.convert("L"), dtype=np.float32)[:, :, None]
+    green = (texels[:, :, 1] > 1.4 * texels[:, :, 0])[:, :, None]
+    dyed = grey * np.array([1.3, 1.9, 1.0], np.float32)
+    return Image.fromarray(np.where(green, dyed, texels).clip(0.0, 255.0).astype(np.uint8))
+
+
 def mended(name, prop):
     """The prop as read, with what was amiss put right and its texture
     toned."""
@@ -126,6 +138,8 @@ def mended(name, prop):
         stray = np.linalg.norm(positions - np.array([0.0, -0.06, 0.2]), axis=1) < 0.012
         print(f"fountain: {stray.sum()} vertices brought back to its stem")
         positions = np.where(stray[:, None], positions * np.array([1.0, 1.0, 0.3], positions.dtype), positions)
+    if name == "cl_cypress":
+        color = leaves(color)
     if name in FEET:
         positions = positions.copy()
         positions[:, 1] = positions[:, 1].clip(min=FEET[name])

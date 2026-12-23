@@ -18,7 +18,7 @@ A hover bike is about 2 m long, and the track's walls stand 15 m from its middle
 
 ## As they came
 
-Made so far, twenty-five: all but `cl_cypress`, `cl_planter` and `cl_birds`. Where they are not as the table has them:
+Made so far, twenty-seven: all but `cl_birds`. Where they are not as the table has them:
 
 - **the houses** are higher for their width than asked for: the block is 26 m high and 17 wide, the tower 34 m high; the block had a loose spike under it, which is flattened;
 - **the windmill** ended in a point, as if to hang from a wall, and faced sideways: it has a flat foot now, and is turned to the front;
@@ -27,7 +27,8 @@ Made so far, twenty-five: all but `cl_cypress`, `cl_planter` and `cl_birds`. Whe
 - **the statue, the lighthouse and the fountain** ended in points too, and stand on flat feet; the fountain also had a corner of its stem pulled out to a bowl's rim;
 - **the storm's gate** is 34.5 m high, for 35 between its legs;
 - **the airship, the sailing ship, the glider and the cabin of the cable car** came sideways, and are turned to the front;
-- **the islands' grass** came lime green, and is dulled.
+- **the planter** is a stone box that stands on the ground instead of hanging from a balcony, 8 m long: for the edges of the terraces;
+- **the islands' grass** came lime green, and is dulled; **the cypress**, a pure dark green, is dyed in that of a tree.
 
 ## Settings
 
