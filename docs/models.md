@@ -304,6 +304,6 @@ Cañón Helado's twenty-six props are made with Meshy from the prompts of [froze
 
 The Caldera's twenty-eight, from the prompts of [caldera-props.md](caldera-props.md), are prepared the same way by `tools/import_caldera.py` into the pack `models/caldera/`, which La Caldera's theme loads (`src/game/caldera.rs`). This one has a third file, `glow.jpg`, laid out as `color.jpg` and half its size: what of each texture shines by itself, the cracks of the rock, the hot metal and the lamps, on black (`SHINES`); a pack that has it shines in the game (`PropPack::glow`). What was put right in the models is in that list.
 
-The stadium supercross's, from the prompts of [supercross-props.md](supercross-props.md), are prepared by `tools/import_supercross.py` into the pack `models/supercross/`, sixteen so far, which nothing loads yet: its circuit is still to be made, and the pack is not in `assets/pack.txt` until then.
+The stadium supercross's, from the prompts of [supercross-props.md](supercross-props.md), are prepared by `tools/import_supercross.py` into the pack `models/supercross/`, all nineteen, which nothing loads yet: its circuit is still to be made, and the pack is not in `assets/pack.txt` until then.
 
 Those of the city in the clouds, from the prompts of [cloud-city-props.md](cloud-city-props.md), go the same way through `tools/import_clouds.py` into `models/clouds/`, its twenty-eight; nothing loads it yet either.

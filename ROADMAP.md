@@ -158,7 +158,7 @@ Nine ideas, three for each kind of bike. The Caldera, the first of them, is made
 **Motocross**
 
 - **Maya jungle:** mud and roots, stepped pyramids climbed in jumps, and a cenote crossed in the air.
-- **Stadium supercross:** short, by night, under floodlights, its jumps one after another: the most technical one. Sixteen of its nineteen models are made and prepared (see [docs/supercross-props.md](docs/supercross-props.md)); its stadium and its lap are what is left.
+- **Stadium supercross:** short, by night, under floodlights, its jumps one after another: the most technical one. Its nineteen models are made and prepared (see [docs/supercross-props.md](docs/supercross-props.md)); its stadium and its lap are what is left.
 - **Quarry:** terraces of rock, giant trucks, and conveyor belts for ramps.
 
 **Road bikes**

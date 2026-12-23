@@ -14,7 +14,8 @@ The models come in batches: with `--keep`, those already in the pack stay as
 they are, and only those given are added or replaced.
 
 The stage's came nearly black: each is brought up to the brightness of its
-kind (`TONED`). The loader came side on and is turned to +Z (`TURNED`). The
+kind (`TONED`). The loader and the medics'
+buggy came side on and are turned to +Z (`TURNED`). The
 finish arch and the bridge came with their legs too far apart, or too close,
 for their height: they are moved (`PASSAGES`).
 
@@ -52,7 +53,7 @@ SIZES = {
     "sx_podium": ("length", 8.0),
     "sx_loader": ("length", 5.5),
     "sx_medic_cart": ("length", 3.6),
-    "sx_photographers": ("length", 4.0),
+    "sx_photographers": ("height", 1.85),
     "sx_trophy": ("height", 1.2),
 }
 # The cells of those seen closest (px); the others' are 512.
@@ -85,9 +86,13 @@ TONED = {
     "sx_camera_crane": STAGE,
     "sx_podium": STAGE,
     "sx_loader": PAINT,
+    "sx_medic_cart": PAINT,
+    "sx_photographers": FANS,
+    # (Of silver, and it came dark.)
+    "sx_trophy": (0.8, 130.0),
 }
 # How many quarter turns (-X to +Z) each needs to face +Z.
-TURNED = {"sx_loader": 1}
+TURNED = {"sx_loader": 1, "sx_medic_cart": 1}
 # How far from its middle each passage's sides stand (m).
 PASSAGES = {"sx_finish_arch": 8.0, "sx_bridge": 8.0}
 
