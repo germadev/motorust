@@ -1,6 +1,6 @@
 # Stadium supercross: props to make with Meshy
 
-These are the props to model with Meshy for the stadium supercross, a circuit planned for the motocross bikes, by night in a full stadium: nothing of it is made yet. It is the shortest and the most technical of all: a lap of some 1.2 km folded back on itself on the floor of a stadium larger than any real one, some 260 by 150 m, so that it is ridden fast.
+These are the props of the stadium supercross, a circuit planned for the motocross bikes, by night in a full stadium, with the prompts they are modelled from with Meshy. Sixteen of the nineteen are made and prepared for the game by `tools/import_supercross.py`; left are `sx_medic_cart`, `sx_photographers` and `sx_trophy`. Its stadium and its lap are still to be made. It is the shortest and the most technical of all: a lap of some 1.2 km folded back on itself on the floor of a stadium larger than any real one, some 260 by 150 m, so that it is ridden fast.
 
 1. **The start:** all abreast down a straight that narrows into the first bend.
 2. **The first rhythm section:** a row of jumps to be taken two by two or three by three.
@@ -60,7 +60,13 @@ Sizes are in real metres: the importer scales each model to its size, so in Mesh
 | `sx_photographers` | Three photographers crouching | 4 m wide | 700 | C | Inside the bends, three or four groups |
 | `sx_trophy` | Trophy | 1.2 m high | 400 | C | On the podium, one |
 
-Start with these four, which make the stadium: `sx_tuff_block`, `sx_crowd_cheer`, `sx_crowd_seated` and `sx_finish_arch`.
+## As they came
+
+- **The fans** would have been nearly 3 m tall at the size asked: they are 3.7 m (`sx_crowd_cheer`) and 3.6 m wide (`sx_crowd_seated`). Those sitting came with the two steps they sit on; the back row of those on their feet stands in the air, for a step of the stand;
+- **the finish arch and the bridge** came with 27 and 12 m between their legs: both are 16 m;
+- **the bridge** is 5.5 m deep, not 14: two or three go side by side;
+- **the roof beam** bends a little in the middle;
+- **the black steel** came nearly black, and is brought up; the loader came side on, and is turned.
 
 ## What there is already
 
