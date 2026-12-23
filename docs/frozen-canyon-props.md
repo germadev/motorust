@@ -1,8 +1,10 @@
 # The Frozen Canyon: props to make with Meshy
 
-These are the props to model with Meshy for the frozen canyon, the second circuit planned for the hover bikes: nothing of it is made yet. Its lap, some 7 km as planned: the start straight through a **polar base**, a **gorge** between walls of ice, a **frozen lake** to drift over, a **blue cave** in the glacier that ends in a leap out of a **frozen waterfall**, a sea of **icebergs**, and a banked spiral back up to the base. Its light is a blue twilight with an aurora; its colours cold and muted, with the base's orange and amber for the eye to hold on to.
+These are the props of Cañón Helado, the second circuit for the hover bikes (see [tracks.md](tracks.md#cañón-helado)), with the prompts they were modelled from with Meshy. All twenty-six are made and in the game, prepared by `tools/import_canyon.py`. Its light is a blue twilight with an aurora; its colours cold and muted, with the base's orange and amber for the eye to hold on to.
 
-A hover bike is about 2 m long, and the track is planned as Puerto Neón's, its barriers 11.5 m from its middle: what the bikes ride through must leave 26 m clear.
+A hover bike is about 2 m long, and the track's walls stand 15 m from its middle. The sizes below are those asked of Meshy, when the walls were planned at 11.5 m: the importer widens the passage of the gantry to 34 m and those of the arch and the iceberg to 35 m.
+
+The wind turbine came with its blades bent; the importer makes them again, straight, as a piece that turns.
 
 ## Settings
 

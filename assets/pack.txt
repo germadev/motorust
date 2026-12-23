@@ -49,6 +49,7 @@ circuits/puerto_neon.ron
 circuits/valle_mx.ron
 circuits/gran_muralla.ron
 circuits/arenas_giza.ron
+circuits/canon_helado.ron
 
 # The bikes' roster.
 bikes/roster.ron
@@ -221,6 +222,8 @@ models/motocross/props.bin
 models/motocross/color.jpg
 models/egypt/props.bin
 models/egypt/color.jpg
+models/canyon/props.bin
+models/canyon/color.jpg
 models/great_wall/props.bin
 models/great_wall/color.jpg
 models/gold_mine/props.bin

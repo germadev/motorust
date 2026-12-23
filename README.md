@@ -135,6 +135,12 @@ gate and down an avenue of columns, over whoops between banks of sand, up a
 great dune jumping from crest to crest and off its top, and along the river
 through a village, a long flight landing in its market.
 
+**Cañón Helado** ("Frozen Canyon") is the second track for the hover bikes, and
+the first of theirs with jumps, under an aurora: out of a polar base, down a
+gorge of ice, drifting over a frozen lake, through a glacier's blue cave and
+off its frozen falls in a leap of over 300 m down to a sea of icebergs, and up
+a spiral back to the base.
+
 More about each one in [docs/tracks.md](docs/tracks.md).
 
 ## Quick start

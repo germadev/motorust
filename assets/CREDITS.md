@@ -61,3 +61,4 @@ The flowers, the lawn in flower and the snow are painted in code.
 - La Bahía's and Turbo Bay's props (`assets/models/bay/`): made with Meshy by the author, prepared by `tools/import_bay.py`.
 - Loop Island's props (`assets/models/loop_island/`): made with Meshy by the author, prepared by `tools/import_loop_island.py`.
 - Puerto Neón's props (`assets/models/neon/`): made with Meshy by the author, prepared by `tools/import_neon.py`. Their GLBs, the hover bikes' and the song are attached to the release [Assets-NeonPort](https://github.com/germadev/motorust/releases/tag/Assets-NeonPort).
+- The Frozen Canyon's props (`assets/models/canyon/`): made with Meshy by the author, prepared by `tools/import_canyon.py`.

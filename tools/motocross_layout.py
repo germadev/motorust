@@ -1,5 +1,6 @@
-"""Lays out motocross circuits: what `valle_mx_layout.py` and
-`gran_muralla_layout.py` share.
+"""Lays out circuits with jumps: what `valle_mx_layout.py`,
+`gran_muralla_layout.py`, `arenas_giza_layout.py` and
+`frozen_canyon_layout.py` share.
 
 A lap is written as a rider would tell it (a `Design`'s `lap`): straights
 and bends one after the other, with the jumps on the straights where they
@@ -22,7 +23,7 @@ import os
 import re
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -45,11 +46,23 @@ def engine_tools():
 sys.path.insert(0, str(engine_tools()))
 import circuit_layout as engine  # noqa: E402
 
-# The motocross bikes, as the engine has them (its src/bike/mod.rs).
-TOP, ACCEL, BRAKE = 50.0, 19.0, 26.0
-GRIP = 27.0
+# In the air over jumps, as the engine has it (its src/bike/mod.rs).
 RISE, FALL = 1.5 * 9.81, 2.2 * 9.81
 RAMP_CURVE = 1.35
+
+
+@dataclass
+class Bikes:
+    """What a circuit is ridden on, as the engine has them."""
+
+    top: float
+    accel: float
+    brake: float
+    grip: float
+
+
+MOTOCROSS = Bikes(top=50.0, accel=19.0, brake=26.0, grip=27.0)
+HOVER = Bikes(top=150.0, accel=40.0, brake=54.0, grip=150.0**2 / 170.0)
 
 
 @dataclass
@@ -68,6 +81,18 @@ class Design:
     # A bend's bank (rad) and grip, and a sweeper's (60 m round or more).
     berm: tuple = (0.32, 1.2)
     sweeper: tuple = (0.17, 1.12)
+    bikes: Bikes = field(default_factory=lambda: MOTOCROSS)
+    # How many times it turns round, to the left: nought if it crosses
+    # itself once.
+    turns: int = 1
+    # How far apart its control points are on the straights (m).
+    spacing: float = 45.0
+    # Over how many metres one grade eases into the next, written close
+    # together (m); nought to write the hills as they are.
+    ease: float = 0.0
+    # What it writes for each bend's banked span, given its piece and its
+    # number, instead of a berm.
+    banked: object = None
 
     @property
     def file(self):
@@ -119,7 +144,7 @@ def ends(pieces):
     return at, (x, z, heading)
 
 
-def closed(lap):
+def closed(lap, turns=1):
     """`lap` with its open straights as long as it takes to close it."""
     pieces = [list(piece) for piece in lap]
     free = [i for i, piece in enumerate(pieces) if piece[0] == "S" and piece[1] is None]
@@ -132,7 +157,7 @@ def closed(lap):
 
     x0, z0, heading = end([0.0, 0.0])
     turned = heading / (2 * math.pi)
-    assert abs(turned - round(turned)) < 1e-9 and round(turned) == 1, f"it turns {turned} times"
+    assert abs(turned - round(turned)) < 1e-9 and round(turned) == turns, f"it turns {turned} times"
     columns = []
     for lengths in ([1.0, 0.0], [0.0, 1.0]):
         x, z, _ = end(lengths)
@@ -147,12 +172,12 @@ def length(piece):
     return piece[1] if piece[0] == "S" else piece[1] * abs(piece[2])
 
 
-def control_points(pieces):
+def control_points(pieces, spacing):
     points = []
     at, _ = ends(pieces)
     for piece, (x, z, heading) in zip(pieces, at):
         if piece[0] == "S":
-            n = max(1, round(piece[1] / 45.0))
+            n = max(1, round(piece[1] / spacing))
             for k in range(n):
                 along = piece[1] * k / n
                 points.append((x - math.sin(heading) * along, z - math.cos(heading) * along))
@@ -169,8 +194,8 @@ def control_points(pieces):
 
 
 def resolve(design):
-    pieces = closed(design.lap)
-    points = control_points(pieces)
+    pieces = closed(design.lap, design.turns)
+    points = control_points(pieces, design.spacing)
     line = engine.closed_curve(np.array(points), engine.SAMPLE_SPACING)
     step = float(np.linalg.norm(line[1] - line[0]))
     lap = step * len(line)
@@ -187,13 +212,15 @@ def resolve(design):
     starts.append(lap)
     where = lambda i, share: starts[i] + share * (starts[i + 1] - starts[i])
     elevation = [(where(i, share), height) for i, share, height in design.hills]
+    if design.ease:
+        elevation = eased(elevation, lap, design.ease)
     jumps, banking = [], []
     for i, piece in enumerate(pieces):
         if piece[0] == "S":
             for jump in piece[2]:
                 jumps.append({**jump, "along": starts[i] + jump["into"]})
         else:
-            banking.append((where(i, 0.0) - 10.0, where(i, 1.0) + 10.0, piece[1]))
+            banking.append((where(i, 0.0) - 10.0, where(i, 1.0) + 10.0, i))
     # Two bends that meet share where they meet.
     for k in range(len(banking) - 1):
         a, b = banking[k], banking[k + 1]
@@ -202,6 +229,25 @@ def resolve(design):
             banking[k], banking[k + 1] = (a[0], meet, a[2]), (meet, b[1], b[2])
     return dict(design=design, pieces=pieces, points=points, line=line, step=step, lap=lap,
                 elevation=elevation, jumps=jumps, banking=banking, starts=starts)
+
+
+def eased(hills, lap, ease):
+    """The heights straight from each to the next, their grades eased one
+    into the next over `ease` metres: closely laid."""
+    step = lap / round(lap / 2.0)
+    s = np.arange(round(lap / step)) * step
+    along, heights = zip(*sorted(hills))
+    along = np.array([along[-1] - lap, *along, along[0] + lap])
+    heights = np.array([heights[-1], *heights, heights[0]])
+    line = np.interp(s, along, heights)
+    wide = int(ease / 2 / step) // 2 * 2 + 1
+    # Twice over half of it: the grade itself changes smoothly.
+    for _ in range(2):
+        line = np.convolve(np.concatenate([line[-wide:], line, line[:wide]]),
+                           np.ones(wide) / wide, "same")[wide:-wide]
+    every = max(1, round(25.0 / step))
+    kept = range(0, len(s) - every // 2, every)
+    return [(float(s[i]), float(line[i])) for i in kept]
 
 
 def jump_height(jump, s):
@@ -217,20 +263,20 @@ def jump_height(jump, s):
 def ride(t):
     """How fast a good rider goes at each point, roughly: as the bends
     allow, on the brakes in time for them, the engine pulling out of them."""
-    line, step = t["line"], t["step"]
+    line, step, bikes = t["line"], t["step"], t["design"].bikes
     n = len(line)
     ahead, behind = np.roll(line, -4, 0) - line, line - np.roll(line, 4, 0)
     turn = np.arctan2(ahead[:, 0] * behind[:, 1] - ahead[:, 1] * behind[:, 0],
                       (ahead * behind).sum(1))
     curvature = np.abs(turn) / (4 * step)
-    speed = np.minimum(TOP * 0.95, np.sqrt(GRIP * 0.95 * 1.12 / np.maximum(curvature, 1e-5)))
+    speed = np.minimum(bikes.top * 0.95, np.sqrt(bikes.grip * 0.95 * 1.12 / np.maximum(curvature, 1e-5)))
     for _ in range(2):
         for i in range(2 * n, 0, -1):
             j, k = (i - 1) % n, i % n
-            speed[j] = min(speed[j], math.sqrt(speed[k] ** 2 + 2 * 0.6 * BRAKE * step))
+            speed[j] = min(speed[j], math.sqrt(speed[k] ** 2 + 2 * 0.6 * bikes.brake * step))
         for i in range(2 * n):
             j, k = i % n, (i + 1) % n
-            pull = ACCEL * (1 - (speed[j] / TOP) ** 2)
+            pull = bikes.accel * (1 - (speed[j] / bikes.top) ** 2)
             speed[k] = min(speed[k], math.sqrt(speed[j] ** 2 + 2 * pull * step))
     return speed, curvature
 
@@ -259,7 +305,7 @@ def flights(t, speed):
 
 
 def report(t):
-    wall = t["design"].wall
+    wall, TOP = t["design"].wall, t["design"].bikes.top
     speed, curvature = ride(t)
     lap, step = t["lap"], t["step"]
     seconds = float((step / speed).sum())
@@ -304,7 +350,12 @@ def lists(t):
         jumps += (f"{pad}(along: {j['along']:.1f}, height: {j['height']:.2f}, up: {j['up']:.1f}"
                   f"{flat}, down: {j['down']:.1f}{many}),\n")
     banking = ""
-    for a, b, radius in t["banking"]:
+    for a, b, piece in t["banking"]:
+        radius = t["pieces"][piece][1]
+        if design.banked:
+            said = design.banked(piece, radius)
+            banking += f"{pad}(from: {a % t['lap']:.1f}, to: {b % t['lap']:.1f}, {said}),\n"
+            continue
         # A berm for each bend, as steep as its share of the road's curve
         # makes it (the engine banks 7 rad per 1/m of it), never held at the
         # most it may be: held, it would come to it with a bump.

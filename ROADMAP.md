@@ -140,7 +140,7 @@ Arenas de Giza and Valle MX have no spectators: the pixel art ones are Costa Bit
 
 ## Alongside: the frozen canyon
 
-The next circuit for the hover bikes: planned, not begun. A polar base, a gorge, a frozen lake to drift over, a blue cave that ends in a leap out of a frozen waterfall, a sea of icebergs. Its models are to be made first, with Meshy, as listed in [docs/frozen-canyon-props.md](docs/frozen-canyon-props.md).
+The second circuit for the hover bikes, Cañón Helado ([docs/tracks.md](docs/tracks.md#cañón-helado)), is made, all twenty-six of its Meshy models in it. Left: to ride it and tune it (its bends on the lake, its jumps, how the leap lands), and how it runs on a Mac, which nobody has measured.
 
 ## Alongside: Juguetería's toys
 

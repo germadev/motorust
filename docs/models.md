@@ -297,3 +297,7 @@ The scenery textures are CC0 (public domain) photos from [Poly Haven](https://po
 The labels use the [Russo One](https://fonts.google.com/specimen/Russo+One) font by Jovanny Lemonad, under the SIL Open Font License 1.1 (`motorust-engine/assets/fonts/RussoOne-OFL.txt`).
 
 The textures and the font are the engine's (its content pack, `motorust-engine/assets/pack.txt`), the bike models the game's (`assets/pack.txt`); both packs are built into the release executable, so you do not need to copy the `assets` folders to play. See [`motorust-engine/assets/CREDITS.md`](../motorust-engine/assets/CREDITS.md) for the original Poly Haven sources and licences, and [`assets/CREDITS.md`](../assets/CREDITS.md) for the game's models.
+
+## Props of the Frozen Canyon
+
+Cañón Helado's twenty-six props are made with Meshy from the prompts of [frozen-canyon-props.md](frozen-canyon-props.md), which has their sizes, and prepared by `tools/import_canyon.py` into the pack `models/canyon/`: it stands each on the ground at its size, turns it to face as the game needs, widens the passages of the gantry, the arch and the iceberg with a hole to the track's walls (15 m either side of its middle) and puts their colours together. The wind turbine came with its blades bent: they are made again, straight, as a piece of their own that turns. They are drawn from both sides.

@@ -6,6 +6,7 @@
 
 pub mod bay;
 pub mod bricks;
+pub mod canyon;
 #[cfg(test)]
 mod checks;
 pub mod circuits;
@@ -68,6 +69,7 @@ pub fn register() {
         circuits::ghost_island::volcano_gullies,
     );
     themes::register::<bay::Bay>("bay");
+    themes::register::<canyon::Canyon>("canyon");
     themes::register::<costa::Costa>("costa");
     themes::register::<desert::Desert>("desert");
     themes::register::<giza::Giza>("giza");
@@ -89,6 +91,7 @@ impl Plugin for GamePlugin {
     fn build(&self, app: &mut App) {
         register();
         app.add_plugins((
+            canyon::CanyonPlugin,
             costa::CostaPlugin,
             desert::DesertPlugin,
             loop_island::LoopIslandPlugin,
