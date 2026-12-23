@@ -243,6 +243,8 @@
             // The two small ones, by the horseshoe.
             (center: (-769.0, 87.0), radius: 40.0, height: 17.0, skirt: 45.0),
             (center: (-789.0, 185.0), radius: 36.0, height: 16.0, skirt: 45.0),
+            // The Bedouin's camp, inside the horseshoe.
+            (center: (-633.3, 290.3), radius: 29.0, height: 11.5, skirt: 14.0),
             // The temple's court, with the paddock.
             (center: (-42.0, 34.0), radius: 40.0, height: 9.0, skirt: 22.0),
         ],
@@ -313,10 +315,21 @@
                     (model: Camel, spot: Road(along: 2445.3, lateral: -10.9), turn: 0.9),
                     (model: Camel, spot: Road(along: 2455.3, lateral: -9.7), turn: 0.2),
                     // The feluccas, sailing up and down the river.
-                    (model: Felucca, spot: At(position: (-404.0, 246.0), heading: 2.2), scale: 1.4),
-                    (model: Felucca, spot: At(position: (-346.0, 182.0), heading: -1.0), scale: 1.4),
-                    (model: Felucca, spot: At(position: (-288.0, 204.0), heading: 0.9), scale: 1.4),
-                    (model: Felucca, spot: At(position: (-232.0, 316.0), heading: -2.1), scale: 1.4),
+                    (model: Felucca, spot: At(position: (-404.0, 246.0), heading: -2.17), scale: 1.4),
+                    (model: Felucca, spot: At(position: (-346.0, 182.0), heading: 0.71), scale: 1.4),
+                    (model: Felucca, spot: At(position: (-288.0, 204.0), heading: 2.53), scale: 1.4),
+                    (model: Felucca, spot: At(position: (-232.0, 316.0), heading: -1.01), scale: 1.4),
+                    // The Bedouin's camp, in the middle of the horseshoe, its
+                    // tents open to the track round it.
+                    (model: Tent, spot: At(position: (-623.8, 273.8), heading: -0.52)),
+                    (model: Tent, spot: At(position: (-644.8, 273.9), heading: 0.61)),
+                    (model: Tent, spot: At(position: (-651.7, 295.2), heading: 1.83)),
+                    (model: Tent, spot: At(position: (-626.5, 309.1), heading: -2.79)),
+                    (model: Camel, spot: At(position: (-634.1, 266.3), heading: 1.33)),
+                    (model: Camel, spot: At(position: (-656.5, 280.9), heading: -0.01)),
+                    (model: Camel, spot: At(position: (-653.5, 284.5), heading: 1.89)),
+                    (model: Camel, spot: At(position: (-644.3, 309.4), heading: -2.16)),
+                    (model: Camel, spot: At(position: (-612.3, 290.3), heading: -2.37)),
                     // The tombs at the foot of the great pyramid.
                     (model: Mastaba, spot: At(position: (-50.0, -522.0), heading: 0.0)),
                     (model: Mastaba, spot: At(position: (-22.0, -522.0), heading: 0.0)),

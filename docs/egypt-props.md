@@ -1,6 +1,6 @@
 # Egypt: models to make with Meshy
 
-The models for Arenas de Giza, the motocross circuit over the dunes by the pyramids (see [tracks.md](tracks.md#arenas-de-giza)): 20 props and 3 trees. Made so far: the great sphinx (`eg_sphinx`), the village's house (`eg_mudbrick_house`), its market's stall (`eg_market_stall`), the camel (`eg_camel`) the temple's gate (`eg_temple_pylon`), the pyramid (`eg_pyramid`), the colonnade (`eg_colonnade`), the colossus (`eg_colossus`), the obelisk (`eg_obelisk`), the small sphinx (`eg_sphinx_small`), the blocks (`eg_stone_blocks`), the felucca (`eg_felucca`) and the date palm (`date_palm`). What else the track cannot do without is built in code meanwhile (`src/game/giza.rs`), and each model takes its place as it comes; the last column of the tables says what stands there now.
+The models for Arenas de Giza, the motocross circuit over the dunes by the pyramids (see [tracks.md](tracks.md#arenas-de-giza)): 20 props and 3 trees. Made so far: the great sphinx (`eg_sphinx`), the village's house (`eg_mudbrick_house`), its market's stall (`eg_market_stall`), the camel (`eg_camel`) the temple's gate (`eg_temple_pylon`), the pyramid (`eg_pyramid`), the colonnade (`eg_colonnade`), the colossus (`eg_colossus`), the obelisk (`eg_obelisk`), the small sphinx (`eg_sphinx_small`), the blocks (`eg_stone_blocks`), the felucca (`eg_felucca`), the Bedouin's tent (`eg_bedouin_tent`) and the date palm (`date_palm`). What else the track cannot do without is built in code meanwhile (`src/game/giza.rs`), and each model takes its place as it comes; the last column of the tables says what stands there now.
 
 The bikes, their riders and what a motocross track has beside it (bleachers, flags, barriers, the paddock) are in [motocross-props.md](motocross-props.md).
 
@@ -38,7 +38,7 @@ Sizes are in real metres: the importer scales each model to its size, so in Mesh
 | `eg_market_stall` | Market stall under a striped awning, baskets of spices and dates, clay pots | 3.5 m high | 1,200 | A | The market, both sides of the track (2309 to 2388 m), many copies | **Made**: the model, its awning red, blue or ochre |
 | `eg_camel` | Camel lying down, a saddle blanket on its hump | 2.2 m high | 1,200 | A | At the village's ends and by the river, nine | **Made**: the model |
 | `eg_felucca` | Nile sailing boat with a tall slanted white sail | 12 m long | 1,200 | B | On the river beside the village | **Made**: the model, four of them |
-| `eg_bedouin_tent` | Bedouin tent of dark woven cloth on poles, rugs in front | 3 m high, 10 m long | 1,000 | B | On the dunes by the track | Nothing |
+| `eg_bedouin_tent` | Bedouin tent of dark woven cloth on poles, rugs in front | 4 m high, 10 m long | 1,000 | B | In a camp in the middle of the horseshoe | **Made**: the model, four of them |
 | `eg_ruined_wall` | Broken temple wall of sandstone blocks with faded carved figures | 8 m high, 20 m long | 1,200 | B | Half buried, by the ruins at 664 and 1530 m | Nothing |
 | `eg_column_fallen` | Single fallen column broken in three drums | 2 m high, 12 m long | 600 | B | In the sand by the same ruins | Nothing |
 | `eg_statue_head` | Huge fallen statue head in a pharaoh's headdress, half in the sand | 5 m high | 1,500 | B | On a dune by the track | Nothing |
@@ -47,7 +47,7 @@ Sizes are in real metres: the importer scales each model to its size, so in Mesh
 | `eg_well` | Oasis well of stone with a wooden frame and a pulley | 3.5 m high | 600 | C | In the village | Nothing |
 | `eg_expedition_truck` | Old canvas-covered expedition truck, dusty, without markings | 7 m long | 2,000 | C | In the paddock | Nothing |
 
-All of priority A is made. Next, of B: `eg_ruined_wall`, `eg_statue_head` and `eg_bedouin_tent`, for the open sand between the great dune and the horseshoe, where there is least.
+All of priority A is made. Next, of B: `eg_ruined_wall` and `eg_statue_head`, for the open sand between the great dune and the horseshoe, where there is least.
 
 They come one by one: `python3 tools/import_egypt.py --keep NAME=PROP.glb` puts each in the pack `assets/models/egypt/`, beside those already in it, once its size is in the tool's `SIZES`.
 

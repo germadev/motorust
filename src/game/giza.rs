@@ -126,12 +126,13 @@ pub enum GizaModel {
     Obelisk,
     /// A flat-topped tomb with sloping sides.
     Mastaba,
-    /// Models: the great sphinx, a seated colossus, a camel lying down, and a
-    /// boat of the river, afloat on it.
+    /// Models: the great sphinx, a seated colossus, a camel lying down, a boat
+    /// of the river, afloat on it, and a tent of the Bedouin.
     Sphinx,
     Colossus,
     Camel,
     Felucca,
+    Tent,
 }
 
 impl GizaModel {
@@ -142,6 +143,7 @@ impl GizaModel {
             GizaModel::Colossus => Some("eg_colossus"),
             GizaModel::Camel => Some("eg_camel"),
             GizaModel::Felucca => Some("eg_felucca"),
+            GizaModel::Tent => Some(TENT),
             GizaModel::Gate => Some("eg_temple_pylon"),
             GizaModel::Obelisk => Some("eg_obelisk"),
             GizaModel::Mastaba => None,
@@ -382,10 +384,14 @@ const STALLS: [&str; 3] = [
 ];
 const PALM: &str = "date_palm";
 /// A row of columns under a lintel, one fallen at its end; a small ram-headed
-/// sphinx; a pile of blocks of stone; and a pyramid.
+/// sphinx; a pile of blocks of stone; a tent; and a pyramid.
 const COLONNADE: &str = "eg_colonnade";
 const RAM: &str = "eg_sphinx_small";
 const BLOCKS: &str = "eg_stone_blocks";
+const TENT: &str = "eg_bedouin_tent";
+/// Those drawn whole from afar too: of few triangles and many loose parts,
+/// that come to splinters with fewer.
+const WHOLE: [&str; 2] = [BLOCKS, TENT];
 const PYRAMID: &str = "eg_pyramid";
 /// The plaster of the houses, as tints of their model's.
 const PLASTERS: [Color; 4] = [
@@ -629,7 +635,12 @@ fn spawn_model(
     mirrored: &mut Vec<MirrorPoint>,
 ) {
     let piece = pack.piece(name);
-    world.spawn((piece.drawn(), MeshMaterial3d(material.clone()), placed));
+    let mut model = world.spawn((MeshMaterial3d(material.clone()), placed));
+    if WHOLE.contains(&name) {
+        model.insert(Mesh3d(piece.mesh.clone()));
+    } else {
+        model.insert(piece.drawn());
+    }
     mirrored.extend(piece.surface.iter().map(|point| point.placed(&placed)));
 }
 
@@ -647,6 +658,8 @@ fn placed(track: &Track, terrain: &Terrain, prop: &Prop<GizaModel>) -> Transform
         GizaModel::Camel => 0.12,
         // (Its draught.)
         GizaModel::Felucca => 0.9,
+        // (Its rugs lie on the sand.)
+        GizaModel::Tent => 0.0,
         GizaModel::Gate => 0.4,
         GizaModel::Obelisk => 0.3,
         GizaModel::Mastaba => 0.0,
@@ -666,6 +679,7 @@ fn reach(model: GizaModel) -> f32 {
         GizaModel::Colossus => 7.0,
         GizaModel::Camel => 1.7,
         GizaModel::Felucca => 7.0,
+        GizaModel::Tent => 7.0,
     }
 }
 
@@ -714,7 +728,8 @@ impl Giza {
                 | GizaModel::Sphinx
                 | GizaModel::Colossus
                 | GizaModel::Camel
-                | GizaModel::Felucca => {}
+                | GizaModel::Felucca
+                | GizaModel::Tent => {}
             }
         }
         (stone, plain)
