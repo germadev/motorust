@@ -6,6 +6,7 @@
 
 pub mod bay;
 pub mod bricks;
+pub mod caldera;
 pub mod canyon;
 #[cfg(test)]
 mod checks;
@@ -22,6 +23,7 @@ pub mod motocross;
 pub mod neon;
 pub mod shopfront;
 pub mod space;
+pub mod stands;
 pub mod toys;
 
 use bevy::prelude::*;
@@ -69,6 +71,7 @@ pub fn register() {
         circuits::ghost_island::volcano_gullies,
     );
     themes::register::<bay::Bay>("bay");
+    themes::register::<caldera::Caldera>("caldera");
     themes::register::<canyon::Canyon>("canyon");
     themes::register::<costa::Costa>("costa");
     themes::register::<desert::Desert>("desert");
@@ -91,6 +94,7 @@ impl Plugin for GamePlugin {
     fn build(&self, app: &mut App) {
         register();
         app.add_plugins((
+            caldera::CalderaPlugin,
             canyon::CanyonPlugin,
             costa::CostaPlugin,
             desert::DesertPlugin,
@@ -98,6 +102,7 @@ impl Plugin for GamePlugin {
             mine::MinePlugin,
             neon::NeonPlugin,
             space::SpacePlugin,
+            stands::StandsPlugin,
             toys::ToysPlugin,
         ));
     }

@@ -218,6 +218,51 @@ def mended(name, prop):
     return positions, normals, uvs, indices, color
 
 
+# What shines of each prop that does: the cracks of the rock and what of the
+# iron is red hot, orange (`EMBER`); the melt in the ladle, yellow (`MELT`);
+# and the lamps, white (`LAMP`). Yellow paint is none of them.
+EMBER, MELT, LAMP = range(3)
+SHINES = {
+    "vo_basalt_columns": EMBER, "vo_basalt_wall": EMBER, "vo_basalt_arch": EMBER,
+    "vo_obsidian_shards": EMBER, "vo_lava_mouth": EMBER, "vo_cave_pillar": EMBER,
+    "vo_spatter_cone": EMBER, "vo_fumarole": EMBER, "vo_furnace": EMBER, "vo_ingots": EMBER,
+    "vo_crucible": MELT, "vo_light_marker": LAMP,
+}
+
+
+def shining(texels, kind):
+    """What shines of a texture (0 to 1), black where nothing does."""
+    red, green, blue = np.moveaxis(texels, 2, 0)
+    if kind == EMBER:
+        much = np.clip((red - blue - 0.28) / 0.2, 0.0, 1.0) * np.clip((0.68 * red - green) / 0.06, 0.0, 1.0)
+        dye = np.array([1.0, 0.36, 0.08])
+    elif kind == MELT:
+        much = np.clip((red - 0.8) / 0.12, 0.0, 1.0) * np.clip((green - 0.62) / 0.12, 0.0, 1.0)
+        dye = np.array([1.0, 0.62, 0.16])
+    else:
+        much = np.clip((texels.min(axis=2) - 0.45) / 0.2, 0.0, 1.0)
+        dye = np.array([1.0, 0.72, 0.4])
+    return much[:, :, None] * dye * texels.max(axis=2)[:, :, None]
+
+
+def write_glow(out):
+    """What shines of the pack in `out`, `glow.jpg`, laid out as its colours
+    are."""
+    atlas = Image.open(out / "color.jpg").convert("RGB")
+    texels = np.asarray(atlas, dtype=np.float32) / 255.0
+    glow = np.zeros_like(texels)
+    for name, _, _, uvs, _ in import_toys.read_pack(out / "props.bin"):
+        if name not in SHINES:
+            continue
+        side = CELLS.get(name, import_toys.CELL)
+        x, y = ((uvs.min(axis=0) * atlas.size / side).round() * side).astype(int)
+        cell = (slice(y, y + side), slice(x, x + side))
+        glow[cell] = shining(texels[cell], SHINES[name])
+        print(f"{name}: {100.0 * (glow[cell].max(axis=2) > 0.2).mean():.1f} % of it shines")
+    half = Image.fromarray((glow * 255.0).astype(np.uint8)).resize((atlas.width // 2, atlas.height // 2), Image.BOX)
+    half.save(out / "glow.jpg", quality=85, optimize=True)
+
+
 def main():
     files, arguments = {}, []
     for argument in sys.argv[1:]:
@@ -237,6 +282,7 @@ def main():
     import_toys.pack_of = lambda name: import_toys.MODELS / "caldera"
     import_toys.__doc__ = __doc__
     import_toys.main()
+    write_glow(import_toys.MODELS / "caldera")
 
 
 if __name__ == "__main__":

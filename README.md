@@ -141,6 +141,12 @@ gorge of ice, drifting over a frozen lake, through a glacier's blue cave and
 off its frozen falls in a leap of over 300 m down to a sea of icebergs, and up
 a spiral back to the base.
 
+**La Caldera** ("The Caldera") is the third for the hover bikes, inside a
+volcano by night: off a foundry on the crater's wall and down round its inside
+past falls of lava, over a lava lake, through a gorge of basalt columns and up
+a lava tube, off its mouth in a leap of over 300 m across the lake, and back
+round the slopes of ash.
+
 More about each one in [docs/tracks.md](docs/tracks.md).
 
 ## Quick start

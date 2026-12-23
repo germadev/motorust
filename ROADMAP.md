@@ -142,20 +142,23 @@ Arenas de Giza and Valle MX have no spectators: the pixel art ones are Costa Bit
 
 The second circuit for the hover bikes, Cañón Helado ([docs/tracks.md](docs/tracks.md#cañón-helado)), is made, all twenty-six of its Meshy models in it. Left: to ride it and tune it (its bends on the lake, its jumps, how the leap lands), and how it runs on a Mac, which nobody has measured.
 
+## Alongside: the Caldera
+
+The third circuit for the hover bikes, La Caldera ([docs/tracks.md](docs/tracks.md#la-caldera)), is made, all twenty-eight of its Meshy models in it. Left: to ride it and tune it, as Cañón Helado; a song of its own (it has one that no other track used); and how it runs on a Mac.
+
 ## Alongside: circuits to come
 
-Nine ideas, three for each kind of bike. The Caldera goes first, and the city in the clouds after it; the Caldera's lap waits for what the ride logs of the circuits there are say about bends, grip and jumps, and its models can be made meanwhile. After them, in the order proposed: the Maya jungle and the Alpine pass, with the supercross in between, which needs few models.
+Nine ideas, three for each kind of bike. The Caldera, the first of them, is made (above); the city in the clouds goes after it. After them, in the order proposed: the Maya jungle and the Alpine pass, with the supercross in between.
 
 **Hover bikes**
 
-- **Caldera** *(next)*: inside a living volcano at night: a foundry hung on its wall, a lava lake, a gorge of basalt columns, a lava tube and a leap across the crater. Its twenty-eight models are made and prepared (see [docs/caldera-props.md](docs/caldera-props.md)), and so are its lava, sky, rock and ash in the engine; its lap is what is left.
-- **City in the clouds:** floating platforms at dawn, among balloons and airships, with long drops from one island to the next and a stretch inside a storm. Its twenty-eight models are made (see [docs/cloud-city-props.md](docs/cloud-city-props.md)), and its sea of clouds, dawn and storms are in the engine.
+- **City in the clouds** *(next)*: floating platforms at dawn, among balloons and airships, with long drops from one island to the next and a stretch inside a storm. Its twenty-eight models are made (see [docs/cloud-city-props.md](docs/cloud-city-props.md)), and its sea of clouds, dawn and storms are in the engine.
 - **Abyssal trench:** glass tunnels under the sea, past a reef, whales and a sunken submarine, and a jump up out of the water.
 
 **Motocross**
 
 - **Maya jungle:** mud and roots, stepped pyramids climbed in jumps, and a cenote crossed in the air.
-- **Stadium supercross:** short, by night, under floodlights, its jumps one after another: the most technical one. Its models are listed, with their prompts, in [docs/supercross-props.md](docs/supercross-props.md).
+- **Stadium supercross:** short, by night, under floodlights, its jumps one after another: the most technical one. Sixteen of its nineteen models are made and prepared (see [docs/supercross-props.md](docs/supercross-props.md)); its stadium and its lap are what is left.
 - **Quarry:** terraces of rock, giant trucks, and conveyor belts for ramps.
 
 **Road bikes**

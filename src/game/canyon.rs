@@ -11,7 +11,7 @@
 //! the walls of ice, the cave and the aurora are the engine's.
 //!
 //! What moves: the turbines' rotors, the whale's tail, which comes up and
-//! goes under, and the rescue ships, hanging in the air ([`CanyonPlugin`]).
+//! goes under ([`CanyonPlugin`]), and the rescue ships, hanging in the air.
 //!
 //! A theme of the game's (see [`motorust_engine::world::themes`]): a
 //! circuit's file writes it in its `themes` as `"canyon": (...)`.
@@ -20,14 +20,15 @@ use std::f32::consts::TAU;
 
 use bevy::prelude::*;
 
+use super::stands::{Hovering, Model, Scattered, placed, scattered};
 use motorust_engine::geometry::{fbm, random01, smoothstep};
 use motorust_engine::track::Track;
 use motorust_engine::world::Assets3d;
 use motorust_engine::world::mirror::MirrorPoint;
-use motorust_engine::world::prop_pack::{PropPack, spot};
-use motorust_engine::world::props::{Footprint, row_points};
+use motorust_engine::world::prop_pack::PropPack;
+use motorust_engine::world::props::Footprint;
 use motorust_engine::world::quads::MeshBuilder;
-use motorust_engine::world::scenery::{Prop, Row, Scenery, Spot};
+use motorust_engine::world::scenery::{Prop, Scenery};
 use motorust_engine::world::terrain::Terrain;
 use motorust_engine::world::themes::Theme;
 
@@ -41,33 +42,10 @@ pub struct Canyon {
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub props: &'static [Prop<CanyonModel>],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
-    pub rows: &'static [Scattered],
+    pub rows: &'static [Scattered<CanyonModel>],
     /// The frozen lake, if it has one.
     #[serde(default)]
     pub lake: Option<FrozenLake>,
-}
-
-/// A row of something of the ice's, no two alike: one model after another,
-/// each turned any way and of its own size.
-#[derive(serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Scattered {
-    #[serde(deserialize_with = "motorust_engine::circuits::data::leak")]
-    pub models: &'static [CanyonModel],
-    pub row: Row,
-    /// Between how small and how big they are, of their own size.
-    #[serde(default = "as_they_are")]
-    pub size: (f32, f32),
-    /// How far farther from the track than the row says one may stand (m).
-    #[serde(default)]
-    pub wander: f32,
-    /// Whether they face the track, instead of any way.
-    #[serde(default)]
-    pub facing: bool,
-}
-
-fn as_they_are() -> (f32, f32) {
-    (1.0, 1.0)
 }
 
 /// A lake frozen over, on level ground: its sheet of ice, round, but for
@@ -122,8 +100,7 @@ pub enum CanyonModel {
 
 use CanyonModel::*;
 
-impl CanyonModel {
-    /// Its piece's name in the pack.
+impl Model for CanyonModel {
     fn piece(self) -> &'static str {
         match self {
             StartGate => "ic_start_gate",
@@ -155,8 +132,7 @@ impl CanyonModel {
         }
     }
 
-    /// How far into the ground, or the water, it stands (m), as made: a
-    /// model's foot is not quite flat, and an iceberg floats deep.
+    /// (A model's foot is not quite flat, and an iceberg floats deep.)
     fn sunk(self) -> f32 {
         match self {
             StartGate | IceArch => 0.6,
@@ -177,7 +153,6 @@ impl CanyonModel {
         }
     }
 
-    /// How much ground it takes round its middle (m), as made.
     fn reach(self) -> f32 {
         match self {
             // (Over the track.)
@@ -200,6 +175,18 @@ impl CanyonModel {
             WhaleTail => 4.0,
         }
     }
+
+    fn floats(self) -> bool {
+        matches!(self, Iceberg | IcebergArch | Shipwreck | WhaleTail)
+    }
+
+    fn high(self) -> Option<f32> {
+        match self {
+            RescueShip => Some(SHIP_HIGH),
+            Icicles => Some(ICICLES_HIGH),
+            _ => None,
+        }
+    }
 }
 
 /// Where the hub of a turbine's rotor is from its foot, and how far below it
@@ -213,12 +200,8 @@ const ROTOR_RATE: (f32, f32) = (0.9, 1.6);
 const WHALE_EVERY: f32 = 11.0;
 const WHALE_UP: f32 = 0.55;
 const WHALE_UNDER: f32 = 9.0;
-/// How high a rescue ship hangs over the ground (m), and how far it sways up
-/// and down (m) and how often (s).
+/// How high a rescue ship hangs over the ground (m).
 const SHIP_HIGH: f32 = 15.0;
-const SHIP_SWAY: f32 = 0.7;
-const SHIP_EVERY: f32 = 5.0;
-
 /// How high over the track the points of the cave's icicles are (m).
 const ICICLES_HIGH: f32 = 15.0;
 
@@ -235,18 +218,12 @@ pub struct Surfacing {
     up: f32,
 }
 
-/// What hangs in the air, about this high (m).
-#[derive(Component)]
-pub struct Hovering {
-    at: f32,
-}
-
 /// Moves what moves.
 pub struct CanyonPlugin;
 
 impl Plugin for CanyonPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (turn, surface, hover));
+        app.add_systems(Update, (turn, surface));
     }
 }
 
@@ -268,13 +245,6 @@ fn under(now: f32) -> f32 {
 fn surface(time: Res<Time>, mut tails: Query<(&Surfacing, &mut Transform)>) {
     for (tail, mut transform) in &mut tails {
         transform.translation.y = tail.up - under(time.elapsed_secs() + tail.up);
-    }
-}
-
-fn hover(time: Res<Time>, mut ships: Query<(&Hovering, &mut Transform)>) {
-    for (ship, mut transform) in &mut ships {
-        let phase = time.elapsed_secs() * TAU / SHIP_EVERY + ship.at;
-        transform.translation.y = ship.at + SHIP_SWAY * phase.sin();
     }
 }
 
@@ -362,81 +332,6 @@ impl FrozenLake {
     }
 }
 
-/// How high the ground is for `model` at `point`: on the sea, its water.
-fn ground(terrain: &Terrain, model: CanyonModel, point: Vec2) -> f32 {
-    match floats(model) {
-        true => terrain.water_level(point),
-        false => terrain.height(point).max(terrain.water_level(point)),
-    }
-}
-
-/// Where `prop` stands.
-fn placed(track: &Track, terrain: &Terrain, prop: &Prop<CanyonModel>) -> Transform {
-    let (position, turned) = spot(track, prop);
-    let ground = match prop.spot {
-        Spot::Over { along } if prop.model != IcebergArch => {
-            track.surface_point(track.index_at(along), 0.0).y
-        }
-        _ => ground(terrain, prop.model, position),
-    };
-    let up = match prop.model {
-        RescueShip => SHIP_HIGH,
-        Icicles => ICICLES_HIGH,
-        model => -model.sunk() * prop.scale,
-    };
-    Transform::from_xyz(position.x, ground + up, position.y)
-        .with_rotation(turned)
-        .with_scale(Vec3::splat(prop.scale))
-}
-
-/// Whether `model` floats: on the sea, and in water deep enough for it.
-fn floats(model: CanyonModel) -> bool {
-    matches!(model, Iceberg | IcebergArch | Shipwreck | WhaleTail)
-}
-
-/// How deep the sea is where an iceberg of its own size floats (m).
-const DEEP: f32 = 2.0;
-
-/// What is in `row`, and where: icebergs only on the sea, the rest only on
-/// the land.
-fn scattered(track: &Track, terrain: &Terrain, row: &Scattered) -> Vec<(CanyonModel, Transform)> {
-    let seed = row.row.span.from as u32 * 3 + (row.row.side.sign() > 0.0) as u32 * 977;
-    (row_points(track, &row.row).into_iter().enumerate())
-        .map(|(k, (index, point))| {
-            let random = |n: u32| random01(seed + 31 * k as u32 + n);
-            let model = row.models[k % row.models.len()];
-            let away = point - track.offset_point(index, 0.0);
-            let point = point + away.normalize_or_zero() * row.wander * random(1);
-            let scale = row.size.0.lerp(row.size.1, random(2));
-            let turn = match row.facing {
-                true => (-away.x).atan2(-away.y) + 0.3 * (random(3) - 0.5),
-                false => TAU * random(3),
-            };
-            // At the foot of a rock face, what is behind it goes into it.
-            let reach = 0.5 * model.reach() * scale;
-            let low = [Vec2::ZERO, Vec2::X, Vec2::Y, Vec2::NEG_X, Vec2::NEG_Y]
-                .map(|out| ground(terrain, model, point + out * reach))
-                .into_iter()
-                .fold(f32::MAX, f32::min);
-            let ground = low - model.sunk() * scale;
-            let placed = Transform::from_xyz(point.x, ground, point.y)
-                .with_rotation(Quat::from_rotation_y(turn))
-                .with_scale(Vec3::splat(scale));
-            (model, placed)
-        })
-        .filter(|(model, placed)| {
-            let at = placed.translation.xz();
-            let reach = 0.6 * model.reach() * placed.scale.x;
-            let depth = |out: Vec2| terrain.water_level(at) - terrain.height(at + out * reach);
-            let round = [Vec2::X, Vec2::Y, Vec2::NEG_X, Vec2::NEG_Y].map(depth);
-            match floats(*model) {
-                true => round.into_iter().all(|deep| deep > DEEP),
-                false => depth(Vec2::ZERO) < 0.0,
-            }
-        })
-        .collect()
-}
-
 /// Puts `model` in the world, with what of it moves.
 fn spawn_model(
     world: &mut ChildSpawnerCommands,
@@ -477,8 +372,7 @@ fn spawn_model(
             return;
         }
         RescueShip => {
-            let at = placed.translation.y;
-            spawned.insert(Hovering { at });
+            spawned.insert(Hovering::over(&placed));
         }
         _ => {}
     }

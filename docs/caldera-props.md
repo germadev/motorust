@@ -1,6 +1,6 @@
 # The Caldera: props to make with Meshy
 
-These are the props of the Caldera, the third circuit planned for the hover bikes, inside a living volcano at night, with the prompts they were modelled from with Meshy. All twenty-eight are made and prepared for the game by `tools/import_caldera.py`; the engine has its lava, its sky, its rock and its ash; its lap is still to be made. Its lap, some 7 km as planned:
+These are the props of the Caldera, the third circuit for the hover bikes, inside a living volcano at night, with the prompts they were modelled from with Meshy. All twenty-eight are made and prepared for the game by `tools/import_caldera.py`; and all are on its lap (see [tracks.md](tracks.md#la-caldera)):
 
 1. **The foundry:** the start straight between furnaces and smokestacks, on a shelf hung on the crater's wall, and a jump off its end.
 2. **The way down:** a long banked spiral round the inside of the crater, falls of lava beside it.

@@ -50,6 +50,7 @@ circuits/valle_mx.ron
 circuits/gran_muralla.ron
 circuits/arenas_giza.ron
 circuits/canon_helado.ron
+circuits/caldera.ron
 
 # The bikes' roster.
 bikes/roster.ron
@@ -224,6 +225,9 @@ models/egypt/props.bin
 models/egypt/color.jpg
 models/canyon/props.bin
 models/canyon/color.jpg
+models/caldera/props.bin
+models/caldera/color.jpg
+models/caldera/glow.jpg
 models/great_wall/props.bin
 models/great_wall/color.jpg
 models/gold_mine/props.bin
