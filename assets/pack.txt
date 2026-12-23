@@ -51,6 +51,7 @@ circuits/gran_muralla.ron
 circuits/arenas_giza.ron
 circuits/canon_helado.ron
 circuits/caldera.ron
+circuits/supercross.ron
 
 # The bikes' roster.
 bikes/roster.ron
@@ -228,6 +229,10 @@ models/canyon/color.jpg
 models/caldera/props.bin
 models/caldera/color.jpg
 models/caldera/glow.jpg
+models/supercross/props.bin
+models/supercross/color.jpg
+models/supercross/fans.png
+models/supercross/screens.jpg
 models/great_wall/props.bin
 models/great_wall/color.jpg
 models/gold_mine/props.bin

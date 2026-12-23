@@ -63,4 +63,4 @@ The flowers, the lawn in flower and the snow are painted in code.
 - Puerto Neón's props (`assets/models/neon/`): made with Meshy by the author, prepared by `tools/import_neon.py`. Their GLBs, the hover bikes' and the song are attached to the release [Assets-NeonPort](https://github.com/germadev/motorust/releases/tag/Assets-NeonPort).
 - The Frozen Canyon's props (`assets/models/canyon/`): made with Meshy by the author, prepared by `tools/import_canyon.py`.
 - The Caldera's props (`assets/models/caldera/`): made with Meshy by the author, prepared by `tools/import_caldera.py`.
-- The stadium supercross's props (`assets/models/supercross/`): made with Meshy by the author, prepared by `tools/import_supercross.py`.
+- The stadium supercross's props (`assets/models/supercross/`): made with Meshy by the author, prepared by `tools/import_supercross.py`; the pictures of its fans, from those models, and of its screens are drawn by `tools/make_supercross_pictures.py`.

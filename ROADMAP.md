@@ -142,13 +142,17 @@ Arenas de Giza and Valle MX have no spectators: the pixel art ones are Costa Bit
 
 The second circuit for the hover bikes, Cañón Helado ([docs/tracks.md](docs/tracks.md#cañón-helado)), is made, all twenty-six of its Meshy models in it. Left: to ride it and tune it (its bends on the lake, its jumps, how the leap lands), and how it runs on a Mac, which nobody has measured.
 
+## Alongside: the stadium supercross
+
+The fourth circuit for the motocross bikes, Supercross ([docs/tracks.md](docs/tracks.md#supercross)), is made, its stadium built in code and all nineteen of its Meshy models in it. Left: to ride it and tune it, its rhythm sections and its bends above all; a song of its own (it has Valle MX's); the sound of its crowd, which the engine has nothing for yet; and how it runs on a Mac, with some forty thousand people in the stands.
+
 ## Alongside: the Caldera
 
 The third circuit for the hover bikes, La Caldera ([docs/tracks.md](docs/tracks.md#la-caldera)), is made, all twenty-eight of its Meshy models in it. Left: to ride it and tune it, as Cañón Helado; a song of its own (it has one that no other track used); and how it runs on a Mac.
 
 ## Alongside: circuits to come
 
-Nine ideas, three for each kind of bike. The Caldera, the first of them, is made (above); the city in the clouds goes after it. After them, in the order proposed: the Maya jungle and the Alpine pass, with the supercross in between.
+Nine ideas, three for each kind of bike. The Caldera and the stadium supercross are made (above); the city in the clouds goes next. After it, in the order proposed: the Maya jungle and the Alpine pass.
 
 **Hover bikes**
 
@@ -158,7 +162,6 @@ Nine ideas, three for each kind of bike. The Caldera, the first of them, is made
 **Motocross**
 
 - **Maya jungle:** mud and roots, stepped pyramids climbed in jumps, and a cenote crossed in the air.
-- **Stadium supercross:** short, by night, under floodlights, its jumps one after another: the most technical one. Its nineteen models are made and prepared (see [docs/supercross-props.md](docs/supercross-props.md)); its stadium and its lap are what is left.
 - **Quarry:** terraces of rock, giant trucks, and conveyor belts for ramps.
 
 **Road bikes**

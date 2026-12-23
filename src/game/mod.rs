@@ -24,6 +24,7 @@ pub mod neon;
 pub mod shopfront;
 pub mod space;
 pub mod stands;
+pub mod supercross;
 pub mod toys;
 
 use bevy::prelude::*;
@@ -84,6 +85,7 @@ pub fn register() {
     themes::register::<motocross::Motocross>("motocross");
     themes::register::<neon::Neon>("neon");
     themes::register::<space::Space>("space");
+    themes::register::<supercross::Supercross>("supercross");
     themes::register::<toys::ToyStore>("toys");
 }
 
@@ -103,6 +105,7 @@ impl Plugin for GamePlugin {
             neon::NeonPlugin,
             space::SpacePlugin,
             stands::StandsPlugin,
+            supercross::SupercrossPlugin,
             toys::ToysPlugin,
         ));
     }

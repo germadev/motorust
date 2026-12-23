@@ -160,7 +160,7 @@ impl MxModel {
 
 /// The made-up sponsors on the boards, each with its letters' colour and its
 /// board's (sRGB): none is, nor looks like, a real one.
-const SPONSORS: [(&str, Color, Color); 5] = [
+pub(crate) const SPONSORS: [(&str, Color, Color); 5] = [
     (
         "MOTORUST",
         Color::srgb(0.93, 0.92, 0.88),
@@ -508,6 +508,7 @@ impl Theme for Motocross {
 mod tests {
     use super::*;
     use crate::game::CIRCUITS;
+    use crate::game::supercross::Supercross;
     use motorust_engine::bike::model::imported::read;
     use motorust_engine::world::prop_pack::bounds;
     use motorust_engine::world::road::{bank, wall_style};
@@ -683,9 +684,16 @@ mod tests {
                 let along = index as f32 * track.step_length();
                 for side in [Side::Left, Side::Right] {
                     if wall_style(&circuit.scenery, lap, along, side) == Some(WallStyle::Bare) {
+                        // (Or foam blocks, in a stadium.)
+                        let blocks =
+                            (circuit.scenery.themes.get::<Supercross>()).is_some_and(|stadium| {
+                                (stadium.blocks.iter())
+                                    .any(|run| run.side == side && run.span.contains(along, lap))
+                            });
                         assert!(
-                            (theme.boards.iter())
-                                .any(|run| run.side == side && run.span.contains(along, lap)),
+                            blocks
+                                || (theme.boards.iter())
+                                    .any(|run| run.side == side && run.span.contains(along, lap)),
                             "{}: nothing stands at {along}",
                             circuit.name
                         );

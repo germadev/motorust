@@ -147,6 +147,11 @@ past falls of lava, over a lava lake, through a gorge of basalt columns and up
 a lava tube, off its mouth in a leap of over 300 m across the lake, and back
 round the slopes of ash.
 
+**Supercross** is the fourth for motocross bikes, by night on the floor of a
+stadium with its two stands full: a short lap folded over itself, off the
+finish jump through the flames and under the bridge, two rhythm sections, a row
+of whoops, the bridge over the start and a triple down into a tall berm.
+
 More about each one in [docs/tracks.md](docs/tracks.md).
 
 ## Quick start

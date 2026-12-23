@@ -1,6 +1,6 @@
 # Stadium supercross: props to make with Meshy
 
-These are the props of the stadium supercross, a circuit planned for the motocross bikes, by night in a full stadium, with the prompts they are modelled from with Meshy. All nineteen are made and prepared for the game by `tools/import_supercross.py`. Its stadium and its lap are still to be made. It is the shortest and the most technical of all: a lap of some 1.2 km folded back on itself on the floor of a stadium larger than any real one, some 260 by 150 m, so that it is ridden fast.
+These are the props of the stadium supercross, the fourth circuit for the motocross bikes, by night in a full stadium, with the prompts they were modelled from with Meshy. All nineteen are made and prepared for the game by `tools/import_supercross.py`, and all are in its stadium (see [tracks.md](tracks.md#supercross)). It is the shortest and the most technical of all: as planned, a lap of some 1.2 km (1.52 km as made) folded back on itself on the floor of a stadium larger than any real one, so that it is ridden fast.
 
 1. **The start:** all abreast down a straight that narrows into the first bend.
 2. **The first rhythm section:** a row of jumps to be taken two by two or three by three.
