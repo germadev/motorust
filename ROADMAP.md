@@ -134,7 +134,13 @@ Content over what the engine has for them (`RECORD/2026-12-10.motocross-circuits
 
 - **Valle MX**, the first: made, to be ridden and corrected by what the ride logs and their marks say (see [docs/gameplay.md](docs/gameplay.md#options), "Performance log").
 - **La Gran Muralla**, the second: made, along the top of an ancient wall over steep ridges, to be ridden and corrected as Valle MX. Not made: the second list of its props (lanterns, cannons, a pagoda, a temple; see [docs/motocross-props.md](docs/motocross-props.md)).
-- **Arenas de Giza**, the third: made, over the dunes by the pyramids, to be ridden and corrected as Valle MX. The great sphinx, the temple's gate, the colonnades, the small sphinxes, the colossi, the obelisks, the blocks of stone, the feluccas, the Bedouin's tents, the two small pyramids, the village's houses and stalls, the camels and the date palms are Meshy's; the great pyramids and the tombs are built in code. The models still to make are listed in [docs/egypt-props.md](docs/egypt-props.md), fourteen made and in place. Its track was narrowed from 15 m to 12, and six of its jumps land in bends.
+- **Arenas de Giza**, the third: made, over the dunes by the pyramids, to be ridden and corrected as Valle MX. The great sphinx, the temple's gate, the colonnades, the small sphinxes, the colossi, the obelisks, the blocks of stone, the feluccas, the Bedouin's tents, the two small pyramids, the village's houses, stalls, well and jars, the camels, the fallen columns, the statue's head, the shadufs, the trucks, the palms and the acacias are Meshy's; the great pyramids and the tombs are built in code. Of the models listed in [docs/egypt-props.md](docs/egypt-props.md) twenty-two are made and in place; only the ruined wall is still to make. Its track was narrowed from 15 m to 12, and six of its jumps land in bends.
+
+Arenas de Giza and Valle MX have no spectators: the pixel art ones are Costa Bits' alone, and others are to be made for them.
+
+## Alongside: the frozen canyon
+
+The next circuit for the hover bikes: planned, not begun. A polar base, a gorge, a frozen lake to drift over, a blue cave that ends in a leap out of a frozen waterfall, a sea of icebergs. Its models are to be made first, with Meshy, as listed in [docs/frozen-canyon-props.md](docs/frozen-canyon-props.md).
 
 ## Alongside: Juguetería's toys
 

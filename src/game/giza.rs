@@ -92,12 +92,18 @@ pub struct Giza {
     pub stalls: &'static [Row],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub shades: &'static [Row],
-    /// Rows of date palms: none in the water.
+    /// Rows of palms, two date palms for each doum palm: none in the water.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub palms: &'static [Row],
     /// Rows of blocks of stone, lying about.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub blocks: &'static [Row],
+    /// Rows of fallen columns, half in the sand, each lying its own way.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub fallen: &'static [Row],
+    /// Rows of acacias, each alone on the dunes, some way either side of it.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub acacias: &'static [Row],
 }
 
 /// A pyramid, its sides to the four points of the compass.
@@ -126,13 +132,19 @@ pub enum GizaModel {
     Obelisk,
     /// A flat-topped tomb with sloping sides.
     Mastaba,
-    /// Models: the great sphinx, a seated colossus, a camel lying down, a boat
-    /// of the river, afloat on it, and a tent of the Bedouin.
+    /// Models: the great sphinx, a seated colossus, the head of a greater one
+    /// fallen on the sand, a camel lying down, a boat of the river, afloat on
+    /// it, a tent of the Bedouin, a well, a shaduf (its bucket to its right),
+    /// and an old expedition truck (its cab to its left).
     Sphinx,
     Colossus,
+    Head,
     Camel,
     Felucca,
     Tent,
+    Well,
+    Shaduf,
+    Truck,
 }
 
 impl GizaModel {
@@ -141,9 +153,13 @@ impl GizaModel {
         match self {
             GizaModel::Sphinx => Some("eg_sphinx"),
             GizaModel::Colossus => Some("eg_colossus"),
+            GizaModel::Head => Some("eg_statue_head"),
             GizaModel::Camel => Some("eg_camel"),
             GizaModel::Felucca => Some("eg_felucca"),
             GizaModel::Tent => Some(TENT),
+            GizaModel::Well => Some(WELL),
+            GizaModel::Shaduf => Some(SHADUF),
+            GizaModel::Truck => Some("eg_expedition_truck"),
             GizaModel::Gate => Some("eg_temple_pylon"),
             GizaModel::Obelisk => Some("eg_obelisk"),
             GizaModel::Mastaba => None,
@@ -382,16 +398,25 @@ const STALLS: [&str; 3] = [
     "eg_market_stall_blue",
     "eg_market_stall_ochre",
 ];
+const JARS: &str = "eg_water_jars";
 const PALM: &str = "date_palm";
+const DOUM: &str = "doum_palm";
+const ACACIA: &str = "acacia_desert";
 /// A row of columns under a lintel, one fallen at its end; a small ram-headed
-/// sphinx; a pile of blocks of stone; a tent; and a pyramid.
+/// sphinx; a pile of blocks of stone; a fallen column, broken in three; a
+/// tent; and a pyramid.
 const COLONNADE: &str = "eg_colonnade";
 const RAM: &str = "eg_sphinx_small";
 const BLOCKS: &str = "eg_stone_blocks";
+const FALLEN: &str = "eg_column_fallen";
 const TENT: &str = "eg_bedouin_tent";
+const WELL: &str = "eg_well";
+const SHADUF: &str = "eg_shaduf";
 /// Those drawn whole from afar too: of few triangles and many loose parts,
 /// that come to splinters with fewer.
-const WHOLE: [&str; 2] = [BLOCKS, TENT];
+const WHOLE: [&str; 7] = [BLOCKS, FALLEN, TENT, WELL, SHADUF, DOUM, ACACIA];
+/// How high a fallen column is, lying on level ground (m).
+const FALLEN_HIGH: f32 = 4.3;
 const PYRAMID: &str = "eg_pyramid";
 /// The plaster of the houses, as tints of their model's.
 const PLASTERS: [Color; 4] = [
@@ -409,7 +434,6 @@ const CLOTHS: [Color; 5] = [
     Color::srgb(0.3, 0.42, 0.26),
 ];
 const LINEN: Color = Color::srgb(0.86, 0.8, 0.68);
-const CLAY: Color = Color::srgb(0.6, 0.34, 0.22);
 /// The cloths over the street (m): how high they hang from their poles, how
 /// much lower their middle is, how long each is along the track, and how far
 /// past the walls the poles stand.
@@ -436,49 +460,6 @@ fn to_the_track(track: &Track, terrain: &Terrain, row: &Row, half: Vec2) -> Vec<
             Transform::from_xyz(point.x, ground, point.y).with_rotation(turned)
         })
         .collect()
-}
-
-/// A round thing in `frame`, turned to `outline` (how high, how far out).
-fn turned(mesh: &mut MeshBuilder, frame: &Transform, outline: &[(f32, f32)], color: Color) {
-    const SIDES: usize = 9;
-    for pair in outline.windows(2) {
-        let ((y0, r0), (y1, r1)) = (pair[0], pair[1]);
-        let normal = Vec2::new(y1 - y0, r0 - r1).normalize_or(Vec2::X);
-        let point = |s: usize, r: f32, y: f32| {
-            let turn = s as f32 / SIDES as f32 * TAU;
-            let out = Vec3::new(turn.cos(), 0.0, turn.sin());
-            (
-                frame.transform_point(out * r + Vec3::Y * y),
-                frame.rotation * (out * normal.x + Vec3::Y * normal.y),
-                Vec2::ZERO,
-            )
-        };
-        for s in 0..SIDES {
-            let corners = [
-                point(s, r0, y0),
-                point(s + 1, r0, y0),
-                point(s + 1, r1, y1),
-                point(s, r1, y1),
-            ];
-            mesh.smooth_quad(corners, color);
-        }
-    }
-}
-
-/// A clay water jar, `size` metres high, at `at` in `frame`.
-fn jar(plain: &mut MeshBuilder, frame: &Transform, at: Vec3, size: f32) {
-    let outline = [
-        (0.0, 0.14),
-        (0.35, 0.36),
-        (0.6, 0.34),
-        (0.82, 0.15),
-        (0.92, 0.14),
-        (1.0, 0.2),
-        (0.98, 0.0),
-    ]
-    .map(|(up, out)| (up * size, out * size));
-    let place = *frame * Transform::from_translation(at);
-    turned(plain, &place, &outline, CLAY);
 }
 
 /// The cloth over the street at lap index `index`: hung between two poles
@@ -586,6 +567,36 @@ fn colonnades(track: &Track, terrain: &Terrain, row: &Row) -> Vec<Transform> {
     all
 }
 
+/// The fallen columns of a row, each lying its own way along the slope of the
+/// sand, rolled over as it fell and sunk as far as its shaft lies in it: its
+/// capital is wider.
+fn fallen(track: &Track, terrain: &Terrain, row: &Row) -> Vec<Transform> {
+    /// From its middle towards its ends (m), and how deep it is.
+    const REACH: f32 = 3.0;
+    const DEEP: f32 = 1.2;
+    let seed = row.span.from as u32 * 7 + (row.side.sign() > 0.0) as u32;
+    row_points(track, row)
+        .into_iter()
+        .enumerate()
+        .map(|(k, (_, point))| {
+            let random = |n: u32| random01(seed + 41 * k as u32 + n);
+            let scale = 0.85 + 0.3 * random(1);
+            let yaw = Quat::from_rotation_y(TAU * random(2));
+            let out = (yaw * Vec3::Z).xz() * REACH * scale;
+            let (head, foot) = (terrain.height(point + out), terrain.height(point - out));
+            let pitch = -((head - foot) / (2.0 * REACH * scale)).atan();
+            // Rolled about its own middle, which is half its height up.
+            let axis = Vec3::Y * FALLEN_HIGH / 2.0;
+            let roll = Quat::from_rotation_z(TAU * random(3));
+            let lying = yaw * Quat::from_rotation_x(pitch);
+            let ground = Vec3::new(point.x, (head + foot) / 2.0 - DEEP * scale, point.y);
+            Transform::from_translation(ground + lying * (axis - roll * axis) * scale)
+                .with_rotation(lying * roll)
+                .with_scale(Vec3::splat(scale))
+        })
+        .collect()
+}
+
 /// The small sphinxes of a row, their plinths a little in the sand.
 fn rams(track: &Track, terrain: &Terrain, row: &Row) -> Vec<Transform> {
     let mut all = to_the_track(track, terrain, row, Vec2::new(0.8, 2.2));
@@ -609,18 +620,54 @@ fn pyramid_placed(pyramid: &Pyramid, ground: f32, size: Vec3) -> Transform {
         ))
 }
 
-/// The date palms of a row, turned and sized each its own way: none in the
-/// water.
-fn palms(track: &Track, terrain: &Terrain, row: &Row) -> Vec<Transform> {
+/// The jars by the houses of a row, at a corner of most of those with their
+/// doors to the track.
+fn jars(track: &Track, terrain: &Terrain, row: &Row) -> Vec<Transform> {
+    houses(track, terrain, row)
+        .into_iter()
+        .filter(|&(_, seed)| !side_on(seed) && random01(seed * 11 + 7) > 0.3)
+        .map(|(house, seed)| {
+            let random = |n: u32| random01(seed * 11 + n);
+            let at = house.transform_point(Vec3::new(-4.6, 0.0, 1.9)).xz();
+            Transform::from_xyz(at.x, terrain.height(at) - 0.06, at.y)
+                .with_rotation(Quat::from_rotation_y(random(8) * TAU))
+                .with_scale(Vec3::splat(0.75 + 0.25 * random(9)))
+        })
+        .collect()
+}
+
+/// The acacias of a row, up to 9 m nearer or farther than it says.
+fn acacias(track: &Track, terrain: &Terrain, row: &Row) -> Vec<Transform> {
+    (row_points(track, row).into_iter().enumerate())
+        .map(|(k, (index, point))| {
+            let random = |n: u32| random01(k as u32 * 8 + n + 91_000 + row.span.from as u32);
+            let out = (point - track.offset_point(index, 0.0)).normalize_or_zero();
+            let point = point + out * 18.0 * (random(0) - 0.5);
+            Transform::from_xyz(point.x, terrain.height(point) - 0.35, point.y)
+                .with_rotation(Quat::from_rotation_y(random(1) * TAU))
+                .with_scale(Vec3::splat(0.8 + 0.5 * random(2)))
+        })
+        .collect()
+}
+
+/// The palms of a row, turned and sized each its own way, and which each is:
+/// none in the water.
+fn palms(track: &Track, terrain: &Terrain, row: &Row) -> Vec<(Transform, &'static str)> {
     row_points(track, row)
         .into_iter()
         .enumerate()
         .filter(|(_, (_, point))| terrain.height(*point) >= terrain.water_level(*point) + 1.0)
         .map(|(k, (_, point))| {
             let random = |n: u32| random01(k as u32 * 8 + n + 73_000 + row.lateral as u32);
-            Transform::from_xyz(point.x, terrain.height(point) - 0.25, point.y)
+            let (name, size) = if k % 3 == 1 {
+                (DOUM, 0.8 + 0.3 * random(1))
+            } else {
+                (PALM, 0.62 + 0.38 * random(1))
+            };
+            let placed = Transform::from_xyz(point.x, terrain.height(point) - 0.25, point.y)
                 .with_rotation(Quat::from_rotation_y(random(0) * TAU))
-                .with_scale(Vec3::splat(0.62 + 0.38 * random(1)))
+                .with_scale(Vec3::splat(size));
+            (placed, name)
         })
         .collect()
 }
@@ -655,11 +702,15 @@ fn placed(track: &Track, terrain: &Terrain, prop: &Prop<GizaModel>) -> Transform
     // A model's foot is not quite flat: a little of it is under the sand.
     let sunk = match prop.model {
         GizaModel::Sphinx | GizaModel::Colossus => SUNK,
+        // (It came with sand of its own round it, of another colour.)
+        GizaModel::Head => 0.9,
         GizaModel::Camel => 0.12,
         // (Its draught.)
         GizaModel::Felucca => 0.9,
         // (Its rugs lie on the sand.)
         GizaModel::Tent => 0.0,
+        GizaModel::Well | GizaModel::Shaduf => 0.3,
+        GizaModel::Truck => 0.12,
         GizaModel::Gate => 0.4,
         GizaModel::Obelisk => 0.3,
         GizaModel::Mastaba => 0.0,
@@ -677,9 +728,12 @@ fn reach(model: GizaModel) -> f32 {
         GizaModel::Mastaba => 12.0,
         GizaModel::Sphinx => 21.0,
         GizaModel::Colossus => 7.0,
+        GizaModel::Head => 8.0,
         GizaModel::Camel => 1.7,
         GizaModel::Felucca => 7.0,
         GizaModel::Tent => 7.0,
+        GizaModel::Well => 2.2,
+        GizaModel::Shaduf | GizaModel::Truck => 4.0,
     }
 }
 
@@ -688,17 +742,6 @@ impl Giza {
     /// cloths over its street.
     fn village(&self, track: &Track, terrain: &Terrain) -> MeshBuilder {
         let mut plain = MeshBuilder::default();
-        for row in self.houses {
-            for (frame, seed) in houses(track, terrain, row) {
-                let random = |n: u32| random01(seed * 11 + n);
-                // (Its door is right of its middle.)
-                let some = if side_on(seed) { 0.0 } else { 4.0 * random(7) };
-                for k in 0..some as u32 {
-                    let at = Vec3::new(-0.3 - 0.62 * k as f32, 0.0, 3.0);
-                    jar(&mut plain, &frame, at, 0.65 + 0.4 * random(8 + k));
-                }
-            }
-        }
         for row in self.shades {
             for (k, (index, _)) in row_points(track, row).into_iter().enumerate() {
                 shade(&mut plain, track, terrain, index, k as u32);
@@ -727,9 +770,13 @@ impl Giza {
                 GizaModel::Obelisk
                 | GizaModel::Sphinx
                 | GizaModel::Colossus
+                | GizaModel::Head
                 | GizaModel::Camel
                 | GizaModel::Felucca
-                | GizaModel::Tent => {}
+                | GizaModel::Tent
+                | GizaModel::Well
+                | GizaModel::Shaduf
+                | GizaModel::Truck => {}
             }
         }
         (stone, plain)
@@ -835,9 +882,23 @@ impl Theme for Giza {
             }
         }
         for row in self.palms {
-            for frame in palms(track, terrain, row) {
+            for (frame, name) in palms(track, terrain, row) {
                 let mirrored = &mut assets.mirrored;
-                spawn_model(world, pack, PALM, &pack.material, frame, mirrored);
+                spawn_model(world, pack, name, &pack.material, frame, mirrored);
+                taken.push((frame.translation.xz(), 3.0));
+            }
+        }
+        for row in self.houses {
+            for frame in jars(track, terrain, row) {
+                let mirrored = &mut assets.mirrored;
+                spawn_model(world, pack, JARS, &pack.material, frame, mirrored);
+                taken.push((frame.translation.xz(), 1.5));
+            }
+        }
+        for row in self.acacias {
+            for frame in acacias(track, terrain, row) {
+                let mirrored = &mut assets.mirrored;
+                spawn_model(world, pack, ACACIA, &pack.material, frame, mirrored);
                 taken.push((frame.translation.xz(), 3.0));
             }
         }
@@ -856,6 +917,13 @@ impl Theme for Giza {
                 let mirrored = &mut assets.mirrored;
                 spawn_model(world, pack, BLOCKS, &pack.material, frame, mirrored);
                 taken.push((frame.translation.xz(), 2.5));
+            }
+        }
+        for row in self.fallen {
+            for frame in fallen(track, terrain, row) {
+                let mirrored = &mut assets.mirrored;
+                spawn_model(world, pack, FALLEN, &pack.material, frame, mirrored);
+                taken.push((frame.translation.xz(), 5.0));
             }
         }
         taken
@@ -968,6 +1036,12 @@ mod tests {
                     let out = p.xz().distance(frame.translation.xz());
                     assert!(out < reach(prop.model) * prop.scale, "{out}");
                 }
+                if prop.model == GizaModel::Shaduf {
+                    // On the bank, its bucket over the water.
+                    let bucket = frame.transform_point(Vec3::X * 2.2).xz();
+                    let deep = terrain.water_level(bucket) - terrain.height(bucket);
+                    assert!(deep > 0.0, "{deep} m of water at {bucket}");
+                }
                 if prop.model == GizaModel::Sphinx {
                     // Down the avenue, from the middle of it.
                     let riders = track.offset_point(track.index_at(150.0), 0.0);
@@ -1007,6 +1081,112 @@ mod tests {
     }
 
     #[test]
+    fn the_fallen_columns_lie_in_the_sand_clear_of_the_track_and_of_the_other_stones() {
+        let (column, colonnade, blocks) = (piece(FALLEN), piece(COLONNADE), piece(BLOCKS));
+        // What is of its shaft alone, away from its capital.
+        let wide = |p: &Vec3| Vec2::new(p.x, p.y - FALLEN_HIGH / 2.0).length();
+        let shaft: Vec<Vec3> = (column.iter().copied())
+            .filter(|p| wide(p) < 0.7 * FALLEN_HIGH / 2.0)
+            .collect();
+        assert!(shaft.len() > 100 && shaft.len() < column.len());
+        each(|theme, track, terrain| {
+            let all: Vec<_> = (theme.fallen.iter())
+                .flat_map(|row| fallen(track, terrain, row))
+                .collect();
+            assert!(all.len() > 8, "{}", all.len());
+            let stood = (theme.columns.iter())
+                .flat_map(|row| colonnades(track, terrain, row))
+                .flat_map(|frame| (colonnade.iter()).map(move |&p| frame.transform_point(p).xz()));
+            let stones = (theme.blocks.iter())
+                .flat_map(|row| stones(track, terrain, row))
+                .flat_map(|frame| blocks.iter().map(move |&p| frame.transform_point(p).xz()));
+            let others: Vec<Vec2> = stood.chain(stones).collect();
+            for (k, frame) in all.iter().enumerate() {
+                let lies = |p: &Vec3| frame.transform_point(*p);
+                for p in column.iter().map(lies) {
+                    let nearest = track.nearest(p.xz());
+                    let past = nearest.distance - track.wall_at(nearest.index);
+                    assert!(past > 1.5, "{past} m past the tape at {p}");
+                }
+                // Either end of its shaft is in the sand, and not all of it.
+                for end in [1.0, -1.0] {
+                    let over: Vec<f32> = (shaft.iter())
+                        .filter(|p| p.z * end > 0.8)
+                        .map(lies)
+                        .map(|p| p.y - terrain.height(p.xz()))
+                        .collect();
+                    let low = over.iter().copied().fold(f32::MAX, f32::min);
+                    let high = over.iter().copied().fold(f32::MIN, f32::max);
+                    assert!(
+                        (-1.3..0.0).contains(&low),
+                        "{low} m at {}",
+                        frame.translation
+                    );
+                    assert!(high > 1.0, "{high} m at {}", frame.translation);
+                }
+                let near = (others.iter())
+                    .flat_map(|other| column.iter().map(|p| lies(p).xz().distance(*other)))
+                    .fold(f32::MAX, f32::min);
+                assert!(
+                    near > 0.8,
+                    "{near} m from other stones at {}",
+                    frame.translation
+                );
+                for other in &all[k + 1..] {
+                    assert!((frame.translation - other.translation).xz().length() > 9.0);
+                }
+            }
+        });
+    }
+
+    #[test]
+    fn the_acacias_stand_alone_on_dry_sand_clear_of_the_track() {
+        let acacia = piece(ACACIA);
+        each(|theme, track, terrain| {
+            let all: Vec<_> = (theme.acacias.iter())
+                .flat_map(|row| acacias(track, terrain, row))
+                .collect();
+            assert!(all.len() > 15, "{}", all.len());
+            // What else stands there, and how much ground it takes.
+            let props = (theme.props.iter()).map(|prop| {
+                let at = placed(track, terrain, prop).translation.xz();
+                (at, reach(prop.model) * prop.scale)
+            });
+            let rows = [
+                (theme.fallen, 5.0),
+                (theme.blocks, 2.0),
+                (theme.columns, 10.0),
+                (theme.houses, 5.0),
+                (theme.palms, 3.0),
+            ];
+            let rows = rows.into_iter().flat_map(|(rows, reach)| {
+                (rows.iter().flat_map(|row| row_points(track, row)))
+                    .map(move |(_, point)| (point, reach))
+            });
+            let others: Vec<(Vec2, f32)> = props.chain(rows).collect();
+            for (k, frame) in all.iter().enumerate() {
+                let at = frame.translation.xz();
+                assert!(
+                    terrain.height(at) > terrain.water_level(at) + 1.0,
+                    "wet at {at}"
+                );
+                for p in acacia.iter().map(|&p| frame.transform_point(p)) {
+                    let nearest = track.nearest(p.xz());
+                    let past = nearest.distance - track.wall_at(nearest.index);
+                    assert!(past > 4.0, "{past} m past the tape at {p}");
+                }
+                for (other, reach) in &others {
+                    let apart = at.distance(*other) - reach;
+                    assert!(apart > 3.0, "{apart} m from what is at {other}, at {at}");
+                }
+                for other in &all[k + 1..] {
+                    assert!(at.distance(other.translation.xz()) > 14.0, "two at {at}");
+                }
+            }
+        });
+    }
+
+    #[test]
     fn no_cloth_hangs_over_a_jump() {
         each(|theme, track, _| {
             assert!(!theme.shades.is_empty());
@@ -1022,7 +1202,7 @@ mod tests {
     #[test]
     fn the_village_s_houses_stalls_and_palms_stand_apart_on_the_ground_clear_of_the_track() {
         let house = piece(HOUSE);
-        let palm = piece(PALM);
+        let (palm, doum, jar) = (piece(PALM), piece(DOUM), piece(JARS));
         let stall = STALLS.map(piece);
         each(|theme, track, terrain| {
             let clear = |points: &[Vec3], frame: &Transform, past: f32| {
@@ -1060,6 +1240,24 @@ mod tests {
                     }
                 }
             }
+            let beside: Vec<_> = (theme.houses.iter())
+                .flat_map(|row| jars(track, terrain, row))
+                .collect();
+            assert!(beside.len() > 8, "{}", beside.len());
+            for frame in &beside {
+                clear(&jar, frame, 1.0);
+                for p in jar.iter().map(|&p| frame.transform_point(p)) {
+                    for (house, _) in &all {
+                        // (7.2 m wide and 5.8 deep.)
+                        let p = house.compute_affine().inverse().transform_point3(p).abs();
+                        assert!(
+                            p.x > 3.5 || p.z > 2.8,
+                            "in a house at {}",
+                            frame.translation
+                        );
+                    }
+                }
+            }
             let camels = || (theme.props.iter()).filter(|prop| prop.model == GizaModel::Camel);
             assert!(camels().count() > 5);
             for camel in camels() {
@@ -1073,8 +1271,9 @@ mod tests {
                 .flat_map(|row| palms(track, terrain, row))
                 .collect();
             assert!(palms.len() > 40, "{}", palms.len());
-            for frame in &palms {
-                clear(&palm, frame, 0.5);
+            assert!(palms.iter().filter(|(_, name)| *name == DOUM).count() > 10);
+            for (frame, name) in &palms {
+                clear(if *name == DOUM { &doum } else { &palm }, frame, 0.5);
                 for (house, _) in &all {
                     let apart = frame.translation.xz().distance(house.translation.xz());
                     assert!(

@@ -245,6 +245,8 @@
             (center: (-789.0, 185.0), radius: 36.0, height: 16.0, skirt: 45.0),
             // The Bedouin's camp, inside the horseshoe.
             (center: (-633.3, 290.3), radius: 29.0, height: 11.5, skirt: 14.0),
+            // The fallen statue's head, past the end of the straight.
+            (center: (-579.0, 157.0), radius: 20.0, height: 21.0, skirt: 15.0),
             // The temple's court, with the paddock.
             (center: (-42.0, 34.0), radius: 40.0, height: 9.0, skirt: 22.0),
         ],
@@ -303,6 +305,18 @@
                     // Before the dive off the great dune.
                     (model: Obelisk, spot: Road(along: 1298.7, lateral: 12.5)),
                     (model: Obelisk, spot: Road(along: 1298.7, lateral: -13.5)),
+                    // Fallen on the sand past the end of the straight by the
+                    // ruins, looking up it at the riders.
+                    (model: Head, spot: At(position: (-583.0, 159.0), heading: 0.44), scale: 1.6),
+                    // And the expedition that has found it, whose other truck
+                    // is in the paddock.
+                    (model: Truck, spot: At(position: (-565.5, 151.0), heading: 0.8)),
+                    (model: Truck, spot: At(position: (-63.0, 28.0), heading: 1.5)),
+                    // The village's well, in its square, and the shadufs that
+                    // lift the river's water, on its bank.
+                    (model: Well, spot: Road(along: 2344.0, lateral: 11.5), turn: 0.3),
+                    (model: Shaduf, spot: At(position: (-366.7, 157.3), heading: 2.33)),
+                    (model: Shaduf, spot: At(position: (-345.2, 144.0), heading: 1.7)),
                     // The camels, at the village's ends and in its square, by
                     // the river, under the long flight.
                     (model: Camel, spot: Road(along: 2163.5, lateral: -10.0), turn: 0.5),
@@ -345,14 +359,17 @@
                     (span: Span(38.0, 290.0), side: Right, lateral: 15.0, every: 21.0),
                     // What is left of other temples, by the track.
                     (span: Span(664.4, 742.4), side: Right, lateral: 13.5, every: 26.0),
-                    (span: Span(1566.9, 1661.9), side: Left, lateral: 13.5, every: 23.7),
-                    (span: Span(1577.9, 1649.9), side: Left, lateral: 23.5, every: 24.0),
+                    // The hall of one of them, the track through the middle of
+                    // it: two rows either side, the near ones close by.
+                    (span: Span(1567.0, 1662.0), side: Left, lateral: 11.6, every: 19.0),
+                    (span: Span(1567.0, 1662.0), side: Right, lateral: 11.6, every: 19.0),
+                    (span: Span(1576.5, 1652.5), side: Left, lateral: 21.5, every: 19.0),
+                    (span: Span(1576.5, 1652.5), side: Right, lateral: 21.5, every: 19.0),
                 ],
-                // Between them and the track, but where the spectators are.
+                // Between them and the track.
                 sphinxes: [
                     (span: Span(42.0, 290.0), side: Left, lateral: 9.4, every: 8.0),
-                    (span: Span(42.0, 130.0), side: Right, lateral: 9.4, every: 8.0),
-                    (span: Span(178.0, 290.0), side: Right, lateral: 9.4, every: 8.0),
+                    (span: Span(42.0, 290.0), side: Right, lateral: 9.4, every: 8.0),
                 ],
                 // The village by the river, either side of the long flight:
                 // the track is its street, and the market is where it lands.
@@ -387,6 +404,26 @@
                     (span: Span(1885.0, 2032.0), side: Right, lateral: 10.4, every: 9.0),
                     (span: Span(2487.0, 2541.0), side: Left, lateral: 10.4, every: 9.0),
                 ],
+                // In the sand by what is left of the temples, before and past
+                // their columns.
+                // Here and there on the open dunes.
+                acacias: [
+                    (span: Span(470.0, 590.0), side: Left, lateral: 34.0, every: 40.0),
+                    (span: Span(830.0, 960.0), side: Left, lateral: 32.0, every: 43.0),
+                    (span: Span(985.0, 1165.0), side: Right, lateral: 32.0, every: 45.0),
+                    (span: Span(990.0, 1150.0), side: Left, lateral: 40.0, every: 53.0),
+                    (span: Span(1330.0, 1450.0), side: Right, lateral: 32.0, every: 40.0),
+                    (span: Span(1760.0, 1880.0), side: Right, lateral: 32.0, every: 40.0),
+                    (span: Span(2030.0, 2130.0), side: Right, lateral: 34.0, every: 50.0),
+                    (span: Span(2860.0, 2980.0), side: Left, lateral: 34.0, every: 40.0),
+                ],
+                fallen: [
+                    (span: Span(640.0, 654.0), side: Right, lateral: 14.0, every: 14.0),
+                    (span: Span(676.0, 732.0), side: Right, lateral: 26.0, every: 19.0),
+                    (span: Span(1522.0, 1554.0), side: Left, lateral: 14.0, every: 16.0),
+                    (span: Span(1676.0, 1740.0), side: Right, lateral: 15.0, every: 16.0),
+                    (span: Span(1670.0, 1686.0), side: Left, lateral: 15.0, every: 16.0),
+                ],
             ),
             "motocross": (
                 props: [
@@ -414,7 +451,7 @@
                     (model: FlagStand, spot: Road(along: 184.0, lateral: -9.0)),
                     (model: FlagStand, spot: Road(along: 712.0, lateral: 9.0)),
                     (model: FlagStand, spot: Road(along: 1292.7, lateral: 9.0)),
-                    (model: FlagStand, spot: Road(along: 1626.0, lateral: 9.0)),
+                    (model: FlagStand, spot: Road(along: 1667.0, lateral: 9.0)),
                     (model: FlagStand, spot: Road(along: 1773.0, lateral: -9.0)),
                     (model: FlagStand, spot: Road(along: 2122.0, lateral: 9.0)),
                     (model: FlagStand, spot: Road(along: 2253.2, lateral: 9.0)),
@@ -424,23 +461,6 @@
                 rows: [
                     (model: PlasticBarrier, row: (span: Span(3052.5, 3125.0), side: Left, lateral: 7.1, every: 2.1)),
                     (model: HayBales, row: (span: Span(1444.8, 1506.8), side: Left, lateral: 7.5, every: 1.7)),
-                ],
-            ),
-            // The spectators, those of Costa Bits.
-            "costa": (
-                props: [],
-                crowds: [
-                    // Where the jumps land in the bends, outside them.
-                    (span: Span(336.0, 366.0), side: Right, lateral: 8.9, spacing: 2.6),
-                    (span: Span(774.0, 814.0), side: Right, lateral: 8.9, spacing: 2.6),
-                    (span: Span(1182.0, 1218.0), side: Left, lateral: 8.9, spacing: 2.6),
-                    (span: Span(130.0, 180.0), side: Right, lateral: 8.9, spacing: 2.6),
-                    (span: Span(690.4, 730.4), side: Left, lateral: 8.9, spacing: 2.6),
-                    (span: Span(1326.7, 1386.8), side: Left, lateral: 8.9, spacing: 2.6),
-                    (span: Span(2276.2, 2337.2), side: Left, lateral: 8.5, spacing: 2.2),
-                    (span: Span(2365.5, 2428.4), side: Left, lateral: 7.4, spacing: 4.4),
-                    (span: Span(2187.0, 2253.2), side: Right, lateral: 7.4, spacing: 3.6),
-                    (span: Span(2977.9, 3031.2), side: Left, lateral: 8.9, spacing: 2.6),
                 ],
             ),
         },

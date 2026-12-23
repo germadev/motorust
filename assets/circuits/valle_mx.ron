@@ -390,23 +390,6 @@
                     (along: 850.0, text: "VALLE MX"),
                 ],
             ),
-            // The spectators, those of Costa Bits.
-            "costa": (
-                props: [],
-                crowds: [
-                    (span: Span(66.0, 130.0), side: Left, lateral: 9.6, rows: 2, spacing: 2.2),
-                    (span: Span(250.0, 340.0), side: Left, lateral: 7.6, spacing: 3.0),
-                    (span: Span(488.0, 560.0), side: Left, lateral: 10.5, spacing: 3.0),
-                    (span: Span(730.0, 790.0), side: Left, lateral: 10.0, spacing: 3.0),
-                    (span: Span(1210.0, 1250.0), side: Left, lateral: 10.0, spacing: 2.6),
-                    (span: Span(1429.0, 1474.0), side: Left, lateral: 10.5, spacing: 3.0),
-                    (span: Span(1775.0, 1845.0), side: Left, lateral: 11.5, spacing: 2.6),
-                    (span: Span(1940.0, 1985.0), side: Left, lateral: 10.0, spacing: 3.0),
-                    (span: Span(2439.0, 2479.0), side: Left, lateral: 10.0, spacing: 3.0),
-                    (span: Span(2684.0, 2724.0), side: Left, lateral: 10.0, spacing: 3.0),
-                    (span: Span(2791.0, 2825.0), side: Right, lateral: 10.0, spacing: 3.0),
-                ],
-            ),
         },
         soil: Rock,
         sky: Temperate,
