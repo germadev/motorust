@@ -150,13 +150,16 @@ The fourth circuit for the motocross bikes, Supercross ([docs/tracks.md](docs/tr
 
 The third circuit for the hover bikes, La Caldera ([docs/tracks.md](docs/tracks.md#la-caldera)), is made, all twenty-eight of its Meshy models in it. Left: to ride it and tune it, as Cañón Helado; a song of its own (it has one that no other track used); and how it runs on a Mac.
 
+## Alongside: the city in the clouds
+
+The fourth circuit for the hover bikes, Ciudad de las Nubes ([docs/tracks.md](docs/tracks.md#ciudad-de-las-nubes)), is made, all twenty-eight of its Meshy models in it. Left: to ride it and tune it, as Cañón Helado; a song of its own (it has La Caldera's); and how it runs on a Mac, its sea of clouds and its storm above all.
+
 ## Alongside: circuits to come
 
-Nine ideas, three for each kind of bike. The Caldera and the stadium supercross are made (above); the city in the clouds goes next. After it, in the order proposed: the Maya jungle and the Alpine pass.
+Nine ideas, three for each kind of bike. The Caldera, the stadium supercross and the city in the clouds are made (above). Next, in the order proposed: the Maya jungle and the Alpine pass.
 
 **Hover bikes**
 
-- **City in the clouds** *(next)*: floating platforms at dawn, among balloons and airships, with long drops from one island to the next and a stretch inside a storm. Its twenty-eight models are made (see [docs/cloud-city-props.md](docs/cloud-city-props.md)), and its sea of clouds, dawn and storms are in the engine.
 - **Abyssal trench:** glass tunnels under the sea, past a reef, whales and a sunken submarine, and a jump up out of the water.
 
 **Motocross**

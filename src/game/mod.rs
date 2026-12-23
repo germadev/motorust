@@ -11,6 +11,7 @@ pub mod canyon;
 #[cfg(test)]
 mod checks;
 pub mod circuits;
+pub mod cloud_city;
 pub mod costa;
 pub mod desert;
 pub mod giza;
@@ -74,6 +75,7 @@ pub fn register() {
     themes::register::<bay::Bay>("bay");
     themes::register::<caldera::Caldera>("caldera");
     themes::register::<canyon::Canyon>("canyon");
+    themes::register::<cloud_city::CloudCity>("cloud_city");
     themes::register::<costa::Costa>("costa");
     themes::register::<desert::Desert>("desert");
     themes::register::<giza::Giza>("giza");
@@ -98,6 +100,7 @@ impl Plugin for GamePlugin {
         app.add_plugins((
             caldera::CalderaPlugin,
             canyon::CanyonPlugin,
+            cloud_city::CloudCityPlugin,
             costa::CostaPlugin,
             desert::DesertPlugin,
             loop_island::LoopIslandPlugin,

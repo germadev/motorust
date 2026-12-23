@@ -52,6 +52,7 @@ circuits/arenas_giza.ron
 circuits/canon_helado.ron
 circuits/caldera.ron
 circuits/supercross.ron
+circuits/ciudad_nubes.ron
 
 # The bikes' roster.
 bikes/roster.ron
@@ -229,6 +230,8 @@ models/canyon/color.jpg
 models/caldera/props.bin
 models/caldera/color.jpg
 models/caldera/glow.jpg
+models/clouds/props.bin
+models/clouds/color.jpg
 models/supercross/props.bin
 models/supercross/color.jpg
 models/supercross/fans.png

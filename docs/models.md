@@ -306,4 +306,4 @@ The Caldera's twenty-eight, from the prompts of [caldera-props.md](caldera-props
 
 The stadium supercross's, from the prompts of [supercross-props.md](supercross-props.md), are prepared by `tools/import_supercross.py` into the pack `models/supercross/`, which Supercross's theme loads (`src/game/supercross.rs`). Beside it are two pictures drawn by `tools/make_supercross_pictures.py`: `fans.png`, the two groups of fans seen from the front in four sets of clothes, for the thousands in the stands that nobody gets near, and `screens.jpg`, the four pictures the stadium's screens show in turn.
 
-Those of the city in the clouds, from the prompts of [cloud-city-props.md](cloud-city-props.md), go the same way through `tools/import_clouds.py` into `models/clouds/`, its twenty-eight; nothing loads it yet either.
+Those of the city in the clouds, from the prompts of [cloud-city-props.md](cloud-city-props.md), go the same way through `tools/import_clouds.py` into `models/clouds/`, its twenty-eight, which Ciudad de las Nubes' theme loads (`src/game/cloud_city.rs`).

@@ -688,6 +688,7 @@ mod circuits {
         assert_eq!(circuits[10].checkpoints(), vec![660.0, 1334.0, 2208.0]);
         assert_eq!(circuits[13].checkpoints(), vec![1830.0, 3570.0, 5420.0]);
         assert_eq!(circuits[14].checkpoints(), vec![1945.0, 3650.0, 5610.0]);
+        assert_eq!(circuits[16].checkpoints(), vec![1900.0, 3520.0, 5480.0]);
         assert_eq!(circuits[15].checkpoints(), vec![718.0]);
     }
 }

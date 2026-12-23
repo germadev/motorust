@@ -147,6 +147,12 @@ past falls of lava, over a lava lake, through a gorge of basalt columns and up
 a lava tube, off its mouth in a leap of over 300 m across the lake, and back
 round the slopes of ash.
 
+**Ciudad de las Nubes** ("Cloud City") is the fourth for the hover bikes, over
+a sea of clouds at dawn: off three terraces of a white city, one landing in a
+bend, round its outside on a balcony, flat out over the clouds, through a
+thunderstorm and off its edge into the sun, and up a spiral between floating
+islands.
+
 **Supercross** is the fourth for motocross bikes, by night on the floor of a
 stadium with its two stands full: a short lap folded over itself, off the
 finish jump through the flames and under the bridge, two rhythm sections, a row

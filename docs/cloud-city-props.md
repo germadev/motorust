@@ -1,6 +1,6 @@
 # The city in the clouds: props to make with Meshy
 
-These are the props to model with Meshy for the city in the clouds, a circuit planned for the hover bikes, over a sea of clouds at dawn: its models are made and prepared by `tools/import_clouds.py`, and the engine has its sea of clouds, its dawn and its storms; its lap is still to be made. Its lap, some 7 km as planned:
+These are the props modelled with Meshy for the city in the clouds, the hover bikes' circuit over a sea of clouds at dawn, [Ciudad de las Nubes](tracks.md#ciudad-de-las-nubes): all twenty-eight are made, prepared by `tools/import_clouds.py` and in place. Its lap, as it was planned:
 
 1. **The grand terrace:** the start straight along the top of a white city, between domes, windmills and winged statues.
 2. **The steps of the city:** three jumps down, from each terrace to the one below, the second landing in a banked bend.
