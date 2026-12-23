@@ -142,6 +142,28 @@ Arenas de Giza and Valle MX have no spectators: the pixel art ones are Costa Bit
 
 The second circuit for the hover bikes, Cañón Helado ([docs/tracks.md](docs/tracks.md#cañón-helado)), is made, all twenty-six of its Meshy models in it. Left: to ride it and tune it (its bends on the lake, its jumps, how the leap lands), and how it runs on a Mac, which nobody has measured.
 
+## Alongside: circuits to come
+
+Nine ideas, three for each kind of bike. The Caldera goes first; its lap waits for what the ride logs of the circuits there are say about bends, grip and jumps, and its models can be made meanwhile. After it, in the order proposed: the Maya jungle and the Alpine pass, with the supercross in between, which needs few models.
+
+**Hover bikes**
+
+- **Caldera** *(next)*: inside a living volcano at night: a foundry hung on its wall, a lava lake, a gorge of basalt columns, a lava tube and a leap across the crater. Its models are listed, with their prompts, in [docs/caldera-props.md](docs/caldera-props.md).
+- **City in the clouds:** floating platforms at dawn, among balloons and airships, with long drops from one island to the next and a stretch inside a storm.
+- **Abyssal trench:** glass tunnels under the sea, past a reef, whales and a sunken submarine, and a jump up out of the water.
+
+**Motocross**
+
+- **Maya jungle:** mud and roots, stepped pyramids climbed in jumps, and a cenote crossed in the air.
+- **Stadium supercross:** short, by night, under floodlights, its jumps one after another: the most technical one.
+- **Quarry:** terraces of rock, giant trucks, and conveyor belts for ramps.
+
+**Road bikes**
+
+- **Alpine pass:** hairpins, stone tunnels, a railway viaduct and a very fast way down between meadows.
+- **Mediterranean city:** an invented one, of narrow streets, a tunnel, a harbour with yachts, and stairs.
+- **American desert road:** huge straights, red mesas, a neon filling station and a freight train running alongside.
+
 ## Alongside: Juguetería's toys
 
 Content, not engine: it runs beside the steps above, in a branch of its own.
