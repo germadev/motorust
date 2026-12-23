@@ -304,4 +304,4 @@ Cañón Helado's twenty-six props are made with Meshy from the prompts of [froze
 
 The Caldera's twenty-eight, from the prompts of [caldera-props.md](caldera-props.md), are prepared the same way by `tools/import_caldera.py` into the pack `models/caldera/`, which nothing loads yet: its circuit is still to be made, and the pack is not in `assets/pack.txt` until then. What was put right in them is in that list.
 
-Those of the city in the clouds, from the prompts of [cloud-city-props.md](cloud-city-props.md), go the same way through `tools/import_clouds.py` into `models/clouds/`, twenty-seven of its twenty-eight so far; nothing loads it yet either.
+Those of the city in the clouds, from the prompts of [cloud-city-props.md](cloud-city-props.md), go the same way through `tools/import_clouds.py` into `models/clouds/`, its twenty-eight; nothing loads it yet either.

@@ -1,6 +1,6 @@
 # The city in the clouds: props to make with Meshy
 
-These are the props to model with Meshy for the city in the clouds, a circuit planned for the hover bikes, over a sea of clouds at dawn: its models are coming in batches, prepared by `tools/import_clouds.py`, and the engine has its sea of clouds, its dawn and its storms; its lap is still to be made. Its lap, some 7 km as planned:
+These are the props to model with Meshy for the city in the clouds, a circuit planned for the hover bikes, over a sea of clouds at dawn: its models are made and prepared by `tools/import_clouds.py`, and the engine has its sea of clouds, its dawn and its storms; its lap is still to be made. Its lap, some 7 km as planned:
 
 1. **The grand terrace:** the start straight along the top of a white city, between domes, windmills and winged statues.
 2. **The steps of the city:** three jumps down, from each terrace to the one below, the second landing in a banked bend.
@@ -18,7 +18,7 @@ A hover bike is about 2 m long, and the track's walls stand 15 m from its middle
 
 ## As they came
 
-Made so far, twenty-seven: all but `cl_birds`. Where they are not as the table has them:
+All twenty-eight are made. Where they are not as the table has them:
 
 - **the houses** are higher for their width than asked for: the block is 26 m high and 17 wide, the tower 34 m high; the block had a loose spike under it, which is flattened;
 - **the windmill** ended in a point, as if to hang from a wall, and faced sideways: it has a flat foot now, and is turned to the front;
@@ -28,6 +28,7 @@ Made so far, twenty-seven: all but `cl_birds`. Where they are not as the table h
 - **the storm's gate** is 34.5 m high, for 35 between its legs;
 - **the airship, the sailing ship, the glider and the cabin of the cable car** came sideways, and are turned to the front;
 - **the planter** is a stone box that stands on the ground instead of hanging from a balcony, 8 m long: for the edges of the terraces;
+- **the birds** came without a texture, and are painted by the importer: white, with slate wing tips and ochre beaks;
 - **the islands' grass** came lime green, and is dulled; **the cypress**, a pure dark green, is dyed in that of a tree.
 
 ## Settings

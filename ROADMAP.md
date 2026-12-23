@@ -149,7 +149,7 @@ Nine ideas, three for each kind of bike. The Caldera goes first, and the city in
 **Hover bikes**
 
 - **Caldera** *(next)*: inside a living volcano at night: a foundry hung on its wall, a lava lake, a gorge of basalt columns, a lava tube and a leap across the crater. Its twenty-eight models are made and prepared (see [docs/caldera-props.md](docs/caldera-props.md)), and so are its lava, sky, rock and ash in the engine; its lap is what is left.
-- **City in the clouds:** floating platforms at dawn, among balloons and airships, with long drops from one island to the next and a stretch inside a storm. Its models are nearly all made (see [docs/cloud-city-props.md](docs/cloud-city-props.md)), and its sea of clouds, dawn and storms are in the engine.
+- **City in the clouds:** floating platforms at dawn, among balloons and airships, with long drops from one island to the next and a stretch inside a storm. Its twenty-eight models are made (see [docs/cloud-city-props.md](docs/cloud-city-props.md)), and its sea of clouds, dawn and storms are in the engine.
 - **Abyssal trench:** glass tunnels under the sea, past a reef, whales and a sunken submarine, and a jump up out of the water.
 
 **Motocross**

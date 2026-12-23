@@ -15,15 +15,18 @@ they are, and only those given are added or replaced.
 
 Their colours are dulled a little, the islands' grass the most (`TONED`).
 The arcade's tattered back wall is left out (`opened`) and the arch of rock
-widened (`PASSAGES`). What hangs under a prop's foot is flattened into it (`FEET`), so that it
-stands on the ground; and those that came facing another way are turned to +Z
-(`TURNED`).
+widened (`PASSAGES`). The birds came with neither texture nor normals, and are
+painted here (`birds`). What hangs under a prop's foot is flattened into it
+(`FEET`), so that it stands on the ground; and those that came facing another
+way are turned to +Z (`TURNED`).
 
 Usage: python3 tools/import_clouds.py [--keep] NAME=PROP.glb [NAME=PROP.glb ...]
 with the names of `SIZES`. Needs numpy and Pillow, and tools/import_canyon.py
 and what it needs beside it.
 """
 
+import json
+import struct
 import sys
 from pathlib import Path
 
@@ -68,6 +71,7 @@ SIZES = {
     "cl_light_marker": ("height", 3.0),
     "cl_cypress": ("height", 9.0),
     "cl_planter": ("length", 8.0),
+    "cl_birds": ("length", 10.0),
 }
 # The cells of the great ones and of those the riders pass closest (px); the
 # others' are 512.
@@ -117,6 +121,56 @@ def opened(prop):
     return positions[used], normals[used], uvs[used], indices, color
 
 
+# The birds' colours: their feathers, the tips of their wings, their beaks and
+# their legs, a quarter of their texture each.
+PLUMAGE = [(226, 223, 214), (74, 80, 92), (190, 140, 66), (58, 54, 52)]
+# Where each bird's back is (x), in the model's units.
+BACKS = np.array([-0.396, -0.092, 0.22])
+
+
+def birds(path):
+    """The birds, which came with neither texture nor normals: each triangle
+    flat and of one colour, by what part of a bird it is."""
+    data = Path(path).read_bytes()
+    length = struct.unpack("<I", data[12:16])[0]
+    tree, binary = json.loads(data[20 : 20 + length]), data[28 + length :]
+
+    def accessor(index, kind, width):
+        entry = tree["accessors"][index]
+        view = tree["bufferViews"][entry["bufferView"]]
+        start = view.get("byteOffset", 0) + entry.get("byteOffset", 0)
+        return np.frombuffer(binary, kind, entry["count"] * width, start)
+
+    primitive = tree["meshes"][0]["primitives"][0]
+    indices = accessor(primitive["indices"], "<u4", 1)
+    positions = accessor(primitive["attributes"]["POSITION"], "<f4", 3).reshape(-1, 3).astype(np.float64)
+    piece = pieces(positions, indices)
+    triangles = indices.reshape(-1, 3)
+    # A lump that hangs from the legs of one is left out.
+    lumps = [p for p in np.unique(piece) if (piece == p).sum() > 5 and positions[piece == p, 2].max() < -0.2]
+    triangles = triangles[~np.isin(piece[triangles[:, 0]], lumps)]
+    corners = positions[triangles]
+    middle = corners.mean(axis=1)
+    bird = np.where(middle[:, 0] < -0.17, 0, np.where(middle[:, 0] < 0.135, 1, 2))
+    aside = np.hypot(middle[:, 0] - BACKS[bird], middle[:, 1] + 0.085)
+    part = np.zeros(len(triangles), dtype=int)
+    part[aside > 0.17] = 1
+    beaks = np.array([corners[bird == k][:, :, 2].max() for k in range(3)]) - 0.05
+    part[middle[:, 2] > beaks[bird]] = 2
+    # (Their legs are loose pieces of one triangle.)
+    thin = [p for p in np.unique(piece) if (piece == p).sum() == 3 and positions[piece == p, 2].min() < -0.17]
+    part[np.isin(piece[triangles[:, 0]], thin)] = 3
+    normals = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    normals /= np.linalg.norm(normals, axis=1)[:, None] + 1e-12
+    quarters = np.array([[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]])
+    color = np.zeros((512, 512, 3), np.uint8)
+    for k, dye in enumerate(PLUMAGE):
+        color[k // 2 * 256 :][:256, k % 2 * 256 :][:, :256] = dye
+    print(f"birds: {[int((part == k).sum()) for k in range(4)]} triangles of each colour")
+    uvs = np.repeat(quarters[part], 3, axis=0)
+    return corners.reshape(-1, 3), np.repeat(normals, 3, axis=0), uvs, np.arange(3 * len(corners)), Image.fromarray(color)
+
+
 def leaves(color):
     """The cypress's texture with its leaves, which came a pure dark green, in
     the green of a tree; its pot as it came."""
@@ -163,7 +217,7 @@ def main():
         files[name] = path
         arguments.append(f"{name}={name}")
     sys.argv[1:] = arguments
-    import_toys.read_glb = lambda name: mended(name, read_glb(files[name]))
+    import_toys.read_glb = lambda name: mended(name, (birds if name == "cl_birds" else read_glb)(files[name]))
     import_toys.SIZES = SIZES
     import_toys.CELLS = CELLS
     import_toys.TURNED = set()
