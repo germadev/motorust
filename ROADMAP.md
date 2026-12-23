@@ -155,7 +155,7 @@ Nine ideas, three for each kind of bike. The Caldera goes first, and the city in
 **Motocross**
 
 - **Maya jungle:** mud and roots, stepped pyramids climbed in jumps, and a cenote crossed in the air.
-- **Stadium supercross:** short, by night, under floodlights, its jumps one after another: the most technical one.
+- **Stadium supercross:** short, by night, under floodlights, its jumps one after another: the most technical one. Its models are listed, with their prompts, in [docs/supercross-props.md](docs/supercross-props.md).
 - **Quarry:** terraces of rock, giant trucks, and conveyor belts for ramps.
 
 **Road bikes**
