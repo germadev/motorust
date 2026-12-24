@@ -924,6 +924,12 @@ mod track {
     }
 
     #[test]
+    fn a_fork_bends_as_itself_and_not_as_the_lap() {
+        crate::game::register();
+        motorust_engine::track::tests::a_fork_bends_as_itself_and_not_as_the_lap_on(&CIRCUITS);
+    }
+
+    #[test]
     fn a_fork_leaves_the_lap_and_joins_it_again_past_rock() {
         crate::game::register();
         motorust_engine::track::tests::a_fork_leaves_the_lap_and_joins_it_again_past_rock_on(

@@ -160,14 +160,15 @@ A road circuit asked for by its author, in the spirit of the arcade taxi games o
 
 ## Alongside: circuits to come
 
-Nine ideas, three for each kind of bike. The Caldera, the stadium supercross and the city in the clouds are made (above). Next, in the order proposed: the Maya jungle and the Alpine pass.
+Nine ideas, three for each kind of bike, and one of the author's. The Caldera, the stadium supercross and the city in the clouds are made (above). Next: Lomo del Dragón, asked for by the game's author, then Atlantis, the Maya jungle and the Alpine pass.
 
 **Hover bikes**
 
-- **Abyssal trench:** glass tunnels under the sea, past a reef, whales and a sunken submarine, and a jump up out of the water.
+- **Abyssal trench, in Atlantis** (its author's idea): from a harbour at dusk down through a whirlpool, glass tunnels past a reef, whales and a sunken submarine, the avenue of the sunken city between temples and giant statues, its canals in rings, a trench in the dark, and a jump up out of the water from the palace. Classic ruins under coral on the way in; then a city that is alive, its look after two its author named, Zora's Domain and Otoh Gunga, copying neither: pale blue stone carved in curves like fins and ribs, glowing patterns and waterfalls, and great bubbles in golden frames, full of air and warm light, that the bikes burst in and out of.
 
 **Motocross**
 
+- **Lomo del Dragón** ("Dragon's Back", a name for now): a martial arts tournament, jumps between needles of rock, a beach, a desert of craters, and up along the back of a dragon in the sky, its scales for whoops, and off its head. Its models are listed in [docs/dragons-back-props.md](docs/dragons-back-props.md).
 - **Maya jungle:** mud and roots, stepped pyramids climbed in jumps, and a cenote crossed in the air.
 - **Quarry:** terraces of rock, giant trucks, and conveyor belts for ramps.
 
