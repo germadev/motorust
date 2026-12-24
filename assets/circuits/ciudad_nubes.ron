@@ -15,7 +15,7 @@
     description: "En desarrollo (WIP) · Antigravedad sobre un mar de nubes: la gran terraza,\nlos escalones de la ciudad, la tormenta, la gran caída y las islas",
     description_en: "Work in progress (WIP) · Anti-gravity over a sea of clouds: the grand terrace,\nthe steps of the city, the storm, the great drop and the islands",
     ambience: (sea: 0.0, gulls: 0.12, birds: 0.1, cicadas: 0.0, wind: 0.9),
-    song: (file: "sunset_victory_lap.mp3", length: 176.2, loudness: -14.4, title: Some("Sunset Victory Lap")),
+    song: (file: "chasing_the_solar_rim.mp3", length: 165.7, loudness: -16.0, title: Some("Chasing the Solar Rim")),
     pace: 1.88,
     hover: true,
     layout: (

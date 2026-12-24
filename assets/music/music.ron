@@ -30,5 +30,10 @@
             song: (file: "chill_leaves_on_the_still_pond.mp3", length: 176.9, loudness: -17.7),
         ),
     ],
-    loose: [],
+    loose: [
+        (
+            name: "Sunset Victory Lap",
+            song: (file: "sunset_victory_lap.mp3", length: 176.2, loudness: -14.4),
+        ),
+    ],
 )

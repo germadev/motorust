@@ -323,7 +323,7 @@ Ciudad de las Nubes ("Cloud City") is the fourth track for the hover bikes, a wh
 - **3560 m, the storm,** through its gate: 740 m in the dark, climbing, with rain, lamps along the edge and lightning on the masts, right and then left; and at its end **the great drop** (4332 m): out into the sun, through a ring of stone and under the viaduct, some 250 m of flight.
 - **4898 m, the islands:** round to the right among them, over a jump (5538 m), and up a banked spiral to the left round a giant column (6008 m), three quarters of a turn, to the viaduct (6846 m), which crosses over the great drop and back to the terrace.
 
-What stands round it (`themes: {"cloud_city": …}`, `src/game/cloud_city.rs`) is of Meshy's models (see [cloud-city-props.md](cloud-city-props.md)); the sea (`Water::Clouds`), the dawn (`SkyStyle::Dawn`), the islands' rock (`Soil::Isles`), the storm (`storms`), the road of flagstones (`paving: Flagstones`) and its marble walls (`WallStyle::Marble`) are the engine's. Its data is in `assets/circuits/ciudad_nubes.ron`, its lap, jumps, banks and heights written there by `tools/cloud_city_layout.py`; its song, for now, is "Sunset Victory Lap".
+What stands round it (`themes: {"cloud_city": …}`, `src/game/cloud_city.rs`) is of Meshy's models (see [cloud-city-props.md](cloud-city-props.md)); the sea (`Water::Clouds`), the dawn (`SkyStyle::Dawn`), the islands' rock (`Soil::Isles`), the storm (`storms`), the road of flagstones (`paving: Flagstones`) and its marble walls (`WallStyle::Marble`) are the engine's. Its data is in `assets/circuits/ciudad_nubes.ron`, its lap, jumps, banks and heights written there by `tools/cloud_city_layout.py`; its song is "Chasing the Solar Rim".
 
 ## Editing or adding a track
 

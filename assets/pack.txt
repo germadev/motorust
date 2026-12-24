@@ -20,6 +20,7 @@ music/plastic_velocity_rush.mp3
 music/victory_in_the_rearview.mp3
 music/apex_velocity.mp3
 music/redline_velocity.mp3
+music/chasing_the_solar_rim.mp3
 
 # The menus' song and free ride's chill songs, and their list.
 music/music.ron
