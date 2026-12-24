@@ -160,6 +160,11 @@ suspension bridge and an elevated motorway, round the square corners of its
 centre, up between painted houses with bay windows and down a winding street of
 flowers.
 
+**Lomo del Dragón** ("Dragon's Back") is a motocross circuit drawn as an
+adventure cartoon of the eighties: from a martial arts tournament between
+needles of rock, along a beach, over a desert's great jump, and up along the
+back of a green dragon in the sky, off its brow between its horns.
+
 **Supercross** is the fourth for motocross bikes, by night on the floor of a
 stadium with its two stands full: a short lap folded over itself, off the
 finish jump through the flames and under the bridge, two rhythm sections, a row

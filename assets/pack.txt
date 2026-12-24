@@ -60,6 +60,7 @@ circuits/caldera.ron
 circuits/supercross.ron
 circuits/ciudad_nubes.ron
 circuits/siete_colinas.ron
+circuits/lomo_dragon.ron
 
 # The bikes' roster.
 bikes/roster.ron
@@ -245,6 +246,8 @@ models/supercross/fans.png
 models/supercross/screens.jpg
 models/hill_city/props.bin
 models/hill_city/color.jpg
+models/dragon/props.bin
+models/dragon/color.jpg
 models/great_wall/props.bin
 models/great_wall/color.jpg
 models/gold_mine/props.bin

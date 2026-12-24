@@ -158,9 +158,13 @@ The fourth circuit for the hover bikes, Ciudad de las Nubes ([docs/tracks.md](do
 
 A road circuit asked for by its author, in the spirit of the arcade taxi games of the nineties: a ring through a sunny city whose stepped streets throw the bikes into the air ([docs/tracks.md](docs/tracks.md#siete-colinas)). It is made and can be ridden, its song "Orange Asphalt", twenty-seven of its twenty-nine models in. Left: to ride it and tune it, and the other two ([docs/seven-hills-props.md](docs/seven-hills-props.md)).
 
+## Alongside: Lomo del Dragón, drawn as a cartoon
+
+A motocross circuit asked for by its author, in the spirit of Dragon Ball with nothing copied from it ([docs/tracks.md](docs/tracks.md#lomo-del-dragón)). It is made and can be ridden, drawn in ink as a cartoon, twenty-three of its twenty-eight models in. Left: to ride it and tune it; the city of domes across the water, its five models still to come ([docs/dragons-back-props.md](docs/dragons-back-props.md)); its own song; a name that stays; and how much the ink costs on a Mac.
+
 ## Alongside: circuits to come
 
-Nine ideas, three for each kind of bike, and one of the author's. The Caldera, the stadium supercross and the city in the clouds are made (above). Next: Lomo del Dragón, asked for by the game's author, then Atlantis, the Maya jungle and the Alpine pass.
+Nine ideas, three for each kind of bike, and one of the author's. The Caldera, the stadium supercross, the city in the clouds and Lomo del Dragón are made (above). Next: Atlantis, then the Maya jungle and the Alpine pass.
 
 **Hover bikes**
 
@@ -168,7 +172,6 @@ Nine ideas, three for each kind of bike, and one of the author's. The Caldera, t
 
 **Motocross**
 
-- **Lomo del Dragón** ("Dragon's Back", a name for now): a martial arts tournament, jumps between needles of rock, a beach, a desert of craters, and up along the back of a dragon in the sky, its scales for whoops, and off its head. Its models are listed in [docs/dragons-back-props.md](docs/dragons-back-props.md).
 - **Maya jungle:** mud and roots, stepped pyramids climbed in jumps, and a cenote crossed in the air.
 - **Quarry:** terraces of rock, giant trucks, and conveyor belts for ramps.
 

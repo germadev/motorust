@@ -21,7 +21,7 @@ LAP = [
     # 2. The needles: from one peak to the next, the last into the bend.
     S(220, table(20, 2.0, 15, 24, 28), table(122, 2.2, 15, 34, 34), name="needles"),
     L(30, 100),
-    S(119, table(40, 2.0, 14, 24, 34), name="last needle"),
+    S(119, table(16, 1.6, 14, 24, 32), name="last needle"),
     R(38, 130),
     # 6. Down to the beach, and along the sea.
     S(126, name="way down"),

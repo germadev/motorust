@@ -14,6 +14,7 @@ pub mod circuits;
 pub mod cloud_city;
 pub mod costa;
 pub mod desert;
+pub mod dragon;
 pub mod giza;
 pub mod great_wall;
 pub mod hill_city;
@@ -80,6 +81,7 @@ pub fn register() {
     themes::register::<cloud_city::CloudCity>("cloud_city");
     themes::register::<costa::Costa>("costa");
     themes::register::<desert::Desert>("desert");
+    themes::register::<dragon::Dragon>("dragon");
     themes::register::<giza::Giza>("giza");
     themes::register::<great_wall::GreatWall>("great_wall");
     themes::register::<hill_city::HillCity>("hill_city");
@@ -106,6 +108,7 @@ impl Plugin for GamePlugin {
             cloud_city::CloudCityPlugin,
             costa::CostaPlugin,
             desert::DesertPlugin,
+            dragon::DragonPlugin,
             hill_city::HillCityPlugin,
             loop_island::LoopIslandPlugin,
             mine::MinePlugin,
