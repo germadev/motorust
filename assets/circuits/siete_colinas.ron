@@ -458,6 +458,14 @@
                     (span: Span(4005.0, 4445.0), side: Left, from: 11.2, to: 15.0),
                     (span: Span(4005.0, 4445.0), side: Right, from: 11.2, to: 15.0),
                 ],
+                cypresses: [
+                    (along: 1700.0, side: Left, lateral: 32.0, reach: 26.0, count: 6),
+                    (along: 1765.0, side: Right, lateral: 32.0, reach: 26.0, count: 6),
+                    (along: 2500.0, side: Left, lateral: 34.0, reach: 30.0, count: 8),
+                    (along: 2500.0, side: Right, lateral: 34.0, reach: 30.0, count: 8),
+                    (along: 4525.0, side: Left, lateral: 62.0, reach: 42.0, count: 11),
+                    (along: 4525.0, side: Right, lateral: 62.0, reach: 42.0, count: 11),
+                ],
                 landmarks: [
                     (kind: Church, position: (26.0, -72.0), heading: 1.5708),
                     (kind: Lookout, position: (-95.0, 10.0), heading: 0.0),

@@ -21,7 +21,8 @@ Of each house, and of the shop, a piece for each of its coats of paint
 (`COATS`), named after it with a number: the paint of its walls in the
 texture is changed for another, its trim and its windows left as they are.
 The shop has two good sides, to go at a corner: its own `_mirrored`, for the
-other side of a street, shares its texture.
+other side of a street, shares its texture; and so has the garden house, whose
+stairs go up one side.
 
 The cable car came as short as it is tall: it is lengthened between its
 wheels and beyond them, and they stay round (`lengthened`). The bridge's
@@ -62,6 +63,7 @@ SIZES = {
     "hc_victorian_b": ("building", 15.5, 6.0),
     "hc_victorian_c": ("building", 13.2, 5.8),
     "hc_corner_shop": ("building", 14.5, 7.6),
+    "hc_garden_house": ("building", 11.0, 8.6),
     "hc_cable_car": ("length", 7.0),
     "hc_start_arch": ("height", 11.2),
     "hc_church": ("height", 42.0),
@@ -77,6 +79,9 @@ SIZES = {
     "hc_sea_lions": ("length", 9.0),
     "hc_ferry": ("length", 45.0),
     "hc_island_prison": ("length", 150.0),
+    "hc_flower_bed": ("box", 6.0, 1.5, 1.3),
+    "hc_park_pavilion": ("box", 30.0, 36.0, 30.0),
+    "hc_cypress": ("height", 9.0),
 }
 # Where the walls of each building are in its model, turned to face +Z: its
 # two sides (x) and its front (z).
@@ -85,6 +90,7 @@ BUILDINGS = {
     "hc_victorian_b": (-0.157, 0.155, 0.135),
     "hc_victorian_c": (-0.168, 0.168, 0.172),
     "hc_corner_shop": (-0.262, 0.2, 0.33),
+    "hc_garden_house": (-0.288, 0.313, 0.3),
 }
 # How many quarter turns (-X to +Z) each needs to face +Z.
 TURNED = {"hc_corner_shop": 1, "hc_cable_car": 1, "hc_pier_shed": 1, "hc_fishing_boat": 1, "hc_ferry": 1}
@@ -103,6 +109,10 @@ SATURATION = {
     "hc_fishing_boat": 0.85,
     "hc_ferry": 0.75,
     "hc_island_prison": 0.8,
+    "hc_garden_house": 0.95,
+    "hc_flower_bed": 0.8,
+    "hc_park_pavilion": 0.62,
+    "hc_cypress": 0.75,
 }
 # How far from its middle each passage's sides stand (m).
 PASSAGES = {"hc_start_arch": 11.0, "hc_bridge_tower": 10.8}
@@ -116,6 +126,7 @@ COATS = {
     "hc_victorian_b": ((207, 191, 166), 26.0, [(208, 188, 148), (138, 162, 172), (192, 148, 104)]),
     "hc_victorian_c": ((224, 175, 98), 50.0, [(206, 164, 98), (164, 154, 170), (200, 146, 124)]),
     "hc_corner_shop": ((192, 113, 80), 40.0, [(172, 116, 94), (196, 180, 150)]),
+    "hc_garden_house": ((240, 205, 165), 42.0, [(232, 212, 180), (222, 180, 128), (214, 162, 140)]),
     "hc_tower_b": ((190, 168, 145), 40.0, [(196, 180, 160), (188, 190, 188)]),
     "hc_market_stall": ((68, 104, 158), 24.0, [(68, 104, 158), (158, 74, 60), (72, 122, 104)]),
 }
@@ -127,7 +138,11 @@ SMALL = {
     "hc_market_stall",
     "hc_sea_lions",
     "hc_fishing_boat",
+    "hc_flower_bed",
+    "hc_cypress",
 }
+# Those with a mirrored piece too, and what it is called.
+SIDED = {"hc_corner_shop", "hc_garden_house"}
 MIRRORED = "_mirrored"
 # The cable car's wheels, along it, in its model: the rest of it is
 # lengthened until it is as many times as long as it is high.
@@ -255,11 +270,11 @@ def placed(positions, normals, size):
 
 
 def with_mirrored(out):
-    """Adds the shop's mirrored pieces to the pack written."""
+    """Adds the mirrored pieces (`SIDED`) to the pack written."""
     pieces = []
     for name, positions, normals, uvs, indices in import_toys.read_pack(out / "props.bin"):
         pieces.append((name, positions, normals, uvs, indices))
-        if base_of(name)[0] == "hc_corner_shop":
+        if base_of(name)[0] in SIDED:
             flip = np.array([-1.0, 1.0, 1.0])
             turned = indices.reshape(-1, 3)[:, ::-1].reshape(-1)
             pieces.append((name + MIRRORED, positions * flip, normals * flip, uvs, turned))

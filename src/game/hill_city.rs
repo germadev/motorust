@@ -84,6 +84,9 @@ pub struct HillCity {
     /// The beds of flowers beside the lap.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub flower_beds: &'static [Beds],
+    /// Its groves of cypresses.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub cypresses: &'static [Grove],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub landmarks: &'static [Landmark],
 }
@@ -221,6 +224,18 @@ impl Afloat {
     }
 }
 
+/// A grove of wind-bent cypresses: up to `count` within `reach` metres of a
+/// point `lateral` metres from the middle of the lap.
+#[derive(Clone, Copy, Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Grove {
+    pub along: f32,
+    pub side: Side,
+    pub lateral: f32,
+    pub reach: f32,
+    pub count: u32,
+}
+
 /// A bed of flowers beside the lap, between two distances from its middle.
 #[derive(Clone, Copy, Debug, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -328,6 +343,26 @@ const SHOP: Model = Model {
     wide: 7.6,
     deep: 11.3,
 };
+/// The house of the winding street, with its stairs up its +X side, or its
+/// -X one if it is mirrored.
+const GARDEN_HOUSE: Model = Model {
+    name: "hc_garden_house",
+    coats: 3,
+    wide: 8.6,
+    deep: 8.9,
+};
+/// A bed of hydrangeas before its hedge, how long and how deep it is (m),
+/// and how high over the street its two terraces are.
+const FLOWER_BED: (&str, Vec2) = ("hc_flower_bed", Vec2::new(6.0, 1.3));
+const TERRACES: [f32; 2] = [0.4, 1.15];
+/// The park's rotunda, and how high its steps are (m).
+const PAVILION: &str = "hc_park_pavilion";
+const PAVILION_STEPS: f32 = 0.8;
+/// A cypress bent by the wind of the bay, which way it is blown, and how
+/// far apart they grow at least (m).
+const CYPRESS: &str = "hc_cypress";
+const BLOWN: f32 = 0.7;
+const CYPRESS_APART: f32 = 6.5;
 const CABLE_CAR: &str = "hc_cable_car";
 /// The arch over the start: drawn wherever the circuit has a gantry the
 /// engine is told not to draw. The blank panel on either side of its beam,
@@ -440,14 +475,6 @@ const CAR_PAINTS: [Color; 8] = [
     Color::srgb(0.42, 0.5, 0.42),
     Color::srgb(0.75, 0.66, 0.46),
     Color::srgb(0.36, 0.38, 0.4),
-];
-/// The hydrangeas'.
-const BLOOMS: [Color; 5] = [
-    Color::srgb(0.78, 0.5, 0.62),
-    Color::srgb(0.55, 0.58, 0.79),
-    Color::srgb(0.88, 0.86, 0.85),
-    Color::srgb(0.7, 0.42, 0.55),
-    Color::srgb(0.66, 0.6, 0.8),
 ];
 
 fn pick<const N: usize>(from: &[Color; N], random: f32) -> Color {
@@ -1034,48 +1061,6 @@ fn offices(site: &mut Site, wide: f32, deep: f32, foot: f32, high: f32, n: u32) 
     }
 }
 
-/// A villa of two floors under a roof of tiles.
-fn villa(site: &mut Site, wide: f32, foot: f32, n: u32) {
-    let r = |k: u32| random01(n.wrapping_mul(47) + k);
-    let paint = pick(&PAINTS, r(1)).mix(&Color::srgb(0.93, 0.89, 0.8), 0.6);
-    let half = wide / 2.0;
-    let deep = 10.0;
-    let high = 6.6;
-    site.plain(
-        Vec3::new(-half, foot, -deep),
-        Vec3::new(half, high, 0.0),
-        paint,
-    );
-    site.gable(
-        Vec3::new(-half - 0.6, high, -deep - 0.6),
-        Vec3::new(half + 0.6, high, 0.6),
-        2.6,
-        TILES,
-        paint,
-    );
-    for x in [-0.6, 0.0, 0.6] {
-        site.window(Vec3::new(x * half, 4.9, 0.0), Vec2::new(1.2, 1.6), Vec3::Z);
-        if x != 0.0 {
-            site.window(Vec3::new(x * half, 1.7, 0.0), Vec2::new(1.6, 1.8), Vec3::Z);
-        }
-    }
-    site.quad(
-        [
-            Vec3::new(-0.7, 0.0, 0.06),
-            Vec3::new(0.7, 0.0, 0.06),
-            Vec3::new(0.7, 2.4, 0.06),
-            Vec3::new(-0.7, 2.4, 0.06),
-        ],
-        Vec3::Z,
-        Color::srgb(0.33, 0.24, 0.18),
-    );
-    site.floating(
-        Vec3::new(-half * 0.8, 3.2, 0.0),
-        Vec3::new(half * 0.8, 3.45, 1.4),
-        paint.mix(&Color::srgb(0.5, 0.4, 0.3), 0.3),
-    );
-}
-
 /// A building of a row: where it stands, how wide it is, its number, and
 /// what it is.
 struct Plot {
@@ -1195,7 +1180,7 @@ fn plots(track: &Track, terrain: &Terrain, crossings: &[Crossing], fronts: &Fron
         Front::Offices | Front::Villas => {
             let (least, most, gap) = match fronts.kind {
                 Front::Offices => (24.0, 32.0, 3.0),
-                _ => (11.0, 14.0, 9.0),
+                _ => (8.4, 9.8, 9.0),
             };
             let mut into = 0.0;
             loop {
@@ -1246,7 +1231,7 @@ fn depth(kind: Front, built: Built) -> f32 {
         (Built::House(house), _) => HOUSES[house].deep,
         (Built::Shop { .. }, _) => SHOP.deep,
         (Built::Row, Front::Offices) => 24.0,
-        (Built::Row, Front::Villas) => 10.0,
+        (Built::Row, Front::Villas) => GARDEN_HOUSE.deep,
         (Built::Row, _) => 14.0,
     }
 }
@@ -1295,7 +1280,17 @@ fn build_fronts(
         match (built, fronts.kind) {
             (Built::House(house), _) => stand(city, &HOUSES[house], false, at, wide, foot, n),
             (Built::Shop { mirrored }, _) => stand(city, &SHOP, mirrored, at, wide, foot, n),
-            (_, Front::Villas) => villa(&mut city.site(at), wide, foot, n),
+            (_, Front::Villas) => {
+                let mirrored = random01(n.wrapping_mul(61)) < 0.5;
+                stand(city, &GARDEN_HOUSE, mirrored, at, wide, foot, n);
+                // (Its lower floor came open at the back.)
+                let half = wide * 0.44;
+                city.site(at).plain(
+                    Vec3::new(-half, 0.0, 0.3 - deep),
+                    Vec3::new(half, 3.4, -deep / 2.0),
+                    FOUNDATION,
+                );
+            }
             (_, Front::Offices) => {
                 let high = 30.0 + 75.0 * random01(n.wrapping_mul(53)).powi(2);
                 offices(&mut city.site(at), wide, deep, foot, high, n);
@@ -1516,56 +1511,98 @@ fn in_row(track: &Track, crossings: &[Crossing], row: &Parked, kept: f32) -> Vec
         .collect()
 }
 
-/// A round bush of flat facets at `at`, `out` metres round.
-fn bush(site: &mut Site, at: Vec3, out: f32, color: Color) {
-    let rings = [(-0.35, 0.75), (0.35, 0.95), (0.85, 0.5)];
-    for pair in rings.windows(2) {
-        let ((low, wide), (high, narrow)) = (pair[0], pair[1]);
-        site.round(
-            at + Vec3::Y * low * out,
-            (wide * out, narrow * out),
-            (high - low) * out,
-            6,
-            color,
-        );
+/// Where each of the beds beside a stretch of the lap stands: end to end
+/// along two terraces, the second higher and farther, each as long as from
+/// one end to the other round the bend; and none where the other side of the
+/// bend is nearer.
+fn bed_places(track: &Track, beds: &Beds) -> Vec<Transform> {
+    let sign = beds.side.sign();
+    let (long, deep) = (FLOWER_BED.1.x, FLOWER_BED.1.y);
+    let mut places = Vec::new();
+    let laterals = [beds.from + deep / 2.0, beds.to - deep / 2.0];
+    for (lateral, raised) in laterals.into_iter().zip(TERRACES) {
+        let mut start: Option<Vec3> = None;
+        for along in along_span(track, beds.span, 0.5) {
+            let index = track.index_at(along);
+            let point = track.offset_point(index, sign * lateral);
+            if track.distance_to_centerline(point) < lateral - 0.4 {
+                start = None;
+                continue;
+            }
+            let end = Vec3::new(
+                point.x,
+                street(track, index, sign, lateral) + raised,
+                point.y,
+            );
+            let Some(from) = start else {
+                start = Some(end);
+                continue;
+            };
+            if from.distance(end) < long {
+                continue;
+            }
+            // Its flowers to the road, on whichever side.
+            let ahead = (end - from).normalize() * sign;
+            let to_road = ahead.cross(Vec3::Y).normalize();
+            let turned = Mat3::from_cols(ahead, to_road.cross(ahead), to_road);
+            let stretch = from.distance(end) / long * 1.03;
+            places.push(
+                Transform::from_translation((from + end) / 2.0)
+                    .with_rotation(Quat::from_mat3(&turned))
+                    .with_scale(Vec3::new(stretch, 1.0, 1.0)),
+            );
+            start = Some(end);
+        }
     }
+    places
 }
 
 fn build_beds(city: &mut City, track: &Track, beds: &Beds) {
-    let sign = beds.side.sign();
-    let hedge = Color::srgb(0.25, 0.36, 0.2);
-    let every = 1.9;
-    for (k, along) in along_span(track, beds.span, every).into_iter().enumerate() {
-        let index = track.index_at(along);
-        for (row, lateral) in [beds.from, (beds.from + beds.to) / 2.0, beds.to]
-            .into_iter()
-            .enumerate()
-        {
-            let point = track.offset_point(index, sign * lateral);
-            // (Inside a bend, the other side of it is near.)
-            if track.distance_to_centerline(point) < lateral - 0.6 {
-                continue;
-            }
-            let n = (k * 3 + row) as u32 + beds.span.from as u32 * 11;
-            let r = |k: u32| random01(n.wrapping_mul(79) + k);
-            let out = 0.75 + 0.35 * r(1);
-            let color = match r(2) < 0.72 {
-                true => {
-                    // The same colour a few in a row.
-                    let run = random01((k / 5 * 3 + row) as u32 + beds.span.from as u32);
-                    pick(&BLOOMS, run)
-                }
-                false => hedge,
-            };
-            let height = street(track, index, sign, lateral);
-            let mut site = city.site(Transform::from_xyz(
-                point.x,
-                height + 0.35 + 0.2 * row as f32,
-                point.y,
-            ));
-            bush(&mut site, Vec3::ZERO, out, color);
+    let half = FLOWER_BED.1 / 2.0;
+    for at in bed_places(track, beds) {
+        // The wall of its terrace.
+        city.site(at).plain(
+            Vec3::new(-half.x, -1.9, -half.y + 0.04),
+            Vec3::new(half.x, 0.02, half.y - 0.04),
+            FOUNDATION,
+        );
+        city.models.push((FLOWER_BED.0.to_string(), at));
+    }
+}
+
+/// The cypresses of a grove: on dry land, clear of the road, of what is
+/// `taken` and of one another.
+fn cypresses(
+    track: &Track,
+    terrain: &Terrain,
+    taken: &[Footprint],
+    grove: &Grove,
+) -> Vec<Transform> {
+    let middle = beside(track, grove.along, grove.side, grove.lateral)
+        .translation
+        .xz();
+    let mut grown: Vec<Transform> = Vec::new();
+    for n in 0..grove.count * 12 {
+        if grown.len() as u32 == grove.count {
+            break;
+        }
+        let r = |k: u32| random01((n * 83 + grove.along as u32 * 7).wrapping_mul(31) + k);
+        let (out, turn) = (grove.reach * r(1).sqrt(), TAU * r(2));
+        let point = middle + out * Vec2::new(turn.sin(), turn.cos());
+        let ground = terrain.height(point);
+        let free = track.distance_to_centerline(point) > track.wall() + 6.0
+            && ground > SEA_LEVEL + 1.0
+            && (taken.iter()).all(|&(at, room)| at.distance(point) > room + 3.0)
+            && (grown.iter()).all(|other| other.translation.xz().distance(point) > CYPRESS_APART);
+        if free {
+            grown.push(
+                Transform::from_xyz(point.x, ground - 0.25, point.y)
+                    .with_rotation(Quat::from_rotation_y(BLOWN + 1.1 * (r(3) - 0.5)))
+                    .with_scale(Vec3::splat(0.8 + 0.5 * r(4))),
+            );
         }
     }
+    grown
 }
 
 /// A pier's shed, over the water: its deck on piles from the shore out,
@@ -1764,12 +1801,16 @@ fn build_sight(city: &mut City, terrain: &Terrain, landmark: &Landmark) {
         Sight::FerryHall => Some((FERRY_HALL, -9.0)),
         Sight::Pyramid => Some((PYRAMID, 0.0)),
         Sight::Fortress => Some((ISLAND, 0.0)),
+        Sight::Rotunda => Some((PAVILION, 0.0)),
         _ => None,
     };
     if let Some((name, back)) = model {
         let mut placed = at * Transform::from_xyz(0.0, 0.0, back);
         if landmark.kind == Sight::Fortress {
             placed.translation.y = SEA_LEVEL - ISLAND_SUNK;
+        }
+        if landmark.kind == Sight::Rotunda {
+            placed.translation.y += PAVILION_STEPS;
         }
         city.models.push((name.to_string(), placed));
     }
@@ -1808,7 +1849,17 @@ fn build_sight(city: &mut City, terrain: &Terrain, landmark: &Landmark) {
             }
         }
         Sight::Lookout => lookout(&mut site, foot),
-        Sight::Rotunda => rotunda(&mut site, foot),
+        Sight::Rotunda => {
+            let high = PAVILION_STEPS;
+            site.round(
+                Vec3::Y * foot,
+                (17.6, 17.6),
+                high / 2.0 - foot,
+                24,
+                CONCRETE,
+            );
+            site.round(Vec3::Y * high / 2.0, (16.6, 16.6), high / 2.0, 24, CONCRETE);
+        }
         Sight::Ballpark => ballpark(&mut site, foot),
         // (On its own rock, out of the water.)
         Sight::Fortress => {}
@@ -1843,52 +1894,6 @@ fn lookout(site: &mut Site, foot: f32) {
         site.window(facing * 4.1 + Vec3::Y * 46.8, Vec2::new(1.1, 3.0), facing);
     }
     site.round(Vec3::Y * 49.6, (4.7, 4.7), 0.8, 12, white);
-}
-
-fn rotunda(site: &mut Site, foot: f32) {
-    let stone = Color::srgb(0.78, 0.65, 0.52);
-    let dome = Color::srgb(0.7, 0.5, 0.38);
-    site.round(Vec3::Y * foot, (15.5, 15.5), 0.8 - foot, 16, CONCRETE);
-    for k in 0..8 {
-        let turn = TAU * k as f32 / 8.0;
-        for off in [-0.13, 0.13] {
-            let out = Vec3::new((turn + off).sin(), 0.0, (turn + off).cos());
-            site.round(out * 12.6 + Vec3::Y * 0.8, (1.0, 0.85), 15.0, 8, stone);
-        }
-        let out = Vec3::new(turn.sin(), 0.0, turn.cos());
-        site.plain(
-            out * 12.0 - Vec3::new(1.6, 0.0, 1.6) + Vec3::Y * 0.8,
-            out * 12.0 + Vec3::new(1.6, 2.2, 1.6),
-            stone,
-        );
-    }
-    site.round(Vec3::Y * 15.8, (14.4, 14.4), 3.4, 16, stone);
-    site.round(Vec3::Y * 19.2, (15.2, 15.2), 0.9, 16, stone);
-    site.round(Vec3::Y * 20.1, (12.6, 12.6), 3.2, 16, stone);
-    // Its dome, in rings.
-    let (wide, rise) = (12.4, 11.0);
-    for ring in 0..5 {
-        let at = |k: u32| (FRAC_PI_2 * k as f32 / 5.0).sin_cos();
-        let ((low, out), (high, inner)) = (at(ring), at(ring + 1));
-        site.round(
-            Vec3::Y * (23.3 + rise * low),
-            (wide * out, wide * inner),
-            rise * (high - low),
-            16,
-            dome,
-        );
-    }
-    // (What closes it from under, seen between the columns.)
-    site.quad(
-        [
-            Vec3::new(-10.0, 15.9, -10.0),
-            Vec3::new(10.0, 15.9, -10.0),
-            Vec3::new(10.0, 15.9, 10.0),
-            Vec3::new(-10.0, 15.9, 10.0),
-        ],
-        Vec3::NEG_Y,
-        stone,
-    );
 }
 
 fn ballpark(site: &mut Site, foot: f32) {
@@ -2378,6 +2383,13 @@ impl HillCity {
                     .push((a.lerp(b, k as f32 / count as f32), STREET_ROOM));
             }
         }
+        for grove in self.cypresses {
+            let taken = [&city.taken[..], &city.clear[..]].concat();
+            for at in cypresses(track, terrain, &taken, grove) {
+                city.taken.push((at.translation.xz(), 5.0));
+                city.models.push((CYPRESS.to_string(), at));
+            }
+        }
         city
     }
 }
@@ -2720,6 +2732,55 @@ mod tests {
                 terrain.height(end) < SEA_LEVEL,
                 "a pier ashore at {along} m"
             );
+        }
+    }
+
+    #[test]
+    fn its_flower_beds_follow_the_winding_street_and_look_at_it() {
+        let (_, theme, track, _) = seven_hills();
+        for beds in theme.flower_beds {
+            let places = bed_places(&track, beds);
+            assert!((90..180).contains(&places.len()), "{} beds", places.len());
+            for at in places {
+                let half = FLOWER_BED.1 / 2.0;
+                for x in [-half.x, 0.0, half.x] {
+                    let brick = (at * Vec3::new(x, 0.0, half.y)).xz();
+                    let away = track.distance_to_centerline(brick);
+                    assert!(away > track.wall() + 0.8, "{away} m from the road");
+                }
+                let nearer = track.distance_to_centerline((at * Vec3::Z).xz());
+                let farther = track.distance_to_centerline((at * Vec3::NEG_Z).xz());
+                assert!(nearer < farther, "its back to the road at {at:?}");
+                assert!((at.rotation * Vec3::Y).y > 0.9, "it leans at {at:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn its_cypresses_grow_on_dry_land_clear_of_the_rest() {
+        let (_, theme, track, terrain) = seven_hills();
+        let city = theme.built(&track, &terrain);
+        let wanted: u32 = theme.cypresses.iter().map(|grove| grove.count).sum();
+        let grown: Vec<Vec3> = (city.models.iter())
+            .filter(|(name, _)| name == CYPRESS)
+            .map(|(_, at)| at.translation)
+            .collect();
+        for grove in theme.cypresses {
+            let middle = beside(&track, grove.along, grove.side, grove.lateral);
+            let here = (grown.iter())
+                .filter(|at| at.xz().distance(middle.translation.xz()) <= grove.reach)
+                .count();
+            println!("grove at {}: {here} of {}", grove.along, grove.count);
+        }
+        assert!(
+            grown.len() as u32 * 10 >= wanted * 8,
+            "{} of {wanted}",
+            grown.len()
+        );
+        for at in &grown {
+            assert!(at.y > SEA_LEVEL + 0.5, "in the water at {at}");
+            let away = track.distance_to_centerline(at.xz());
+            assert!(away > track.wall() + 6.0, "{away} m from the road");
         }
     }
 
