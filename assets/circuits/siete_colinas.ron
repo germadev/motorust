@@ -399,7 +399,7 @@
                     (span: Span(80.0, 480.0), side: Left, lateral: 18.8, kind: Painted),
                     (span: Span(480.0, 735.0), side: Left, lateral: 18.8, kind: Flats),
                     (span: Span(100.0, 283.0), side: Right, lateral: 18.8, kind: Flats),
-                    (span: Span(283.0, 735.0), side: Right, lateral: 18.8, kind: Painted),
+                    (span: Span(283.0, 711.0), side: Right, lateral: 18.8, kind: Painted),
                     // The seafront.
                     (span: Span(875.0, 1390.0), side: Right, lateral: 18.8, kind: Flats),
                     (span: Span(1405.0, 1635.0), side: Right, lateral: 18.8, kind: Flats),
@@ -424,7 +424,7 @@
                     (center: (1370.0, 330.0), half: (90.0, 330.0), tall: (9.0, 32.0)),
                 ],
                 cable_cars: [
-                    (span: Span(60.0, 700.0), side: Right, lateral: 12.4, cars: 3),
+                    (span: Span(60.0, 724.0), side: Right, lateral: 13.2, cars: 3, turntable: true),
                     (span: Span(3685.0, 3980.0), side: Left, lateral: 13.0, cars: 2),
                 ],
                 parked: [
@@ -459,7 +459,7 @@
                     (span: Span(4005.0, 4445.0), side: Right, from: 11.2, to: 15.0),
                 ],
                 cypresses: [
-                    (along: 1700.0, side: Left, lateral: 32.0, reach: 26.0, count: 6),
+                    (along: 1700.0, side: Left, lateral: 32.0, reach: 26.0, count: 3),
                     (along: 1765.0, side: Right, lateral: 32.0, reach: 26.0, count: 6),
                     (along: 2500.0, side: Left, lateral: 34.0, reach: 30.0, count: 8),
                     (along: 2500.0, side: Right, lateral: 34.0, reach: 30.0, count: 8),

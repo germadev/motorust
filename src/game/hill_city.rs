@@ -155,6 +155,9 @@ pub struct CableCars {
     pub side: Side,
     pub lateral: f32,
     pub cars: u32,
+    /// Whether it ends at a turntable, at the far end of its span.
+    #[serde(default)]
+    pub turntable: bool,
 }
 
 /// Things in a row beside the lap, `every` so many metres, some left out.
@@ -363,7 +366,20 @@ const PAVILION_STEPS: f32 = 0.8;
 const CYPRESS: &str = "hc_cypress";
 const BLOWN: f32 = 0.7;
 const CYPRESS_APART: f32 = 6.5;
+/// The parked cars, a saloon and a van, and in how many colours each; and
+/// how many of them are vans.
+const PARKED: [(&str, u32); 2] = [("hc_parked_car_a", 5), ("hc_parked_car_b", 3)];
+const VANS: f32 = 0.25;
 const CABLE_CAR: &str = "hc_cable_car";
+/// The turntable with its shelter: how far its deck is over its foot and
+/// its middle from the model's, how far round it goes (m), and how far it
+/// is turned from facing the road for a car to come on between its
+/// railings, the shelter on the far side.
+const TURNTABLE: &str = "hc_tram_shelter";
+const TURNTABLE_DECK: f32 = 0.32;
+const TURNTABLE_OFF: f32 = 0.74;
+const TURNTABLE_OUT: f32 = 3.8;
+const TURNTABLE_TURN: f32 = -0.908;
 /// The arch over the start: drawn wherever the circuit has a gantry the
 /// engine is told not to draw. The blank panel on either side of its beam,
 /// for its sign: how wide and how high it is, how high up its middle and how
@@ -464,17 +480,6 @@ const OFFICES: [Color; 5] = [
     Color::srgb(0.78, 0.71, 0.62),
     Color::srgb(0.58, 0.62, 0.66),
     Color::srgb(0.9, 0.89, 0.86),
-];
-/// The parked cars' paint.
-const CAR_PAINTS: [Color; 8] = [
-    Color::srgb(0.85, 0.84, 0.8),
-    Color::srgb(0.62, 0.64, 0.66),
-    Color::srgb(0.16, 0.17, 0.19),
-    Color::srgb(0.55, 0.16, 0.13),
-    Color::srgb(0.25, 0.36, 0.5),
-    Color::srgb(0.42, 0.5, 0.42),
-    Color::srgb(0.75, 0.66, 0.46),
-    Color::srgb(0.36, 0.38, 0.4),
 ];
 
 fn pick<const N: usize>(from: &[Color; N], random: f32) -> Color {
@@ -1406,77 +1411,6 @@ fn build_blocks(
     }
 }
 
-/// A parked car, `n` its number: +Z ahead, on its wheels at the frame's
-/// height.
-fn parked_car(site: &mut Site, n: u32) {
-    let r = |k: u32| random01(n.wrapping_mul(67) + k);
-    let paint = pick(&CAR_PAINTS, r(1));
-    let van = r(2) < 0.25;
-    let (length, waist, top) = if van {
-        (4.6, 1.15, 2.0)
-    } else {
-        (4.7, 0.92, 1.42)
-    };
-    let (half, wide) = (length / 2.0, 0.88);
-    site.floating(
-        Vec3::new(-wide, 0.28, -half),
-        Vec3::new(wide, waist, half),
-        paint,
-    );
-    // Its cabin: glass, narrower to its roof, which is painted.
-    let (back, front) = if van {
-        (-half + 0.1, half - 0.9)
-    } else {
-        (-half + 0.9, half - 1.5)
-    };
-    let slope = if van { 0.25 } else { 0.6 };
-    let glass = Color::srgb(0.2, 0.25, 0.3);
-    let foot = [(-wide, back), (wide, back), (wide, front), (-wide, front)];
-    let roof = [
-        (-wide + 0.17, back + slope),
-        (wide - 0.17, back + slope),
-        (wide - 0.17, front - slope),
-        (-wide + 0.17, front - slope),
-    ];
-    let low = foot.map(|(x, z)| Vec3::new(x, waist, z));
-    let high = roof.map(|(x, z)| Vec3::new(x, top, z));
-    for (k, facing) in [Vec3::NEG_Z, Vec3::X, Vec3::Z, Vec3::NEG_X]
-        .into_iter()
-        .enumerate()
-    {
-        let next = (k + 1) % 4;
-        site.quad(
-            [low[k], low[next], high[next], high[k]],
-            facing + Vec3::Y * 0.3,
-            glass,
-        );
-    }
-    site.quad(high, Vec3::Y, paint);
-    for (x, z) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
-        let z = z * (half - 0.85);
-        site.floating(
-            Vec3::new(x * wide - 0.12, 0.0, z - 0.32),
-            Vec3::new(x * wide + 0.12, 0.62, z + 0.32),
-            Color::srgb(0.09, 0.09, 0.1),
-        );
-        let (color, at) = match z > 0.0 {
-            true => (Color::srgb(0.92, 0.9, 0.82), half + 0.01),
-            false => (Color::srgb(0.5, 0.1, 0.08), -half - 0.01),
-        };
-        let x = x * (wide - 0.22);
-        site.quad(
-            [
-                Vec3::new(x - 0.15, waist - 0.35, at),
-                Vec3::new(x + 0.15, waist - 0.35, at),
-                Vec3::new(x + 0.15, waist - 0.13, at),
-                Vec3::new(x - 0.15, waist - 0.13, at),
-            ],
-            Vec3::Z * at,
-            color,
-        );
-    }
-}
-
 /// The frame of something on a slope beside the lap: turned along it, and
 /// tipped with it.
 fn on_the_slope(track: &Track, along: f32, side: Side, lateral: f32) -> Transform {
@@ -2068,6 +2002,21 @@ fn build_rails(city: &mut City, track: &Track, line: &CableCars) {
     }
 }
 
+/// Where the turntable at the end of `line` stands, flush with its rails: a
+/// car that waits there is on the middle of it.
+fn turntable(track: &Track, line: &CableCars) -> Transform {
+    let car = CableCar::along(track, line, 0.0);
+    let stopped = car.over(car.long());
+    let up = stopped.rotation * Vec3::Y;
+    let end = line.span.from + line.span.length(track.lap_length());
+    let road = beside(track, end, line.side, line.lateral).rotation * Vec3::Z;
+    let across = up.cross(road).normalize();
+    let facing = Quat::from_mat3(&Mat3::from_cols(across, up, across.cross(up)));
+    let rotation = facing * Quat::from_rotation_y(TURNTABLE_TURN);
+    let foot = Vec3::new(-TURNTABLE_OFF, -TURNTABLE_DECK, 0.0);
+    Transform::from_translation(stopped.translation + rotation * foot).with_rotation(rotation)
+}
+
 /// A cable car on its line: up and down it, waiting a while at either end.
 #[derive(Component)]
 pub struct CableCar {
@@ -2080,6 +2029,8 @@ pub struct CableCar {
 /// How far apart a line's points are (m), how fast its cars go (m/s) and
 /// how long they wait at its ends (s).
 const RAIL_STEP: f32 = 4.0;
+/// How far before and behind its middle a car follows the slope (m).
+const CAR_REACH: f32 = 2.5;
 const CAR_SPEED: f32 = 5.5;
 const CAR_WAITS: f32 = 6.0;
 
@@ -2099,19 +2050,28 @@ impl CableCar {
         // (Setting off and drawing up gently.)
         let share = share * share * (3.0 - 2.0 * share);
         let far = if into < half { share } else { 1.0 - share } * long;
+        self.over(far)
+    }
+
+    /// Where it is, `far` metres along its line.
+    fn over(&self, far: f32) -> Transform {
+        let long = self.long();
         let point = |far: f32| {
             let k = (far / RAIL_STEP).clamp(0.0, (self.line.len() - 1) as f32);
             let i = (k as usize).min(self.line.len() - 2);
             self.line[i].lerp(self.line[i + 1], k - i as f32)
         };
-        let (back, front) = (point((far - 2.5).max(0.0)), point((far + 2.5).min(long)));
+        let (back, front) = (
+            point((far - CAR_REACH).max(0.0)),
+            point((far + CAR_REACH).min(long)),
+        );
         Transform::from_translation((back + front) / 2.0).looking_to(back - front, Vec3::Y)
     }
 
-    /// The cars of `line`, evenly spread.
-    fn of(track: &Track, line: &CableCars) -> Vec<Self> {
+    /// A car of `line`, `phase` of a round ahead.
+    fn along(track: &Track, line: &CableCars, phase: f32) -> Self {
         let sign = line.side.sign();
-        let points: Vec<Vec3> = along_span(track, line.span, RAIL_STEP)
+        let line = along_span(track, line.span, RAIL_STEP)
             .into_iter()
             .map(|along| {
                 let index = track.index_at(along);
@@ -2120,11 +2080,13 @@ impl CableCar {
                 Vec3::new(point.x, height, point.y)
             })
             .collect();
+        CableCar { line, phase }
+    }
+
+    /// The cars of `line`, evenly spread.
+    fn of(track: &Track, line: &CableCars) -> Vec<Self> {
         (0..line.cars)
-            .map(|k| CableCar {
-                line: points.clone(),
-                phase: (k as f32 + 0.35) / line.cars as f32,
-            })
+            .map(|k| Self::along(track, line, (k as f32 + 0.35) / line.cars as f32))
             .collect()
     }
 }
@@ -2333,6 +2295,11 @@ impl HillCity {
         }
         for line in self.cable_cars {
             build_rails(&mut city, track, line);
+            if line.turntable {
+                let at = turntable(track, line);
+                city.taken.push((at.translation.xz(), 7.0));
+                city.models.push((TURNTABLE.to_string(), at));
+            }
         }
         for fronts in self.fronts {
             // Clear of the landmarks, and of the buildings of the rows before.
@@ -2342,7 +2309,10 @@ impl HillCity {
         for row in self.parked {
             for (along, n) in in_row(track, self.crossings, row, 0.8) {
                 let at = on_the_slope(track, along, row.side, row.lateral);
-                parked_car(&mut city.site(at), n);
+                let r = |k: u32| random01(n.wrapping_mul(67) + k);
+                let (car, coats) = PARKED[(r(2) < VANS) as usize];
+                let coat = (r(1) * coats as f32) as u32 % coats;
+                city.models.push((format!("{car}_{coat}"), at));
             }
         }
         for &along in self.piers {
@@ -2732,6 +2702,34 @@ mod tests {
                 terrain.height(end) < SEA_LEVEL,
                 "a pier ashore at {along} m"
             );
+        }
+    }
+
+    #[test]
+    fn a_cable_car_waits_on_the_middle_of_its_turntable() {
+        let (_, theme, track, _) = seven_hills();
+        let lines: Vec<_> = theme.cable_cars.iter().filter(|l| l.turntable).collect();
+        assert!(!lines.is_empty());
+        for line in lines {
+            let at = turntable(&track, line);
+            let deck = at * Vec3::new(TURNTABLE_OFF, TURNTABLE_DECK, 0.0);
+            let car = &CableCar::of(&track, line)[0];
+            // Waiting at the far end, halfway round.
+            let round = 2.0 * (car.long() / CAR_SPEED + CAR_WAITS);
+            let stopped = car.at((0.49 - car.phase) * round);
+            let off = stopped.translation - deck;
+            assert!(off.length() < 0.15, "{off} m off its middle");
+            // The railings are 107 to 149 degrees apart from the shelter's
+            // way, and the car goes between them.
+            let ahead = at.rotation.inverse() * (stopped.rotation * Vec3::Z);
+            let (sin, cos) = 128f32.to_radians().sin_cos();
+            let lined = ahead.dot(Vec3::new(cos, 0.0, sin)).abs();
+            assert!(lined > 0.99, "{ahead} is not between its railings");
+            // Clear of the road's wall, its shelter on the other side.
+            let away = track.distance_to_centerline(deck.xz());
+            assert!(away - TURNTABLE_OUT > track.wall() + 0.2, "{away} m away");
+            let shelter = track.distance_to_centerline((at * Vec3::new(-4.0, 0.0, 0.0)).xz());
+            assert!(shelter > away + 2.0, "its shelter {shelter} m away");
         }
     }
 

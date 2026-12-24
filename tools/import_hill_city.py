@@ -29,7 +29,8 @@ wheels and beyond them, and they stay round (`lengthened`). The bridge's
 tower came with its legs too close for the road, and brighter than the
 bridge: they are moved apart (`PASSAGES`), and it is dyed. The ferries'
 terminal came as deep as it is wide, with a small clock tower: it is made
-less deep, and its tower bigger (`terminal`).
+less deep, and its tower bigger (`terminal`). The turntable's edge came
+purple in places: it is painted as its paving (`PAVING`).
 
 The models come in batches: with `--keep`, those already in the pack stay as
 they are, and only those given are added or replaced.
@@ -82,6 +83,9 @@ SIZES = {
     "hc_flower_bed": ("box", 6.0, 1.5, 1.3),
     "hc_park_pavilion": ("box", 30.0, 36.0, 30.0),
     "hc_cypress": ("height", 9.0),
+    "hc_parked_car_a": ("length", 4.9),
+    "hc_parked_car_b": ("length", 4.6),
+    "hc_tram_shelter": ("length", 9.08),
 }
 # Where the walls of each building are in its model, turned to face +Z: its
 # two sides (x) and its front (z).
@@ -93,7 +97,7 @@ BUILDINGS = {
     "hc_garden_house": (-0.288, 0.313, 0.3),
 }
 # How many quarter turns (-X to +Z) each needs to face +Z.
-TURNED = {"hc_corner_shop": 1, "hc_cable_car": 1, "hc_pier_shed": 1, "hc_fishing_boat": 1, "hc_ferry": 1}
+TURNED = {"hc_corner_shop": 1, "hc_cable_car": 1, "hc_pier_shed": 1, "hc_fishing_boat": 1, "hc_ferry": 1, "hc_parked_car_a": 1, "hc_parked_car_b": 1}
 # How saturated each texture is left (1 as it came).
 SATURATION = {
     "hc_cable_car": 0.8,
@@ -113,6 +117,7 @@ SATURATION = {
     "hc_flower_bed": 0.8,
     "hc_park_pavilion": 0.62,
     "hc_cypress": 0.75,
+    "hc_tram_shelter": 0.75,
 }
 # How far from its middle each passage's sides stand (m).
 PASSAGES = {"hc_start_arch": 11.0, "hc_bridge_tower": 10.8}
@@ -127,6 +132,12 @@ COATS = {
     "hc_victorian_c": ((224, 175, 98), 50.0, [(206, 164, 98), (164, 154, 170), (200, 146, 124)]),
     "hc_corner_shop": ((192, 113, 80), 40.0, [(172, 116, 94), (196, 180, 150)]),
     "hc_garden_house": ((240, 205, 165), 42.0, [(232, 212, 180), (222, 180, 128), (214, 162, 140)]),
+    "hc_parked_car_a": (
+        (176, 163, 95),
+        34.0,
+        [(176, 163, 95), (190, 186, 174), (142, 62, 50), (84, 104, 128), (110, 126, 100)],
+    ),
+    "hc_parked_car_b": ((74, 126, 126), 30.0, [(74, 126, 126), (160, 88, 62), (96, 112, 78)]),
     "hc_tower_b": ((190, 168, 145), 40.0, [(196, 180, 160), (188, 190, 188)]),
     "hc_market_stall": ((68, 104, 158), 24.0, [(68, 104, 158), (158, 74, 60), (72, 122, 104)]),
 }
@@ -140,7 +151,12 @@ SMALL = {
     "hc_fishing_boat",
     "hc_flower_bed",
     "hc_cypress",
+    "hc_parked_car_a",
+    "hc_parked_car_b",
+    "hc_tram_shelter",
 }
+# What the turntable's paving is where its texture came purple.
+PAVING = (112, 92, 76)
 # Those with a mirrored piece too, and what it is called.
 SIDED = {"hc_corner_shop", "hc_garden_house"}
 MIRRORED = "_mirrored"
@@ -238,6 +254,11 @@ def mended(name, prop):
         red = np.clip((texels[:, :, :1] - texels[:, :, 2:] - 40.0) / 50.0, 0.0, 1.0)
         dyed = texels * (np.array(RED[1], np.float32) / np.array(RED[0], np.float32))
         color = Image.fromarray((texels + red * (dyed - texels)).clip(0.0, 255.0).astype(np.uint8))
+    if base == "hc_tram_shelter":
+        texels = np.asarray(color, np.float32)
+        purple = np.clip((texels[:, :, 2:] - texels[:, :, 1:2] - 28.0) / 24.0, 0.0, 1.0)
+        mended = texels + purple * (np.array(PAVING, np.float32) - texels)
+        color = Image.fromarray(mended.clip(0.0, 255.0).astype(np.uint8))
     for _ in range(TURNED.get(base, 0)):
         positions, normals = import_toys.quarter_turn(positions), import_toys.quarter_turn(normals)
     if coat is not None:
