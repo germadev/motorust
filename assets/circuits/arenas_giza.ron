@@ -29,7 +29,7 @@
     description: "En desarrollo (WIP) · Motocross rápido sobre las dunas, al pie de las\npirámides: puerta del templo, avenida de columnas y un pueblo con mercado junto al río",
     description_en: "Work in progress (WIP) · Fast motocross over the dunes, at the foot of the\npyramids: a temple's gate, an avenue of columns and a village market by the river",
     ambience: (sea: 0.0, gulls: 0.0, birds: 0.1, cicadas: 0.25, wind: 0.75),
-    song: (file: "crown_of_the_track.mp3", length: 172.9, loudness: -14.4, title: Some("Crown of the Track")),
+    song: (file: "iron_and_sand.mp3", length: 176.2, loudness: -13.4, title: Some("Iron and Sand")),
     pace: 0.64,
     motocross: true,
     layout: (
