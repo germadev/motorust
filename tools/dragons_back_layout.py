@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Lays out Lomo del Dragón, a motocross lap from a tournament of martial
-arts to the back of a dragon in the sky, and writes it into its file
+arts to the back of a dragon that rears up in the sky, and writes it into its file
 (`assets/circuits/lomo_dragon.ron`).
 
 The lap is written here as a rider would tell it (`LAP`): straights and
@@ -33,8 +33,8 @@ LAP = [
     R(24, 150),
     S(198, table(56, 3.0, 18, 34, 42), name="great jump"),
     L(26, 135),
-    # 14. The dragon: up its tail, along its back, its scales for whoops.
-    S(None, name="tail"),
+    # 14. The mountain, to its brink: the leap onto the dragon's back.
+    S(None, brow(6, 12.0, 96, 22, 6.5), name="mountain"),
     R(46, 75),
     L(46, 90),
     S(59, row(6, 0.3, 4.5, 4.5, 5, 9), name="scales"),
@@ -42,20 +42,18 @@ LAP = [
     L(46, 115),
     S(61, row(6, 0.3, 4.5, 4.5, 5, 9), name="more scales"),
     L(50, 115),
-    # 22. Its neck, and off its brow, over its muzzle and down to the
-    # tournament's hill: the jump is its neck and its head, and the ground
-    # goes down under them, for its face to be seen from ahead.
-    S(None, brow(-80, 14.0, 116, 20, 6.0), name="head"),
+    # 22. Down its tail, to the tournament.
+    S(None, name="tail"),
     L(30, 105),
     S(66, name="grid"),
 ]
 # The heights under it (m), as (piece, share of it, height).
 HILLS = [
-    (0, 0.0, 12.0), (0, 0.9, 12.0), (2, 0.08, 17.0), (2, 0.55, 20.0), (3, 0.0, 21.0),
+    (0, 0.0, 9.0), (0, 0.9, 9.0), (2, 0.08, 15.0), (2, 0.55, 19.0), (3, 0.0, 20.5),
     (4, 0.2, 22.0), (4, 1.0, 19.0), (5, 0.7, 17.0), (6, 0.95, 4.5), (7, 0.7, 2.2),
-    (9, 0.5, 2.2), (10, 0.05, 4.5), (10, 1.0, 7.0), (12, 0.2, 8.0), (12, 0.9, 5.0),
-    (14, 0.03, 6.0), (14, 1.0, 29.0), (15, 1.0, 33.0), (17, 0.5, 35.0), (20, 0.5, 36.0),
-    (21, 0.2, 37.0), (22, 0.237, 22.7), (22, 0.80, 12.2), (24, 0.0, 12.0), (24, 0.7, 12.0),
+    (9, 0.5, 2.2), (10, 0.05, 4.5), (10, 1.0, 7.0), (12, 0.2, 8.0), (12, 0.9, 8.0),
+    (13, 0.0, 8.5), (14, 0.0, 14.5), (14, 0.55, 28.0), (15, 1.0, 29.0), (17, 0.5, 29.0), (20, 0.5, 28.0),
+    (21, 0.4, 27.0), (22, 0.95, 9.0), (24, 0.0, 9.0), (24, 0.7, 9.0),
 ]
 
 

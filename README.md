@@ -162,8 +162,9 @@ flowers.
 
 **Lomo del Dragón** ("Dragon's Back") is a motocross circuit drawn as an
 adventure cartoon of the eighties: from a martial arts tournament between
-needles of rock, along a beach, over a desert's great jump, and up along the
-back of a green dragon in the sky, off its brow between its horns.
+needles of rock, along a beach, over a desert's great jump, up a mountain and
+off its brink, under the eyes of a green dragon that rears up beside it, down
+onto its coiled back.
 
 **Supercross** is the fourth for motocross bikes, by night on the floor of a
 stadium with its two stands full: a short lap folded over itself, off the

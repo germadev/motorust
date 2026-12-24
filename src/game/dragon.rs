@@ -15,10 +15,9 @@
 //!
 //! [`BridgeStyle::Aloft`]: motorust_engine::world::scenery::BridgeStyle::Aloft
 
-use std::f32::consts::{PI, TAU};
+use std::f32::consts::TAU;
 
 use bevy::light::NotShadowCaster;
-use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
 
 use super::stands::{Model, Scattered, placed, scattered};
@@ -27,7 +26,7 @@ use motorust_engine::track::Track;
 use motorust_engine::world::Assets3d;
 use motorust_engine::world::props::Footprint;
 use motorust_engine::world::quads::MeshBuilder;
-use motorust_engine::world::scenery::{Prop, Scenery, Span};
+use motorust_engine::world::scenery::{Prop, Scenery, Side, Span};
 use motorust_engine::world::terrain::Terrain;
 use motorust_engine::world::themes::Theme;
 
@@ -38,9 +37,15 @@ const PACK: &str = "dragon";
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Dragon {
-    /// Where the lap is on its back, from its tail to its muzzle: a bridge
-    /// aloft.
+    /// Where the lap is on its back, from where the bikes come down on it to
+    /// the end of its tail: a bridge aloft.
     pub body: Span,
+    /// Which side of the track its neck rears up on, before that.
+    pub neck: Side,
+    /// The mountain the bikes leap off, up to where they come down on it: a
+    /// crag, either side of the track (see [`crag`]).
+    #[serde(default)]
+    pub crag: Option<Span>,
     /// Where its legs hang, a pair at each (m along the lap).
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub legs: &'static [f32],
@@ -236,8 +241,6 @@ const SCALES: [Color; 2] = [Color::srgb(0.17, 0.36, 0.23), Color::srgb(0.23, 0.4
 const BACK: [Color; 2] = [Color::srgb(0.22, 0.42, 0.27), Color::srgb(0.33, 0.54, 0.34)];
 const BELLY: [Color; 2] = [Color::srgb(0.76, 0.68, 0.48), Color::srgb(0.68, 0.59, 0.4)];
 const WHISKER: Color = Color::srgb(0.72, 0.55, 0.28);
-/// A ramp's lip, pale, to be seen coming.
-const LIP: Color = Color::srgb(0.85, 0.78, 0.55);
 /// The orbs' light, each of its own colour.
 const ORBS: [Color; 7] = [
     Color::srgb(0.95, 0.3, 0.22),
@@ -253,37 +256,47 @@ const ORBS: [Color; 7] = [
 const BRIM: f32 = 0.7;
 /// How deep it is along most of it (m), and how much of its tail it takes to
 /// get there.
-const DEPTH: f32 = 9.0;
+const DEPTH: f32 = 8.2;
 const TAIL: f32 = 130.0;
-/// Its neck: how deep it is where its head begins (m), and from how far back
-/// it grows so.
-const NECK: (f32, f32) = (14.5, 80.0);
-/// Its head, as made, along it: from the middle of it back to where the neck
-/// ends in it, and on to the tip of its muzzle (m).
-const NAPE: f32 = 8.0;
-const MUZZLE: f32 = 17.2;
-/// The top of its head along its middle, as made: how far ahead of its
-/// middle, and how high (m).
-const CROWN: [(f32, f32); 7] = [
-    (-5.2, 8.0),
-    (0.4, 7.1),
-    (4.1, 5.4),
-    (7.9, 3.3),
-    (11.6, -0.7),
-    (15.4, -3.7),
-    (17.2, -4.5),
+/// Its neck, where it leaves the track to rear up: the way it goes, as
+/// (towards the riders, out to its side, up), in metres from the first of its
+/// back they land on; and how far out its brim is and how deep it is where
+/// its head begins (m).
+const NECK: [Vec3; 11] = [
+    Vec3::new(0.0, 0.0, 0.0),
+    Vec3::new(10.0, 2.0, -1.0),
+    Vec3::new(20.0, 11.0, -3.0),
+    Vec3::new(23.0, 25.0, -3.0),
+    Vec3::new(13.0, 36.0, -1.5),
+    Vec3::new(-4.0, 39.0, 1.0),
+    Vec3::new(-20.0, 36.0, 5.0),
+    Vec3::new(-32.0, 30.0, 10.5),
+    Vec3::new(-38.0, 24.5, 17.0),
+    Vec3::new(-36.0, 21.5, 23.5),
+    Vec3::new(-31.0, 21.0, 28.0),
 ];
-/// How far under its crown its face is pressed flat under the road (m), and
-/// how far under the road its top is, not to come through it.
-const PRESSED: f32 = 6.0;
-const UNDER: f32 = 0.12;
-/// How far down its neck goes as made (m under its middle), cut there: the
-/// body comes to it from behind.
-const THROAT: f32 = -11.0;
-/// How deep its jaw is, as a share of how it was made, and how much higher
-/// the tip of its muzzle is held (m).
-const JAW: f32 = 0.7;
-const RAISED: f32 = 1.0;
+const NAPE: (f32, f32) = (5.6, 10.0);
+/// How far from one of its bones to the next, in its neck (m), and how much
+/// its back is round there, as a share of its depth.
+const BONES: f32 = 1.6;
+const ROUND: f32 = 0.3;
+/// Its head, whose piece has the top of its neck under it: where its middle
+/// is, from the end of its neck, as (towards the riders, out, up), and how
+/// far it looks down (rad).
+const HEAD: Vec3 = Vec3::new(10.5, 0.0, 9.0);
+const LOOKS_DOWN: f32 = 0.24;
+/// Its whiskers, as its head is made: from its muzzle out, down and round,
+/// up to their tips (m from the middle of it, on its left).
+const WHISKERS: [Vec3; 8] = [
+    Vec3::new(3.2, -5.2, 13.6),
+    Vec3::new(7.5, -7.4, 15.6),
+    Vec3::new(12.0, -9.6, 14.6),
+    Vec3::new(16.5, -8.6, 12.0),
+    Vec3::new(20.0, -4.0, 10.0),
+    Vec3::new(22.4, 2.0, 9.0),
+    Vec3::new(25.4, 6.4, 8.0),
+    Vec3::new(30.0, 7.4, 6.4),
+];
 /// Half its section, from the brim of its back down to the middle of its
 /// belly: how far out, as a share of the brim's, and how far down, as one of
 /// its depth.
@@ -306,104 +319,204 @@ const ALONG: usize = 3;
 const PLATES: f32 = 6.0;
 /// How far under its hip a leg's foot is (m).
 const LEG: f32 = 11.8;
+/// Where on its neck its arms are, as a share of it.
+const ARMS: f32 = 0.6;
 
-/// The dragon, along its lap.
+/// The dragon: its back is the track along its span of the lap, ridden from
+/// where its neck rears up out of the way down to its tail.
 struct Body<'a> {
     track: &'a Track,
     from: f32,
     length: f32,
+    /// Which side of the track its neck goes out to: 1, the left.
+    side: f32,
+    bones: Vec<Bone>,
+    /// How many of them the track goes along.
+    ridden: usize,
+    head: Transform,
+}
+
+/// One of its bones, from its tail on: where the middle of its back is, which
+/// way is out (to the riders' left), which is up and which ahead; how high its
+/// brims are over its middle, there and on the other side, how far out and how
+/// deep it is (m); and how far along it.
+struct Bone {
+    middle: Vec3,
+    out: Vec3,
+    up: Vec3,
+    ahead: Vec3,
+    edges: [f32; 2],
+    brim: f32,
+    depth: f32,
+    at: f32,
+    /// The point of the lap it is under.
+    index: Option<usize>,
+}
+
+impl Bone {
+    /// A point of its section, on the riders' left (`side` 1) or their right.
+    fn place(&self, side: f32, ring: usize) -> Vec3 {
+        let (out, down) = SECTION[ring];
+        // From its brim, tilted as the road, to level at its belly.
+        let edge = self.edges[(side < 0.0) as usize];
+        let high = edge * (1.0 - down) - self.depth * down;
+        self.middle + self.out * side * self.brim * out + self.up * high
+    }
+
+    /// A point of its section, and which way it faces there.
+    fn section(&self, side: f32, ring: usize) -> (Vec3, Vec3) {
+        let before = self.place(side, ring.saturating_sub(1));
+        let after = self.place(side, (ring + 1).min(SECTION.len() - 1));
+        let down = after - before;
+        let away = self.out * side;
+        // Square to it: outwards and up.
+        let facing = away * -down.dot(self.up) + self.up * down.dot(away);
+        (self.place(side, ring), facing.normalize_or(-self.up))
+    }
+
+    /// A point across its back, from its right brim (0) to its left one.
+    fn across(&self, track: &Track, k: usize) -> Vec3 {
+        let share = 2.0 * k as f32 / ACROSS as f32 - 1.0;
+        match (k, self.index) {
+            // (Its brim as its section has it, just past the walls.)
+            (0, _) => self.place(-1.0, 0),
+            (ACROSS, _) => self.place(1.0, 0),
+            (_, Some(index)) => track.surface_point(index, share * track.wall() * 1.1),
+            _ => {
+                self.middle + self.out * share * self.brim + self.up * self.edges[0] * share * share
+            }
+        }
+    }
 }
 
 impl<'a> Body<'a> {
     fn new(track: &'a Track, dragon: &Dragon) -> Self {
         let lap = track.lap_length();
-        Self {
+        let mut body = Self {
             track,
             from: dragon.body.from,
             length: dragon.body.length(lap),
-        }
+            side: dragon.neck.sign(),
+            bones: Vec::new(),
+            ridden: 0,
+            head: Transform::IDENTITY,
+        };
+        body.bones = body.back_bones();
+        body.ridden = body.bones.len();
+        body.rear_up();
+        body
     }
 
-    /// The points of the lap's centre line on it, from its tail on.
-    fn indices(&self) -> Vec<usize> {
-        let first = self.track.index_at(self.from);
-        let count = (self.length / self.track.step_length()).round() as usize;
+    /// Its bones under the track, from the end of its tail to where the
+    /// riders come down on it.
+    fn back_bones(&self) -> Vec<Bone> {
+        let track = self.track;
+        let step = track.step_length();
+        let first = track.index_at(self.from);
+        let count = (self.length / step).round() as usize;
         (0..=count)
-            .map(|k| (first + k) % self.track.sample_count())
+            .map(|k| {
+                let index = (first + count - k) % track.sample_count();
+                let middle = track.surface_point(index, 0.0);
+                let edges = [1.0, -1.0]
+                    .map(|side| track.surface_point(index, side * track.wall()).y - middle.y);
+                let edge = track.surface_point(index, track.wall());
+                let at = k as f32 * step;
+                Bone {
+                    middle,
+                    out: (edge - middle).with_y(0.0).normalize_or_zero(),
+                    up: Vec3::Y,
+                    ahead: -self.lap_way(index),
+                    edges,
+                    brim: track.wall() + BRIM,
+                    depth: 1.0.lerp(DEPTH, smoothstep(0.0, TAIL, at)),
+                    at,
+                    index: Some(index),
+                }
+            })
             .collect()
     }
 
-    /// Where the middle of its head is, and where its neck ends in it (m
-    /// along it).
-    fn head_at(&self) -> f32 {
-        self.length + 1.0 - MUZZLE
+    /// Which way the lap goes at point `index`, on the flat.
+    fn lap_way(&self, index: usize) -> Vec3 {
+        let next = (index + 1) % self.track.sample_count();
+        let way = self.track.offset_point(next, 0.0) - self.track.offset_point(index, 0.0);
+        Vec3::new(way.x, 0.0, way.y).normalize_or_zero()
     }
 
-    /// Where its brow is, the bikes' lip off it: the last of its back they
-    /// ride on at speed, its face hanging ahead of it.
-    fn lip(&self) -> f32 {
-        let step = self.track.step_length();
-        let near = (NAPE / step) as usize + 1;
-        let rows = self.indices();
-        let from = (self.head_at() / step) as usize - near;
-        let highest = (from..rows.len()).max_by(|&a, &b| {
-            let jump = |row: usize| self.track.jump_at(rows[row]);
-            jump(a).total_cmp(&jump(b))
-        });
-        highest.map_or(self.head_at(), |row| row as f32 * step)
-    }
-
-    fn nape(&self) -> f32 {
-        self.head_at() - NAPE
-    }
-
-    /// How deep it is `at` metres along it: its tail thin, its neck deep.
-    fn depth(&self, at: f32) -> f32 {
-        let (neck, from) = NECK;
-        let tail = 1.0.lerp(DEPTH, smoothstep(0.0, TAIL, at));
-        tail + (neck - DEPTH) * smoothstep(self.nape() - from, self.nape(), at)
-    }
-
-    /// How far out its brim is from the middle (m).
-    fn brim(&self) -> f32 {
-        self.track.wall() + BRIM
-    }
-
-    /// A point of its section at point `index` of the lap, `at` metres along
-    /// it, on the left (`side` 1) or the right, and which way it faces there.
-    fn section(&self, index: usize, at: f32, side: f32, ring: usize) -> (Vec3, Vec3) {
-        let (brim, depth) = (self.brim(), self.depth(at));
-        let edge = self.track.surface_point(index, side * self.track.wall());
-        let middle = self.track.surface_point(index, 0.0);
-        let away = (edge - middle).with_y(0.0).normalize_or_zero();
-        let place = |ring: usize| {
-            let (out, down) = SECTION[ring];
-            // From its brim, tilted as the road, to level at its belly.
-            let top = middle.y + (edge.y - middle.y) * (1.0 - down);
-            middle.with_y(top - depth * down) + away * brim * out
+    /// Its neck, out from under the riders' ramp and up, and its head at the
+    /// end of it, looking at them.
+    fn rear_up(&mut self) {
+        let Some(last) = self.bones.last() else {
+            return;
         };
-        let before = place(ring.saturating_sub(1));
-        let after = place((ring + 1).min(SECTION.len() - 1));
-        let down = after - before;
-        // Square to it: outwards and up.
-        let facing = away * -down.y + Vec3::Y * down.dot(away);
-        (place(ring), facing.normalize_or(Vec3::NEG_Y))
+        let (origin, ahead, out) = (last.middle, last.ahead, last.out);
+        let (from, brim) = (last.at, last.brim);
+        let placed = |at: Vec3| origin + ahead * at.x + out * self.side * at.y + Vec3::Y * at.z;
+        let way = CubicCardinalSpline::new_catmull_rom(NECK.map(placed))
+            .to_curve()
+            .expect("points enough");
+        let points: Vec<Vec3> = way.iter_positions(400).collect();
+        // Evenly apart, each bone's way square to it, with no more twist than
+        // the way there has.
+        let mut long = vec![0.0];
+        for pair in points.windows(2) {
+            long.push(long[long.len() - 1] + pair[0].distance(pair[1]));
+        }
+        let length = long[long.len() - 1];
+        let point = |at: f32| {
+            let next = long
+                .partition_point(|&far| far < at)
+                .clamp(1, points.len() - 1);
+            let share = (at - long[next - 1]) / (long[next] - long[next - 1]).max(1e-4);
+            points[next - 1].lerp(points[next], share.clamp(0.0, 1.0))
+        };
+        let count = (length / BONES).round() as usize;
+        let step = length / count as f32;
+        let (mut up, mut turned) = (Vec3::Y, Vec::new());
+        for k in 1..=count {
+            let at = k as f32 * step;
+            let way = (point(at + 0.5) - point(at - 0.5)).normalize_or(ahead);
+            up = (up - way * up.dot(way)).normalize_or(Vec3::Y);
+            turned.push((at, way, up));
+        }
+        // What twist is left at its head, its face to the riders, taken up
+        // little by little along it.
+        let (_, way, end) = turned[count - 1];
+        let wanted = (Vec3::Y * 0.2 - ahead).reject_from(way).normalize_or(end);
+        let twist = end.cross(wanted).dot(way).atan2(end.dot(wanted));
+        for (at, way, up) in turned {
+            let share = at / length;
+            let up = Quat::from_axis_angle(way, twist * smoothstep(0.1, 0.9, share)) * up;
+            let slim = smoothstep(0.0, 0.8, share);
+            let depth = DEPTH.lerp(NAPE.1, slim);
+            self.bones.push(Bone {
+                middle: point(at),
+                // (The riders' left: its own right, as it goes to its head.)
+                out: way.cross(up),
+                up,
+                ahead: way,
+                edges: [-ROUND * depth * smoothstep(0.0, 0.25, share); 2],
+                brim: brim.lerp(NAPE.0, slim),
+                depth,
+                at: from + at,
+                index: None,
+            });
+        }
+        let end = placed(NECK[NECK.len() - 1]);
+        let at = end + ahead * HEAD.x + out * self.side * HEAD.y + Vec3::Y * HEAD.z;
+        let looks = ahead * LOOKS_DOWN.cos() - Vec3::Y * LOOKS_DOWN.sin();
+        // (As made, it looks to its +Z.)
+        self.head = Transform::from_translation(at).looking_to(-looks, Vec3::Y);
     }
 
-    /// Its flanks and its belly; over its head, the brim of its back alone.
+    /// Its flanks and its belly.
     fn flanks(&self, mesh: &mut MeshBuilder) {
-        let step = self.track.step_length();
-        let ridden = (self.lip() / step).round() as usize;
-        for (row, pair) in self.indices().windows(2).take(ridden).enumerate() {
-            let at = [row as f32 * step, (row + 1) as f32 * step];
-            let rings = match at[1] < self.nape() + 2.0 {
-                true => SECTION.len() - 1,
-                false => 1,
-            };
+        for (row, pair) in self.bones.windows(2).enumerate() {
             for side in [1.0, -1.0] {
-                for ring in 0..rings {
+                for ring in 0..SECTION.len() - 1 {
                     let corner = |end: usize, ring: usize| {
-                        let (point, facing) = self.section(pair[end], at[end], side, ring);
+                        let (point, facing) = pair[end].section(side, ring);
                         (point, facing, Vec2::ZERO)
                     };
                     let corners = [
@@ -436,34 +549,11 @@ impl<'a> Body<'a> {
         }
     }
 
-    /// Which way the lap goes at point `index`, on the flat.
-    fn ahead(&self, index: usize) -> Vec3 {
-        let next = (index + 1) % self.track.sample_count();
-        let way = self.track.offset_point(next, 0.0) - self.track.offset_point(index, 0.0);
-        Vec3::new(way.x, 0.0, way.y).normalize_or_zero()
-    }
-
-    /// Its back, which the bikes ride on, its jumps and all.
-    fn back(&self, mesh: &mut MeshBuilder) {
-        let step = self.track.step_length();
-        let ridden = (self.lip() / step).round() as usize;
-        for (row, pair) in self.indices().windows(2).take(ridden).enumerate() {
-            let at = [row as f32 * step, (row + 1) as f32 * step];
-            let climbs = self.track.jump_at(pair[1]) - self.track.jump_at(pair[0]);
-            let next = self
-                .track
-                .jump_at((pair[1] + 1) % self.track.sample_count());
-            let lip = climbs > 0.03 && next - self.track.jump_at(pair[1]) < 0.03;
-            let across = |end: usize, k: usize| match k {
-                // (Its brim as its section has it, just past the walls.)
-                0 => self.section(pair[end], at[end], -1.0, 0).0,
-                ACROSS => self.section(pair[end], at[end], 1.0, 0).0,
-                _ => {
-                    let share = 2.0 * k as f32 / ACROSS as f32 - 1.0;
-                    let lateral = share * self.track.wall() * 1.1;
-                    self.track.surface_point(pair[end], lateral)
-                }
-            };
+    /// The back of `bones`: where the track goes along it, what the bikes ride
+    /// on, its jumps and all.
+    fn back(&self, bones: &[Bone], mesh: &mut MeshBuilder) {
+        for (row, pair) in bones.windows(2).enumerate() {
+            let across = |end: usize, k: usize| pair[end].across(self.track, k);
             for part in 0..ALONG {
                 let line = row * ALONG + part;
                 let corner = |along: usize, k: usize| {
@@ -485,14 +575,10 @@ impl<'a> Body<'a> {
                         let tip = middle.0 == 1;
                         let number = (line + middle.0) * ACROSS + middle.1;
                         let shade = 0.75 * (tip as u8 as f32) + 0.25 * random01(number as u32);
-                        let color = match lip {
-                            true => LIP,
-                            false => BACK[0].mix(&BACK[1], shade),
-                        };
                         mesh.triangle(
                             [middle, left, right].map(|(along, k)| (corner(along, k), Vec2::ZERO)),
-                            Vec3::Y,
-                            color,
+                            pair[0].up,
+                            BACK[0].mix(&BACK[1], shade),
                         );
                     }
                 }
@@ -500,164 +586,102 @@ impl<'a> Body<'a> {
         }
     }
 
-    /// The plates of its crest, along both edges of its back, leaning to its
-    /// tail, small at either end; none on its head, but its horns.
+    /// The plates of its crest, leaning to its tail: along both edges of its
+    /// back where it is ridden, small at the end of its tail; and big ones up
+    /// the middle of its neck.
     fn crest(&self) -> Vec<Transform> {
-        let indices = self.indices();
-        let step = self.track.step_length();
-        let every = (PLATES / step).round().max(1.0) as usize;
         let mut plates = Vec::new();
-        for (number, row) in (every..indices.len()).step_by(every).enumerate() {
-            let at = row as f32 * step;
-            if at > self.nape() - 4.0 {
-                break;
+        let (mut next, mut number) = (PLATES, 0);
+        for (row, bone) in self.bones.iter().enumerate() {
+            if bone.at < next {
+                continue;
             }
-            let size = (0.5 + 0.65 * smoothstep(0.0, TAIL, at))
-                * if number % 2 == 0 { 1.0 } else { 0.72 }
-                * 1.0.lerp(1.4, smoothstep(self.nape() - 60.0, self.nape() - 10.0, at));
-            let ahead = self.ahead(indices[row]);
-            for side in [1.0, -1.0] {
-                let brim = self.section(indices[row], at, side, 0).0;
-                let out = self.section(indices[row], at, side, 1).0;
-                let away = (out - brim).with_y(0.0).normalize_or_zero();
-                let up = (Vec3::Y + 0.25 * away).normalize();
+            next += PLATES;
+            number += 1;
+            let size = (0.5 + 0.65 * smoothstep(0.0, TAIL, bone.at))
+                * if number % 2 == 0 { 1.0 } else { 0.72 };
+            let mut plate = |foot: Vec3, up: Vec3, size: f32| {
                 plates.push(Transform {
-                    translation: brim.lerp(out, 0.55) - 0.25 * size * up,
+                    translation: foot - 0.25 * size * up,
                     // (Its tip curls to its +X.)
-                    rotation: Quat::from_mat3(&Mat3::from_cols(-ahead, up, up.cross(ahead))),
+                    rotation: Quat::from_mat3(&Mat3::from_cols(
+                        -bone.ahead,
+                        up,
+                        up.cross(bone.ahead),
+                    )),
                     scale: Vec3::splat(size),
                 });
+            };
+            if row >= self.ridden {
+                plate(bone.middle, bone.up, 1.7);
+                continue;
+            }
+            for side in [1.0, -1.0] {
+                let (brim, out) = (bone.place(side, 0), bone.place(side, 1));
+                let up = (bone.up + 0.25 * side * bone.out)
+                    .reject_from(bone.ahead)
+                    .normalize();
+                plate(brim.lerp(out, 0.55), up, size);
             }
         }
         plates
     }
 
     /// Its legs, hanging under it, a pair at each of `pairs` (m along the
-    /// lap).
+    /// lap); and its arms, out before its breast.
     fn legs(&self, pairs: &[f32]) -> Vec<Transform> {
         let lap = self.track.lap_length();
-        (pairs.iter())
-            .flat_map(|along| {
-                let index = self.track.index_at(*along);
-                let at = (along - self.from).rem_euclid(lap);
-                let ahead = self.ahead(index);
-                [1.0, -1.0].map(|side| {
-                    let hip = self.section(index, at, side, 3).0;
-                    let away = side * Vec3::Y.cross(ahead);
-                    let back = (ahead + 0.35 * away).normalize();
-                    // (Its hip is at its top, behind; its toes ahead.)
-                    let turned = Transform::IDENTITY.looking_to(-back, Vec3::Y).rotation;
-                    Transform::from_translation(hip + 1.2 * ahead - LEG * Vec3::Y - 1.8 * away)
-                        .with_rotation(turned)
-                })
-            })
-            .collect()
-    }
-
-    /// Its head, from the piece `made` of the pack: up to its brow, its crown
-    /// is the road itself, flat under it from wall to wall, its horns either
-    /// side; past it its face is as made, hanging ahead over the ground.
-    fn head(&self, made: &Mesh) -> Mesh {
-        let mut mesh = made.clone();
-        let Some(VertexAttributeValues::Float32x3(points)) =
-            mesh.attribute_mut(Mesh::ATTRIBUTE_POSITION)
-        else {
-            return mesh;
-        };
-        // (A piece stands on its lowest point; here, round its middle.)
-        let low = points.iter().fold(f32::MAX, |low, p| low.min(p[1]));
-        let high = points.iter().fold(f32::MIN, |high, p| high.max(p[1]));
-        let middle = (low + high) / 2.0;
-        for point in points.iter_mut() {
-            let [x, y, z] = *point;
-            *point = self.on_head(x, y - middle, z).into();
+        let turned = |out: Vec3, up: Vec3| Transform::IDENTITY.looking_to(-out, up).rotation;
+        let mut legs = Vec::new();
+        for along in pairs {
+            let at = self.length - (along - self.from).rem_euclid(lap);
+            let bone = &self.bones[(at / self.track.step_length()).round() as usize];
+            for side in [1.0, -1.0] {
+                let hip = bone.place(side, 3);
+                let away = side * bone.out;
+                // (Its hip is at its top, behind; its toes ahead.)
+                let toes = (bone.ahead + 0.35 * away).normalize();
+                legs.push(
+                    Transform::from_translation(
+                        hip + 1.2 * bone.ahead - LEG * Vec3::Y - 1.8 * away,
+                    )
+                    .with_rotation(turned(toes, Vec3::Y)),
+                );
+            }
         }
-        mesh.compute_normals();
-        mesh
-    }
-
-    /// Where the point `x`, `y`, `z` of its head as made, from its middle, is.
-    fn on_head(&self, x: f32, y: f32, z: f32) -> Vec3 {
-        let wall = self.track.wall();
-        let brow = self.lip() - self.head_at();
-        let y = match y < THROAT {
-            true => THROAT + 0.3 * (y - THROAT),
-            false => y,
-        };
-        let mut under = crown(z) - y;
-        // (Its horns, past the walls.)
-        let x = match under < 0.0 && x.abs() > 0.6 * wall {
-            true => x.signum() * x.abs().max(wall + 0.6),
-            false => x,
-        };
-        // Pressed flat where it is ridden; not its face.
-        let ridden = 1.0 - smoothstep(brow, brow + 3.0, z);
-        if x.abs() < wall + 1.0 && under < PRESSED {
-            under = under
-                .max(0.0)
-                .lerp(under.max(0.0).powi(2) / PRESSED, ridden);
-        }
-        // Its jaw a little shallower, clear of the ground.
-        let jaw = smoothstep(6.0, 11.0, z) * (under - 3.0).max(0.0);
-        under -= (1.0 - JAW) * jaw;
-        let mut at = self.over(self.head_at() + z, x);
-        if z > brow {
-            let own = self.over(self.lip(), 0.0).y + crown(z) - crown(brow)
-                + RAISED * smoothstep(8.0, MUZZLE, z);
-            // (Nor over the road down it, for who rides it slowly; its very
-            // tip is past the ledge.)
-            at.y = if z < MUZZLE - 3.0 {
-                own.min(at.y + 0.1)
-            } else {
-                own
-            };
-        }
-        at - (under + UNDER) * Vec3::Y
-    }
-
-    /// The point of the road `at` metres along it and `lateral` to the left,
-    /// as high as its middle is there.
-    fn over(&self, at: f32, lateral: f32) -> Vec3 {
-        let step = self.track.step_length();
-        let along = (self.from + at).rem_euclid(self.track.lap_length()) / step;
-        let first = along.floor() as usize % self.track.sample_count();
-        let next = (first + 1) % self.track.sample_count();
-        let point = |index: usize| {
-            let flat = self.track.offset_point(index, lateral);
-            flat.extend(self.track.surface_point(index, 0.0).y).xzy()
-        };
-        point(first).lerp(point(next), along.fract())
-    }
-
-    /// Its whiskers, from either side of its muzzle, back past its cheeks.
-    fn whiskers(&self, mesh: &mut MeshBuilder) {
-        let at = self.head_at() + 13.5;
-        let ahead = self.ahead(self.track.index_at(self.from + at));
+        let neck = self.bones.len() - self.ridden;
+        let bone = &self.bones[self.ridden + (ARMS * neck as f32) as usize];
         for side in [1.0, -1.0] {
-            let from = self.on_head(side * 3.4, crown(13.5) - 2.6, 13.5);
-            let away = side * Vec3::Y.cross(ahead);
-            let whisker: Vec<Vec3> = (0..=10)
-                .map(|k| {
-                    let t = k as f32 / 10.0;
-                    from + away * (13.0 * t) + Vec3::Y * (1.1 * (1.5 * PI * t).sin() - 0.8 * t)
-                        - ahead * (15.0 * t * t)
-                })
-                .collect();
-            tube(mesh, &whisker, 0.42, 0.08, WHISKER);
+            let away = side * bone.out;
+            let reach = (0.9 * away - bone.up - 0.25 * Vec3::Y).normalize();
+            let toes = (Vec3::Y - 0.4 * bone.up).reject_from(reach).normalize();
+            legs.push(
+                Transform::from_translation(bone.place(side, 3) + (LEG - 1.8) * reach)
+                    .with_rotation(turned(toes, -reach)),
+            );
         }
+        legs
     }
-}
 
-/// How high the top of its head is as made, `z` metres ahead of its middle.
-fn crown(z: f32) -> f32 {
-    let after = CROWN.iter().position(|&(at, _)| at > z);
-    match after {
-        Some(0) => CROWN[0].1,
-        Some(k) => {
-            let ((a, low), (b, high)) = (CROWN[k - 1], CROWN[k]);
-            low.lerp(high, (z - a) / (b - a))
+    /// Where its head is: its piece, from `low` to `high` as made.
+    fn head_stands(&self, low: Vec3, high: Vec3) -> Transform {
+        let middle = Vec3::Y * (low.y + high.y) / 2.0;
+        self.head * Transform::from_translation(-middle)
+    }
+
+    /// Its whiskers, from either side of its muzzle.
+    fn whiskers(&self, mesh: &mut MeshBuilder) {
+        for side in [1.0, -1.0] {
+            let way = WHISKERS.map(|at| {
+                self.head
+                    .transform_point(Vec3::new(side * at.x, at.y, at.z))
+            });
+            let way = CubicCardinalSpline::new_catmull_rom(way)
+                .to_curve()
+                .expect("points enough");
+            let whisker: Vec<Vec3> = way.iter_positions(28).collect();
+            tube(mesh, &whisker, 0.55, 0.1, WHISKER);
         }
-        None => CROWN[CROWN.len() - 1].1,
     }
 }
 
@@ -698,6 +722,177 @@ fn tube(mesh: &mut MeshBuilder, points: &[Vec3], thick: f32, thin: f32, color: C
     }
 }
 
+/// Each course of the crag, from the track's edge down: how far out it is, as
+/// a share of its reach there, and how far down, as one of its height.
+const COURSES: [(f32, f32); 7] = [
+    (0.0, 0.0),
+    (0.12, 0.08),
+    (0.2, 0.32),
+    (0.42, 0.41),
+    (0.5, 0.68),
+    (0.8, 0.79),
+    (1.0, 1.0),
+];
+/// How far it reaches out past the walls (m), and how much further for each
+/// metre it is high.
+const REACH: (f32, f32) = (4.0, 0.8);
+/// How far apart its corners are along the track, about (m), and how far out
+/// of line they stand, as a share of how high it is there.
+const BLOCKS: f32 = 5.0;
+const ROUGH: f32 = 0.16;
+/// How high the stones along the track's edges are, one to the next (m).
+const KERB: (f32, f32) = (0.1, 1.2);
+/// Past its brink, under the dragon: how far on (m), and how far under where
+/// the bikes come down it is there.
+const PROW: [(f32, f32); 4] = [(0.8, 1.2), (4.0, 8.0), (9.0, 16.0), (18.0, 30.0)];
+/// Its rock, light and dark, the rust that streaks it, the green on its ledges,
+/// and the earth of the track on it.
+const ROCK: [Color; 2] = [Color::srgb(0.6, 0.57, 0.54), Color::srgb(0.41, 0.39, 0.4)];
+const RUST: Color = Color::srgb(0.72, 0.5, 0.33);
+const MOSS: Color = Color::srgb(0.33, 0.45, 0.2);
+const EARTH: [Color; 2] = [Color::srgb(0.5, 0.36, 0.25), Color::srgb(0.43, 0.3, 0.2)];
+/// The lip they leap off, pale, to be seen coming.
+const LIP: Color = Color::srgb(0.85, 0.78, 0.62);
+
+/// The crag the track goes up along `span`, to its brink: the earth on top of
+/// it, from wall to wall, the stones along its edges, and its sides down to
+/// the ground, course by course, and round its end.
+fn crag(track: &Track, terrain: &Terrain, span: Span) -> MeshBuilder {
+    let mut mesh = MeshBuilder::default();
+    let length = span.length(track.lap_length());
+    let count = (length / BLOCKS).round() as usize;
+    // Every row across it: where, and how far under the track, past its end.
+    let rows: Vec<(f32, Option<f32>)> = (0..=count)
+        .map(|k| ((length - 0.6) * k as f32 / count as f32, None))
+        .chain(PROW.map(|(on, under)| (length + on, Some(under))))
+        .collect();
+    let landing = track.surface_point(track.index_at(span.to + 2.0), 0.0).y;
+    let edge = |row: usize, side: f32| {
+        let (at, under) = rows[row];
+        let index = track.index_at(span.from + at);
+        let edge = track.surface_point(index, side * track.wall());
+        match under {
+            Some(under) => edge.with_y(landing - under),
+            None => edge,
+        }
+    };
+    let corner = |row: usize, side: f32, course: usize| {
+        let seed = (row * 64 + course * 2) as u32 + (side > 0.0) as u32;
+        let top = edge(row, side);
+        let index = track.index_at(span.from + rows[row].0);
+        let far = |out: f32| track.offset_point(index, side * (track.wall() + out));
+        let tall = |out: f32| (top.y - terrain.height(far(out)) + 1.5).max(0.5);
+        let reach = REACH.0 + REACH.1 * tall(12.0);
+        let (share, down) = COURSES[course];
+        if course == 0 {
+            // (Out of the way, a stone on the edge.)
+            let stone = match rows[row].1 {
+                Some(_) => 0.0,
+                None => KERB.0.lerp(KERB.1, random01(seed)),
+            };
+            return far(0.9).extend(top.y + stone).xzy();
+        }
+        let out = 1.2 + reach * share * (0.8 + 0.4 * random01(seed + 9000));
+        let tall = tall(out);
+        let rough = match course + 1 == COURSES.len() {
+            true => 0.0,
+            false => tall * ROUGH * (random01(seed) - 0.5),
+        };
+        far(out).extend(top.y - tall * down + rough).xzy()
+    };
+    let mut quad = |corners: [Vec3; 4], away: Vec3, turned: bool, color: &dyn Fn(Vec3) -> Color| {
+        let [a, b, c, d] = corners;
+        let halves = match turned {
+            true => [[a, b, c], [a, c, d]],
+            false => [[a, b, d], [b, c, d]],
+        };
+        for points in halves {
+            let square = (points[1] - points[0]).cross(points[2] - points[0]);
+            let facing = (square * square.dot(away).signum()).normalize_or(Vec3::Y);
+            let shown = color(facing);
+            mesh.triangle(points.map(|point| (point, Vec2::ZERO)), facing, shown);
+        }
+    };
+    let rock = |seed: u32, facing: Vec3| {
+        ROCK[0]
+            .mix(&ROCK[1], random01(seed))
+            .mix(&RUST, 0.7 * smoothstep(0.72, 0.95, random01(seed + 77)))
+            .mix(&MOSS, 0.85 * smoothstep(0.7, 0.84, facing.y))
+    };
+    for side in [1.0, -1.0] {
+        for row in 0..rows.len() - 1 {
+            let away = (edge(row, side) - edge(row, -side)).normalize_or_zero();
+            for course in 0..COURSES.len() - 1 {
+                let corners = [
+                    corner(row, side, course),
+                    corner(row + 1, side, course),
+                    corner(row + 1, side, course + 1),
+                    corner(row, side, course + 1),
+                ];
+                let seed = (row * 97 + course * 7) as u32 + 500 * (side > 0.0) as u32;
+                let color = |facing: Vec3| rock(seed + (facing.x > 0.0) as u32, facing);
+                quad(
+                    corners,
+                    away + 0.6 * Vec3::Y,
+                    (row + course) % 2 == 0,
+                    &color,
+                );
+            }
+            // From the track's edge up to the stones along it.
+            let corners = [
+                edge(row, side),
+                edge(row + 1, side),
+                corner(row + 1, side, 0),
+                corner(row, side, 0),
+            ];
+            let seed = (row * 31) as u32 + 700;
+            quad(corners, Vec3::Y - 0.5 * away, true, &|_| {
+                rock(seed, Vec3::X)
+            });
+        }
+    }
+    // The end of it, under the brink.
+    for row in count..rows.len() - 1 {
+        let corners = [
+            edge(row, 1.0),
+            edge(row + 1, 1.0),
+            edge(row + 1, -1.0),
+            edge(row, -1.0),
+        ];
+        let on = edge(row + 1, 1.0) - edge(row, 1.0);
+        let away = Vec3::Y + on.with_y(0.0).normalize_or_zero();
+        quad(corners, away, true, &|facing| rock(row as u32, facing));
+    }
+    // The track on it, as it is.
+    let first = track.index_at(span.from);
+    let steps = ((length - 0.6) / track.step_length()) as usize;
+    let index = |k: usize| (first + k) % track.sample_count();
+    const LANES: usize = 9;
+    for k in 0..=steps {
+        let climbs = track.jump_at(index(k + 1)) > track.jump_at(index(k)) + 0.02;
+        let lip = climbs && track.jump_at(index(k + 3)) < track.jump_at(index(k + 2)) + 0.02;
+        for lane in 0..LANES {
+            let point = |k: usize, lane: usize| {
+                let share = 2.0 * lane as f32 / LANES as f32 - 1.0;
+                track.surface_point(index(k), share * track.wall())
+            };
+            let corners = [
+                point(k, lane),
+                point(k + 1, lane),
+                point(k + 1, lane + 1),
+                point(k, lane + 1),
+            ];
+            let shade = 0.5 * random01((k * 16 + lane) as u32 + 4000);
+            let color = match lip {
+                true => LIP,
+                false => EARTH[0].mix(&EARTH[1], shade),
+            };
+            quad(corners, Vec3::Y, true, &|_| color);
+        }
+    }
+    mesh
+}
+
 /// What stands round it, and where.
 fn stood(track: &Track, terrain: &Terrain, dragon: &Dragon) -> Vec<(DragonModel, Transform)> {
     (dragon.props.iter())
@@ -736,12 +931,27 @@ impl Theme for Dragon {
         let body = Body::new(track, self);
         let mut skin = MeshBuilder::default();
         body.flanks(&mut skin);
-        body.back(&mut skin);
+        body.back(&body.bones, &mut skin);
         body.whiskers(&mut skin);
-        // (No tree before its face.)
-        let mut taken = Vec::new();
-        for (ahead, clear) in [(-6.0, 26.0), (22.0, 28.0), (46.0, 26.0), (70.0, 22.0)] {
-            taken.push((body.over(body.head_at() + ahead, 0.0).xz(), clear));
+        if let Some(span) = self.crag {
+            let rock = assets.materials.add(StandardMaterial {
+                perceptual_roughness: 0.95,
+                reflectance: 0.15,
+                ..default()
+            });
+            world.spawn((
+                Mesh3d(assets.meshes.add(crag(track, terrain, span).build())),
+                MeshMaterial3d(rock),
+            ));
+        }
+        // (No tree round its neck, nor before its face.)
+        let mut taken: Vec<Footprint> = (body.bones[body.ridden..].iter())
+            .step_by(6)
+            .map(|bone| (bone.middle.xz(), 14.0))
+            .collect();
+        for ahead in [0.0, 25.0, 50.0] {
+            let at = body.head.transform_point(Vec3::Z * ahead);
+            taken.push((at.xz(), 22.0));
         }
         let pack = assets.packs.get(PACK);
         let lit = MeshMaterial3d(pack.material.clone());
@@ -764,10 +974,9 @@ impl Theme for Dragon {
             let drawn = pack.piece(BUS_PIECE).drawn();
             world.spawn((drawn, lit.clone(), bus.at(0.0), Flying(*bus)));
         }
-        let made = &pack.piece(HEAD_PIECE).mesh;
-        if let Some(head) = assets.meshes.get(made).map(|made| body.head(made)) {
-            world.spawn((Mesh3d(assets.meshes.add(head)), lit.clone()));
-        }
+        let head = pack.piece(HEAD_PIECE);
+        let stands = body.head_stands(head.low, head.high);
+        world.spawn((head.drawn(), lit.clone(), stands));
         let ball = assets
             .meshes
             .add(Sphere::new(1.0).mesh().ico(4).expect("few enough"));
@@ -811,6 +1020,7 @@ impl Theme for Dragon {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::mesh::VertexAttributeValues;
     use motorust_engine::bike::model::imported::read;
     use motorust_engine::world::prop_pack::bounds;
     use motorust_engine::world::scenery::BridgeStyle;
@@ -859,14 +1069,16 @@ mod tests {
                 .filter(|bridge| bridge.style == BridgeStyle::Aloft)
                 .collect();
             assert_eq!(aloft.len(), 1);
+            // (And the crag before it.)
+            let from = dragon.crag.map_or(dragon.body.from, |crag| crag.from);
             assert_eq!(
                 (aloft[0].span.from, aloft[0].span.to),
-                (dragon.body.from, dragon.body.to)
+                (from, dragon.body.to)
             );
             // Its back is the road itself, out to the walls and past them.
             let body = Body::new(track, dragon);
             let mut back = MeshBuilder::default();
-            body.back(&mut back);
+            body.back(&body.bones[..body.ridden], &mut back);
             let mut widest: f32 = 0.0;
             for point in points(back) {
                 let on = track.nearest_at(point.xz(), point.y);
@@ -884,8 +1096,12 @@ mod tests {
             let mut mesh = MeshBuilder::default();
             body.flanks(&mut mesh);
             body.whiskers(&mut mesh);
+            body.back(&body.bones[body.ridden - 1..], &mut mesh);
             let mut all = points(mesh);
-            all.extend(of(&body.head(&piece(HEAD_PIECE))));
+            let head = piece(HEAD_PIECE);
+            let (low, high) = bounds(&head);
+            let stands = body.head_stands(low, high);
+            all.extend(of(&head).into_iter().map(|p| stands.transform_point(p)));
             for (name, frames) in [
                 (PLATE_PIECE, body.crest()),
                 (LEG_PIECE, body.legs(dragon.legs)),
@@ -909,12 +1125,6 @@ mod tests {
                     if under && index.abs_diff(on.index) < 6 {
                         continue;
                     }
-                    // (Its muzzle's tip is over the road's foot, that begins
-                    // under the ledge the bikes come off.)
-                    let tip = track.index_at(dragon.body.to);
-                    if index.abs_diff(tip) < 6 && point.y < track.elevations()[tip - 2] {
-                        continue;
-                    }
                     let road = track.surface_point(index, 0.0);
                     let apart = road.xz().distance(point.xz());
                     let over = point.y - road.y;
@@ -931,10 +1141,9 @@ mod tests {
     fn the_ground_lies_low_under_the_dragon_but_at_its_ends() {
         each(|dragon, _, track, terrain| {
             let body = Body::new(track, dragon);
-            let step = track.step_length();
             let mut high: f32 = 0.0;
-            for (row, index) in body.indices().into_iter().enumerate() {
-                let at = row as f32 * step;
+            for bone in &body.bones[..body.ridden] {
+                let (at, index) = (bone.at, bone.index.expect("ridden"));
                 for lateral in [-track.wall(), 0.0, track.wall()] {
                     let road = track.surface_point(index, lateral);
                     let ground = terrain.height(road.xz());
@@ -1007,24 +1216,50 @@ mod tests {
     }
 
     #[test]
-    fn its_head_is_under_the_road_from_wall_to_wall() {
-        each(|dragon, _, track, _| {
-            let body = Body::new(track, dragon);
-            let head = of(&body.head(&piece(HEAD_PIECE)));
-            let mut near = 0;
-            for point in &head {
+    fn its_crag_stands_under_the_ramp_out_of_the_bikes_way() {
+        each(|dragon, _, track, terrain| {
+            let span = dragon.crag.expect("a mountain to leap off");
+            assert!((span.to - dragon.body.from).abs() < 0.5);
+            let mut tall: f32 = 0.0;
+            for point in points(crag(track, terrain, span)) {
                 let on = track.nearest_at(point.xz(), point.y);
-                if on.distance < track.wall() {
-                    let under = track.height_beside(&on) - point.y;
-                    // (Its brow and its muzzle, flown over, about it.)
-                    let lip = track.index_at(body.from + body.lip());
-                    let over = if on.index < lip { 0.1 } else { 0.6 };
-                    assert!(under > -over, "{point}: {under}");
-                    near += (under < 0.6) as usize;
-                }
+                let over = point.y - track.height_beside(&on);
+                assert!(
+                    on.distance > track.wall() + 0.3 || over < 0.35,
+                    "{point}: {over} m over the track"
+                );
+                assert!(over < 1.4 || on.distance > 25.0, "{point}: {over}");
+                tall = tall.max(point.y - terrain.height(point.xz()));
             }
-            // Much of it just under it: its crown and its muzzle.
-            assert!(near > 60, "{near}");
+            assert!(tall > 20.0, "{tall}");
+        });
+    }
+
+    #[test]
+    fn it_rears_up_by_the_ramp_and_looks_at_the_riders_coming_up_it() {
+        each(|dragon, _, track, terrain| {
+            let body = Body::new(track, dragon);
+            // They come down on its back off a lip well over it.
+            let lip = track.index_at(dragon.body.from - 22.0);
+            let landing = track.index_at(dragon.body.from + 5.0);
+            let high = |index: usize| track.surface_point(index, 0.0).y;
+            assert!(high(lip) > high(landing) + 8.5);
+            // Its head is over them, before them, and faces them.
+            let coming = track.surface_point(track.index_at(dragon.body.from - 110.0), 0.0);
+            let head = body.head.translation;
+            assert!(head.y > high(lip) + 18.0, "{head}");
+            assert!(head.y > terrain.height(head.xz()) + 40.0, "{head}");
+            let to_them = (coming - head).normalize();
+            let looks = body.head.rotation * Vec3::Z;
+            assert!(looks.dot(to_them) > 0.85, "{looks}, {to_them}");
+            // No bone of it is out of line with the next: it bends, no more.
+            for pair in body.bones.windows(2) {
+                assert!(pair[0].ahead.dot(pair[1].ahead) > 0.9, "{}", pair[1].at);
+                assert!(pair[0].up.dot(pair[1].up) > 0.85, "{}", pair[1].at);
+            }
+            // Its breast to them where its head begins.
+            let last = &body.bones[body.bones.len() - 1];
+            assert!(-last.up.dot(looks) > 0.7, "{}", last.up);
         });
     }
 
