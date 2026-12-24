@@ -10,7 +10,7 @@
 // 3. Down to the beach, along the sea over a row of rollers.
 // 4. The desert of craters: two tables, the tightest berm, and the great jump.
 // 5. The dragon: up its tail and along its back, over its scales twice.
-// 6. Down its neck and off its brow, back to the tournament.
+// 6. Off its brow and over its muzzle, down to the tournament's hill.
 //
 // Its lap, its jumps, its berms and the hills under it are written by
 // tools/dragons_back_layout.py (`--write`): change them there. The models to
@@ -247,22 +247,22 @@
             (2131.8, 35.64),
             (2157.8, 35.75),
             (2183.8, 35.87),
-            (2209.8, 35.98),
-            (2235.8, 36.16),
-            (2261.8, 36.36),
-            (2287.8, 36.56),
-            (2313.8, 36.76),
-            (2339.8, 36.92),
-            (2365.7, 36.62),
-            (2391.7, 34.64),
-            (2417.7, 31.59),
-            (2443.7, 28.56),
-            (2469.7, 25.53),
-            (2495.7, 22.51),
-            (2521.7, 19.49),
-            (2547.7, 16.52),
-            (2573.7, 14.10),
-            (2599.7, 12.24),
+            (2209.8, 36.00),
+            (2235.8, 36.41),
+            (2261.8, 36.64),
+            (2287.8, 34.29),
+            (2313.8, 31.08),
+            (2339.8, 27.88),
+            (2365.7, 24.67),
+            (2391.7, 21.48),
+            (2417.7, 18.29),
+            (2443.7, 15.10),
+            (2469.7, 12.50),
+            (2495.7, 12.13),
+            (2521.7, 12.07),
+            (2547.7, 12.01),
+            (2573.7, 12.00),
+            (2599.7, 12.00),
         ],
         wall: 6.2,
         banking: [
@@ -291,7 +291,7 @@
             (along: 1383.9, height: 3.00, up: 18.0, top: 34.0, down: 42.0),
             (along: 1959.8, height: 0.30, up: 4.5, down: 4.5, count: 5, every: 9.0),
             (along: 2189.8, height: 0.30, up: 4.5, down: 4.5, count: 5, every: 9.0),
-            (along: 2389.8, height: 2.40, up: 16.0, top: 10.0, down: 60.0),
+            (along: 2265.8, height: 14.00, up: 116.0, down: 20.0, ledge: 6.0),
         ],
     ),
     scenery: (
@@ -339,7 +339,7 @@
         paving: Dirt(Earth),
         bridges: [
             // The dragon: its body is the theme's.
-            (span: Span(1660.0, 2440.0), style: Aloft),
+            (span: Span(1660.0, 2402.0), style: Aloft),
         ],
         walls: [
             (span: Span(1110.0, 1250.0), side: Left, style: Bank),
@@ -364,8 +364,8 @@
         houses: (max: 0, paints: [], style: Cottage),
         themes: {
             "dragon": (
-                body: Span(1660.0, 2440.0),
-                legs: [1800.0, 2125.0, 2240.0, 2352.0],
+                body: Span(1660.0, 2402.0),
+                legs: [1800.0, 2125.0, 2215.0, 2310.0],
                 props: [
                     // The tournament.
                     (model: StartGate, spot: Over(along: 0.0)),

@@ -11,7 +11,7 @@ that, and how: see `motocross_layout.py`.
 Usage: python3 tools/dragons_back_layout.py [--write] [--plan plan.png]
 """
 
-from motocross_layout import Design, L, R, S, main, row, table
+from motocross_layout import Design, L, R, S, brow, main, row, table
 
 # The lap, from the finish line. `None`: as long as it takes to close it.
 LAP = [
@@ -42,8 +42,10 @@ LAP = [
     L(46, 115),
     S(61, row(6, 0.3, 4.5, 4.5, 5, 9), name="more scales"),
     L(50, 115),
-    # 22. Its neck, and off its brow, back down to the tournament.
-    S(None, table(44, 2.4, 16, 10, 60), name="head"),
+    # 22. Its neck, and off its brow, over its muzzle and down to the
+    # tournament's hill: the jump is its neck and its head, and the ground
+    # goes down under them, for its face to be seen from ahead.
+    S(None, brow(-80, 14.0, 116, 20, 6.0), name="head"),
     L(30, 105),
     S(66, name="grid"),
 ]
@@ -53,7 +55,7 @@ HILLS = [
     (4, 0.2, 22.0), (4, 1.0, 19.0), (5, 0.7, 17.0), (6, 0.95, 4.5), (7, 0.7, 2.2),
     (9, 0.5, 2.2), (10, 0.05, 4.5), (10, 1.0, 7.0), (12, 0.2, 8.0), (12, 0.9, 5.0),
     (14, 0.03, 6.0), (14, 1.0, 29.0), (15, 1.0, 33.0), (17, 0.5, 35.0), (20, 0.5, 36.0),
-    (22, 0.0, 37.0), (22, 0.2, 36.5), (22, 0.45, 32.0), (24, 0.0, 16.0), (24, 0.7, 12.0),
+    (21, 0.2, 37.0), (22, 0.237, 22.7), (22, 0.80, 12.2), (24, 0.0, 12.0), (24, 0.7, 12.0),
 ]
 
 

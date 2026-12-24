@@ -280,6 +280,10 @@ const UNDER: f32 = 0.12;
 /// How far down its neck goes as made (m under its middle), cut there: the
 /// body comes to it from behind.
 const THROAT: f32 = -11.0;
+/// How deep its jaw is, as a share of how it was made, and how much higher
+/// the tip of its muzzle is held (m).
+const JAW: f32 = 0.7;
+const RAISED: f32 = 1.0;
 /// Half its section, from the brim of its back down to the middle of its
 /// belly: how far out, as a share of the brim's, and how far down, as one of
 /// its depth.
@@ -335,6 +339,20 @@ impl<'a> Body<'a> {
         self.length + 1.0 - MUZZLE
     }
 
+    /// Where its brow is, the bikes' lip off it: the last of its back they
+    /// ride on at speed, its face hanging ahead of it.
+    fn lip(&self) -> f32 {
+        let step = self.track.step_length();
+        let near = (NAPE / step) as usize + 1;
+        let rows = self.indices();
+        let from = (self.head_at() / step) as usize - near;
+        let highest = (from..rows.len()).max_by(|&a, &b| {
+            let jump = |row: usize| self.track.jump_at(rows[row]);
+            jump(a).total_cmp(&jump(b))
+        });
+        highest.map_or(self.head_at(), |row| row as f32 * step)
+    }
+
     fn nape(&self) -> f32 {
         self.head_at() - NAPE
     }
@@ -375,7 +393,8 @@ impl<'a> Body<'a> {
     /// Its flanks and its belly; over its head, the brim of its back alone.
     fn flanks(&self, mesh: &mut MeshBuilder) {
         let step = self.track.step_length();
-        for (row, pair) in self.indices().windows(2).enumerate() {
+        let ridden = (self.lip() / step).round() as usize;
+        for (row, pair) in self.indices().windows(2).take(ridden).enumerate() {
             let at = [row as f32 * step, (row + 1) as f32 * step];
             let rings = match at[1] < self.nape() + 2.0 {
                 true => SECTION.len() - 1,
@@ -427,7 +446,8 @@ impl<'a> Body<'a> {
     /// Its back, which the bikes ride on, its jumps and all.
     fn back(&self, mesh: &mut MeshBuilder) {
         let step = self.track.step_length();
-        for (row, pair) in self.indices().windows(2).enumerate() {
+        let ridden = (self.lip() / step).round() as usize;
+        for (row, pair) in self.indices().windows(2).take(ridden).enumerate() {
             let at = [row as f32 * step, (row + 1) as f32 * step];
             let climbs = self.track.jump_at(pair[1]) - self.track.jump_at(pair[0]);
             let next = self
@@ -534,9 +554,9 @@ impl<'a> Body<'a> {
             .collect()
     }
 
-    /// Its head, from the piece `made` of the pack: along the road as it
-    /// goes, the top of its crown the road itself, flat under it from wall to
-    /// wall, its horns either side.
+    /// Its head, from the piece `made` of the pack: up to its brow, its crown
+    /// is the road itself, flat under it from wall to wall, its horns either
+    /// side; past it its face is as made, hanging ahead over the ground.
     fn head(&self, made: &Mesh) -> Mesh {
         let mut mesh = made.clone();
         let Some(VertexAttributeValues::Float32x3(points)) =
@@ -548,28 +568,51 @@ impl<'a> Body<'a> {
         let low = points.iter().fold(f32::MAX, |low, p| low.min(p[1]));
         let high = points.iter().fold(f32::MIN, |high, p| high.max(p[1]));
         let middle = (low + high) / 2.0;
-        let wall = self.track.wall();
         for point in points.iter_mut() {
             let [x, y, z] = *point;
-            let mut y = y - middle;
-            if y < THROAT {
-                y = THROAT + 0.3 * (y - THROAT);
-            }
-            // Its muzzle broader, to be ridden over.
-            let x = x * 1.0.lerp(1.5, smoothstep(5.0, 12.0, z));
-            let mut under = crown(z) - y;
-            // (Its horns and its brows, past the walls.)
-            let x = match under < 0.0 && x.abs() > 0.6 * wall {
-                true => x.signum() * x.abs().max(wall + 0.6),
-                false => x,
-            };
-            if x.abs() < wall + 1.0 && under < PRESSED {
-                under = under.max(0.0).powi(2) / PRESSED;
-            }
-            *point = (self.over(self.head_at() + z, x) - (under + UNDER) * Vec3::Y).into();
+            *point = self.on_head(x, y - middle, z).into();
         }
         mesh.compute_normals();
         mesh
+    }
+
+    /// Where the point `x`, `y`, `z` of its head as made, from its middle, is.
+    fn on_head(&self, x: f32, y: f32, z: f32) -> Vec3 {
+        let wall = self.track.wall();
+        let brow = self.lip() - self.head_at();
+        let y = match y < THROAT {
+            true => THROAT + 0.3 * (y - THROAT),
+            false => y,
+        };
+        let mut under = crown(z) - y;
+        // (Its horns, past the walls.)
+        let x = match under < 0.0 && x.abs() > 0.6 * wall {
+            true => x.signum() * x.abs().max(wall + 0.6),
+            false => x,
+        };
+        // Pressed flat where it is ridden; not its face.
+        let ridden = 1.0 - smoothstep(brow, brow + 3.0, z);
+        if x.abs() < wall + 1.0 && under < PRESSED {
+            under = under
+                .max(0.0)
+                .lerp(under.max(0.0).powi(2) / PRESSED, ridden);
+        }
+        // Its jaw a little shallower, clear of the ground.
+        let jaw = smoothstep(6.0, 11.0, z) * (under - 3.0).max(0.0);
+        under -= (1.0 - JAW) * jaw;
+        let mut at = self.over(self.head_at() + z, x);
+        if z > brow {
+            let own = self.over(self.lip(), 0.0).y + crown(z) - crown(brow)
+                + RAISED * smoothstep(8.0, MUZZLE, z);
+            // (Nor over the road down it, for who rides it slowly; its very
+            // tip is past the ledge.)
+            at.y = if z < MUZZLE - 3.0 {
+                own.min(at.y + 0.1)
+            } else {
+                own
+            };
+        }
+        at - (under + UNDER) * Vec3::Y
     }
 
     /// The point of the road `at` metres along it and `lateral` to the left,
@@ -588,15 +631,15 @@ impl<'a> Body<'a> {
 
     /// Its whiskers, from either side of its muzzle, back past its cheeks.
     fn whiskers(&self, mesh: &mut MeshBuilder) {
-        let at = self.length - 4.0;
+        let at = self.head_at() + 13.5;
         let ahead = self.ahead(self.track.index_at(self.from + at));
         for side in [1.0, -1.0] {
-            let from = self.over(at, side * 5.0) - 4.5 * Vec3::Y;
+            let from = self.on_head(side * 3.4, crown(13.5) - 2.6, 13.5);
             let away = side * Vec3::Y.cross(ahead);
             let whisker: Vec<Vec3> = (0..=10)
                 .map(|k| {
                     let t = k as f32 / 10.0;
-                    from + away * (13.0 * t) + Vec3::Y * (3.0 * (1.5 * PI * t).sin() + 1.5 * t)
+                    from + away * (13.0 * t) + Vec3::Y * (1.1 * (1.5 * PI * t).sin() - 0.8 * t)
                         - ahead * (15.0 * t * t)
                 })
                 .collect();
@@ -697,7 +740,7 @@ impl Theme for Dragon {
         body.whiskers(&mut skin);
         // (No tree before its face.)
         let mut taken = Vec::new();
-        for (ahead, clear) in [(-6.0, 26.0), (22.0, 24.0), (46.0, 20.0)] {
+        for (ahead, clear) in [(-6.0, 26.0), (22.0, 28.0), (46.0, 26.0), (70.0, 22.0)] {
             taken.push((body.over(body.head_at() + ahead, 0.0).xz(), clear));
         }
         let pack = assets.packs.get(PACK);
@@ -866,6 +909,12 @@ mod tests {
                     if under && index.abs_diff(on.index) < 6 {
                         continue;
                     }
+                    // (Its muzzle's tip is over the road's foot, that begins
+                    // under the ledge the bikes come off.)
+                    let tip = track.index_at(dragon.body.to);
+                    if index.abs_diff(tip) < 6 && point.y < track.elevations()[tip - 2] {
+                        continue;
+                    }
                     let road = track.surface_point(index, 0.0);
                     let apart = road.xz().distance(point.xz());
                     let over = point.y - road.y;
@@ -967,7 +1016,10 @@ mod tests {
                 let on = track.nearest_at(point.xz(), point.y);
                 if on.distance < track.wall() {
                     let under = track.height_beside(&on) - point.y;
-                    assert!(under > -0.1, "{point}: {under}");
+                    // (Its brow and its muzzle, flown over, about it.)
+                    let lip = track.index_at(body.from + body.lip());
+                    let over = if on.index < lip { 0.1 } else { 0.6 };
+                    assert!(under > -over, "{point}: {under}");
                     near += (under < 0.6) as usize;
                 }
             }

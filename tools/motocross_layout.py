@@ -122,6 +122,12 @@ def table(into, height, up, top, down):
     return dict(into=into, height=height, up=up, top=top, down=down, count=1, every=0.0)
 
 
+def brow(into, height, up, down, ledge):
+    """A long way up to a lip and a way down ever steeper, that ends in the
+    air, `ledge` metres over the ground."""
+    return dict(table(into, height, up, 0.0, down), ledge=ledge)
+
+
 def row(into, height, up, down, count, every, top=0.0):
     """Several alike, one after the other: a double, a triple, rollers; or
     tables, with a flat `top`."""
@@ -264,7 +270,11 @@ def jump_height(jump, s):
         into = s - jump["along"] - k * jump["every"]
         up = np.clip(into / jump["up"], 0, 1)
         down = np.clip((jump["up"] + jump["top"] + jump["down"] - into) / jump["down"], 0, 1)
-        out = np.maximum(out, jump["height"] * np.minimum(up, down) ** RAMP_CURVE)
+        over = jump["height"] * np.minimum(up, down) ** RAMP_CURVE
+        if ledge := jump.get("ledge"):
+            fallen = (jump["height"] - ledge) * (1 - down) ** RAMP_CURVE
+            over = np.where(down < 1, (jump["height"] - fallen) * (down > 0), over)
+        out = np.maximum(out, over)
     return out
 
 
@@ -358,6 +368,7 @@ def lists(t):
     for j in t["jumps"]:
         many = f", count: {j['count']}, every: {j['every']:.1f}" if j["count"] > 1 else ""
         flat = f", top: {j['top']:.1f}" if j["top"] else ""
+        many += f", ledge: {j['ledge']:.1f}" if j.get("ledge") else ""
         jumps += (f"{pad}(along: {j['along']:.1f}, height: {j['height']:.2f}, up: {j['up']:.1f}"
                   f"{flat}, down: {j['down']:.1f}{many}),\n")
     banking = ""
