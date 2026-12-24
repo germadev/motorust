@@ -389,6 +389,26 @@
                 arches: [
                     (along: 850.0, text: "VALLE MX"),
                 ],
+                // Behind the tape, where there is something to see: at the jumps
+                // and round the outside of the bends.
+                crowds: [
+                    (span: Span(66.0, 102.0), side: Left, lateral: 9.2),
+                    (span: Span(8.0, 24.0), side: Left, lateral: 9.2),
+                    (span: Span(50.0, 84.0), side: Right, lateral: 9.4),
+                    (span: Span(252.0, 346.0), side: Left, lateral: 10.2),
+                    (span: Span(404.0, 462.0), side: Left, lateral: 9.2),
+                    (span: Span(590.0, 640.0), side: Left, lateral: 9.2, rows: 1),
+                    (span: Span(738.0, 792.0), side: Left, lateral: 9.2),
+                    (span: Span(884.0, 962.0), side: Left, lateral: 9.2, rows: 1),
+                    (span: Span(1254.0, 1318.0), side: Left, lateral: 9.2),
+                    (span: Span(1578.0, 1637.0), side: Right, lateral: 10.2),
+                    (span: Span(1655.0, 1722.0), side: Left, lateral: 9.2),
+                    (span: Span(1915.0, 1965.0), side: Left, lateral: 9.2, rows: 1),
+                    (span: Span(2080.0, 2140.0), side: Left, lateral: 9.2),
+                    (span: Span(2452.0, 2525.0), side: Left, lateral: 9.2),
+                    (span: Span(2650.0, 2705.0), side: Left, lateral: 9.2, rows: 1),
+                    (span: Span(2848.0, 2932.0), side: Right, lateral: 10.2),
+                ],
             ),
         },
         soil: Rock,

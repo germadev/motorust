@@ -783,6 +783,70 @@ impl Giza {
     }
 }
 
+impl Giza {
+    /// The ground each thing by the track stands on, and no more: for the
+    /// people who watch to stand between them.
+    pub fn standing(&self, track: &Track, terrain: &Terrain) -> Vec<Footprint> {
+        let mut taken = Vec::new();
+        let mut stand = |frame: &Transform, reach: f32| taken.push((frame.translation.xz(), reach));
+        for prop in self.props {
+            if prop.model != GizaModel::Gate {
+                stand(
+                    &placed(track, terrain, prop),
+                    0.8 * reach(prop.model) * prop.scale,
+                );
+            }
+        }
+        for row in self.houses {
+            for (frame, _) in houses(track, terrain, row) {
+                stand(&frame, 4.6);
+            }
+            jars(track, terrain, row)
+                .iter()
+                .for_each(|frame| stand(frame, 0.8));
+        }
+        for row in self.stalls {
+            stalls(track, terrain, row)
+                .iter()
+                .for_each(|frame| stand(frame, 2.2));
+        }
+        for row in self.sphinxes {
+            rams(track, terrain, row)
+                .iter()
+                .for_each(|frame| stand(frame, 2.2));
+        }
+        for row in self.palms {
+            palms(track, terrain, row)
+                .iter()
+                .for_each(|(frame, _)| stand(frame, 0.7));
+        }
+        for row in self.acacias {
+            acacias(track, terrain, row)
+                .iter()
+                .for_each(|frame| stand(frame, 0.8));
+        }
+        for row in self.blocks {
+            stones(track, terrain, row)
+                .iter()
+                .for_each(|frame| stand(frame, 2.0));
+        }
+        for row in self.fallen {
+            fallen(track, terrain, row)
+                .iter()
+                .for_each(|frame| stand(frame, 4.5));
+        }
+        for row in self.columns {
+            for frame in colonnades(track, terrain, row) {
+                for along in [-6.0, -3.0, 0.0, 3.0, 6.0] {
+                    let at = Transform::from_translation(frame.transform_point(Vec3::X * along));
+                    stand(&at, 2.6);
+                }
+            }
+        }
+        taken
+    }
+}
+
 impl Theme for Giza {
     fn packs() -> &'static [&'static str] {
         &[PACK]

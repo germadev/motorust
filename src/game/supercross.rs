@@ -32,6 +32,7 @@ use bevy::prelude::*;
 use crate::game::motocross::SPONSORS;
 use crate::game::stands::{Model, placed};
 use motorust_engine::geometry::{forward, random01};
+use motorust_engine::sound::Watching;
 use motorust_engine::track::Track;
 use motorust_engine::world::lettering::sign_image;
 use motorust_engine::world::prop_pack::{PropPack, facing};
@@ -1029,6 +1030,9 @@ struct Jumping {
     phase: f32,
 }
 
+/// How far apart round the stands the places they are heard from are (m).
+const HEARD_EVERY: f32 = 32.0;
+
 /// How high they jump, and how often (s).
 const JUMP: f32 = 0.22;
 const JUMP_EVERY: f32 = 0.62;
@@ -1386,6 +1390,16 @@ impl Theme for Supercross {
             if group.is_some() {
                 let phase = random01(k as u32 * 41);
                 stretch.insert(Jumping { phase });
+            }
+        }
+        // They are heard from all round the bowl.
+        for stand in [LOWER, UPPER] {
+            let (back, high) = stand.row(stand.rows / 2);
+            for place in round(edges, back, HEARD_EVERY) {
+                world.spawn((
+                    Transform::from_xyz(place.at.x, ground + high, place.at.y),
+                    Watching::new(stand.rows as f32 * HEARD_EVERY / 0.75),
+                ));
             }
         }
         let bulb = Mesh3d(assets.meshes.add(Sphere::new(0.16).mesh().ico(1).unwrap()));

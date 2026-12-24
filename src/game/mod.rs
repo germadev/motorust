@@ -23,6 +23,7 @@ pub mod middle_earth;
 pub mod mine;
 pub mod motocross;
 pub mod neon;
+pub mod people;
 pub mod shopfront;
 pub mod space;
 pub mod stands;
@@ -112,6 +113,7 @@ impl Plugin for GamePlugin {
             space::SpacePlugin,
             stands::StandsPlugin,
             supercross::SupercrossPlugin,
+            people::PeoplePlugin,
             toys::ToysPlugin,
         ));
     }

@@ -136,7 +136,7 @@ Content over what the engine has for them (`RECORD/2026-12-10.motocross-circuits
 - **La Gran Muralla**, the second: made, along the top of an ancient wall over steep ridges, to be ridden and corrected as Valle MX. Not made: the second list of its props (lanterns, cannons, a pagoda, a temple; see [docs/motocross-props.md](docs/motocross-props.md)).
 - **Arenas de Giza**, the third: made, over the dunes by the pyramids, to be ridden and corrected as Valle MX. The great sphinx, the temple's gate, the colonnades, the small sphinxes, the colossi, the obelisks, the blocks of stone, the feluccas, the Bedouin's tents, the two small pyramids, the village's houses, stalls, well and jars, the camels, the fallen columns, the statue's head, the shadufs, the trucks, the palms and the acacias are Meshy's; the great pyramids and the tombs are built in code. Of the models listed in [docs/egypt-props.md](docs/egypt-props.md) twenty-two are made and in place; only the ruined wall is still to make. Its track was narrowed from 15 m to 12, and six of its jumps land in bends.
 
-Arenas de Giza and Valle MX have no spectators: the pixel art ones are Costa Bits' alone, and others are to be made for them.
+Arenas de Giza and Valle MX have people of their own, built in code (`src/game/people.rs`): the pixel art ones are Costa Bits' alone. The other circuits could have them too, by their stands: the grandstands' are still a picture.
 
 ## Alongside: the frozen canyon
 
@@ -144,7 +144,7 @@ The second circuit for the hover bikes, Cañón Helado ([docs/tracks.md](docs/tr
 
 ## Alongside: the stadium supercross
 
-The fourth circuit for the motocross bikes, Supercross ([docs/tracks.md](docs/tracks.md#supercross)), is made, its stadium built in code and all nineteen of its Meshy models in it. Left: to ride it and tune it, its rhythm sections and its bends above all; a song of its own (it has Valle MX's); the sound of its crowd, which the engine has nothing for yet; and how it runs on a Mac, with some forty thousand people in the stands.
+The fourth circuit for the motocross bikes, Supercross ([docs/tracks.md](docs/tracks.md#supercross)), is made, its stadium built in code and all nineteen of its Meshy models in it. Left: to ride it and tune it, its rhythm sections and its bends above all; to listen to its crowd, now heard from all round the bowl; and how it runs on a Mac, with some forty thousand people in the stands.
 
 ## Alongside: the Caldera
 

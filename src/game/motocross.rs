@@ -7,6 +7,8 @@
 //!
 //! Round the outside of its bends, boards of made-up sponsors, and over it
 //! inflatable arches with a name on them: built here ([`boards`], [`Arch`]).
+//! And the people who watch, on the bleachers and behind the tape
+//! ([`people`]).
 //!
 //! The rest are Meshy's models, in the pack `motocross` ([`PACK`], prepared by
 //! `tools/import_motocross.py`, see `docs/motocross-props.md`). The track
@@ -17,7 +19,9 @@
 
 use bevy::prelude::*;
 
+use crate::game::giza::Giza;
 use crate::game::mine::spawn_piece;
+use crate::game::people::{self, Benches, Crowd, Dress};
 use motorust_engine::geometry::{forward, random01};
 use motorust_engine::track::Track;
 use motorust_engine::world::Assets3d;
@@ -56,7 +60,26 @@ pub struct Motocross {
     pub boards: &'static [Boards],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub arches: &'static [Arch],
+    /// People on their feet along it; the bleachers have theirs.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub crowds: &'static [Crowd],
+    /// What they all wear.
+    #[serde(default)]
+    pub dress: Dress,
 }
+
+/// The benches of the bleachers, from the lowest: how high each is and how
+/// far to the front of their middle (m), as the model has them.
+const BENCHES: Benches = Benches {
+    rows: &[
+        (0.88, 1.36),
+        (1.26, 0.68),
+        (1.67, 0.0),
+        (2.1, -0.68),
+        (2.58, -1.28),
+    ],
+    half: 3.05,
+};
 
 /// Sponsors' boards on one side of a stretch of the track.
 #[derive(serde::Deserialize)]
@@ -467,6 +490,44 @@ fn row_placed(track: &Track, terrain: &Terrain, row: &PieceRow, reach: f32) -> V
         .collect()
 }
 
+impl Motocross {
+    /// The people: those on each of the bleachers, and those along the
+    /// track by stretches, clear of what stands there (`reach_of` a model,
+    /// from its middle).
+    fn people(
+        &self,
+        track: &Track,
+        terrain: &Terrain,
+        scenery: &Scenery,
+        reach_of: impl Fn(MxModel) -> f32,
+    ) -> Vec<Vec<people::Place>> {
+        let mut lots = Vec::new();
+        let mut taken = Vec::new();
+        for (k, prop) in self.props.iter().enumerate() {
+            let reach = reach_of(prop.model) * prop.scale;
+            let placed = placed(track, terrain, prop, reach);
+            if prop.model == MxModel::Bleachers {
+                lots.push(people::seated(&placed, &BENCHES, k as u32 + 1));
+            }
+            if !matches!(prop.spot, Spot::Over { .. }) {
+                taken.push((placed.translation.xz(), reach));
+            }
+        }
+        for row in self.rows {
+            let reach = reach_of(row.model);
+            let placed = row_placed(track, terrain, row, reach);
+            taken.extend(placed.iter().map(|at| (at.translation.xz(), reach)));
+        }
+        if let Some(giza) = scenery.themes.get::<Giza>() {
+            taken.extend(giza.standing(track, terrain));
+        }
+        for (k, crowd) in self.crowds.iter().enumerate() {
+            lots.extend(people::stood(track, terrain, crowd, k as u32 + 1, &taken));
+        }
+        lots
+    }
+}
+
 impl Theme for Motocross {
     fn packs() -> &'static [&'static str] {
         &[PACK]
@@ -477,7 +538,7 @@ impl Theme for Motocross {
         world: &mut ChildSpawnerCommands,
         track: &Track,
         terrain: &Terrain,
-        _scenery: &Scenery,
+        scenery: &Scenery,
         assets: &mut Assets3d,
     ) -> Vec<Footprint> {
         let packs = assets.packs;
@@ -500,6 +561,12 @@ impl Theme for Motocross {
         }
         self.spawn_boards(world, track, assets);
         taken.extend(self.spawn_arches(world, track, assets));
+        let cloth = assets.materials.add(people::cloth());
+        for lot in self.people(track, terrain, scenery, reach_of) {
+            people::spawn(world, &lot, self.dress, &cloth, assets);
+            // (No tree among them.)
+            taken.extend((lot.iter().step_by(3)).map(|place| (place.frame.translation.xz(), 1.2)));
+        }
         taken
     }
 }
@@ -513,6 +580,7 @@ mod tests {
     use motorust_engine::world::prop_pack::bounds;
     use motorust_engine::world::road::{bank, wall_style};
     use motorust_engine::world::scenery::WallStyle;
+    use motorust_engine::world::terrain::SEA_LEVEL;
 
     /// Each piece of the pack: its name and the box round it.
     fn pieces() -> Vec<(String, Vec3, Vec3)> {
@@ -737,5 +805,77 @@ mod tests {
         // Read from left to right from in front.
         let text = points(&text);
         assert!(text.iter().any(|p| p.z > 0.5) && text.iter().any(|p| p.z < -0.5));
+    }
+
+    #[test]
+    fn people_watch_from_the_bleachers_and_behind_the_tape_clear_of_the_bikes() {
+        let pieces = pieces();
+        let mut watched = Vec::new();
+        for circuit in CIRCUITS.iter() {
+            let Some(theme) = circuit.scenery.themes.get::<Motocross>() else {
+                continue;
+            };
+            if theme.crowds.is_empty() {
+                continue;
+            }
+            let name = circuit.name;
+            let track = Track::new(&circuit.layout);
+            let terrain = Terrain::new(&track, &circuit.scenery);
+            let reach_of = |model| reach(&pieces, model);
+            let lots = theme.people(&track, &terrain, &circuit.scenery, reach_of);
+            let all: usize = lots.iter().map(Vec::len).sum();
+            println!("{name}: {all} people in {} lots", lots.len());
+            assert!((400..1600).contains(&all), "{name}: {all} people");
+            for place in lots.iter().flatten() {
+                let at = place.frame.translation.xz();
+                let nearest = track.nearest(at);
+                let edge = track.wall_at(nearest.index) + track.jump_beside(&nearest);
+                assert!(nearest.distance > edge + 0.35, "{name}: one at {at}");
+                // Not in a bank of earth, nor in the water.
+                let side = match nearest.lateral > 0.0 {
+                    true => Side::Left,
+                    false => Side::Right,
+                };
+                let along = track.along(&nearest);
+                let style = wall_style(&circuit.scenery, track.lap_length(), along, side);
+                let past = track.wall_at(nearest.index) + bank::REACH;
+                assert!(
+                    style != Some(WallStyle::Bank) || nearest.distance > past,
+                    "{name}: one in the bank at {along}"
+                );
+                assert!(
+                    place.frame.translation.y > SEA_LEVEL + 0.25,
+                    "{name}: one in the water at {along}"
+                );
+            }
+            // Each stretch the circuit asks for has some.
+            for (k, crowd) in theme.crowds.iter().enumerate() {
+                let some = people::stood(&track, &terrain, crowd, k as u32 + 1, &[]);
+                let some: usize = some.iter().map(Vec::len).sum();
+                let long = crowd.span.length(track.lap_length());
+                assert!(
+                    some as f32 > 0.18 * long,
+                    "{name}: {some} at {:?}",
+                    crowd.span
+                );
+            }
+            watched.push(name);
+        }
+        assert_eq!(watched.len(), 2, "{watched:?}");
+    }
+
+    #[test]
+    fn the_benches_are_where_the_bleachers_have_them() {
+        let (_, low, high) = pieces()
+            .into_iter()
+            .find(|(name, ..)| name == MxModel::Bleachers.name())
+            .unwrap();
+        assert!(BENCHES.half < high.x && -BENCHES.half > low.x);
+        for pair in BENCHES.rows.windows(2) {
+            let ((one, near), (other, far)) = (pair[0], pair[1]);
+            assert!((0.3..0.55).contains(&(other - one)) && far < near);
+        }
+        let (last, back) = BENCHES.rows[BENCHES.rows.len() - 1];
+        assert!(last < high.y && back > low.z);
     }
 }
