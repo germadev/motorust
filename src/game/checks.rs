@@ -681,10 +681,7 @@ mod circuits {
             circuits[8].checkpoints(),
             vec![800.0, 1700.0, 2700.0, 3700.0]
         );
-        assert_eq!(
-            circuits[9].checkpoints(),
-            vec![1757.8, 3807.6, 4907.5, 6457.3]
-        );
+        assert_eq!(circuits[9].checkpoints(), vec![1500.0, 3950.0, 5700.0]);
         assert_eq!(circuits[10].checkpoints(), vec![660.0, 1334.0, 2208.0]);
         assert_eq!(circuits[13].checkpoints(), vec![1830.0, 3570.0, 5420.0]);
         assert_eq!(circuits[14].checkpoints(), vec![1945.0, 3650.0, 5610.0]);
@@ -1113,6 +1110,14 @@ mod world_road {
     fn walls_face_out_and_follow_the_road() {
         crate::game::register();
         motorust_engine::world::road::tests::walls_face_out_and_follow_the_road_on(&CIRCUITS);
+    }
+
+    #[test]
+    fn where_two_roads_meet_their_walls_close_and_their_asphalt_is_one() {
+        crate::game::register();
+        motorust_engine::world::road::tests::where_two_roads_meet_their_walls_close_and_their_asphalt_is_one_on(
+            &CIRCUITS,
+        );
     }
 
     #[test]

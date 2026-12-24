@@ -60,8 +60,8 @@ const AIRSHIP_HEIGHT: f32 = 110.0;
 /// over the sea (m), each as thick (how opaque) and its colour, the
 /// city's light in it; how far round the lap it reaches (m).
 const MIST: [f32; 4] = [1.5, 4.5, 8.0, 11.5];
-const MIST_ALPHA: f32 = 0.2;
-const MIST_COLOR: Color = Color::srgb(0.42, 0.2, 0.45);
+const MIST_ALPHA: f32 = 0.1;
+const MIST_COLOR: Color = Color::srgb(0.45, 0.55, 0.8);
 const MIST_REACH: f32 = 700.0;
 
 /// One of the theme's props, by its name in the pack.

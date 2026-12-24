@@ -105,10 +105,10 @@ in a row between rows of palms and a bridge across the bay's outlet, and
 through a fork before the line, in homage to the 8- and 16-bit arcade racers.
 
 **Puerto Neón** ("Neon Harbor") is an anti-gravity circuit through a harbour
-city by night, in homage to the anti-gravity racers: its bikes hover, far
-faster than those on wheels and whining as turbines (the wheelie's button
-drifts in the bends instead, charging a boost), between buildings with their
-windows lit: 2.4 km of it on the sea itself, throwing up spray between rows of
+city at the blue hour, in homage to the anti-gravity racers: its bikes hover, far
+faster than those on wheels and whining as turbines (they drift in the bends,
+charging a boost), over jumps some 200 m long and between buildings with their
+windows lit: 1.8 km of it on the sea itself, throwing up spray between rows of
 buoys, and the rest in the air, on a skyway of plates that change design
 stretch after stretch, round a chain of three loops that crosses itself
 twice, the way back through a tube of glass a kilometre long the bikes can

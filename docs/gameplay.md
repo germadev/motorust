@@ -96,9 +96,9 @@ The handling is arcade, like *Moto Racer*. The goal is a bike that is quick to p
 
 ### Hover bikes
 
-On Puerto Neón, Cañón Helado, La Caldera and Ciudad de las Nubes (see [tracks.md](tracks.md#puerto-neón)) the bikes hover: far faster than on wheels (some 540 km/h flat out, near 600 km/h with the nitro; the speedometer reads to 600 km/h, or 360 mph), they bob a little when stopped and sound as modern machines: loud, deep and driven, the rumble of their thrust under an electric whine. On the last three, which have jumps, they fly off them, hundreds of metres off the greatest, and can be steered in the air, a little less than on the ground.
+On Puerto Neón, Cañón Helado, La Caldera and Ciudad de las Nubes (see [tracks.md](tracks.md#puerto-neón)) the bikes hover: far faster than on wheels (some 540 km/h flat out, near 600 km/h with the nitro; the speedometer reads to 600 km/h, or 360 mph), they bob a little when stopped and sound as modern machines: loud, deep and driven, the rumble of their thrust under an electric whine. They fly off their jumps, some 200 m off the greatest, and can be steered in the air, a little less than on the ground.
 
-- **Drift.** The wheelie control (X, □ on PlayStation) drifts in the bends: the bike slides, its nose turned into the bend, and turns tighter.
+- **Drift.** X on a gamepad (□ on PlayStation), Space on the keyboard, drifts in the bends: the bike slides, its nose turned into the bend, the more the more you steer, and turns tighter. The slide goes round with the bend: half of the turn is the road's own, and the steering, gentler than without it, opens it out or tightens it. Steered the other way for a moment, the nose straightens but does not whip over to the other side.
 - **Nitro.** The pink bar over the speedometer, a bottle of gas at its left. Drifting fills it: while you drift, a paler stretch after it shows what letting go will add, and throbs once the drift has been long enough (0.6 s) to give any; let go and it is added. The pink bars across the road on the recharge stretches fill it too, as you ride over them. The nitro control (A, ✕ on PlayStation; E on the keyboard) burns it, for a push and a higher top speed while it lasts: the bar lights up, and a beam of pink light trails the bike on the road from under it. Full, the bar throbs. Falling off keeps what you had, to get going again.
 - **The tube.** In the glass tube the bike is held to run along it, the more firmly the faster it goes: it turns as the tube does, and steering only points it a little off its line, to move round the tube's wall.
 - **Speed pads.** The green chevrons on the road push the bike on as it rides over them.
@@ -110,7 +110,7 @@ On Valle MX, La Gran Muralla and Arenas de Giza (see [tracks.md](tracks.md#valle
 ### Jumps, wheelies and suspension
 
 - **Jumps.** Taken flat out, crests make the bike take off. Jumps are short and sharp: in the air the bike falls with more gravity than in real life. You can correct your direction a little, but you cannot accelerate. Pulling back in the air lifts the nose.
-- **Wheelies.** Hold the wheelie control (Space, or X or B on a gamepad) with the throttle open to lift the front wheel. With the wheel in the air you can barely steer, but you gain a little acceleration and top speed, so it pays off on straights.
+- **Wheelies.** Hold the wheelie control (Space, or A on a gamepad; X and B do it too) with the throttle open to lift the front wheel. With the wheel in the air you can barely steer, but you gain a little acceleration and top speed, so it pays off on straights.
 - **Suspension and inertia.** The bike has weight you can feel:
   - The rear squats under acceleration and the fork dives under braking. Braking hard at speed lifts the rear.
   - In the air the suspension unloads and the wheels hang. On landing it compresses and rebounds while the wheels stay on the ground.
@@ -171,7 +171,8 @@ These are the defaults. Every action except the sticks, mute and fullscreen can 
 | Throttle | W / ↑ | Right trigger (RT) |
 | Brake, and reverse when stopped | S / ↓ | Left trigger (LT) |
 | Steer | A, D / ←, → | Left stick (progressive) / D-pad |
-| Wheelie (with throttle); drift, on hover bikes | Space / Left Shift | X (□ on PlayStation) / B |
+| Wheelie (with throttle) | Space / Left Shift | A (✕ on PlayStation) / X / B |
+| Drift, on hover bikes | Space / Left Shift | X (□ on PlayStation) / B |
 | Nitro, on hover bikes | E / Left Ctrl | A (✕ on PlayStation) |
 | Look around | | Right stick |
 | Restart the race | R | Select (when let go of) |
