@@ -6,11 +6,15 @@
 //! market's stalls, the beds of hydrangeas down the winding street, and its
 //! landmarks.
 //!
-//! All of it is built in code, for now: the models to come are listed in
-//! `docs/seven-hills-props.md`. A city of thousands of faces, it is put in
-//! the world as a mesh or two for each square of [`SQUARE`] metres.
+//! Its painted houses, the shops at its corners, its cable cars, the arch
+//! over its start, its church, the ferries' terminal, the piers' sheds, the
+//! bridge's towers, most of the centre's and all of the market are Meshy's models (the pack [`PACK`]); the rest is built in code, for now:
+//! the models to come are listed in `docs/seven-hills-props.md`. A city of
+//! thousands of faces, what is built is put in the world as a mesh or two
+//! for each square of [`SQUARE`] metres.
 //!
-//! What moves ([`HillCityPlugin`]): the cable cars.
+//! What moves ([`HillCityPlugin`]): the cable cars, and what floats by the
+//! market, on the swell.
 //!
 //! A theme of the game's (see [`motorust_engine::world::themes`]): a
 //! circuit's file writes it in its `themes` as `"hill_city": (...)`.
@@ -26,8 +30,10 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use motorust_engine::geometry::random01;
 use motorust_engine::track::Track;
 use motorust_engine::world::Assets3d;
+use motorust_engine::world::prop_pack::PropPack;
 use motorust_engine::world::props::Footprint;
 use motorust_engine::world::quads::MeshBuilder;
+use motorust_engine::world::road::{GANTRY_BEAM, gantry_image};
 use motorust_engine::world::scenery::{Scenery, Side, Span};
 use motorust_engine::world::terrain::{SEA_LEVEL, Terrain};
 use motorust_engine::world::textures::generate_mipmaps;
@@ -65,6 +71,16 @@ pub struct HillCity {
     /// The market's stalls.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub stalls: &'static [Parked],
+    /// Its sign, at its entrance: how far along the lap, which side, and how
+    /// far from its middle (m).
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub market_signs: &'static [(f32, Side, f32)],
+    /// What floats by the market.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub moored: &'static [Moored],
+    /// The ferries, each round and round a long loop of the bay.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub ferries: &'static [Crossover],
     /// The beds of flowers beside the lap.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub flower_beds: &'static [Beds],
@@ -148,6 +164,63 @@ pub struct Parked {
     pub every: f32,
 }
 
+/// A ferry's loop: how far it goes to either side of `center`, along where
+/// it is turned to (rad) and across; and where in it one starts (0 to 1).
+#[derive(Component, Clone, Copy, Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Crossover {
+    pub center: Vec2,
+    pub reach: Vec2,
+    pub turn: f32,
+    pub phase: f32,
+}
+
+impl Crossover {
+    /// Where the ferry is, `now` (s).
+    fn at(&self, now: f32) -> Transform {
+        // (As long as it is round, near enough.)
+        let (a, b) = (self.reach.x, self.reach.y);
+        let round = PI * (3.0 * (a + b) - ((3.0 * a + b) * (a + 3.0 * b)).sqrt());
+        let turn = TAU * (self.phase + now * FERRY_SPEED / round);
+        let out = |v: Vec2| Vec2::from_angle(self.turn).rotate(v);
+        let at = self.center + out(self.reach * Vec2::from_angle(turn));
+        let way = out(self.reach * Vec2::new(-turn.sin(), turn.cos()));
+        Transform::from_xyz(at.x, SEA_LEVEL - FERRY_DRAUGHT, at.y)
+            .with_rotation(Quat::from_rotation_y(way.x.atan2(way.y)))
+    }
+}
+
+/// Something afloat beside the lap: `turn` is how it is turned from facing
+/// the road (rad).
+#[derive(Clone, Copy, Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Moored {
+    pub along: f32,
+    pub side: Side,
+    pub lateral: f32,
+    pub turn: f32,
+    pub kind: Afloat,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Deserialize)]
+pub enum Afloat {
+    /// A small wooden fishing boat, its bow the way it faces.
+    FishingBoat,
+    /// Sea lions on their raft.
+    SeaLions,
+}
+
+impl Afloat {
+    /// Its model, how deep it sits in the water, and how far it heaves (m)
+    /// and rolls (rad).
+    fn floats(self) -> (&'static str, f32, f32, f32) {
+        match self {
+            Afloat::FishingBoat => ("hc_fishing_boat", 0.95, 0.12, 0.05),
+            Afloat::SeaLions => ("hc_sea_lions", 0.7, 0.06, 0.02),
+        }
+    }
+}
+
 /// A bed of flowers beside the lap, between two distances from its middle.
 #[derive(Clone, Copy, Debug, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -206,10 +279,103 @@ impl Sight {
             Sight::Lookout => 9.0,
             Sight::Rotunda => 17.0,
             Sight::Ballpark => 72.0,
-            Sight::Fortress => 46.0,
+            Sight::Fortress => 82.0,
         }
     }
 }
+
+/// The folder of its models (`assets/models/hill_city/`, prepared by
+/// `tools/import_hill_city.py`).
+const PACK: &str = "hill_city";
+
+/// A building of the pack's: it stands with the wall of its front at its
+/// frame's z = 0, its sides as far to either side of its middle.
+struct Model {
+    name: &'static str,
+    /// How many coats of paint it comes in, a piece for each.
+    coats: u32,
+    /// How wide it is, wall to wall, and how far back it goes (m).
+    wide: f32,
+    deep: f32,
+}
+
+/// The painted houses.
+const HOUSES: [Model; 3] = [
+    Model {
+        name: "hc_victorian_a",
+        coats: 3,
+        wide: 6.4,
+        deep: 8.0,
+    },
+    Model {
+        name: "hc_victorian_b",
+        coats: 3,
+        wide: 6.0,
+        deep: 7.2,
+    },
+    Model {
+        name: "hc_victorian_c",
+        coats: 3,
+        wide: 5.8,
+        deep: 6.1,
+    },
+];
+/// The shop at a corner: its second good side is its +X one, or its -X one
+/// if it is mirrored.
+const SHOP: Model = Model {
+    name: "hc_corner_shop",
+    coats: 2,
+    wide: 7.6,
+    deep: 11.3,
+};
+const CABLE_CAR: &str = "hc_cable_car";
+/// The arch over the start: drawn wherever the circuit has a gantry the
+/// engine is told not to draw. The blank panel on either side of its beam,
+/// for its sign: how wide and how high it is, how high up its middle and how
+/// far from the arch's (m).
+const START_ARCH: &str = "hc_start_arch";
+const PANEL: Vec2 = Vec2::new(19.4, 1.2);
+const PANEL_AT: Vec2 = Vec2::new(9.05, 0.53);
+/// How far its legs stand from the middle of the road (m).
+const ARCH_LEGS: f32 = 12.2;
+const CHURCH: &str = "hc_church";
+const FERRY_HALL: &str = "hc_ferry_tower";
+const PYRAMID: &str = "hc_tower_pyramid";
+/// The fortress on its island, and how much of its rock is under the water
+/// (m).
+const ISLAND: &str = "hc_island_prison";
+const ISLAND_SUNK: f32 = 2.5;
+/// The ferry, how deep it sits in the water (m) and how fast it goes (m/s).
+const FERRY: &str = "hc_ferry";
+const FERRY_DRAUGHT: f32 = 1.6;
+const FERRY_SPEED: f32 = 6.5;
+/// The market's stalls, in which coats they come (one's as many times as it
+/// is seen), and its sign: how high the middle of its face is, and how far
+/// before its post (m).
+const STALL: &str = "hc_market_stall";
+const STALL_COATS: [u32; 4] = [0, 0, 1, 2];
+const MARKET_SIGN: &str = "hc_market_sign";
+const SIGN_FACE: (f32, f32) = (4.56, 0.2);
+/// The piers' shed: how long it is, and how far from the pier's end (m).
+const PIER_SHED: &str = "hc_pier_shed";
+const SHED_LONG: f32 = 66.0;
+const SHED_BACK: f32 = 3.0;
+/// The towers of the centre, one of the thirties and one of glass (in two
+/// coats): how wide, how high and how deep each is as made (m).
+const OLD_TOWER: (&str, Vec3) = ("hc_tower_a", Vec3::new(30.0, 110.0, 27.0));
+const GLASS_TOWER: (&str, Vec3) = ("hc_tower_b", Vec3::new(30.0, 64.0, 30.0));
+/// From how high up an office building is one of either, and how many of
+/// those are.
+const GLASS_FROM: f32 = 44.0;
+const OLD_FROM: f32 = 76.0;
+const MODELLED: f32 = 0.75;
+/// A tower of the red bridge, across the road: how high its legs are under
+/// their spikes, where the cables come to (m).
+const BRIDGE_TOWER: &str = "hc_bridge_tower";
+const BRIDGE_SHOULDER: f32 = 84.5;
+/// How much wider than its place each building is, for no gap to show
+/// between two.
+const OVERLAP: f32 = 1.015;
 
 /// How big the squares are that the city is put in the world in (m).
 const SQUARE: f32 = 190.0;
@@ -231,6 +397,8 @@ const STEEL: Color = Color::srgb(0.33, 0.34, 0.36);
 /// The bridge's red, sun-faded: more orange than red.
 const BRIDGE_RED: Color = Color::srgb(0.6, 0.17, 0.075);
 const CONCRETE: Color = Color::srgb(0.72, 0.71, 0.68);
+/// What shows of a house's foundation down the hill.
+const FOUNDATION: Color = Color::srgb(0.6, 0.57, 0.53);
 const TILES: Color = Color::srgb(0.6, 0.33, 0.23);
 /// The painted houses' walls: pastels, faded by the sun.
 const PAINTS: [Color; 9] = [
@@ -312,6 +480,10 @@ impl Wall {
 struct City {
     squares: BTreeMap<(i32, i32, Wall), MeshBuilder>,
     taken: Vec<Footprint>,
+    /// Where no tree is to grow besides: in front of the doors.
+    clear: Vec<Footprint>,
+    /// The models that stand in it: each one's piece of the pack, and where.
+    models: Vec<(String, Transform)>,
 }
 
 impl City {
@@ -528,11 +700,21 @@ fn street(track: &Track, index: usize, side: f32, lateral: f32) -> f32 {
 /// The frame of something beside the lap at `along`, `lateral` metres to
 /// `side` of its middle, that looks at it: on the street's height there.
 fn beside(track: &Track, along: f32, side: Side, lateral: f32) -> Transform {
-    let index = track.index_at(along);
-    let middle = track.surface_point(index, 0.0);
-    let at = track.offset_point(index, side.sign() * lateral);
-    let to_road = (middle.xz() - at).normalize_or(Vec2::Y);
-    Transform::from_xyz(at.x, street(track, index, side.sign(), lateral), at.y)
+    // (Between the track's points, not on the nearest: what stands wall to
+    // wall would leave gaps.)
+    let into = along.rem_euclid(track.lap_length()) / track.step_length();
+    let (index, share) = (into as usize, into.fract());
+    let next = track.index_at((index + 1) as f32 * track.step_length());
+    let index = track.index_at(index as f32 * track.step_length());
+    let at = |lateral: f32| {
+        track
+            .offset_point(index, side.sign() * lateral)
+            .lerp(track.offset_point(next, side.sign() * lateral), share)
+    };
+    let height = |index: usize| street(track, index, side.sign(), lateral);
+    let out = at(lateral);
+    let to_road = (at(0.0) - out).normalize_or(Vec2::Y);
+    Transform::from_xyz(out.x, height(index).lerp(height(next), share), out.y)
         .with_rotation(Quat::from_rotation_y(to_road.x.atan2(to_road.y)))
 }
 
@@ -700,161 +882,6 @@ fn ground_under(terrain: &Terrain, at: &Transform, wide: f32, deep: f32) -> f32 
         - 0.8
 }
 
-/// A narrow painted house of three floors, `wide` across, `n` its number.
-fn painted_house(site: &mut Site, wide: f32, foot: f32, n: u32) {
-    let r = |k: u32| random01(n.wrapping_mul(37) + k);
-    let paint = pick(&PAINTS, r(1));
-    let trim = TRIM.mix(&paint, 0.12);
-    let deep = 13.0;
-    let floor = 3.3;
-    let high = 3.0 * floor + 0.9 + 0.7 * r(2);
-    let half = wide / 2.0;
-    site.plain(
-        Vec3::new(-half, foot, -deep),
-        Vec3::new(half, high, 0.0),
-        paint,
-    );
-    // Windows down its sides, seen where a street crosses.
-    for side in [-1.0, 1.0] {
-        let x = side * (half + 0.03);
-        site.tiled(
-            [
-                Vec3::new(x, 0.6, -deep + 0.3),
-                Vec3::new(x, 0.6, -0.3),
-                Vec3::new(x, 0.6 + 3.0 * 3.2, -0.3),
-                Vec3::new(x, 0.6 + 3.0 * 3.2, -deep + 0.3),
-            ],
-            Vec3::X * side,
-            paint,
-            Wall::Flats,
-        );
-    }
-    // Which half the bays are on; the door and the single windows on the
-    // other.
-    let bays = if r(3) < 0.5 { -1.0 } else { 1.0 };
-    let bay_at = bays * half * 0.42;
-    let door_at = -bays * half * 0.5;
-    let bay_half = half * 0.44;
-    let out = 1.05;
-    // The garage under the bays, dark, and the front door up its steps.
-    site.quad(
-        [
-            Vec3::new(bay_at - bay_half, 0.0, 0.05),
-            Vec3::new(bay_at + bay_half, 0.0, 0.05),
-            Vec3::new(bay_at + bay_half, 2.4, 0.05),
-            Vec3::new(bay_at - bay_half, 2.4, 0.05),
-        ],
-        Vec3::Z,
-        paint.mix(&Color::srgb(0.3, 0.27, 0.24), 0.65),
-    );
-    for step in 0..4 {
-        let k = step as f32;
-        site.plain(
-            Vec3::new(door_at - 0.9, foot, 0.0),
-            Vec3::new(door_at + 0.9, 1.15 - 0.28 * k, 0.45 * (k + 1.0)),
-            CONCRETE,
-        );
-    }
-    site.quad(
-        [
-            Vec3::new(door_at - 0.65, 1.15, 0.06),
-            Vec3::new(door_at + 0.65, 1.15, 0.06),
-            Vec3::new(door_at + 0.65, 3.5, 0.06),
-            Vec3::new(door_at - 0.65, 3.5, 0.06),
-        ],
-        Vec3::Z,
-        pick(&PAINTS, r(4)).mix(&Color::srgb(0.25, 0.12, 0.1), 0.6),
-    );
-    // Over the door, a little roof on two posts.
-    site.floating(
-        Vec3::new(door_at - 1.0, 3.6, 0.0),
-        Vec3::new(door_at + 1.0, 3.9, 1.0),
-        trim,
-    );
-    // The bays, a floor over another.
-    let round = r(5) < 0.3;
-    let (low, top) = (2.75, high + if round { 1.6 } else { 0.0 });
-    if round {
-        site.round(
-            Vec3::new(bay_at, low, -0.3),
-            (bay_half * 1.05, bay_half * 1.05),
-            top - low,
-            8,
-            paint,
-        );
-        site.round(
-            Vec3::new(bay_at, top, -0.3),
-            (bay_half * 1.25, 0.0),
-            3.6,
-            8,
-            Color::srgb(0.36, 0.37, 0.4),
-        );
-    } else {
-        site.floating(
-            Vec3::new(bay_at - bay_half, low, 0.0),
-            Vec3::new(bay_at + bay_half, top - 0.5, out),
-            paint,
-        );
-    }
-    let front = if round { bay_half * 0.97 - 0.3 } else { out };
-    for storey in 1..3 {
-        let middle = storey as f32 * floor + 1.75;
-        let pane = Vec2::new(bay_half * 0.62, 1.9);
-        if round {
-            for turn in [-1.0f32, 0.0, 1.0] {
-                let turn = turn * TAU / 8.0;
-                let facing = Vec3::new(turn.sin(), 0.0, turn.cos());
-                let at = Vec3::new(bay_at, middle, -0.3) + facing * bay_half * 0.97;
-                site.window(at, Vec2::new(bay_half * 0.5, 1.9), facing);
-            }
-        } else {
-            for side in [-0.5, 0.5] {
-                let at = Vec3::new(bay_at + side * bay_half, middle, front);
-                site.window(at, pane, Vec3::Z);
-            }
-            for side in [-1.0, 1.0] {
-                let at = Vec3::new(bay_at + side * bay_half, middle, out / 2.0);
-                site.window(at, Vec2::new(0.55, 1.9), Vec3::X * side);
-            }
-            // A band of trim between its floors.
-            site.floating(
-                Vec3::new(bay_at - bay_half - 0.12, middle - 1.75, 0.0),
-                Vec3::new(bay_at + bay_half + 0.12, middle - 1.5, out + 0.12),
-                trim,
-            );
-        }
-        let at = Vec3::new(door_at, middle, 0.0);
-        site.window(at, Vec2::new(1.05, 1.9), Vec3::Z);
-    }
-    // Its top: a cornice, or a gable to the street.
-    if r(6) < 0.5 {
-        site.floating(
-            Vec3::new(-half, high - 0.1, -deep * 0.2),
-            Vec3::new(half, high + 0.75, out + 0.45),
-            trim,
-        );
-    } else {
-        let slate = Color::srgb(0.42, 0.42, 0.43).mix(&paint, 0.15);
-        site.gable(
-            Vec3::new(-half, high, -deep),
-            Vec3::new(half, high, 0.35),
-            wide * 0.42,
-            slate,
-            paint.mix(&TRIM, 0.35),
-        );
-        site.window(
-            Vec3::new(0.0, high + wide * 0.15, 0.35),
-            Vec2::new(1.0, 1.3),
-            Vec3::Z,
-        );
-        site.floating(
-            Vec3::new(-half, high - 0.2, 0.0),
-            Vec3::new(half, high + 0.1, 0.5),
-            trim,
-        );
-    }
-}
-
 /// A block of flats, `wide` across and `high` up, a shop at its foot if it
 /// has one.
 fn flats(site: &mut Site, wide: f32, foot: f32, n: u32) {
@@ -941,6 +968,24 @@ fn offices(site: &mut Site, wide: f32, deep: f32, foot: f32, high: f32, n: u32) 
     let r = |k: u32| random01(n.wrapping_mul(43) + k);
     let paint = pick(&OFFICES, r(1));
     let half = wide / 2.0;
+    if high > GLASS_FROM && r(9) < MODELLED {
+        let (name, size) = if high > OLD_FROM {
+            (OLD_TOWER.0.to_string(), OLD_TOWER.1)
+        } else {
+            let coat = (r(10) < 0.5) as u32;
+            (format!("{}_{coat}", GLASS_TOWER.0), GLASS_TOWER.1)
+        };
+        let at = site.at
+            * Transform::from_xyz(0.0, 0.0, -deep / 2.0)
+                .with_scale(Vec3::new(wide, high, deep) / size);
+        site.city.models.push((name, at));
+        site.plain(
+            Vec3::new(-half + 0.2, foot, -deep + 0.2),
+            Vec3::new(half - 0.2, 0.02, -0.2),
+            FOUNDATION,
+        );
+        return;
+    }
     let stone = paint.mix(&Color::srgb(0.5, 0.49, 0.47), 0.4);
     site.plain(
         Vec3::new(-half - 0.3, foot, -deep - 0.3),
@@ -1031,38 +1076,147 @@ fn villa(site: &mut Site, wide: f32, foot: f32, n: u32) {
     );
 }
 
-/// Where a building of a row stands: its frame, how wide it is and its
-/// number.
-fn plots(
-    track: &Track,
-    terrain: &Terrain,
-    crossings: &[Crossing],
-    fronts: &Fronts,
-) -> Vec<(Transform, f32, u32)> {
-    let lap = track.lap_length();
-    let (least, most, gap, deep) = match fronts.kind {
-        Front::Painted => (7.2, 8.6, 0.0, 13.0),
-        Front::Flats => (13.0, 20.0, 0.0, 14.0),
-        Front::Offices => (24.0, 32.0, 3.0, 24.0),
-        Front::Villas => (11.0, 14.0, 9.0, 10.0),
-    };
-    let length = fronts.span.length(lap);
-    let seed = fronts.span.from as u32 * 7 + (fronts.side.sign() > 0.0) as u32 * 5003;
-    let (mut into, mut n) = (0.0, seed);
-    let mut stood = Vec::new();
+/// A building of a row: where it stands, how wide it is, its number, and
+/// what it is.
+struct Plot {
+    at: Transform,
+    wide: f32,
+    n: u32,
+    built: Built,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Built {
+    /// Built in code, of the row's kind.
+    Row,
+    /// One of the painted [`HOUSES`].
+    House(usize),
+    /// The [`SHOP`] at a corner, `mirrored` or not.
+    Shop { mirrored: bool },
+}
+
+/// The stretches of a row between the streets that cross it: how far into
+/// its span each starts, how long it is, and whether a street is at its
+/// start and at its end.
+fn stretches(crossings: &[Crossing], span: Span, lap: f32) -> Vec<(f32, f32, [bool; 2])> {
+    let length = span.length(lap);
+    let mut streets: Vec<f32> = crossings
+        .iter()
+        // (One just before its start is a little less than none into it.)
+        .map(|crossing| (crossing.along - span.from + STREET_ROOM).rem_euclid(lap) - STREET_ROOM)
+        .filter(|into| *into < length + STREET_ROOM)
+        .collect();
+    streets.sort_by(f32::total_cmp);
+    let (mut from, mut corner) = (0.0, false);
+    let mut stretches = Vec::new();
+    for into in streets {
+        if into - STREET_ROOM > from {
+            stretches.push((from, into - STREET_ROOM - from, [corner, true]));
+        }
+        (from, corner) = ((into + STREET_ROOM).max(0.0), true);
+    }
+    if from < length {
+        stretches.push((from, length - from, [corner, false]));
+    }
+    stretches
+}
+
+/// What stands along a stretch of a row `long` metres long, a street at its
+/// `corners` or not: how wide each building is, its number and what it is;
+/// wall to wall, as wide as it takes for them to fill it. `n`, the last
+/// number given.
+fn filled(kind: Front, long: f32, corners: [bool; 2], n: &mut u32) -> Vec<(f32, u32, Built)> {
+    // (A shop at each corner; which way it looks, its place says.)
+    let shop = Built::Shop { mirrored: false };
+    let shops = corners.map(|corner| corner && long > 3.0 * SHOP.wide);
+    let room = long - SHOP.wide * shops.iter().filter(|&&shop| shop).count() as f32;
+    let mut row = Vec::new();
+    let mut sum = 0.0;
+    let mut house = *n as usize % HOUSES.len();
     loop {
-        n += 1;
-        let wide = least + (most - least) * random01(n.wrapping_mul(29));
-        if into + wide > length {
-            return stood;
+        *n += 1;
+        let random = random01(n.wrapping_mul(29));
+        let (wide, built) = if kind == Front::Painted {
+            // (Never two alike side by side.)
+            house = (house + 1 + (random < 0.45) as usize) % HOUSES.len();
+            (HOUSES[house].wide, Built::House(house))
+        } else {
+            (13.0 + 7.0 * random, Built::Row)
+        };
+        if sum + wide / 2.0 > room {
+            break;
         }
-        let along = (fronts.span.from + into + wide / 2.0).rem_euclid(lap);
-        let apart = from_crossing(crossings, along, lap) - wide / 2.0;
-        if apart < STREET_ROOM {
-            into += 1.5;
-            continue;
+        sum += wide;
+        row.push((wide, *n, built));
+    }
+    for (wide, _, _) in &mut row {
+        *wide *= room / sum;
+    }
+    if shops[0] {
+        *n += 1;
+        row.insert(0, (SHOP.wide, *n, shop));
+    }
+    if shops[1] {
+        *n += 1;
+        row.push((SHOP.wide, *n, shop));
+    }
+    row
+}
+
+/// Where the buildings of a row stand.
+fn plots(track: &Track, terrain: &Terrain, crossings: &[Crossing], fronts: &Fronts) -> Vec<Plot> {
+    let lap = track.lap_length();
+    let mut n = fronts.span.from as u32 * 7 + (fronts.side.sign() > 0.0) as u32 * 5003;
+    // Each one's middle, how far into the span.
+    let mut row: Vec<(f32, f32, u32, Built)> = Vec::new();
+    match fronts.kind {
+        Front::Painted | Front::Flats => {
+            for (from, long, corners) in stretches(crossings, fronts.span, lap) {
+                let mut into = from;
+                let count = row.len();
+                for (wide, n, built) in filled(fronts.kind, long, corners, &mut n) {
+                    let built = match built {
+                        // Its good side to the street: the one before it, or
+                        // the one after.
+                        Built::Shop { .. } => {
+                            let after = row.len() > count;
+                            let left = fronts.side.sign() > 0.0;
+                            Built::Shop {
+                                mirrored: after != left,
+                            }
+                        }
+                        built => built,
+                    };
+                    row.push((into + wide / 2.0, wide, n, built));
+                    into += wide;
+                }
+            }
         }
-        into += wide + gap;
+        Front::Offices | Front::Villas => {
+            let (least, most, gap) = match fronts.kind {
+                Front::Offices => (24.0, 32.0, 3.0),
+                _ => (11.0, 14.0, 9.0),
+            };
+            let mut into = 0.0;
+            loop {
+                n += 1;
+                let wide = least + (most - least) * random01(n.wrapping_mul(29));
+                if into + wide > fronts.span.length(lap) {
+                    break;
+                }
+                let along = (fronts.span.from + into + wide / 2.0).rem_euclid(lap);
+                if from_crossing(crossings, along, lap) - wide / 2.0 < STREET_ROOM {
+                    into += 1.5;
+                    continue;
+                }
+                row.push((into + wide / 2.0, wide, n, Built::Row));
+                into += wide + gap;
+            }
+        }
+    }
+    let mut stood = Vec::new();
+    for (into, wide, n, built) in row {
+        let along = (fronts.span.from + into).rem_euclid(lap);
         let mut at = beside(track, along, fronts.side, fronts.lateral);
         // Among gardens, on the ground there is.
         if fronts.kind == Front::Villas {
@@ -1072,6 +1226,7 @@ fn plots(
                 .fold(f32::MIN, f32::max);
         }
         // Not where the road, or another stretch of it, comes round behind.
+        let deep = depth(fronts.kind, built);
         let clear = [(-0.5, 0.0), (0.5, 0.0), (-0.5, -1.0), (0.5, -1.0)]
             .iter()
             .all(|(x, z)| {
@@ -1079,9 +1234,45 @@ fn plots(
                 track.distance_to_centerline(corner) > fronts.lateral - 1.5
             });
         if clear {
-            stood.push((at, wide, n));
+            stood.push(Plot { at, wide, n, built });
         }
     }
+    stood
+}
+
+/// How far back a building of a row goes (m).
+fn depth(kind: Front, built: Built) -> f32 {
+    match (built, kind) {
+        (Built::House(house), _) => HOUSES[house].deep,
+        (Built::Shop { .. }, _) => SHOP.deep,
+        (Built::Row, Front::Offices) => 24.0,
+        (Built::Row, Front::Villas) => 10.0,
+        (Built::Row, _) => 14.0,
+    }
+}
+
+/// A building of the pack's at `at`, `wide` across, on a foundation down to
+/// `foot`.
+fn stand(
+    city: &mut City,
+    model: &Model,
+    mirrored: bool,
+    at: Transform,
+    wide: f32,
+    foot: f32,
+    n: u32,
+) {
+    let coat = (random01(n.wrapping_mul(47)) * model.coats as f32) as u32 % model.coats;
+    let side = if mirrored { "_mirrored" } else { "" };
+    let scale = Vec3::new(wide / model.wide * OVERLAP, 1.0, 1.0);
+    let half = wide / 2.0;
+    city.site(at).plain(
+        Vec3::new(-half, foot, -model.deep),
+        Vec3::new(half, 0.02, -0.03),
+        FOUNDATION,
+    );
+    city.models
+        .push((format!("{}_{coat}{side}", model.name), at.with_scale(scale)));
 }
 
 fn build_fronts(
@@ -1092,29 +1283,28 @@ fn build_fronts(
     fronts: &Fronts,
     kept: &[Footprint],
 ) {
-    for (at, wide, n) in plots(track, terrain, crossings, fronts) {
-        let deep = if fronts.kind == Front::Offices {
-            24.0
-        } else {
-            14.0
-        };
+    for plot in plots(track, terrain, crossings, fronts) {
+        let Plot { at, wide, n, built } = plot;
+        let deep = depth(fronts.kind, built);
         // (Round the landmarks, and round a corner's first building.)
         let middle = (at * Vec3::new(0.0, 0.0, -deep / 2.0)).xz();
         if (kept.iter()).any(|&(sight, room)| sight.distance(middle) < room + wide / 2.0) {
             continue;
         }
         let foot = ground_under(terrain, &at, wide, deep);
-        let mut site = city.site(at);
-        match fronts.kind {
-            Front::Painted => painted_house(&mut site, wide, foot, n),
-            Front::Flats => flats(&mut site, wide, foot, n),
-            Front::Villas => villa(&mut site, wide, foot, n),
-            Front::Offices => {
+        match (built, fronts.kind) {
+            (Built::House(house), _) => stand(city, &HOUSES[house], false, at, wide, foot, n),
+            (Built::Shop { mirrored }, _) => stand(city, &SHOP, mirrored, at, wide, foot, n),
+            (_, Front::Villas) => villa(&mut city.site(at), wide, foot, n),
+            (_, Front::Offices) => {
                 let high = 30.0 + 75.0 * random01(n.wrapping_mul(53)).powi(2);
-                offices(&mut site, wide, deep, foot, high, n);
+                offices(&mut city.site(at), wide, deep, foot, high, n);
             }
+            _ => flats(&mut city.site(at), wide, foot, n),
         }
         city.taken.push((middle, wide.max(deep) * 0.75));
+        let doors = (at * Vec3::new(0.0, 0.0, 2.0)).xz();
+        city.clear.push((doors, wide / 2.0 + 3.0));
     }
 }
 
@@ -1326,81 +1516,6 @@ fn in_row(track: &Track, crossings: &[Crossing], row: &Parked, kept: f32) -> Vec
         .collect()
 }
 
-/// A stall of the market's: a counter of fish on ice under a striped
-/// awning.
-fn stall(site: &mut Site, n: u32) {
-    let r = |k: u32| random01(n.wrapping_mul(73) + k);
-    let stripes = [
-        Color::srgb(0.24, 0.4, 0.55),
-        Color::srgb(0.62, 0.25, 0.2),
-        Color::srgb(0.28, 0.45, 0.4),
-    ];
-    let color = pick(&stripes, r(1));
-    let wood = Color::srgb(0.5, 0.38, 0.27);
-    site.plain(Vec3::new(-2.6, 0.0, -0.6), Vec3::new(2.6, 0.95, 0.6), wood);
-    site.plain(
-        Vec3::new(-2.5, 0.95, -0.5),
-        Vec3::new(2.5, 1.05, 0.5),
-        Color::srgb(0.86, 0.9, 0.92),
-    );
-    for k in 0..5 {
-        let x = -2.0 + k as f32;
-        let catch = [
-            Color::srgb(0.7, 0.33, 0.22),
-            Color::srgb(0.6, 0.65, 0.68),
-            Color::srgb(0.76, 0.52, 0.4),
-        ];
-        site.plain(
-            Vec3::new(x - 0.38, 1.05, -0.35),
-            Vec3::new(x + 0.38, 1.2, 0.35),
-            pick(&catch, r(10 + k)),
-        );
-    }
-    for x in [-2.7, 2.7] {
-        site.beam(
-            Vec3::new(x, 0.0, -1.3),
-            Vec3::new(x, 3.4, -1.3),
-            0.12,
-            0.12,
-            TRIM,
-        );
-        site.beam(
-            Vec3::new(x, 0.0, 1.1),
-            Vec3::new(x, 2.6, 1.1),
-            0.12,
-            0.12,
-            TRIM,
-        );
-    }
-    let count = 10;
-    for k in 0..count {
-        let at = |k: u32| -3.0 + 6.0 * k as f32 / count as f32;
-        let color = if k % 2 == 0 { color } else { TRIM };
-        for facing in [Vec3::Y, Vec3::NEG_Y] {
-            site.quad(
-                [
-                    Vec3::new(at(k), 3.45, -1.5),
-                    Vec3::new(at(k + 1), 3.45, -1.5),
-                    Vec3::new(at(k + 1), 2.55, 1.6),
-                    Vec3::new(at(k), 2.55, 1.6),
-                ],
-                facing,
-                color,
-            );
-        }
-        site.quad(
-            [
-                Vec3::new(at(k), 2.55, 1.6),
-                Vec3::new(at(k + 1), 2.55, 1.6),
-                Vec3::new(at(k + 1), 2.2, 1.62),
-                Vec3::new(at(k), 2.2, 1.62),
-            ],
-            Vec3::Z,
-            color,
-        );
-    }
-}
-
 /// A round bush of flat facets at `at`, `out` metres round.
 fn bush(site: &mut Site, at: Vec3, out: f32, color: Color) {
     let rings = [(-0.35, 0.75), (0.35, 0.95), (0.85, 0.5)];
@@ -1455,16 +1570,9 @@ fn build_beds(city: &mut City, track: &Track, beds: &Beds) {
 
 /// A pier's shed, over the water: its deck on piles from the shore out,
 /// its great front to the road.
-fn pier(site: &mut Site, n: u32) {
+fn pier(site: &mut Site) {
     const HALF: f32 = 13.0;
     const LONG: f32 = 78.0;
-    let paint = [
-        Color::srgb(0.86, 0.83, 0.75),
-        Color::srgb(0.76, 0.79, 0.78),
-        Color::srgb(0.84, 0.77, 0.66),
-    ];
-    let paint = pick(&paint, random01(n.wrapping_mul(83)));
-    let trim = Color::srgb(0.42, 0.52, 0.55);
     let under = SEA_LEVEL - site.at.translation.y;
     site.floating(
         Vec3::new(-HALF - 3.0, -1.0, -LONG - 5.0),
@@ -1483,89 +1591,15 @@ fn pier(site: &mut Site, n: u32) {
             );
         }
     }
-    site.plain(
-        Vec3::new(-HALF, 0.0, -LONG),
-        Vec3::new(HALF, 7.5, -3.0),
-        paint,
-    );
-    site.gable(
-        Vec3::new(-HALF - 0.5, 7.5, -LONG - 0.5),
-        Vec3::new(HALF + 0.5, 7.5, -3.0),
-        3.4,
-        Color::srgb(0.5, 0.5, 0.49),
-        paint,
-    );
-    // Its front stands over its roof, stepped, a great arched door in it.
-    site.plain(
-        Vec3::new(-HALF - 1.0, 0.0, -3.4),
-        Vec3::new(HALF + 1.0, 9.0, -1.0),
-        paint,
-    );
-    site.plain(
-        Vec3::new(-HALF * 0.62, 9.0, -3.4),
-        Vec3::new(HALF * 0.62, 12.6, -1.0),
-        paint,
-    );
-    site.floating(
-        Vec3::new(-HALF - 1.3, 8.6, -3.6),
-        Vec3::new(HALF + 1.3, 9.3, -0.7),
-        trim,
-    );
-    site.floating(
-        Vec3::new(-HALF * 0.62 - 0.3, 12.3, -3.6),
-        Vec3::new(HALF * 0.62 + 0.3, 13.0, -0.7),
-        trim,
-    );
-    let (door, spring) = (4.6, 4.6);
-    let dark = Color::srgb(0.24, 0.28, 0.3);
-    site.quad(
-        [
-            Vec3::new(-door, 0.0, -0.95),
-            Vec3::new(door, 0.0, -0.95),
-            Vec3::new(door, spring, -0.95),
-            Vec3::new(-door, spring, -0.95),
-        ],
-        Vec3::Z,
-        dark,
-    );
-    for k in 0..8 {
-        let at = |k: u32| {
-            let turn = PI * k as f32 / 8.0;
-            Vec3::new(-door * turn.cos(), spring + 0.75 * door * turn.sin(), -0.95)
-        };
-        let middle = Vec3::new(0.0, spring, -0.95);
-        site.quad([middle, at(k), at(k + 1), middle], Vec3::Z, dark);
-        site.beam(
-            at(k) + Vec3::Z * 0.1,
-            at(k + 1) + Vec3::Z * 0.1,
-            0.5,
-            0.5,
-            trim,
-        );
-    }
-    for x in [-9.6, 9.6] {
-        site.window(Vec3::new(x, 4.2, -1.0), Vec2::new(4.2, 4.4), Vec3::Z);
-    }
-    for side in [-1.0, 1.0] {
-        for k in 0..8 {
-            let at = Vec3::new(side * HALF, 4.6, -10.0 - 9.0 * k as f32);
-            site.window(at, Vec2::new(5.0, 2.6), Vec3::X * side);
-        }
-    }
-    site.beam(
-        Vec3::new(0.0, 13.0, -2.2),
-        Vec3::new(0.0, 19.0, -2.2),
-        0.18,
-        0.18,
-        TRIM,
-    );
+    let shed = Transform::from_xyz(0.0, 0.0, -SHED_BACK - SHED_LONG / 2.0);
+    let shed = (PIER_SHED.to_string(), site.at * shed);
+    site.city.models.push(shed);
 }
 
 /// How far from the lap's middle the bridge's cables hang and its towers'
 /// legs stand (m), past its walls, how thick the legs are, and every how
 /// many metres a hanger comes down.
 const CABLE_OUT: f32 = 2.6;
-const LEG: f32 = 4.2;
 const HANGER_EVERY: f32 = 14.0;
 /// How low over the deck the cables come in the middle (m).
 const CABLE_LOW: f32 = 3.2;
@@ -1592,8 +1626,8 @@ fn cable_height(bridge: &Suspension, long: f32, into: f32) -> f32 {
     }
 }
 
-/// The bridge: its two towers, each of two stepped legs joined over the
-/// road, its cables, its hangers, and the truss that stiffens its deck.
+/// The bridge: its two towers (models), and in code the piers they stand
+/// on, its cables, its hangers, and the truss that stiffens its deck.
 fn build_bridge(city: &mut City, track: &Track, terrain: &Terrain, bridge: &Suspension) {
     let lap = track.lap_length();
     let long = bridge.span.length(lap);
@@ -1658,74 +1692,24 @@ fn build_bridge(city: &mut City, track: &Track, terrain: &Terrain, bridge: &Susp
         frame.translation = road;
         // Its frame: x along the road, z across it.
         let ground = terrain.height(road.xz()).min(SEA_LEVEL) - 4.0 - road.y;
+        let foot = SEA_LEVEL + 2.0 - road.y;
+        let tall = (bridge.high + 0.6 - foot) / BRIDGE_SHOULDER;
+        city.models.push((
+            BRIDGE_TOWER.to_string(),
+            frame
+                * Transform::from_xyz(0.0, foot, 0.0)
+                    .with_rotation(Quat::from_rotation_y(FRAC_PI_2))
+                    .with_scale(Vec3::new(1.0, tall, 1.0)),
+        ));
         let mut site = city.site(frame);
-        let steps = [
-            (ground, 0.36, 1.0),
-            (0.36, 0.6, 0.86),
-            (0.6, 0.82, 0.72),
-            (0.82, 1.0, 0.58),
-        ];
         for side in [-1.0, 1.0] {
-            // A pier of concrete in the water, a fender round it.
-            let across = side * (out + 0.6);
+            // A pier of concrete in the water under each leg.
+            let across = side * (out + 3.6);
             site.plain(
-                Vec3::new(-7.0, ground, across - 5.0),
-                Vec3::new(7.0, SEA_LEVEL + 5.0 - road.y, across + 5.0),
+                Vec3::new(-10.5, ground, across - 6.5),
+                Vec3::new(10.5, SEA_LEVEL + 5.0 - road.y, across + 6.5),
                 CONCRETE,
             );
-            for (k, (from, to, share)) in steps.into_iter().enumerate() {
-                let from = if k == 0 { from } else { from * bridge.high };
-                let half = Vec2::new(LEG * 0.72, LEG * 0.5) * share;
-                site.plain(
-                    Vec3::new(-half.x, from, across - half.y),
-                    Vec3::new(half.x, to * bridge.high, across + half.y),
-                    BRIDGE_RED,
-                );
-                // Ribs up its faces.
-                for x in [-0.45, 0.45] {
-                    for face in [-1.0, 1.0] {
-                        let z = across + face * (half.y + 0.12);
-                        let low = if k == 0 {
-                            SEA_LEVEL + 5.0 - road.y
-                        } else {
-                            from
-                        };
-                        site.beam(
-                            Vec3::new(x * half.x, low, z),
-                            Vec3::new(x * half.x, to * bridge.high - 0.6, z),
-                            0.5,
-                            0.3,
-                            BRIDGE_RED.mix(&Color::BLACK, 0.1),
-                        );
-                    }
-                }
-            }
-            // A cap, and a lamp.
-            site.plain(
-                Vec3::new(-1.3, bridge.high, across - 1.0),
-                Vec3::new(1.3, bridge.high + 1.6, across + 1.0),
-                BRIDGE_RED,
-            );
-        }
-        // The struts between its legs, over the road, with stepped corners.
-        for (at, deep) in [(0.35, 5.2), (0.59, 4.4), (0.81, 3.8), (0.985, 3.4)] {
-            let top = at * bridge.high;
-            let half = 2.0 * (1.2 - 0.6 * at);
-            site.floating(
-                Vec3::new(-half, top - deep, -out),
-                Vec3::new(half, top, out),
-                BRIDGE_RED,
-            );
-            for side in [-1.0, 1.0] {
-                for (reach, down) in [(3.6, 1.1), (1.9, 2.3)] {
-                    let (a, b) = (side * (out - reach), side * out);
-                    site.floating(
-                        Vec3::new(-half * 0.9, top - deep - down, a.min(b)),
-                        Vec3::new(half * 0.9, top - deep, a.max(b)),
-                        BRIDGE_RED,
-                    );
-                }
-            }
         }
         // Under the road, a cross of beams.
         let low = SEA_LEVEL + 5.0 - road.y;
@@ -1774,231 +1758,61 @@ fn build_sight(city: &mut City, terrain: &Terrain, landmark: &Landmark) {
         .fold(0.0, f32::min)
         - 1.0;
     city.taken.push((landmark.position, reach + 3.0));
+    // Those that are models, back from the front of the place.
+    let model = match landmark.kind {
+        Sight::Church => Some((CHURCH, -13.0)),
+        Sight::FerryHall => Some((FERRY_HALL, -9.0)),
+        Sight::Pyramid => Some((PYRAMID, 0.0)),
+        Sight::Fortress => Some((ISLAND, 0.0)),
+        _ => None,
+    };
+    if let Some((name, back)) = model {
+        let mut placed = at * Transform::from_xyz(0.0, 0.0, back);
+        if landmark.kind == Sight::Fortress {
+            placed.translation.y = SEA_LEVEL - ISLAND_SUNK;
+        }
+        city.models.push((name.to_string(), placed));
+    }
     let mut site = city.site(at);
     match landmark.kind {
-        Sight::Church => church(&mut site, foot),
-        Sight::Pyramid => pyramid(&mut site, foot),
-        Sight::FerryHall => ferry_hall(&mut site, foot),
+        Sight::Church => {
+            // The ground falls away under it, and under its steps.
+            for (low, high) in [((-12.6, -32.0), (12.6, -6.0)), ((-7.4, -6.0), (7.4, 6.4))] {
+                site.plain(
+                    Vec3::new(low.0, foot, low.1),
+                    Vec3::new(high.0, 0.03, high.1),
+                    FOUNDATION,
+                );
+            }
+        }
+        Sight::Pyramid => site.plain(
+            Vec3::new(-16.6, foot, -16.6),
+            Vec3::new(16.6, 0.4, 16.6),
+            CONCRETE,
+        ),
+        Sight::FerryHall => {
+            // Its quay, and the hands of its clocks.
+            site.plain(
+                Vec3::new(-36.0, foot - 5.0, -28.0),
+                Vec3::new(36.0, 0.03, 10.0),
+                CONCRETE,
+            );
+            for facing in [Vec3::Z, Vec3::NEG_Z] {
+                let face = Vec3::new(0.0, 24.1, -9.0) + facing * 5.4;
+                let across = Vec3::Y.cross(facing);
+                for (turn, long, wide) in [(1.05, 1.9, 0.34), (-0.9, 2.9, 0.24)] {
+                    let turn: f32 = turn;
+                    let tip = (across * turn.sin() + Vec3::Y * turn.cos()) * long;
+                    site.beam(face, face + tip, wide, 0.12, STEEL);
+                }
+            }
+        }
         Sight::Lookout => lookout(&mut site, foot),
         Sight::Rotunda => rotunda(&mut site, foot),
         Sight::Ballpark => ballpark(&mut site, foot),
-        Sight::Fortress => fortress(&mut site, foot),
+        // (On its own rock, out of the water.)
+        Sight::Fortress => {}
     }
-}
-
-fn church(site: &mut Site, foot: f32) {
-    let stone = Color::srgb(0.88, 0.86, 0.81);
-    let shade = Color::srgb(0.7, 0.68, 0.64);
-    let slate = Color::srgb(0.5, 0.52, 0.54);
-    site.plain(
-        Vec3::new(-7.5, foot, -34.0),
-        Vec3::new(7.5, 14.0, 0.0),
-        stone,
-    );
-    site.gable(
-        Vec3::new(-8.0, 14.0, -34.4),
-        Vec3::new(8.0, 14.0, 0.4),
-        6.0,
-        slate,
-        stone,
-    );
-    for side in [-1.0, 1.0] {
-        let x = side * 9.0;
-        site.plain(
-            Vec3::new(x - 3.2, foot, -5.4),
-            Vec3::new(x + 3.2, 24.0, 1.0),
-            stone,
-        );
-        site.floating(
-            Vec3::new(x - 3.5, 23.6, -5.7),
-            Vec3::new(x + 3.5, 24.5, 1.3),
-            shade,
-        );
-        // The belfry, and its spire between four pinnacles.
-        site.plain(
-            Vec3::new(x - 2.6, 24.5, -4.8),
-            Vec3::new(x + 2.6, 30.0, 0.4),
-            stone,
-        );
-        site.round(Vec3::new(x, 30.0, -2.2), (3.0, 0.0), 17.0, 8, stone);
-        for (dx, dz) in [(-2.4, -4.6), (2.4, -4.6), (-2.4, 0.2), (2.4, 0.2)] {
-            site.round(Vec3::new(x + dx, 30.0, dz), (0.7, 0.0), 4.2, 4, shade);
-        }
-        for high in [8.0, 14.5, 20.0] {
-            site.window(Vec3::new(x, high, 1.0), Vec2::new(1.3, 3.6), Vec3::Z);
-        }
-        site.window(Vec3::new(x, 27.2, 0.4), Vec2::new(1.6, 3.6), Vec3::Z);
-        for k in 0..6 {
-            let at = Vec3::new(side * 7.5, 7.5, -8.5 - 4.4 * k as f32);
-            site.window(at, Vec2::new(1.5, 6.0), Vec3::X * side);
-        }
-    }
-    // Three doors under a rose window, up wide steps.
-    for x in [-4.2, 0.0, 4.2] {
-        let wide = if x == 0.0 { 1.4 } else { 1.1 };
-        site.quad(
-            [
-                Vec3::new(x - wide, 1.4, 0.45),
-                Vec3::new(x + wide, 1.4, 0.45),
-                Vec3::new(x + wide, 5.4, 0.45),
-                Vec3::new(x - wide, 5.4, 0.45),
-            ],
-            Vec3::Z,
-            Color::srgb(0.32, 0.22, 0.16),
-        );
-    }
-    site.beam(
-        Vec3::new(0.0, 10.5, -0.1),
-        Vec3::new(0.0, 10.5, 0.5),
-        5.2,
-        5.2,
-        shade,
-    );
-    site.window(Vec3::new(0.0, 10.5, 0.5), Vec2::new(3.6, 3.6), Vec3::Z);
-    for step in 0..5 {
-        let k = step as f32;
-        site.plain(
-            Vec3::new(-12.5, foot, 0.0),
-            Vec3::new(12.5, 1.4 - 0.28 * k, 2.0 + 0.7 * k),
-            CONCRETE,
-        );
-    }
-}
-
-fn pyramid(site: &mut Site, foot: f32) {
-    let stone = Color::srgb(0.87, 0.86, 0.83);
-    const HIGH: f32 = 168.0;
-    const HALF: f32 = 17.0;
-    site.plain(
-        Vec3::new(-HALF - 1.0, foot, -HALF - 1.0),
-        Vec3::new(HALF + 1.0, 7.0, HALF + 1.0),
-        stone.mix(&Color::BLACK, 0.25),
-    );
-    // Four faces of windows, in pieces, plain at its tip.
-    let out = |high: f32| HALF * (1.0 - high / HIGH).max(0.0) + 0.2;
-    let levels = [7.0, 40.0, 75.0, 108.0, 136.0, HIGH];
-    for pair in levels.windows(2) {
-        let (low, high) = (pair[0], pair[1]);
-        let wall = if high == HIGH {
-            Wall::Plain
-        } else {
-            Wall::Offices
-        };
-        for facing in [Vec3::Z, Vec3::X, Vec3::NEG_Z, Vec3::NEG_X] {
-            let across = Vec3::Y.cross(facing);
-            let at = |high: f32, side: f32| {
-                facing * out(high) + across * side * out(high) + Vec3::Y * high
-            };
-            site.tiled(
-                [at(low, -1.0), at(low, 1.0), at(high, 1.0), at(high, -1.0)],
-                facing,
-                stone,
-                wall,
-            );
-        }
-    }
-    // Two fins up its sides.
-    for side in [-1.0, 1.0] {
-        site.beam(
-            Vec3::new(side * out(88.0), 88.0, 0.0),
-            Vec3::new(side * (out(136.0) + 1.6), 138.0, 0.0),
-            4.0,
-            3.4,
-            stone,
-        );
-    }
-}
-
-fn ferry_hall(site: &mut Site, foot: f32) {
-    let stone = Color::srgb(0.8, 0.79, 0.75);
-    let shade = Color::srgb(0.66, 0.65, 0.62);
-    site.plain(
-        Vec3::new(-36.0, foot - 5.0, -26.0),
-        Vec3::new(36.0, 0.0, 9.0),
-        CONCRETE,
-    );
-    site.plain(
-        Vec3::new(-32.0, 0.0, -20.0),
-        Vec3::new(32.0, 11.0, 0.0),
-        stone,
-    );
-    site.floating(
-        Vec3::new(-32.6, 10.6, -20.6),
-        Vec3::new(32.6, 11.8, 0.6),
-        shade,
-    );
-    for k in 0..13 {
-        let x = -28.8 + 4.8 * k as f32;
-        if x.abs() < 4.0 {
-            continue;
-        }
-        site.window(Vec3::new(x, 3.6, 0.0), Vec2::new(3.0, 5.2), Vec3::Z);
-        site.window(Vec3::new(x, 8.6, 0.0), Vec2::new(3.0, 1.8), Vec3::Z);
-    }
-    // Its tower: a tall shaft, a clock on each face, and three little
-    // storeys over it, each smaller, to a dome.
-    site.plain(
-        Vec3::new(-5.0, 0.0, -11.0),
-        Vec3::new(5.0, 36.0, 0.8),
-        stone,
-    );
-    site.window(Vec3::new(0.0, 3.8, 0.8), Vec2::new(5.0, 6.4), Vec3::Z);
-    for high in [14.0, 19.0, 24.0] {
-        for x in [-2.0, 2.0] {
-            site.window(Vec3::new(x, high, 0.8), Vec2::new(1.2, 3.0), Vec3::Z);
-        }
-    }
-    let middle = Vec3::new(0.0, 31.0, -5.1);
-    for (facing, half) in [
-        (Vec3::Z, 5.9),
-        (Vec3::NEG_Z, 5.9),
-        (Vec3::X, 5.0),
-        (Vec3::NEG_X, 5.0),
-    ] {
-        let face = middle + facing * (half + 0.05);
-        let across = Vec3::Y.cross(facing);
-        for k in 0..16 {
-            let at = |k: u32, out: f32| {
-                let turn = TAU * k as f32 / 16.0;
-                face + (across * turn.sin() + Vec3::Y * turn.cos()) * out
-            };
-            site.quad([face, at(k, 3.4), at(k + 1, 3.4), face], facing, STEEL);
-            let front = facing * 0.05;
-            site.quad(
-                [
-                    face + front,
-                    at(k, 3.0) + front,
-                    at(k + 1, 3.0) + front,
-                    face + front,
-                ],
-                facing,
-                TRIM,
-            );
-        }
-        let hand = |turn: f32, long: f32| {
-            face + facing * 0.15 + (across * turn.sin() + Vec3::Y * turn.cos()) * long
-        };
-        site.beam(face + facing * 0.15, hand(1.05, 1.7), 0.32, 0.12, STEEL);
-        site.beam(face + facing * 0.15, hand(-0.9, 2.5), 0.24, 0.12, STEEL);
-    }
-    site.floating(
-        Vec3::new(-5.6, 35.6, -11.6),
-        Vec3::new(5.6, 36.8, 1.4),
-        shade,
-    );
-    for (low, high, half) in [(36.8, 42.0, 3.8), (42.0, 46.5, 2.9), (46.5, 50.0, 2.1)] {
-        site.plain(
-            Vec3::new(-half, low, -5.1 - half),
-            Vec3::new(half, high, -5.1 + half),
-            stone,
-        );
-        site.window(
-            Vec3::new(0.0, (low + high) / 2.0, -5.1 + half),
-            Vec2::new(half * 0.8, (high - low) * 0.6),
-            Vec3::Z,
-        );
-    }
-    site.round(Vec3::new(0.0, 50.0, -5.1), (2.2, 0.0), 5.0, 8, shade);
 }
 
 fn lookout(site: &mut Site, foot: f32) {
@@ -2199,56 +2013,25 @@ fn ballpark(site: &mut Site, foot: f32) {
         }
     }
 }
+/// How far each rail is from the middle of its line: under the cars' wheels
+/// (m).
+const GAUGE: f32 = 0.56;
 
-fn fortress(site: &mut Site, foot: f32) {
-    let wall = Color::srgb(0.73, 0.69, 0.61);
-    site.block(
-        Vec3::new(-34.0, foot - 4.0, -9.0),
-        Vec3::new(30.0, 16.0, 9.0),
-        wall,
-        Wall::Flats,
-    );
-    site.plain(
-        Vec3::new(-35.0, 16.0, -10.0),
-        Vec3::new(31.0, 17.2, 10.0),
-        wall.mix(&Color::BLACK, 0.15),
-    );
-    site.block(
-        Vec3::new(-20.0, foot - 4.0, 12.0),
-        Vec3::new(8.0, 7.0, 24.0),
-        wall,
-        Wall::Flats,
-    );
-    site.plain(
-        Vec3::new(-46.0, foot - 4.0, -18.0),
-        Vec3::new(42.0, 1.0, 28.0),
-        wall.mix(&Color::BLACK, 0.2),
-    );
-    // Its lighthouse and its water tank.
-    let lamp = Vec3::new(37.0, 0.0, 8.0);
-    site.round(lamp, (2.6, 1.9), 26.0, 8, TRIM);
-    site.round(lamp + Vec3::Y * 26.0, (2.6, 2.6), 0.6, 8, STEEL);
-    site.round(
-        lamp + Vec3::Y * 26.6,
-        (1.5, 1.5),
-        2.6,
-        8,
-        Color::srgb(0.6, 0.68, 0.7),
-    );
-    site.round(lamp + Vec3::Y * 29.2, (2.0, 0.0), 1.8, 8, STEEL);
-    let tank = Vec3::new(-42.0, 17.0, -4.0);
-    site.round(tank, (4.0, 4.0), 6.0, 10, Color::srgb(0.52, 0.42, 0.36));
-    site.round(
-        tank + Vec3::Y * 6.0,
-        (4.3, 0.0),
-        2.2,
-        10,
-        Color::srgb(0.45, 0.4, 0.37),
-    );
-    for (x, z) in [(-2.8, -2.8), (2.8, -2.8), (-2.8, 2.8), (2.8, 2.8)] {
-        let leg = tank + Vec3::new(x, 0.0, z);
-        site.beam(leg.with_y(foot), leg, 0.5, 0.5, STEEL);
+/// The sign on the start's arch, on both sides of it.
+fn arch_sign() -> Mesh {
+    let mut mesh = MeshBuilder::default();
+    let half = PANEL / 2.0;
+    for facing in [Vec3::Z, Vec3::NEG_Z] {
+        let across = Vec3::Y.cross(facing);
+        let middle = Vec3::Y * PANEL_AT.x + facing * PANEL_AT.y;
+        let at = |x: f32, y: f32| {
+            let uv = Vec2::new(x + 1.0, 1.0 - y) / 2.0;
+            (middle + across * x * half.x + Vec3::Y * y * half.y, uv)
+        };
+        let corners = [at(-1.0, -1.0), at(1.0, -1.0), at(1.0, 1.0), at(-1.0, 1.0)];
+        mesh.quad(corners, facing, Color::WHITE);
     }
+    mesh.build()
 }
 
 /// The rails of a line of cable cars: two, and the slot of the cable
@@ -2269,8 +2052,8 @@ fn build_rails(city: &mut City, track: &Track, line: &CableCars) {
             })
             .collect()
     };
-    strip(city, &edges(-1.4, 1.4, 0.03), Color::srgb(0.42, 0.41, 0.4));
-    for rail in [-0.75, 0.0, 0.75] {
+    strip(city, &edges(-1.3, 1.3, 0.03), Color::srgb(0.42, 0.41, 0.4));
+    for rail in [-GAUGE, 0.0, GAUGE] {
         let half = if rail == 0.0 { 0.05 } else { 0.08 };
         strip(
             city,
@@ -2278,81 +2061,6 @@ fn build_rails(city: &mut City, track: &Track, line: &CableCars) {
             Color::srgb(0.2, 0.2, 0.21),
         );
     }
-}
-
-/// A cable car, as a mesh of its own: +Z ahead, its wheels on the ground at
-/// the origin.
-fn cable_car() -> Mesh {
-    let red = Color::srgb(0.48, 0.15, 0.12);
-    let cream = Color::srgb(0.88, 0.82, 0.68);
-    let wood = Color::srgb(0.45, 0.3, 0.19);
-    let mut city = City::default();
-    let mut site = city.site(Transform::default());
-    site.floating(Vec3::new(-1.0, 0.25, -3.6), Vec3::new(1.0, 0.6, 3.6), STEEL);
-    site.floating(Vec3::new(-1.25, 0.6, -4.2), Vec3::new(1.25, 0.8, 4.2), wood);
-    // Its closed cabin in the middle, benches at its open ends.
-    site.plain(Vec3::new(-1.15, 0.8, -1.9), Vec3::new(1.15, 1.75, 1.9), red);
-    site.plain(
-        Vec3::new(-1.1, 1.75, -1.85),
-        Vec3::new(1.1, 2.75, 1.85),
-        cream,
-    );
-    for side in [-1.0, 1.0] {
-        for k in 0..4 {
-            let z = -1.35 + 0.9 * k as f32;
-            site.window(
-                Vec3::new(side * 1.1, 2.22, z),
-                Vec2::new(0.6, 0.74),
-                Vec3::X * side,
-            );
-        }
-        for x in [-0.5, 0.5] {
-            site.window(
-                Vec3::new(x, 2.22, side * 1.85),
-                Vec2::new(0.6, 0.74),
-                Vec3::Z * side,
-            );
-        }
-        for x in [-0.45, 0.45] {
-            site.plain(
-                Vec3::new(x - 0.28, 0.8, (side * 2.1).min(side * 3.9)),
-                Vec3::new(x + 0.28, 1.3, (side * 2.1).max(side * 3.9)),
-                wood,
-            );
-        }
-        site.plain(
-            Vec3::new(-1.2, 0.8, side * 4.1 - 0.08),
-            Vec3::new(1.2, 1.7, side * 4.1 + 0.08),
-            red,
-        );
-        for x in [-1.15, 1.15] {
-            for z in [2.5, 3.3, 4.1] {
-                site.beam(
-                    Vec3::new(x, 0.8, side * z),
-                    Vec3::new(x, 2.85, side * z),
-                    0.07,
-                    0.07,
-                    Color::srgb(0.72, 0.6, 0.32),
-                );
-            }
-        }
-        site.beam(
-            Vec3::new(0.0, 1.95, side * 4.1),
-            Vec3::new(0.0, 1.95, side * 4.3),
-            0.4,
-            0.4,
-            Color::srgb(0.95, 0.92, 0.75),
-        );
-    }
-    site.floating(Vec3::new(-1.35, 2.8, -4.4), Vec3::new(1.35, 2.95, 4.4), red);
-    site.plain(
-        Vec3::new(-0.65, 2.95, -3.2),
-        Vec3::new(0.65, 3.3, 3.2),
-        cream,
-    );
-    site.plain(Vec3::new(-0.75, 3.3, -3.4), Vec3::new(0.75, 3.38, 3.4), red);
-    let mut meshes = city.squares.into_values();
-    meshes.next().unwrap_or_default().build()
 }
 
 /// A cable car on its line: up and down it, waiting a while at either end.
@@ -2416,12 +2124,96 @@ impl CableCar {
     }
 }
 
+/// Something afloat, moored where `at` says.
+#[derive(Component)]
+struct Floating {
+    at: Transform,
+    heave: f32,
+    roll: f32,
+    phase: f32,
+}
+
+impl Floating {
+    fn of(track: &Track, moored: &Moored) -> Self {
+        let (_, draught, heave, roll) = moored.kind.floats();
+        let mut at = beside(track, moored.along, moored.side, moored.lateral);
+        at.translation.y = SEA_LEVEL - draught;
+        at.rotate_y(moored.turn);
+        Self {
+            at,
+            heave,
+            roll,
+            phase: moored.along * 1.7,
+        }
+    }
+
+    /// Where it is, `now` (s).
+    fn on_the_swell(&self, now: f32) -> Transform {
+        let turn = |every: f32| (TAU * now / every + self.phase).sin();
+        let mut at = self.at;
+        at.translation.y += self.heave * turn(4.3);
+        at.rotation *= Quat::from_rotation_z(self.roll * turn(5.1))
+            * Quat::from_rotation_x(0.5 * self.roll * turn(3.7));
+        at
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn swell(
+    time: Res<Time>,
+    mut afloat: Query<(&Floating, &mut Transform), Without<Crossover>>,
+    mut ferries: Query<(&Crossover, &mut Transform)>,
+) {
+    for (ferry, mut transform) in &mut ferries {
+        *transform = ferry.at(time.elapsed_secs());
+    }
+    for (floating, mut transform) in &mut afloat {
+        *transform = floating.on_the_swell(time.elapsed_secs());
+    }
+}
+
+/// The market's sign, facing along the lap, and the fish on both its faces.
+fn market_sign(city: &mut City, track: &Track, &(along, side, lateral): &(f32, Side, f32)) {
+    let mut at = beside(track, along, side, lateral);
+    at.translation.y += LAID;
+    at.rotate_y(FRAC_PI_2);
+    city.models.push((MARKET_SIGN.to_string(), at));
+    let blue = Color::srgb(0.16, 0.32, 0.46);
+    let mut site = city.site(at);
+    for facing in [1.0f32, -1.0] {
+        let normal = Vec3::Z * facing;
+        let at = |x: f32, y: f32| Vec3::new(x * facing, SIGN_FACE.0 + y, SIGN_FACE.1 * facing);
+        // Its body, a leaf from its nose to its tail.
+        let half = |x: f32| 0.27 * (1.0 - (x / 0.55).powi(2)).max(0.0).powf(0.8);
+        for k in 0..10 {
+            let (a, b) = (-0.55 + 0.11 * k as f32, -0.44 + 0.11 * k as f32);
+            let body = [
+                at(a, -half(a)),
+                at(b, -half(b)),
+                at(b, half(b)),
+                at(a, half(a)),
+            ];
+            site.quad(body, normal, blue);
+        }
+        let tail = [
+            at(0.42, 0.0),
+            at(0.78, -0.26),
+            at(0.68, 0.0),
+            at(0.78, 0.26),
+        ];
+        site.quad(tail, normal, blue);
+        let eye = [(-0.4, 0.0), (-0.34, 0.0), (-0.34, 0.07), (-0.4, 0.07)]
+            .map(|(x, y)| at(x, y) + 0.01 * normal);
+        site.quad(eye, normal, TRIM);
+    }
+}
+
 /// Moves what moves.
 pub struct HillCityPlugin;
 
 impl Plugin for HillCityPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, climb);
+        app.add_systems(Update, (climb, swell));
     }
 }
 
@@ -2548,17 +2340,28 @@ impl HillCity {
                 parked_car(&mut city.site(at), n);
             }
         }
-        for (k, &along) in self.piers.iter().enumerate() {
+        for &along in self.piers {
             let mut at = beside(track, along, Side::Left, 31.0);
             at.translation.y = SEA_LEVEL + 3.6;
-            pier(&mut city.site(at), k as u32 + 1);
+            pier(&mut city.site(at));
         }
         for row in self.stalls {
             for (along, n) in in_row(track, self.crossings, row, 0.88) {
                 let mut at = beside(track, along, row.side, row.lateral);
                 at.translation.y += LAID;
-                stall(&mut city.site(at), n);
+                let coat = STALL_COATS[n as usize % STALL_COATS.len()];
+                city.models.push((format!("{STALL}_{coat}"), at));
             }
+        }
+        // No tree between the road and what floats.
+        for moored in self.moored {
+            for lateral in [16.0, 28.0] {
+                let at = beside(track, moored.along, moored.side, lateral);
+                city.clear.push((at.translation.xz(), 13.0));
+            }
+        }
+        for sign in self.market_signs {
+            market_sign(&mut city, track, sign);
         }
         for beds in self.flower_beds {
             build_beds(&mut city, track, beds);
@@ -2580,12 +2383,16 @@ impl HillCity {
 }
 
 impl Theme for HillCity {
+    fn packs() -> &'static [&'static str] {
+        &[PACK]
+    }
+
     fn spawn(
         &self,
         world: &mut ChildSpawnerCommands,
         track: &Track,
         terrain: &Terrain,
-        _scenery: &Scenery,
+        scenery: &Scenery,
         assets: &mut Assets3d,
     ) -> Vec<Footprint> {
         let city = self.built(track, terrain);
@@ -2608,15 +2415,50 @@ impl Theme for HillCity {
                 Transform::default(),
             ));
         }
-        if !self.cable_cars.is_empty() {
-            let car = Mesh3d(assets.meshes.add(cable_car()));
-            for line in self.cable_cars {
-                for on_it in CableCar::of(track, line) {
-                    world.spawn((car.clone(), looks[0].1.clone(), on_it.at(0.0), on_it));
-                }
+        let pack: &PropPack = assets.packs.get(PACK);
+        let painted = MeshMaterial3d(pack.material.clone());
+        let mut arches = Vec::new();
+        for gantry in scenery.gantries.iter().filter(|gantry| !gantry.drawn) {
+            let index = track.index_at(gantry.along);
+            let (point, heading) = track.pose_at(index);
+            let ground = track.surface_point(index, 0.0).y - 0.15;
+            let at = Transform::from_xyz(point.x, ground, point.y)
+                .with_rotation(Quat::from_rotation_y(heading));
+            world.spawn((pack.piece(START_ARCH).drawn(), painted.clone(), at));
+            let image = gantry_image(gantry, GANTRY_BEAM * PANEL.x / PANEL.y / 2.0);
+            let Some(image) = image else { continue };
+            world.spawn((
+                Mesh3d(assets.meshes.add(arch_sign())),
+                MeshMaterial3d(assets.materials.add(StandardMaterial {
+                    base_color_texture: Some(assets.images.add(image)),
+                    perceptual_roughness: 0.7,
+                    ..default()
+                })),
+                at,
+            ));
+            for side in [-1.0, 1.0] {
+                arches.push((track.offset_point(index, side * ARCH_LEGS), 3.0));
             }
         }
-        city.taken
+        for (name, at) in city.models {
+            world.spawn((pack.piece(&name).drawn(), painted.clone(), at));
+        }
+        for moored in self.moored {
+            let floating = Floating::of(track, moored);
+            let drawn = pack.piece(moored.kind.floats().0).drawn();
+            world.spawn((drawn, painted.clone(), floating.on_the_swell(0.0), floating));
+        }
+        for ferry in self.ferries {
+            let drawn = pack.piece(FERRY).drawn();
+            world.spawn((drawn, painted.clone(), ferry.at(0.0), *ferry));
+        }
+        for line in self.cable_cars {
+            for car in CableCar::of(track, line) {
+                let drawn = pack.piece(CABLE_CAR).drawn();
+                world.spawn((drawn, painted.clone(), car.at(0.0), car));
+            }
+        }
+        [city.taken, city.clear, arches].concat()
     }
 }
 
@@ -2679,7 +2521,7 @@ mod tests {
         for fronts in theme.fronts {
             let stood = plots(&track, &terrain, theme.crossings, fronts);
             assert!(!stood.is_empty(), "none along {:?}", fronts.span);
-            for (at, wide, _) in stood {
+            for Plot { at, wide, .. } in stood {
                 for x in [-0.45, 0.0, 0.45] {
                     let door = at * Vec3::new(x * wide, 0.0, 0.4);
                     let ground = terrain.height(door.xz()) - door.y;
@@ -2693,6 +2535,79 @@ mod tests {
             }
         }
         assert_eq!(kinds.len(), 4, "{kinds:?}");
+    }
+
+    #[test]
+    fn its_painted_houses_stand_wall_to_wall_with_a_shop_at_each_corner() {
+        let (_, theme, track, terrain) = seven_hills();
+        let lap = track.lap_length();
+        let path = format!("models/{PACK}/props.bin");
+        let pack =
+            motorust_engine::bike::model::imported::read(motorust_engine::content::file(&path));
+        let has = |name: &str| pack.meshes.iter().any(|piece| piece.name == name);
+        assert!(has(CABLE_CAR) && has(START_ARCH));
+        let city = theme.built(&track, &terrain);
+        for (name, _) in &city.models {
+            assert!(has(name), "no {name} in the pack");
+        }
+        let mut shops = 0;
+        for fronts in theme.fronts {
+            let stood = plots(&track, &terrain, theme.crossings, fronts);
+            let kinds: Vec<Built> = stood.iter().map(|plot| plot.built).collect();
+            for plot in &stood {
+                let Built::Shop { mirrored } = plot.built else {
+                    if let Built::House(house) = plot.built {
+                        let share = plot.wide / HOUSES[house].wide;
+                        assert!((0.9..1.1).contains(&share), "{share} times as wide");
+                    }
+                    continue;
+                };
+                shops += 1;
+                // Its good side looks at the street that crosses.
+                let good = plot.at.rotation * if mirrored { Vec3::NEG_X } else { Vec3::X };
+                let corner = plot.at.translation + good * (plot.wide / 2.0);
+                let near = streets(&track, theme.crossings)
+                    .into_iter()
+                    .map(|street| from_segment(corner.xz(), street))
+                    .fold(f32::MAX, f32::min);
+                assert!(
+                    (STREET_ROOM - 1.5..STREET_ROOM + 1.5).contains(&near),
+                    "{near} m"
+                );
+            }
+            if fronts.kind == Front::Painted {
+                assert!(kinds.windows(2).all(|pair| pair[0] != pair[1]), "{kinds:?}");
+                // No gap but where a street crosses, or the road comes round.
+                let mut gaps = 0;
+                for pair in stood.windows(2) {
+                    let side = |plot: &Plot, x: f32| {
+                        (plot.at * Vec3::new(x * plot.wide / 2.0, 0.0, 0.0)).xz()
+                    };
+                    let between = [(-1.0, 1.0), (1.0, -1.0)]
+                        .map(|(a, b)| side(&pair[0], a).distance(side(&pair[1], b)));
+                    gaps += (between[0].min(between[1]) > 0.5) as usize;
+                }
+                assert!(
+                    gaps <= theme.crossings.len(),
+                    "{gaps} gaps in {} m",
+                    fronts.span.length(lap)
+                );
+            }
+        }
+        assert!((8..=16).contains(&shops), "{shops} shops");
+        let named = |start: &str| {
+            let models = city.models.iter();
+            models.filter(|(name, _)| name.starts_with(start)).count()
+        };
+        assert_eq!(
+            [CHURCH, FERRY_HALL, BRIDGE_TOWER, PYRAMID, PIER_SHED].map(named),
+            [1, 1, 2, 1, theme.piers.len()]
+        );
+        let towers = [OLD_TOWER, GLASS_TOWER].map(|(name, _)| named(name));
+        assert!(towers.iter().all(|&count| count >= 3), "{towers:?} towers");
+        println!("{towers:?} towers of {} models", city.models.len());
+        let houses = named("hc_victorian");
+        assert!(houses > 100, "{houses} houses");
     }
 
     #[test]
@@ -2752,6 +2667,35 @@ mod tests {
     }
 
     #[test]
+    fn what_floats_by_the_market_is_in_the_water_and_clear_of_the_rest() {
+        let (_, theme, track, terrain) = seven_hills();
+        assert!(theme.moored.len() >= 8);
+        let places: Vec<Vec3> = theme
+            .moored
+            .iter()
+            .map(|moored| Floating::of(&track, moored).at.translation)
+            .collect();
+        for (k, (at, moored)) in places.iter().zip(theme.moored).enumerate() {
+            let depth = SEA_LEVEL - terrain.height(at.xz());
+            println!("{:?} at {}: {depth} m deep", moored.kind, moored.along);
+            assert!(depth > 1.0, "{moored:?}: {depth} m of water");
+            for ferry in theme.ferries {
+                for now in 0..120 {
+                    let ferry = ferry.at(5.0 * now as f32).translation;
+                    assert!(ferry.distance(*at) > 40.0, "a ferry over {moored:?}");
+                    let depth = SEA_LEVEL - terrain.height(ferry.xz());
+                    assert!(depth > FERRY_DRAUGHT, "aground at {ferry}");
+                    let away = track.distance_to_centerline(ferry.xz());
+                    assert!(away > 60.0, "{away} m from the road at {ferry}");
+                }
+            }
+            for other in &places[k + 1..] {
+                assert!(at.distance(*other) > 8.0, "{moored:?} against another");
+            }
+        }
+    }
+
+    #[test]
     fn its_landmarks_stand_clear_of_the_road_and_the_piers_reach_the_water() {
         let (_, theme, track, terrain) = seven_hills();
         for landmark in theme.landmarks {
@@ -2764,7 +2708,7 @@ mod tests {
             let ground = terrain.height(landmark.position);
             let ashore = ground > SEA_LEVEL + 0.5;
             assert!(
-                ashore || landmark.kind == Sight::FerryHall,
+                ashore || matches!(landmark.kind, Sight::FerryHall | Sight::Fortress),
                 "{:?}",
                 landmark.kind
             );

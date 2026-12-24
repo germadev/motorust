@@ -243,6 +243,8 @@ models/supercross/props.bin
 models/supercross/color.jpg
 models/supercross/fans.png
 models/supercross/screens.jpg
+models/hill_city/props.bin
+models/hill_city/color.jpg
 models/great_wall/props.bin
 models/great_wall/color.jpg
 models/gold_mine/props.bin

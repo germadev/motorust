@@ -156,7 +156,7 @@ The fourth circuit for the hover bikes, Ciudad de las Nubes ([docs/tracks.md](do
 
 ## Alongside: Siete Colinas, a hilly city by a bay
 
-A road circuit asked for by its author, in the spirit of the arcade taxi games of the nineties: a ring through a sunny city whose stepped streets throw the bikes into the air ([docs/tracks.md](docs/tracks.md#siete-colinas)). It is made and can be ridden, its city built in code, its song "Orange Asphalt". Left: to ride it and tune it, and its twenty-nine models ([docs/seven-hills-props.md](docs/seven-hills-props.md)).
+A road circuit asked for by its author, in the spirit of the arcade taxi games of the nineties: a ring through a sunny city whose stepped streets throw the bikes into the air ([docs/tracks.md](docs/tracks.md#siete-colinas)). It is made and can be ridden, its song "Orange Asphalt", nineteen of its twenty-nine models in. Left: to ride it and tune it, and the other ten ([docs/seven-hills-props.md](docs/seven-hills-props.md)).
 
 ## Alongside: circuits to come
 

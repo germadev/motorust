@@ -275,8 +275,6 @@
             (center: (-560.0, 260.0), radius: 330.0, height: 58.0, climbed: true),
             (center: (-560.0, -420.0), radius: 280.0, height: 44.0, climbed: true),
             (center: (60.0, 700.0), radius: 280.0, height: 52.0, climbed: true),
-            // The island of the fortress, off the bridge.
-            (center: (1480.0, -640.0), radius: 95.0, height: 17.0),
         ],
         // Across the bay, bare hills to the north and the east.
         mountains: [
@@ -309,7 +307,7 @@
             (span: Span(2480.0, 3070.0), style: Viaduct),
         ],
         gantries: [
-            (along: 0.0, color: (0.72, 0.16, 0.1), text: Some("SIETE COLINAS")),
+            (along: 0.0, color: (0.16, 0.3, 0.38), text: Some("SIETE COLINAS"), drawn: false),
             (along: 1150.0, color: (0.1, 0.25, 0.42), text: Some("CHECKPOINT")),
             (along: 2150.0, color: (0.1, 0.25, 0.42), text: Some("CHECKPOINT")),
             (along: 2990.0, color: (0.1, 0.25, 0.42), text: Some("CHECKPOINT")),
@@ -430,13 +428,32 @@
                     (span: Span(3685.0, 3980.0), side: Left, lateral: 13.0, cars: 2),
                 ],
                 parked: [
-                    (span: Span(4692.0, 730.0), side: Left, lateral: 13.4, every: 7.4),
+                    (span: Span(4692.0, 4822.0), side: Left, lateral: 13.4, every: 7.4),
+                    (span: Span(10.0, 730.0), side: Left, lateral: 13.4, every: 7.4),
                     (span: Span(1410.0, 1630.0), side: Right, lateral: 11.4, every: 8.0),
                     (span: Span(3200.0, 3980.0), side: Right, lateral: 11.4, every: 7.4),
                 ],
                 bridge: Some((span: Span(1790.0, 2480.0), towers: (1965.0, 2305.0), high: 62.0)),
                 piers: [935.0, 1040.0, 1145.0, 1250.0],
                 stalls: [(span: Span(1535.0, 1630.0), side: Left, lateral: 14.6, every: 8.4)],
+                market_signs: [(1512.0, Left, 12.6)],
+                // Ahead as the road turns by the market, not only beside it.
+                moored: [
+                    (along: 1425.0, side: Left, lateral: 70.0, turn: 1.2, kind: SeaLions),
+                    (along: 1450.0, side: Left, lateral: 82.0, turn: 0.3, kind: SeaLions),
+                    (along: 1478.0, side: Left, lateral: 70.0, turn: 2.1, kind: SeaLions),
+                    (along: 1506.0, side: Left, lateral: 80.0, turn: -0.6, kind: SeaLions),
+                    (along: 1528.0, side: Left, lateral: 52.0, turn: 3.0, kind: FishingBoat),
+                    (along: 1546.0, side: Left, lateral: 57.0, turn: 2.8, kind: FishingBoat),
+                    (along: 1564.0, side: Left, lateral: 51.0, turn: 3.2, kind: FishingBoat),
+                    (along: 1584.0, side: Left, lateral: 58.0, turn: 2.9, kind: FishingBoat),
+                    (along: 1604.0, side: Left, lateral: 52.0, turn: 3.1, kind: FishingBoat),
+                    (along: 1626.0, side: Left, lateral: 57.0, turn: 2.7, kind: FishingBoat),
+                ],
+                ferries: [
+                    (center: (560.0, -1130.0), reach: (330.0, 70.0), turn: 0.15, phase: 0.1),
+                    (center: (1100.0, -1080.0), reach: (240.0, 80.0), turn: -0.3, phase: 0.6),
+                ],
                 flower_beds: [
                     (span: Span(4005.0, 4445.0), side: Left, from: 11.2, to: 15.0),
                     (span: Span(4005.0, 4445.0), side: Right, from: 11.2, to: 15.0),
