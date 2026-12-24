@@ -288,15 +288,18 @@
         ],
         curbs: [(0.72, 0.16, 0.1), (0.93, 0.92, 0.88)],
         walls: [
-            (span: Span(4642.0, 740.0), side: Left, style: Concrete),
-            (span: Span(4642.0, 740.0), side: Right, style: Concrete),
+            // A railing in the streets, for their cars and doorways to be seen.
+            (span: Span(4642.0, 740.0), side: Left, style: Railing),
+            (span: Span(4642.0, 740.0), side: Right, style: Railing),
             // The waterfront, open to the bay.
             (span: Span(740.0, 1640.0), side: Left, style: Railing),
             (span: Span(740.0, 1640.0), side: Right, style: Concrete),
             (span: Span(1640.0, 1790.0), side: Left, style: Concrete),
             (span: Span(1640.0, 1790.0), side: Right, style: Concrete),
-            (span: Span(3070.0, 3995.0), side: Left, style: Concrete),
-            (span: Span(3070.0, 3995.0), side: Right, style: Concrete),
+            (span: Span(3070.0, 3658.0), side: Left, style: Concrete),
+            (span: Span(3070.0, 3658.0), side: Right, style: Concrete),
+            (span: Span(3658.0, 3995.0), side: Left, style: Railing),
+            (span: Span(3658.0, 3995.0), side: Right, style: Railing),
             (span: Span(3995.0, 4457.0), side: Left, style: Hedge),
             (span: Span(3995.0, 4457.0), side: Right, style: Hedge),
             (span: Span(4457.0, 4642.0), side: Left, style: Railing),

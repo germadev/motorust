@@ -2297,7 +2297,7 @@ impl HillCity {
             build_rails(&mut city, track, line);
             if line.turntable {
                 let at = turntable(track, line);
-                city.taken.push((at.translation.xz(), 7.0));
+                city.taken.push((at.translation.xz(), TURNTABLE_OUT + 3.2));
                 city.models.push((TURNTABLE.to_string(), at));
             }
         }
