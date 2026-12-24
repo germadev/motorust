@@ -154,6 +154,10 @@ The third circuit for the hover bikes, La Caldera ([docs/tracks.md](docs/tracks.
 
 The fourth circuit for the hover bikes, Ciudad de las Nubes ([docs/tracks.md](docs/tracks.md#ciudad-de-las-nubes)), is made, all twenty-eight of its Meshy models in it. Left: to ride it and tune it, as Cañón Helado; a song of its own (it has La Caldera's); and how it runs on a Mac, its sea of clouds and its storm above all.
 
+## Alongside: Siete Colinas, a hilly city by a bay
+
+A road circuit asked for by its author, in the spirit of the arcade taxi games of the nineties: a ring through a sunny city whose stepped streets throw the bikes into the air. Its lap is planned (`tools/seven_hills_layout.py`) and its props listed for Meshy ([docs/seven-hills-props.md](docs/seven-hills-props.md)). Left: the circuit's file, its scenery, its models and its song.
+
 ## Alongside: circuits to come
 
 Nine ideas, three for each kind of bike. The Caldera, the stadium supercross and the city in the clouds are made (above). Next, in the order proposed: the Maya jungle and the Alpine pass.
