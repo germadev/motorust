@@ -29,7 +29,7 @@
     description_en: "Work in progress (WIP) · Supercross by night in a full stadium: rhythm,\nwhoops, a triple and a bridge over the track itself",
     // (No crowd to be heard yet: the engine has none.)
     ambience: (sea: 0.0, gulls: 0.0, birds: 0.0, cicadas: 0.0, wind: 0.0),
-    song: (file: "orange_asphalt.mp3", length: 168.7, loudness: -14.6, title: Some("Orange Asphalt")),
+    song: (file: "redline_in_the_arena.mp3", length: 156.6, loudness: -16.4, title: Some("Redline in the Arena")),
     pace: 0.525,
     motocross: true,
     layout: (
