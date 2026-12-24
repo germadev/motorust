@@ -13,7 +13,7 @@
     description: "En desarrollo (WIP) · Antigravedad en el volcán: la fundición, el lago de lava,\nel desfiladero de basalto, el tubo y el salto sobre el cráter",
     description_en: "Work in progress (WIP) · Anti-gravity in the volcano: the foundry, the lava lake,\nthe basalt gorge, the tube and the leap across the crater",
     ambience: (sea: 0.25, gulls: 0.0, birds: 0.0, cicadas: 0.0, wind: 0.8),
-    song: (file: "sunset_victory_lap.mp3", length: 176.2, loudness: -14.4, title: Some("Sunset Victory Lap")),
+    song: (file: "redline_velocity.mp3", length: 174.2, loudness: -15.5, title: Some("Redline Velocity")),
     pace: 1.88,
     hover: true,
     layout: (
