@@ -153,6 +153,13 @@ bend, round its outside on a balcony, flat out over the clouds, through a
 thunderstorm and off its edge into the sun, and up a spiral between floating
 islands.
 
+**Siete Colinas** ("Seven Hills") is a road circuit through a sunny, hilly
+city by a bay, in the spirit of the arcade taxi games of the nineties: off the
+crossings of its steep streets in the air, along its piers, over its red
+suspension bridge and an elevated motorway, round the square corners of its
+centre, up between painted houses with bay windows and down a winding street of
+flowers.
+
 **Supercross** is the fourth for motocross bikes, by night on the floor of a
 stadium with its two stands full: a short lap folded over itself, off the
 finish jump through the flames and under the bridge, two rhythm sections, a row

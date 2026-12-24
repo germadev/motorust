@@ -30,7 +30,7 @@
     description: "En desarrollo (WIP) · Motocross en un valle verde: tierra, peraltes,\nmesetas, un doble, un triple y una cresta que se cruza volando",
     description_en: "Work in progress (WIP) · Motocross in a green valley: dirt, berms,\ntabletops, a double, a triple and a ridge crossed in the air",
     ambience: (sea: 0.0, gulls: 0.0, birds: 0.6, cicadas: 0.35, wind: 0.35),
-    song: (file: "orange_asphalt.mp3", length: 168.7, loudness: -14.6, title: Some("Orange Asphalt")),
+    song: (file: "pinned_at_the_hairpin.mp3", length: 177.8, loudness: -15.1, title: Some("Pinned at the Hairpin")),
     pace: 0.62,
     motocross: true,
     layout: (

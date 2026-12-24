@@ -62,6 +62,7 @@ class Bikes:
 
 
 MOTOCROSS = Bikes(top=50.0, accel=19.0, brake=26.0, grip=27.0)
+ROAD = Bikes(top=80.0, accel=14.5, brake=28.0, grip=65.0)
 HOVER = Bikes(top=150.0, accel=40.0, brake=54.0, grip=150.0**2 / 170.0)
 
 
@@ -87,11 +88,15 @@ class Design:
     turns: int = 1
     # How far apart its control points are on the straights (m).
     spacing: float = 45.0
+    # How far from a bend's ends the straights at them have a point more
+    # (m), so that the curve through them does not swing wide into the bend
+    # and turn tighter than it for a moment; nought for none.
+    near: float = 0.0
     # Over how many metres one grade eases into the next, written close
     # together (m); nought to write the hills as they are.
     ease: float = 0.0
     # What it writes for each bend's banked span, given its piece and its
-    # number, instead of a berm.
+    # number, instead of a berm; nothing for one to leave as any bend is.
     banked: object = None
 
     @property
@@ -172,14 +177,17 @@ def length(piece):
     return piece[1] if piece[0] == "S" else piece[1] * abs(piece[2])
 
 
-def control_points(pieces, spacing):
+def control_points(pieces, spacing, near=0.0):
     points = []
     at, _ = ends(pieces)
     for piece, (x, z, heading) in zip(pieces, at):
         if piece[0] == "S":
             n = max(1, round(piece[1] / spacing))
-            for k in range(n):
-                along = piece[1] * k / n
+            alongs = [piece[1] * k / n for k in range(n)]
+            if near and piece[1] > 4 * near:
+                inner = [along for along in alongs[1:] if 2 * near < along < piece[1] - 2 * near]
+                alongs = [0.0, near, *inner, piece[1] - near]
+            for along in alongs:
                 points.append((x - math.sin(heading) * along, z - math.cos(heading) * along))
         else:
             _, radius, angle = piece
@@ -195,7 +203,7 @@ def control_points(pieces, spacing):
 
 def resolve(design):
     pieces = closed(design.lap, design.turns)
-    points = control_points(pieces, design.spacing)
+    points = control_points(pieces, design.spacing, design.near)
     line = engine.closed_curve(np.array(points), engine.SAMPLE_SPACING)
     step = float(np.linalg.norm(line[1] - line[0]))
     lap = step * len(line)
@@ -312,7 +320,10 @@ def report(t):
     print(f"lap {lap:.1f} m, some {seconds:.1f} s, mean {lap / seconds:.1f} m/s "
           f"({100 * lap / seconds / TOP:.0f} % of top), slowest {speed.min():.1f}, "
           f"over 3/4 of top {100 * float((step / speed)[speed > 0.75 * TOP].sum()) / seconds:.0f} %")
-    print(f"tightest bend {1 / curvature.max():.1f} m (limit {2.5 * wall:.1f})")
+    ways = np.diff(np.vstack([t["line"], t["line"][:1]]), axis=0)
+    turns = np.diff(np.unwrap(np.arctan2(ways[:, 0], ways[:, 1])))
+    print(f"tightest bend {1 / curvature.max():.1f} m, {step / np.abs(turns).max():.1f} m for a moment "
+          f"(limit {2.5 * wall:.1f})")
     heights = np.array([engine.profile_height(t["elevation"], lap, i * step) for i in range(len(speed))])
     print(f"steepest grade {100 * np.abs(np.diff(heights, append=heights[0])).max() / step:.1f} % (limit 13)")
     crest = -(np.roll(heights, -2) - 2 * heights + np.roll(heights, 2)) / (2 * step) ** 2
@@ -354,6 +365,8 @@ def lists(t):
         radius = t["pieces"][piece][1]
         if design.banked:
             said = design.banked(piece, radius)
+            if said is None:
+                continue
             banking += f"{pad}(from: {a % t['lap']:.1f}, to: {b % t['lap']:.1f}, {said}),\n"
             continue
         # A berm for each bend, as steep as its share of the road's curve
@@ -369,6 +382,9 @@ def write(t):
     file = t["design"].file
     text = file.read_text(encoding="utf-8")
     for name, items in lists(t).items():
+        # (Most circuits have no jumps built.)
+        if not items and f"\n        {name}: [" not in text:
+            continue
         text, found = re.subn(rf"(\n        {name}: \[\n).*?(\n?        \],)",
                               lambda m: m.group(1) + items + "        ],", text, count=1, flags=re.S)
         assert found == 1, f"{name} is not in {file}"

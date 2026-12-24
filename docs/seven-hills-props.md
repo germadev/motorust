@@ -1,21 +1,21 @@
 # Siete Colinas: props to make with Meshy
 
-These are the props of Siete Colinas ("Seven Hills", a name for now), a circuit for the road bikes through a sunny, hilly city by a bay, with the prompts to model them from with Meshy. It is planned, not made: neither the circuit nor any model is in the game yet.
+These are the props of Siete Colinas ("Seven Hills", a name for now), a circuit for the road bikes through a sunny, hilly city by a bay, with the prompts to model them from with Meshy. The circuit is in the game ([tracks.md](tracks.md#siete-colinas)), its city built in code (`src/game/hill_city.rs`); none of these models is made yet: they will take the place of what is there, piece by piece.
 
 It takes from the first city of the arcade taxi games of the end of the nineties what makes it fun: a city that is really one big ring, and steep streets in steps, level where another street crosses them, that throw whoever goes down them flat out into the air. The city is an invented one, in the manner of San Francisco: it copies no map, name, sign or brand of the game nor of the real city.
 
-The lap, as planned (`tools/seven_hills_layout.py`, 4.85 km, some 73 s):
+The lap (`tools/seven_hills_layout.py`, 4.83 km, some 70 s):
 
 1. **The square:** the start, before the white church, at the top of the hill.
-2. **The great street:** three blocks straight down to the bay, flown off at two crossings, some 90 m each.
+2. **The great street:** three blocks straight down to the bay, flown off at two crossings, some 90 and 80 m.
 3. **The waterfront:** flat out along the piers, to the ferry terminal's clock tower.
 4. **The market:** a quick left and right among the stalls.
 5. **The red bridge:** up over the bay, the fortress on its island beside it.
 6. **The elevated motorway:** long bends over the roofs, past the ballpark.
 7. **The centre:** three square corners among skyscrapers.
 8. **The painted houses:** three blocks up, light over each crossing.
-9. **The street of flowers:** five tight bends down between hydrangeas.
-10. **The park:** up past the lake, a last small jump, and the square again.
+9. **The street of flowers:** five bends between hydrangeas.
+10. **The park:** up past the rotunda, and the square again.
 
 A road bike is about 2 m long, and the walls stand 9 m from the middle of the road (11.5 m on Costa Bits): what the bikes ride through must leave **20 m** clear.
 

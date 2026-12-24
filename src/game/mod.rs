@@ -16,6 +16,7 @@ pub mod costa;
 pub mod desert;
 pub mod giza;
 pub mod great_wall;
+pub mod hill_city;
 pub mod japan;
 pub mod loop_island;
 pub mod middle_earth;
@@ -80,6 +81,7 @@ pub fn register() {
     themes::register::<desert::Desert>("desert");
     themes::register::<giza::Giza>("giza");
     themes::register::<great_wall::GreatWall>("great_wall");
+    themes::register::<hill_city::HillCity>("hill_city");
     themes::register::<japan::Japan>("japan");
     themes::register::<loop_island::LoopIsland>("loop_island");
     themes::register::<middle_earth::MiddleEarth>("middle_earth");
@@ -103,6 +105,7 @@ impl Plugin for GamePlugin {
             cloud_city::CloudCityPlugin,
             costa::CostaPlugin,
             desert::DesertPlugin,
+            hill_city::HillCityPlugin,
             loop_island::LoopIslandPlugin,
             mine::MinePlugin,
             neon::NeonPlugin,

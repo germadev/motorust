@@ -24,6 +24,8 @@ music/chasing_the_solar_rim.mp3
 music/redline_in_the_arena.mp3
 music/iron_horse_on_the_ramparts.mp3
 music/iron_and_sand.mp3
+music/orange_asphalt.mp3
+music/pinned_at_the_hairpin.mp3
 
 # The menus' song and free ride's chill songs, and their list.
 music/music.ron
@@ -36,7 +38,6 @@ music/menu_asphalt_shift.mp3
 music/sunset_victory_lap.mp3
 music/crown_of_the_track.mp3
 music/last_lap_of_the_quest.mp3
-music/orange_asphalt.mp3
 music/pursuit_at_the_high_pass.mp3
 
 # The circuits: their list, in the menu's order, and their files.
@@ -58,6 +59,7 @@ circuits/canon_helado.ron
 circuits/caldera.ron
 circuits/supercross.ron
 circuits/ciudad_nubes.ron
+circuits/siete_colinas.ron
 
 # The bikes' roster.
 bikes/roster.ron

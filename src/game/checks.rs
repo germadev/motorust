@@ -101,7 +101,10 @@ mod bike_ai {
     #[test]
     fn jumps_on_the_track_are_short() {
         crate::game::register();
-        motorust_engine::bike::ai::tests::jumps_on_the_track_are_short_on(&CIRCUITS);
+        motorust_engine::bike::ai::tests::jumps_are_short_but_down_stepped_streets_on(
+            &CIRCUITS,
+            "Siete Colinas",
+        );
     }
 
     /// Prints, with `--nocapture`, how each track is ridden (see
@@ -687,6 +690,10 @@ mod circuits {
         assert_eq!(circuits[14].checkpoints(), vec![1945.0, 3650.0, 5610.0]);
         assert_eq!(circuits[16].checkpoints(), vec![1900.0, 3520.0, 5480.0]);
         assert_eq!(circuits[15].checkpoints(), vec![718.0]);
+        assert_eq!(
+            circuits[17].checkpoints(),
+            vec![1150.0, 2150.0, 2990.0, 3980.0]
+        );
     }
 }
 

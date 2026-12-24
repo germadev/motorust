@@ -709,10 +709,15 @@ mod tests {
             .1
     }
 
+    /// The bays, which have all the theme gives. Siete Colinas, a city by
+    /// one, takes only its lamps, its palms and its boats.
+    const BAYS: [&str; 2] = ["Bahía GP", "Turbo Bay"];
+
     /// The bays' circuits, each with its theme.
     fn bays() -> Vec<(&'static str, &'static Bay)> {
         CIRCUITS
             .iter()
+            .filter(|circuit| BAYS.contains(&circuit.name))
             .filter_map(|circuit| Some((circuit.name, circuit.scenery.themes.get::<Bay>()?)))
             .collect()
     }
@@ -1033,6 +1038,9 @@ mod tests {
             let Some(bay) = circuit.scenery.themes.get::<Bay>() else {
                 continue;
             };
+            if !BAYS.contains(&circuit.name) {
+                continue;
+            }
             let scenery = &circuit.scenery;
             assert!(!bay.lamps.is_empty() && !bay.lighthouses.is_empty() && !bay.boats.is_empty());
             assert!(
@@ -1258,8 +1266,10 @@ mod tests {
                     boat.position
                 );
             }
+            assert!(!bay.fishing_boats.is_empty(), "{name}: boats at anchor");
             assert!(
-                !bay.buoys.is_empty() && !bay.fishing_boats.is_empty() && !bay.piers.is_empty()
+                !BAYS.contains(&name) || !bay.buoys.is_empty() && !bay.piers.is_empty(),
+                "{name}: buoys and jetties"
             );
             for pier in bay.piers {
                 let placed = pier_placed(pier);
