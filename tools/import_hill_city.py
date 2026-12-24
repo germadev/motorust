@@ -30,7 +30,8 @@ tower came with its legs too close for the road, and brighter than the
 bridge: they are moved apart (`PASSAGES`), and it is dyed. The ferries'
 terminal came as deep as it is wide, with a small clock tower: it is made
 less deep, and its tower bigger (`terminal`). The turntable's edge came
-purple in places: it is painted as its paving (`PAVING`).
+purple in places: it is painted as its paving (`PAVING`). The street lamp's
+head and its top globe came loose: they are fastened (`LOOSE`).
 
 The models come in batches: with `--keep`, those already in the pack stay as
 they are, and only those given are added or replaced.
@@ -86,6 +87,7 @@ SIZES = {
     "hc_parked_car_a": ("length", 4.9),
     "hc_parked_car_b": ("length", 4.6),
     "hc_tram_shelter": ("length", 9.08),
+    "hc_street_lamp": ("height", 6.0),
 }
 # Where the walls of each building are in its model, turned to face +Z: its
 # two sides (x) and its front (z).
@@ -118,6 +120,7 @@ SATURATION = {
     "hc_park_pavilion": 0.62,
     "hc_cypress": 0.75,
     "hc_tram_shelter": 0.75,
+    "hc_street_lamp": 0.7,
 }
 # How far from its middle each passage's sides stand (m).
 PASSAGES = {"hc_start_arch": 11.0, "hc_bridge_tower": 10.8}
@@ -154,9 +157,14 @@ SMALL = {
     "hc_parked_car_a",
     "hc_parked_car_b",
     "hc_tram_shelter",
+    "hc_street_lamp",
 }
 # What the turntable's paving is where its texture came purple.
 PAVING = (112, 92, 76)
+# The street lamp's head and its top globe came loose, each touching what is
+# under it by a point: from how high up in its model each is, and how far
+# down into that it goes.
+LOOSE = ((0.125, 0.028), (0.3295, 0.03))
 # Those with a mirrored piece too, and what it is called.
 SIDED = {"hc_corner_shop", "hc_garden_house"}
 MIRRORED = "_mirrored"
@@ -230,6 +238,17 @@ def terminal(positions):
     return np.where(tower[:, None], roof + (positions - roof) * 1.5, positions * [1.0, 1.0, 0.5])
 
 
+def fastened(positions, uvs, indices):
+    """The street lamp with its head on its post and its top globe on its
+    head (`LOOSE`), each triangle's corners its own."""
+    corners = positions[indices].reshape(-1, 3, 3).copy()
+    middle = corners[:, :, 1].mean(axis=1)
+    globe = abs(corners[:, :, 0]).max(axis=1) < 0.07
+    for (over, down), only in zip(LOOSE, (True, globe)):
+        corners[:, :, 1] -= down * ((middle > over) & only)[:, None]
+    return corners.reshape(-1, 3), uvs[indices], np.arange(len(indices), dtype=np.uint32)
+
+
 def base_of(name):
     """The prop a piece is a coat of, and which."""
     base, _, number = name.rpartition("_")
@@ -259,6 +278,9 @@ def mended(name, prop):
         purple = np.clip((texels[:, :, 2:] - texels[:, :, 1:2] - 28.0) / 24.0, 0.0, 1.0)
         mended = texels + purple * (np.array(PAVING, np.float32) - texels)
         color = Image.fromarray(mended.clip(0.0, 255.0).astype(np.uint8))
+    if base == "hc_street_lamp":
+        normals = normals[indices]
+        positions, uvs, indices = fastened(positions, uvs, indices)
     for _ in range(TURNED.get(base, 0)):
         positions, normals = import_toys.quarter_turn(positions), import_toys.quarter_turn(normals)
     if coat is not None:

@@ -347,13 +347,8 @@
         water: Sea,
         // The game's own themes.
         themes: {
-            // The bay's lamps, palms and boats, Meshy's models.
+            // The bay's palms and boats, Meshy's models.
             "bay": (
-                lamps: [
-                    (span: Span(4682.0, 740.0), side: Left, lateral: 10.6, every: 42.0),
-                    (span: Span(860.0, 1640.0), side: Left, lateral: 10.6, every: 42.0),
-                    (span: Span(3080.0, 3990.0), side: Left, lateral: 10.6, every: 42.0),
-                ],
                 palms: [
                     (span: Span(870.0, 1400.0), side: Right, lateral: 14.0, every: 21.0),
                     (span: Span(3095.0, 3180.0), side: Left, lateral: 14.0, every: 21.0),
@@ -435,6 +430,15 @@
                     (span: Span(10.0, 730.0), side: Left, lateral: 13.4, every: 7.4),
                     (span: Span(1410.0, 1630.0), side: Right, lateral: 11.4, every: 8.0),
                     (span: Span(3200.0, 3980.0), side: Right, lateral: 11.4, every: 7.4),
+                ],
+                // On both sides of the great street and the seafront; on the
+                // painted houses', across from the cars.
+                lamps: [
+                    (span: Span(4682.0, 740.0), side: Left, lateral: 10.6, every: 42.0),
+                    (span: Span(4682.0, 700.0), side: Right, lateral: 10.6, every: 42.0),
+                    (span: Span(860.0, 1640.0), side: Left, lateral: 10.6, every: 42.0),
+                    (span: Span(860.0, 1390.0), side: Right, lateral: 10.6, every: 42.0),
+                    (span: Span(3080.0, 3990.0), side: Left, lateral: 10.6, every: 42.0),
                 ],
                 bridge: Some((span: Span(1790.0, 2480.0), towers: (1965.0, 2305.0), high: 62.0)),
                 piers: [935.0, 1040.0, 1145.0, 1250.0],

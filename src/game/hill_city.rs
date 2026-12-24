@@ -61,6 +61,9 @@ pub struct HillCity {
     /// The cars parked along it.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub parked: &'static [Parked],
+    /// Its street lamps, just past its walls.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub lamps: &'static [Parked],
     /// The red suspension bridge that carries it over the water.
     #[serde(default)]
     pub bridge: Option<Suspension>,
@@ -160,7 +163,8 @@ pub struct CableCars {
     pub turntable: bool,
 }
 
-/// Things in a row beside the lap, `every` so many metres, some left out.
+/// Things in a row beside the lap, `every` so many metres: of cars and
+/// stalls, some left out.
 #[derive(Clone, Copy, Debug, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Parked {
@@ -370,6 +374,8 @@ const CYPRESS_APART: f32 = 6.5;
 /// how many of them are vans.
 const PARKED: [(&str, u32); 2] = [("hc_parked_car_a", 5), ("hc_parked_car_b", 3)];
 const VANS: f32 = 0.25;
+/// A street lamp with three globes.
+const LAMP: &str = "hc_street_lamp";
 const CABLE_CAR: &str = "hc_cable_car";
 /// The turntable with its shelter: how far its deck is over its foot and
 /// its middle from the model's, how far round it goes (m), and how far it
@@ -2315,6 +2321,14 @@ impl HillCity {
                 city.models.push((format!("{car}_{coat}"), at));
             }
         }
+        for row in self.lamps {
+            // (None left out but at the crossings.)
+            for (along, _) in in_row(track, self.crossings, row, 1.1) {
+                let mut at = beside(track, along, row.side, row.lateral);
+                at.translation.y += LAID;
+                city.models.push((LAMP.to_string(), at));
+            }
+        }
         for &along in self.piers {
             let mut at = beside(track, along, Side::Left, 31.0);
             at.translation.y = SEA_LEVEL + 3.6;
@@ -2731,6 +2745,37 @@ mod tests {
             let shelter = track.distance_to_centerline((at * Vec3::new(-4.0, 0.0, 0.0)).xz());
             assert!(shelter > away + 2.0, "its shelter {shelter} m away");
         }
+    }
+
+    #[test]
+    fn its_street_lamps_stand_past_the_walls_clear_of_the_cars_and_the_rails() {
+        let (_, theme, track, _) = seven_hills();
+        let lap = track.lap_length();
+        let mut lamps = 0;
+        for row in theme.lamps {
+            for (along, _) in in_row(&track, theme.crossings, row, 1.1) {
+                lamps += 1;
+                let index = track.index_at(along);
+                let foot = beside(&track, along, row.side, row.lateral).translation;
+                let off = track.distance_to_centerline(foot.xz());
+                assert!(off > track.wall_at(index) + 1.0, "{off} m at {along}");
+                let beside_it =
+                    |span: Span, side: Side| side == row.side && span.contains(along, lap);
+                for cars in theme.parked {
+                    let apart = (cars.lateral - row.lateral).abs();
+                    assert!(!beside_it(cars.span, cars.side) || apart > 1.6, "{along}");
+                }
+                for line in theme.cable_cars {
+                    let apart = (line.lateral - row.lateral).abs();
+                    assert!(!beside_it(line.span, line.side) || apart > 1.9, "{along}");
+                    if line.turntable {
+                        let at = turntable(&track, line).translation;
+                        assert!(at.distance(foot) > TURNTABLE_OUT + 1.5, "{along}");
+                    }
+                }
+            }
+        }
+        assert!((70..160).contains(&lamps), "{lamps}");
     }
 
     #[test]

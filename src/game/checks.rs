@@ -1211,6 +1211,14 @@ mod world_shoulders {
     }
 
     #[test]
+    fn a_road_laid_to_its_walls_never_slows_a_bike() {
+        crate::game::register();
+        motorust_engine::world::shoulders::tests::a_road_laid_to_its_walls_never_slows_a_bike_on(
+            &CIRCUITS,
+        );
+    }
+
+    #[test]
     fn the_bay_is_mostly_grass_and_a_mine_has_none() {
         crate::game::register();
         motorust_engine::world::shoulders::tests::the_bay_is_mostly_grass_and_a_mine_has_none_on(
