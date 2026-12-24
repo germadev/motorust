@@ -35,5 +35,9 @@
             name: "Sunset Victory Lap",
             song: (file: "sunset_victory_lap.mp3", length: 176.2, loudness: -14.4),
         ),
+        (
+            name: "Last Lap of the Quest",
+            song: (file: "last_lap_of_the_quest.mp3", length: 167.8, loudness: -15.8),
+        ),
     ],
 )

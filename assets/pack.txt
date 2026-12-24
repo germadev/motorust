@@ -22,6 +22,7 @@ music/apex_velocity.mp3
 music/redline_velocity.mp3
 music/chasing_the_solar_rim.mp3
 music/redline_in_the_arena.mp3
+music/iron_horse_on_the_ramparts.mp3
 
 # The menus' song and free ride's chill songs, and their list.
 music/music.ron

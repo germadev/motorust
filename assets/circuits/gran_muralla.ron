@@ -33,7 +33,7 @@
     description: "En desarrollo (WIP) · Motocross sobre la Gran Muralla, inspirada en\nMoto Racer: almenas, atalayas, jorobas de piedra y un tramo de tierra",
     description_en: "Work in progress (WIP) · Motocross on top of the Great Wall, inspired by\nMoto Racer: battlements, watchtowers, humps of stone and a run on dirt",
     ambience: (sea: 0.0, gulls: 0.0, birds: 0.45, cicadas: 0.2, wind: 0.7),
-    song: (file: "last_lap_of_the_quest.mp3", length: 167.8, loudness: -15.8, title: Some("Last Lap of the Quest")),
+    song: (file: "iron_horse_on_the_ramparts.mp3", length: 172.0, loudness: -14.7, title: Some("Iron Horse on the Ramparts")),
     pace: 0.62,
     motocross: true,
     layout: (

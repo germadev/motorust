@@ -254,7 +254,7 @@ Its road on the wall is a deck of stone slabs between crenellated parapets, 5 m 
 
 Its 19 jumps are never more than 280 m from one to the next. A good rider flies 17 times a lap, 24 % of the time in the air.
 
-Its props are Meshy's (`themes: {"great_wall": …}`, `src/game/great_wall.rs`; listed in [motocross-props.md](motocross-props.md)): what is above, and the ruined and beacon towers, the pavilions and the scaffolds beside the wall. The banners over the road and other stretches of the wall, winding over the mountains round about with their towers, are built in code by the theme. Its light is `HighCountry`'s, a hazy sunset, and its grass dry (`Mediterranean` greens), with Chinese pines and oaks in their autumn. Its data is in `assets/circuits/gran_muralla.ron`, its lap, jumps, banks and hills written there by `tools/gran_muralla_layout.py`; its song is "Last Lap of the Quest".
+Its props are Meshy's (`themes: {"great_wall": …}`, `src/game/great_wall.rs`; listed in [motocross-props.md](motocross-props.md)): what is above, and the ruined and beacon towers, the pavilions and the scaffolds beside the wall. The banners over the road and other stretches of the wall, winding over the mountains round about with their towers, are built in code by the theme. Its light is `HighCountry`'s, a hazy sunset, and its grass dry (`Mediterranean` greens), with Chinese pines and oaks in their autumn. Its data is in `assets/circuits/gran_muralla.ron`, its lap, jumps, banks and hills written there by `tools/gran_muralla_layout.py`; its song is "Iron Horse on the Ramparts".
 
 ## Arenas de Giza
 
