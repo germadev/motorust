@@ -12,6 +12,9 @@
     pbr_fragment::pbr_input_from_standard_material,
     pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing},
 }
+#ifdef VISIBILITY_RANGE_DITHER
+#import bevy_pbr::pbr_functions::visibility_range_dither
+#endif
 
 // How far off its finest detail is seen (m).
 const SEEN: vec2<f32> = vec2(25.0, 110.0);
@@ -87,6 +90,9 @@ fn through(color: vec3<f32>, normal: vec3<f32>, look: vec3<f32>, aslant: f32) ->
 
 @fragment
 fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
+#ifdef VISIBILITY_RANGE_DITHER
+    visibility_range_dither(in.position, in.visibility_range_dither);
+#endif
     var pbr_input = pbr_input_from_standard_material(in, is_front);
     let at = in.world_position.xyz;
     let to_eye = view.world_position.xyz - at;

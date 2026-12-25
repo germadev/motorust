@@ -221,12 +221,13 @@ impl Jungle {
     }
 }
 
-/// Has the material of it all.
+/// Has the materials of it all, and of every forest (see [`super::forest`]).
 pub struct JunglePlugin;
 
 impl Plugin for JunglePlugin {
     fn build(&self, app: &mut App) {
         kit::plugin(app);
+        super::forest::looks::plugin(app);
     }
 }
 

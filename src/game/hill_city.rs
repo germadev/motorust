@@ -19,6 +19,8 @@
 //! A theme of the game's (see [`motorust_engine::world::themes`]): a
 //! circuit's file writes it in its `themes` as `"hill_city": (...)`.
 
+mod buildings;
+
 use std::collections::BTreeMap;
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
@@ -425,7 +427,7 @@ const GLASS_TOWER: (&str, Vec3) = ("hc_tower_b", Vec3::new(30.0, 64.0, 30.0));
 /// those are.
 const GLASS_FROM: f32 = 44.0;
 const OLD_FROM: f32 = 76.0;
-const MODELLED: f32 = 0.75;
+const MODELLED: f32 = 0.3;
 /// A tower of the red bridge, across the road: how high its legs are under
 /// their spikes, where the cables come to (m).
 const BRIDGE_TOWER: &str = "hc_bridge_tower";
@@ -469,6 +471,7 @@ const PAINTS: [Color; 9] = [
     Color::srgb(0.9, 0.88, 0.83),
     Color::srgb(0.74, 0.52, 0.45),
 ];
+
 /// The flats' and the blocks' walls.
 const WALLS: [Color; 7] = [
     Color::srgb(0.86, 0.82, 0.74),
@@ -478,14 +481,6 @@ const WALLS: [Color; 7] = [
     Color::srgb(0.72, 0.74, 0.74),
     Color::srgb(0.84, 0.74, 0.6),
     Color::srgb(0.62, 0.43, 0.36),
-];
-/// The offices' stone, concrete and glass.
-const OFFICES: [Color; 5] = [
-    Color::srgb(0.84, 0.82, 0.77),
-    Color::srgb(0.7, 0.72, 0.74),
-    Color::srgb(0.78, 0.71, 0.62),
-    Color::srgb(0.58, 0.62, 0.66),
-    Color::srgb(0.9, 0.89, 0.86),
 ];
 
 fn pick<const N: usize>(from: &[Color; N], random: f32) -> Color {
@@ -500,15 +495,36 @@ enum Wall {
     Flats,
     /// Bands of glass.
     Offices,
+    /// Stone, its windows in pairs between piers that go up it.
+    Deco,
+    /// Sash windows in a wall of brick, under lintels.
+    BrickFlats,
+    /// Boards lying one over the next.
+    Boards,
+    Brick,
 }
 
 impl Wall {
+    /// Those with a texture.
+    const DRAWN: [Self; 6] = [
+        Wall::Flats,
+        Wall::Offices,
+        Wall::Deco,
+        Wall::BrickFlats,
+        Wall::Boards,
+        Wall::Brick,
+    ];
+
     /// How much wall each repetition of its texture covers (m).
     fn tile(self) -> Vec2 {
         match self {
             Wall::Plain => Vec2::ONE,
             Wall::Flats => Vec2::new(6.6, 6.4),
             Wall::Offices => Vec2::new(7.2, 7.4),
+            Wall::Deco => Vec2::new(5.6, 7.4),
+            Wall::BrickFlats => Vec2::new(5.4, 6.4),
+            Wall::Boards => Vec2::new(2.4, 2.4),
+            Wall::Brick => Vec2::new(2.4, 1.6),
         }
     }
 }
@@ -920,91 +936,10 @@ fn ground_under(terrain: &Terrain, at: &Transform, wide: f32, deep: f32) -> f32 
         - 0.8
 }
 
-/// A block of flats, `wide` across and `high` up, a shop at its foot if it
-/// has one.
-fn flats(site: &mut Site, wide: f32, foot: f32, n: u32) {
-    let r = |k: u32| random01(n.wrapping_mul(41) + k);
-    let paint = pick(&WALLS, r(1));
-    let storeys = 4 + (r(2) * 3.0) as u32;
-    let high = 4.2 + storeys as f32 * 3.2;
-    let half = wide / 2.0;
-    let deep = 14.0;
-    site.block(
-        Vec3::new(-half, 4.2, -deep),
-        Vec3::new(half, high, 0.0),
-        paint,
-        Wall::Flats,
-    );
-    let base = paint.mix(&Color::srgb(0.45, 0.42, 0.4), 0.45);
-    site.plain(
-        Vec3::new(-half, foot, -deep),
-        Vec3::new(half, 4.2, 0.12),
-        base,
-    );
-    site.floating(
-        Vec3::new(-half - 0.1, high - 0.2, -deep),
-        Vec3::new(half + 0.1, high + 0.7, 0.55),
-        TRIM.mix(&paint, 0.4),
-    );
-    // Shop windows, and an awning in stripes over them.
-    let bays = (wide / 4.5).floor().max(1.0) as u32;
-    let step = wide / bays as f32;
-    let awning = [
-        Color::srgb(0.5, 0.2, 0.17),
-        Color::srgb(0.22, 0.36, 0.33),
-        Color::srgb(0.25, 0.32, 0.45),
-        Color::srgb(0.66, 0.5, 0.25),
-    ];
-    let awning = pick(&awning, r(3));
-    for k in 0..bays {
-        let x = -half + (k as f32 + 0.5) * step;
-        site.window(
-            Vec3::new(x, 1.75, 0.12),
-            Vec2::new(step * 0.76, 2.5),
-            Vec3::Z,
-        );
-        if r(10 + k) < 0.75 {
-            let stripes = 6;
-            for stripe in 0..stripes {
-                let at = |s: f32| x + step * 0.44 * (2.0 * s / stripes as f32 - 1.0);
-                let (a, b) = (at(stripe as f32), at(stripe as f32 + 1.0));
-                let color = if stripe % 2 == 0 { awning } else { TRIM };
-                site.quad(
-                    [
-                        Vec3::new(a, 3.7, 0.15),
-                        Vec3::new(b, 3.7, 0.15),
-                        Vec3::new(b, 3.0, 1.7),
-                        Vec3::new(a, 3.0, 1.7),
-                    ],
-                    Vec3::new(0.0, 1.0, 0.4),
-                    color,
-                );
-            }
-        }
-    }
-    // A water tank on some of the roofs.
-    if r(4) < 0.35 {
-        let foot = Vec3::new(half * 0.3, high + 1.6, -deep * 0.6);
-        site.round(foot, (1.5, 1.5), 2.6, 8, Color::srgb(0.45, 0.36, 0.29));
-        site.round(
-            foot + Vec3::Y * 2.6,
-            (1.7, 0.0),
-            1.1,
-            8,
-            Color::srgb(0.35, 0.34, 0.33),
-        );
-        for (x, z) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
-            let leg = foot + Vec3::new(x, -2.0, z);
-            site.beam(leg, leg + Vec3::Y * 2.0, 0.2, 0.2, STEEL);
-        }
-    }
-}
-
-/// An office building or a tower, `wide` across, `deep` back and `high` up,
-/// stepped back towards its top if it is tall.
+/// An office building or a tower, `wide` across, `deep` back and `high` up:
+/// a model if it is tall, most times, or one made here.
 fn offices(site: &mut Site, wide: f32, deep: f32, foot: f32, high: f32, n: u32) {
     let r = |k: u32| random01(n.wrapping_mul(43) + k);
-    let paint = pick(&OFFICES, r(1));
     let half = wide / 2.0;
     if high > GLASS_FROM && r(9) < MODELLED {
         let (name, size) = if high > OLD_FROM {
@@ -1024,52 +959,7 @@ fn offices(site: &mut Site, wide: f32, deep: f32, foot: f32, high: f32, n: u32) 
         );
         return;
     }
-    let stone = paint.mix(&Color::srgb(0.5, 0.49, 0.47), 0.4);
-    site.plain(
-        Vec3::new(-half - 0.3, foot, -deep - 0.3),
-        Vec3::new(half + 0.3, 5.0, 0.3),
-        stone,
-    );
-    for k in 0..(wide / 5.0) as u32 {
-        let x = -half + 2.5 + 5.0 * k as f32;
-        site.window(Vec3::new(x, 2.3, 0.3), Vec2::new(3.8, 3.4), Vec3::Z);
-    }
-    let steps = if high > 55.0 { 3 } else { 1 };
-    let (mut low, mut inset) = (5.0, 0.0);
-    for step in 0..steps {
-        let share = [0.55, 0.85, 1.0][step];
-        let top = if steps == 1 { high } else { high * share };
-        site.block(
-            Vec3::new(-half + inset, low, -deep + inset),
-            Vec3::new(half - inset, top, -inset),
-            paint,
-            Wall::Offices,
-        );
-        // A parapet round its roof.
-        site.plain(
-            Vec3::new(-half + inset - 0.25, top, -deep + inset - 0.25),
-            Vec3::new(half - inset + 0.25, top + 1.0, -inset + 0.25),
-            stone,
-        );
-        low = top;
-        inset += wide.min(deep) * (0.08 + 0.06 * r(5 + step as u32));
-    }
-    // What stands on it: its plant, or a mast.
-    if high > 80.0 && r(8) < 0.6 {
-        site.round(
-            Vec3::new(0.0, high + 1.0, -deep / 2.0),
-            (0.7, 0.15),
-            high * 0.16,
-            6,
-            STEEL,
-        );
-    } else {
-        site.plain(
-            Vec3::new(-half * 0.3, high, -deep * 0.65),
-            Vec3::new(half * 0.35, high + 3.2, -deep * 0.35),
-            stone,
-        );
-    }
+    buildings::office(site, wide, deep, foot, high, n);
 }
 
 /// A building of a row: where it stands, how wide it is, its number, and
@@ -1306,7 +1196,7 @@ fn build_fronts(
                 let high = 30.0 + 75.0 * random01(n.wrapping_mul(53)).powi(2);
                 offices(&mut city.site(at), wide, deep, foot, high, n);
             }
-            _ => flats(&mut city.site(at), wide, foot, n),
+            _ => buildings::flats(&mut city.site(at), wide, foot, n),
         }
         city.taken.push((middle, wide.max(deep) * 0.75));
         let doors = (at * Vec3::new(0.0, 0.0, 2.0)).xz();
@@ -1391,27 +1281,7 @@ fn build_blocks(
         if tall > 26.0 {
             offices(&mut site, size.x, size.y, foot, tall, n);
         } else {
-            // Houses side by side: two or three to a block, no two of a
-            // height, seen from afar.
-            let r = |k: u32| random01(n.wrapping_mul(61) + k);
-            let homes = 2 + (r(1) * 2.0) as u32;
-            let wide = size.x / homes as f32;
-            for home in 0..homes {
-                let paint = match r(20 + home) < 0.55 {
-                    true => pick(&PAINTS, r(30 + home)),
-                    false => pick(&WALLS, r(30 + home)),
-                };
-                let high = tall * (0.75 + 0.5 * r(40 + home));
-                let x = -size.x / 2.0 + wide * home as f32;
-                let (low, top) = (
-                    Vec3::new(x, foot, -size.y),
-                    Vec3::new(x + wide, high, -1.5 * r(50 + home)),
-                );
-                site.block(low, top, paint, Wall::Flats);
-                if r(60 + home) < 0.3 {
-                    site.gable(low, top, wide * 0.3, TILES, paint);
-                }
-            }
+            buildings::homes(&mut site, size, tall, foot, n);
         }
         city.taken.push((middle, size.length() / 2.0));
     }
@@ -2206,6 +2076,16 @@ fn wall_image(wall: Wall) -> Image {
         let sky = 0.2 + 0.2 * up + 0.08 * random01(seed);
         [sky * 0.88, sky * 0.98, sky * 1.12]
     };
+    // Courses of bricks: `at` counted in bricks across and up.
+    let bricks = |at: Vec2, joint: f32| {
+        let row = at.y.floor();
+        let across = at.x + 0.5 * row.rem_euclid(2.0);
+        if at.y.fract() < joint * 1.6 || across.fract() < joint {
+            return [0.98, 0.96, 0.92];
+        }
+        let shade = 0.76 + 0.2 * random01(row as u32 * 57 + across as u32 % 24 * 13);
+        [shade; 3]
+    };
     let paint = |x: u32, y: u32| -> [f32; 3] {
         let (u, v) = (
             (x as f32 + 0.5) / TEXELS as f32,
@@ -2250,6 +2130,51 @@ fn wall_image(wall: Wall) -> Image {
                     glass((at.y - 0.36) / 0.64, seed + (at.x * 3.0) as u32 * 17)
                 }
             }
+            Wall::Deco => {
+                // Two windows between two piers, a panel under each.
+                let off = (at.x - 0.5).abs();
+                if off > 0.41 {
+                    plain
+                } else if at.y < 0.34 {
+                    match at.y < 0.05 || at.y > 0.29 || off < 0.03 {
+                        true => [0.8; 3],
+                        false => [0.62; 3],
+                    }
+                } else if !(0.035..=0.37).contains(&off) {
+                    [0.78; 3]
+                } else if (at.y - 0.66).abs() < 0.014 {
+                    [0.5; 3]
+                } else {
+                    glass((at.y - 0.34) / 0.66, seed + (at.x > 0.5) as u32 * 29)
+                }
+            }
+            Wall::BrickFlats => {
+                let off = (at - Vec2::new(0.5, 0.52)).abs();
+                if off.cmplt(Vec2::new(0.185, 0.28)).all() {
+                    if off.y < 0.018 || off.x > 0.165 || off.y > 0.262 {
+                        return [1.0, 0.98, 0.94];
+                    }
+                    let up = (at.y - 0.25) / 0.54;
+                    match random01(seed * 7) < 0.35 && up > 0.5 {
+                        true => [0.8, 0.76, 0.68],
+                        false => glass(up, seed),
+                    }
+                } else if off.x < 0.22 && (at.y - 0.52).abs() < 0.34 && off.y > 0.28 {
+                    // (The lintel, and the sill.)
+                    [1.0, 0.97, 0.92]
+                } else {
+                    bricks(Vec2::new(u, v) * Vec2::new(24.0, 48.0), 0.12)
+                }
+            }
+            Wall::Boards => {
+                let board = v * 16.0;
+                let shade = match board.fract() < 0.16 {
+                    true => 0.72,
+                    false => 0.94 + 0.05 * random01(board as u32 * 31),
+                };
+                [shade * grain; 3]
+            }
+            Wall::Brick => bricks(Vec2::new(u, v) * Vec2::new(10.0, 16.0), 0.13),
         }
     };
     let mut data = Vec::with_capacity((TEXELS * TEXELS * 4) as usize);
@@ -2401,7 +2326,8 @@ impl Theme for HillCity {
                 ..default()
             }))
         };
-        let looks = [Wall::Plain, Wall::Flats, Wall::Offices].map(|wall| (wall, material(wall)));
+        let mut looks = vec![(Wall::Plain, material(Wall::Plain))];
+        looks.extend(Wall::DRAWN.map(|wall| (wall, material(wall))));
         for ((_, _, wall), mesh) in city.squares {
             let look = looks.iter().find(|(other, _)| *other == wall);
             let Some((_, look)) = look else { continue };
@@ -2492,7 +2418,7 @@ mod tests {
         let (_, theme, track, terrain) = seven_hills();
         let city = theme.built(&track, &terrain);
         let squares = city.squares.len();
-        assert!(squares < 320, "{squares} meshes");
+        assert!(squares < 520, "{squares} meshes");
         let mut corners = 0;
         for mesh in city.squares.into_values() {
             for point in points(mesh) {
@@ -2507,7 +2433,9 @@ mod tests {
                 assert!(!(-0.8..14.0).contains(&over), "{point}: {over} m over it");
             }
         }
-        assert!(corners < 700_000, "{corners} corners");
+        // (Its buildings are the most of them, and only those in the picture
+        // are drawn: a square of the city each.)
+        assert!(corners < 1_000_000, "{corners} corners");
     }
 
     #[test]
@@ -2852,7 +2780,7 @@ mod tests {
 
     #[test]
     fn its_walls_are_painted_white_with_windows_in_them() {
-        for wall in [Wall::Flats, Wall::Offices] {
+        for wall in Wall::DRAWN {
             let image = wall_image(wall);
             assert!(image.texture_descriptor.mip_level_count > 6);
             let data = image.data.expect("it is painted");
@@ -2860,10 +2788,11 @@ mod tests {
             let light = first.chunks(4).filter(|p| p[0] > 230).count();
             let dark = first.chunks(4).filter(|p| p[0] < 130).count();
             let all = (TEXELS * TEXELS) as usize;
-            assert!(
-                light > all / 5 && dark > all / 8,
-                "{light} and {dark} of {all}"
-            );
+            // (Boards and bricks have no window: those are built.)
+            let windows = !matches!(wall, Wall::Boards | Wall::Brick);
+            let told = format!("{wall:?}: {light} and {dark} of {all}");
+            assert!(light > all / 9, "{told}");
+            assert_eq!(windows, dark > all / 9, "{told}");
         }
     }
 }

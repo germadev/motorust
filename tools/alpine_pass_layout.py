@@ -79,7 +79,11 @@ def banked(_, radius):
 
 
 DESIGN = Design("puerto_alpino.ron", LAP, HILLS, wall=9.0, bikes=ROAD, turns=-1,
-                spacing=60.0, near=14.0, ease=28.0, banked=banked)
+                spacing=60.0, near=14.0, ease=28.0,
+                # The staircase's ramps level out for its hairpins from well
+                # before them: taken too fast, they threw the bike up into
+                # the bend.
+                eased=(((1, 16), 100.0),), banked=banked)
 
 
 if __name__ == "__main__":

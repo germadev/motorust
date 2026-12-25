@@ -95,6 +95,9 @@ class Design:
     # Over how many metres one grade eases into the next, written close
     # together (m); nought to write the hills as they are.
     ease: float = 0.0
+    # Pieces, the first and the last of them, whose grades ease over other
+    # metres than those: ((first, last), metres), or nothing.
+    eased: tuple = ()
     # What it writes for each bend's banked span, given its piece and its
     # number, instead of a berm; nothing for one to leave as any bend is.
     banked: object = None
@@ -227,7 +230,8 @@ def resolve(design):
     where = lambda i, share: starts[i] + share * (starts[i + 1] - starts[i])
     elevation = [(where(i, share), height) for i, share, height in design.hills]
     if design.ease:
-        elevation = eased(elevation, lap, design.ease)
+        others = [(starts[first], starts[last + 1], ease) for (first, last), ease in design.eased]
+        elevation = eased(elevation, lap, design.ease, others)
     jumps, banking = [], []
     for i, piece in enumerate(pieces):
         if piece[0] == "S":
@@ -245,20 +249,30 @@ def resolve(design):
                 elevation=elevation, jumps=jumps, banking=banking, starts=starts)
 
 
-def eased(hills, lap, ease):
+def eased(hills, lap, ease, others=()):
     """The heights straight from each to the next, their grades eased one
-    into the next over `ease` metres: closely laid."""
+    into the next over `ease` metres: closely laid. From one place to
+    another, over as many as each of the `others` says."""
     step = lap / round(lap / 2.0)
     s = np.arange(round(lap / step)) * step
     along, heights = zip(*sorted(hills))
     along = np.array([along[-1] - lap, *along, along[0] + lap])
     heights = np.array([heights[-1], *heights, heights[0]])
-    line = np.interp(s, along, heights)
-    wide = int(ease / 2 / step) // 2 * 2 + 1
-    # Twice over half of it: the grade itself changes smoothly.
-    for _ in range(2):
-        line = np.convolve(np.concatenate([line[-wide:], line, line[:wide]]),
-                           np.ones(wide) / wide, "same")[wide:-wide]
+    straight = np.interp(s, along, heights)
+
+    def smooth(line, metres):
+        wide = int(metres / 2 / step) // 2 * 2 + 1
+        # Twice over half of it: the grade itself changes smoothly.
+        for _ in range(2):
+            line = np.convolve(np.concatenate([line[-wide:], line, line[:wide]]),
+                               np.ones(wide) / wide, "same")[wide:-wide]
+        return line
+
+    line = smooth(straight, ease)
+    for begin, end, metres in others:
+        share = np.clip(np.minimum(s - begin, end - s) / metres, 0.0, 1.0)
+        share = share * share * (3.0 - 2.0 * share)
+        line = line + (smooth(straight, metres) - line) * share
     every = max(1, round(25.0 / step))
     kept = range(0, len(s) - every // 2, every)
     return [(float(s[i]), float(line[i])) for i in kept]

@@ -197,6 +197,14 @@ mod bike_crash {
             &CIRCUITS,
         );
     }
+
+    #[test]
+    fn a_bike_that_falls_over_the_water_sinks_and_its_rider_too() {
+        crate::game::register();
+        motorust_engine::bike::crash::tests::a_bike_that_falls_over_the_water_sinks_and_its_rider_too_on(
+            &CIRCUITS,
+        );
+    }
 }
 
 mod world_dam {

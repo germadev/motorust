@@ -177,19 +177,65 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         color = own * (0.12 + 1.15 * cluster * cluster + 0.2 * cluster);
         glow = color * (0.1 + 0.5 * (0.5 - 0.5 * normal.y));
     } else if kind > 9.5 {
-        // An office tower's glass: floors of 3.6 m, panes of 1.5 m, the
-        // lights left on in runs of a few panes, now and then a whole floor.
-        let cell = vec2(on.x / 1.5, on.y / 3.6);
+        // An office tower's front, of the kind its coordinates say by the
+        // thousand they begin at (`Facing` in src/game/tokyo/forms.rs): how
+        // wide a window is and how high a floor, how much of each is glass,
+        // how many of them are lit, and how brightly.
+        let facing = floor(on.x / 1000.0);
+        let x = on.x - 1000.0 * facing - 2.0;
+        var size = vec2(1.5, 3.6);
+        var across = vec2(0.06, 0.94);
+        var up = vec2(0.3, 0.86);
+        var chance = 0.6;
+        var bright = 1.2;
+        var wall = own;
+        if facing > 4.5 {
+            // Halls: tall floors, all of them lit.
+            size = vec2(3.0, 4.8);
+            across = vec2(0.02, 0.98);
+            up = vec2(0.1, 0.94);
+            chance = 0.12;
+            bright = 0.85;
+        } else if facing > 3.5 {
+            // Dark glass under a net of light.
+            chance = 0.86;
+            wall = vec3(0.03, 0.035, 0.045);
+        } else if facing > 2.5 {
+            // Holes in stone.
+            size = vec2(2.4, 3.3);
+            across = vec2(0.27, 0.73);
+            up = vec2(0.26, 0.78);
+            chance = 0.55;
+            bright = 1.1;
+        } else if facing > 1.5 {
+            // Bands of windows.
+            size = vec2(1.2, 3.9);
+            across = vec2(0.03, 0.97);
+            up = vec2(0.42, 0.84);
+            chance = 0.5;
+        } else if facing > 0.5 {
+            // Ribs, all the way up.
+            size = vec2(2.1, 3.6);
+            across = vec2(0.3, 0.86);
+            up = vec2(0.1, 0.98);
+            chance = 0.62;
+            bright = 1.0;
+        }
+        let cell = vec2(x, on.y) / size;
         let floor_of = floor(cell.y);
         let run = floor(cell.x / 4.0 + 5.0 * hash2(vec2(floor_of, 3.0)));
-        let whole = step(0.86, hash2(vec2(floor_of, floor(at.x * 0.01) + floor(at.z * 0.01))));
-        let left_on = max(step(0.6, hash2(vec2(run, floor_of + 7.0))), whole);
+        let block = floor(at.x * 0.01) + floor(at.z * 0.01);
+        let whole = step(0.86, hash2(vec2(floor_of, block)));
+        let left_on = max(step(chance, hash2(vec2(run, floor_of + 7.0))), whole);
         let near = told(vec2(cell.x / 4.0, cell.y));
-        let lit = mix(0.44, left_on, near);
+        let lit = mix(1.06 - chance, left_on, near);
         let tone = mix(0.5, hash2(vec2(run + 9.0, floor_of)), near);
-        let pane = between(cell.x, 0.06, 0.94) * between(cell.y, 0.3, 0.86);
+        let pane = between(cell.x, across.x, across.y) * between(cell.y, up.x, up.y);
         let dim = 0.55 + 0.45 * mix(0.5, hash2(floor(cell) + 21.0), told(cell));
-        color = mix(own, vec3(0.02, 0.025, 0.035), pane);
+        // (Stone, streaked a little, and lit from the street and its signs.)
+        let streak = 0.8 + 0.3 * noise2(vec2(x * 0.7, on.y * 0.09));
+        color = mix(wall * streak, vec3(0.02, 0.025, 0.035), pane);
+        let washed = wall * streak * (1.0 - pane) * (0.02 + 0.09 * exp(-max(on.y, 0.0) / 16.0));
         // Within: the rows of lights on the ceiling, what stands by the glass,
         // and a blind let down here and there.
         let close = told(vec2(cell.x * 2.0, on.y / 0.8));
@@ -197,14 +243,27 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         let blind = 1.0 - 0.45 * hash2(floor(cell) + 57.0) * step(0.6, hash2(floor(cell) + 59.0));
         let blinded = 1.0 - 0.72 * step(blind, high);
         let ceiling = 0.7 + 0.75 * smoothstep(0.62, 0.84, high);
-        let desk = 1.0 - 0.6 * step(high, 0.36 + 0.16 * hash2(vec2(floor(cell.x * 2.0), floor_of + 5.0)));
+        let desk = 1.0 - 0.6 * step(high, up.x + 0.06 + 0.16 * hash2(vec2(floor(cell.x * 2.0), floor_of + 5.0)));
         let within = mix(0.86, blinded * ceiling * desk, close);
-        glow = mix(COOL, WARM, 0.75 * smoothstep(0.45, 0.8, tone)) * lit * pane * dim * within * 1.2
-            + sheen * pane;
+        glow = mix(COOL, WARM, 0.75 * smoothstep(0.45, 0.8, tone)) * lit * pane * dim * within * bright
+            + sheen * pane + washed;
+        if facing > 3.5 && facing < 4.5 {
+            // The net: lines aslant both ways, 9 m apart, that light goes up
+            // slowly.
+            let a = between((x + 0.75 * on.y) / 9.0, 0.0, 0.035);
+            let b = between((x - 0.75 * on.y) / 9.0, 0.0, 0.035);
+            let wave = 0.55 + 0.45 * sin(on.y * 0.09 - 0.5 * globals.time);
+            glow += own * max(a, b) * wave * 1.7;
+        }
         rough = mix(0.6, 0.15, pane);
     } else if kind > 8.5 {
-        // Flats: floors of 2.9 m, a window and a balcony each 3.3 m.
-        let cell = vec2(on.x / 3.3, on.y / 2.9);
+        // Flats: floors of 2.9 m, a window and a balcony each 3.3 m. Or, by
+        // the thousand their coordinates begin at (`Homes`), a way along each
+        // floor with a lamp by every door, or glass from side to side with
+        // another business behind it on each.
+        let homes = floor(on.x / 1000.0);
+        let x = on.x - 1000.0 * homes - 2.0;
+        let cell = vec2(x / 3.3, on.y / 2.9);
         let near = told(cell);
         let home = step(0.52, hash2(floor(cell) + 3.0));
         let lit = mix(0.48, home, near);
@@ -214,17 +273,37 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         let rail = between(cell.y, 0.0, 0.34);
         let gap = between(cell.y, 0.34, 0.4);
         // Tiled walls, streaked under each window; curtains half across.
-        let close = told(on / vec2(0.3, 0.3));
-        let tiles = between(on.x / 0.3, 0.05, 1.0) * between(on.y / 0.1, 0.12, 1.0);
-        let streak = noise2(vec2(on.x * 2.2, on.y * 0.12));
+        let close = told(vec2(x, on.y) / 0.3);
+        let tiles = between(x / 0.3, 0.05, 1.0) * between(on.y / 0.1, 0.12, 1.0);
+        let streak = noise2(vec2(x * 2.2, on.y * 0.12));
         let drawn = hash2(floor(cell) + 71.0);
-        let curtain = mix(1.0, 0.5 + 0.12 * sin(on.x * 34.0), step(abs(fract(cell.x) - 0.47), 0.31) * step(0.31 * (1.0 - drawn), abs(fract(cell.x) - 0.47)));
+        let curtain = mix(1.0, 0.5 + 0.12 * sin(x * 34.0), step(abs(fract(cell.x) - 0.47), 0.31) * step(0.31 * (1.0 - drawn), abs(fract(cell.x) - 0.47)));
         color = own * (0.72 + 0.3 * rail) * (1.0 - 0.7 * gap) * (0.72 + 0.4 * streak);
         color *= mix(0.9, 0.72 + 0.3 * tiles, close);
         color = mix(color, vec3(0.03, 0.03, 0.04), window);
         glow = mix(WARM, COOL, 0.8 * step(0.68, tone)) * lit * window * sash * mix(0.85, curtain, close) * (0.7 + 0.7 * tone)
             // (And a little of it on the balcony before it.)
             + own * WARM * lit * rail * 0.12;
+        if homes > 1.5 {
+            let floor_of = floor(cell.y);
+            let hue = hash2(vec2(floor_of, floor(at.x * 0.02) + 9.0 * floor(at.z * 0.02)));
+            let pane = between(x / 1.6, 0.04, 0.96) * between(cell.y, 0.14, 0.88);
+            let tint = 0.5 + 0.5 * cos(6.2832 * hue + vec3(0.0, 2.1, 4.2));
+            let open = mix(0.75, step(0.22, fract(hue * 7.0)), told(vec2(cell.y, cell.y)));
+            let inside = 0.6 + 0.5 * noise2(vec2(x * 1.3 + 9.0 * hue, on.y * 1.1));
+            color = mix(own, vec3(0.02), pane);
+            glow = mix(mix(WARM, COOL, step(0.55, hue)), tint, 0.35) * pane * open * inside * 0.95;
+        } else if homes > 0.5 {
+            // The wall behind the way, lit all along; its doors, two and two,
+            // and the lamps.
+            let door = between(cell.x, 0.2, 0.46) * between(cell.y, 0.03, 0.72);
+            let vent = between(cell.x, 0.62, 0.86) * between(cell.y, 0.42, 0.7);
+            let lamp = smoothstep(0.5, 0.0, length((fract(cell) - vec2(0.54, 0.76)) * vec2(3.3, 2.9)) / 1.9);
+            let shine = mix(0.3, lamp, near) * between(cell.y, 0.0, 0.93);
+            color = own * (1.0 - 0.55 * door) * (1.0 - 0.5 * vent);
+            glow = color * vec3(0.95, 1.0, 0.92) * (0.12 + 0.85 * shine)
+                + vec3(0.9, 1.0, 0.9) * smoothstep(0.86, 1.0, lamp) * near * 1.4;
+        }
     } else if kind > 7.5 {
         // Concrete, streaked down by the rain.
         let stain = 0.5 * noise2(on * 0.25) + 0.5 * noise2(vec2(on.x * 1.3, on.y * 0.15));

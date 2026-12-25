@@ -68,7 +68,7 @@ impl Flora for Plant {
     }
 
     fn lightens(self) -> bool {
-        matches!(self, Plant::Ceiba | Plant::Canopy)
+        self.seen().is_none()
     }
 
     fn grow(self, growth: &mut Growth, seed: u32) {
@@ -203,6 +203,7 @@ fn canopy(grow: &mut Growth, seed: u32) {
 
 /// A stand of the canopy's trees, in fewer pieces.
 fn grove(grow: &mut Growth, seed: u32) {
+    let far = grow.far;
     for k in 0..7 {
         let random = |n: u32| random01(seed + 17 * k + n);
         let turn = TAU * k as f32 / 6.0;
@@ -212,7 +213,12 @@ fn grove(grow: &mut Growth, seed: u32) {
         let top = foot + Vec3::Y * tall;
         grow.wood(&[foot - Vec3::Y * 2.5, top], 4, (0.34, 0.22), BARK);
         let size = Vec3::new(1.0, 0.95, 1.0) * (3.0 + 1.2 * random(2));
-        clump(grow, top, size, (8, 5), seed + 90 + k);
+        let parts = if far { (5, 4) } else { (8, 5) };
+        clump(grow, top, size, parts, seed + 90 + k);
+        grow.sprays(top, size, 14, green(seed + 90 + k).sprays, seed + 60 + k);
+        if far {
+            continue;
+        }
         let low = foot * 1.15 + Vec3::Y * (0.38 * tall);
         let size = Vec3::new(2.6, 2.2, 2.6) * (0.8 + 0.5 * random(3));
         clump(grow, low, size, (7, 4), seed + 120 + k);
@@ -356,7 +362,7 @@ pub fn root_gate(track: &Track, terrain: &Terrain, along: f32) -> MeshBuilder {
 fn on(mesh: &mut MeshBuilder, grow: impl FnOnce(&mut Growth)) {
     let mut growth = Growth {
         mesh: std::mem::take(mesh),
-        far: false,
+        ..default()
     };
     grow(&mut growth);
     *mesh = growth.mesh;

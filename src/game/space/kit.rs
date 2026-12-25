@@ -227,6 +227,10 @@ pub fn aerial(mesh: &mut MeshBuilder, foot: Vec3, wide: f32, way: Vec3) {
 #[derive(Default)]
 pub struct Work {
     pub hull: MeshBuilder,
+    /// What is of the same, but too fine for its shadow to lie still: a great
+    /// net of thin bars, under a low sun and seen in passing, flickers all
+    /// over the road. It casts none.
+    pub lace: MeshBuilder,
     /// Its windows, warm; its lines of light, cool; its beacons; and what is
     /// clear.
     pub warm: MeshBuilder,
@@ -248,37 +252,40 @@ pub enum Stuff {
 
 /// A work as it is put in the world, as many times as wanted.
 #[derive(Clone)]
-pub struct Made(Vec<(Handle<Mesh>, Stuff)>);
+pub struct Made(Vec<(Handle<Mesh>, Stuff, bool)>);
 
 impl Work {
     pub fn made(self, assets: &mut Assets3d) -> Made {
         let pieces = [
-            (self.hull, Stuff::Hull),
-            (self.warm, Stuff::Warm),
-            (self.cool, Stuff::Cool),
-            (self.red, Stuff::Red),
-            (self.clear, Stuff::Clear),
+            // (And whether it casts its shadow.)
+            (self.hull, Stuff::Hull, true),
+            (self.lace, Stuff::Hull, false),
+            (self.warm, Stuff::Warm, false),
+            (self.cool, Stuff::Cool, false),
+            (self.red, Stuff::Red, false),
+            (self.clear, Stuff::Clear, false),
         ];
         Made(
             (pieces.into_iter())
-                .filter(|(mesh, _)| !mesh.is_empty())
-                .map(|(mesh, stuff)| (assets.meshes.add(mesh.build()), stuff))
+                .filter(|(mesh, ..)| !mesh.is_empty())
+                .map(|(mesh, stuff, shades)| (assets.meshes.add(mesh.build()), stuff, shades))
                 .collect(),
         )
     }
 
     /// All of what it is of but its glass and its lights.
     #[cfg(test)]
-    pub fn solid(self) -> Mesh {
+    pub fn solid(mut self) -> Mesh {
+        self.hull.join(self.lace, Transform::IDENTITY);
         self.hull.build()
     }
 }
 
 impl Made {
     pub fn put(&self, world: &mut ChildSpawnerCommands, at: Transform) {
-        for (mesh, stuff) in &self.0 {
+        for (mesh, stuff, shades) in &self.0 {
             let mut piece = world.spawn((Mesh3d(mesh.clone()), *stuff, at));
-            if *stuff != Stuff::Hull {
+            if !shades {
                 piece.insert(NotShadowCaster);
             }
         }

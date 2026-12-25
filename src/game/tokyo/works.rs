@@ -1,5 +1,5 @@
-//! What Tokio de Noche's road goes on and through: the suspension bridge's
-//! towers and cables, all lit; the tunnel, with its strips of light; the
+//! What Tokio de Noche's road goes on and through: the bay's bridge, its
+//! towers and cables all lit; the tunnel, with its strips of light; the
 //! motorway's lamps and signs; the great crossing's stripes; and the lanterns
 //! hung over the old quarter's streets.
 
@@ -13,41 +13,40 @@ use motorust_engine::world::terrain::{SEA_LEVEL, Terrain};
 use super::blocks::lantern;
 use super::kit::*;
 
-/// A suspension bridge the lap crosses: where its cables come down to the
-/// deck, where its towers stand (m along the lap), and how high they are
-/// over the road.
+/// A bridge hung from its towers by cables straight to its deck, for one
+/// that bends as it goes: over what stretch of the lap it is lit, where its
+/// towers stand (m along the lap), how far to either side of each its cables
+/// go, and how high they are over the road (m).
 #[derive(Clone, Copy, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Suspension {
+pub struct Stayed {
     pub span: Span,
     pub towers: (f32, f32),
+    pub reach: f32,
     pub high: f32,
 }
 
-/// How far past the road's walls its cables hang, how far apart what hangs
-/// from them, and how low they come over the deck (m).
-const CABLE_OUT: f32 = 1.5;
-const HANGERS: f32 = 13.0;
-const CABLE_LOW: f32 = 5.0;
+/// How far past the road's walls its cables come down, and how far apart
+/// they are (m); how far from a tower's foot the first is.
+const CABLE_OUT: f32 = 2.4;
+const CABLES: f32 = 11.0;
+const FIRST_CABLE: f32 = 20.0;
+/// From how much of a tower's height on its two legs are one.
+const JOINED: f32 = 0.6;
 
-impl Suspension {
-    /// How high over the deck its cables are, `into` metres into it, `long`
-    /// metres long.
-    pub fn cable(&self, long: f32, into: f32) -> f32 {
-        let (a, b) = (
-            self.towers.0 - self.span.from,
-            self.towers.1 - self.span.from,
-        );
-        let top = self.high - 1.5;
-        let slack = |t: f32| (4.0 * t * (1.0 - t)).max(0.0);
-        let side = |t: f32| 1.0 + (top - 1.0) * t - 4.0 * slack(t);
-        if into < a {
-            side(into / a)
-        } else if into > b {
-            side((long - into) / (long - b))
-        } else {
-            top - (top - CABLE_LOW) * slack((into - a) / (b - a))
-        }
+impl Stayed {
+    /// Its cables on each side of a tower: how far along the road from it
+    /// each comes down, and how high up the tower it starts, over the road
+    /// (m).
+    pub fn cables(&self) -> Vec<(f32, f32)> {
+        let count = ((self.reach - FIRST_CABLE) / CABLES).round() as u32;
+        (0..=count)
+            .map(|k| {
+                let t = k as f32 / count as f32;
+                let up = (JOINED + 0.05).lerp(0.97, t) * self.high;
+                (FIRST_CABLE.lerp(self.reach, t), up)
+            })
+            .collect()
     }
 
     pub fn build(&self, city: &mut City, track: &Track, terrain: &Terrain) {
@@ -59,25 +58,14 @@ impl Suspension {
             let road = track.surface_point(index, 0.0).y;
             Vec3::new(point.x, road + up, point.y)
         };
-        let count = (long / HANGERS).round() as u32;
+        // The truss under the edges of its deck, lit along it.
+        let count = (long / 13.0).round() as u32;
         let into = |k: u32| long * k as f32 / count as f32;
         for side in [-1.0, 1.0] {
             for k in 0..count {
                 let (a, b) = (into(k), into(k + 1));
-                let high = [a, b].map(|into| self.cable(long, into));
-                let (from, to) = (at(a, side * out, high[0]), at(b, side * out, high[1]));
-                let mesh = city.at(from.xz());
-                bar(mesh, from, to, 0.6, WHITE);
-                // A light on it at each hanger, and between.
-                for t in [0.0, 0.5] {
-                    let light = from.lerp(to, t) + Vec3::Y * 0.55;
-                    boxed(mesh, light - 0.24, light + 0.24, COOL);
-                }
-                if high[0] > 2.0 {
-                    bar(mesh, at(a, side * out, -0.8), from, 0.13, WHITE);
-                }
-                // The truss under the edge of its deck, lit along it.
-                let (top, low) = (-0.9, -5.2);
+                let mesh = city.at(at(a, 0.0, 0.0).xz());
+                let (top, low) = (-0.9, -4.4);
                 let middle = (a + b) / 2.0;
                 for (p, q, thick) in [
                     ((a, top), (b, top), 0.7),
@@ -90,6 +78,11 @@ impl Suspension {
                 }
                 let glow = [a, b].map(|into| at(into, side * (out + 0.42), top));
                 bar(mesh, glow[0], glow[1], 0.16, DECK_LIGHT);
+                if k % 2 == 0 {
+                    // What carries it across, under the road.
+                    let ends = [-1.0, 1.0].map(|side| at(a, side * out, low));
+                    bar(mesh, ends[0], ends[1], 0.6, WHITE);
+                }
             }
         }
         for along in [self.towers.0, self.towers.1] {
@@ -97,50 +90,77 @@ impl Suspension {
             let road = track.surface_point(index, 0.0);
             let foot = terrain.height(road.xz()).min(SEA_LEVEL) - 4.0 - road.y;
             let into = along - self.span.from;
-            let mesh = city.at(road.xz());
-            // Its legs, in stages, lit from inside, warmer up to their tops.
             let ahead = (at(into + 2.0, 0.0, 0.0) - at(into - 2.0, 0.0, 0.0))
                 .with_y(0.0)
                 .normalize_or(Vec3::Z);
-            const STAGES: u32 = 8;
             for side in [-1.0, 1.0] {
-                for stage in 0..STAGES {
-                    let on = |k: u32| self.high * k as f32 / STAGES as f32 - 3.0;
-                    let (a, b) = (on(stage), on(stage + 1) + 0.02);
-                    let t = stage as f32 / (STAGES - 1) as f32;
-                    let glow = of(0.42 + 0.2 * t, 0.46 - 0.02 * t, 0.62 - 0.22 * t, LIGHT);
-                    let leg = at(into, side * (out + 1.6), (a + b) / 2.0);
-                    let turned = Transform::from_translation(leg).looking_to(ahead, Vec3::Y);
-                    let thin = 1.0 - 0.25 * t;
-                    let size = Vec3::new(2.6 * thin, b - a, 4.4 * thin);
-                    slab(mesh, turned, size, TOWER_LIT);
+                for (far, up) in self.cables() {
+                    for way in [-1.0, 1.0] {
+                        let ends = [at(into, 0.0, up), at(into + way * far, side * out, -0.6)];
+                        let mesh = city.at(ends[0].lerp(ends[1], 0.5).xz());
+                        bar(mesh, ends[0], ends[1], 0.2, CABLE);
+                        let low = ends[1] + Vec3::Y * 0.7;
+                        boxed(mesh, low - 0.22, low + 0.22, COOL);
+                    }
+                }
+            }
+            let mesh = city.at(road.xz());
+            // Its legs, from outside the road in to one another over it, and
+            // on up as one: in stages, lit from the deck, bluer up to its top.
+            const STAGES: u32 = 10;
+            let leg = |t: f32| {
+                let lateral = (out + 2.6) * (1.0 - t / JOINED).max(0.0);
+                (lateral, t * self.high)
+            };
+            for stage in 0..STAGES {
+                let (a, b) = (stage as f32, stage as f32 + 1.0);
+                let [a, b] = [a, b].map(|k| k / STAGES as f32);
+                let t = (a + b) / 2.0;
+                let glow = of(0.2, 0.3 + 0.14 * t, 0.5 + 0.4 * t, LIGHT);
+                let one = a > JOINED - 0.05;
+                for side in [-1.0, 1.0] {
+                    if one && side > 0.0 {
+                        continue;
+                    }
+                    let [low, high] = [a, b].map(|t| {
+                        let (lateral, up) = leg(t);
+                        at(into, side * lateral, up - 2.0)
+                    });
+                    let along = (high - low).normalize();
+                    let turned = Transform::from_translation((low + high) / 2.0).with_rotation(
+                        Quat::from_mat3(&Mat3::from_cols(
+                            along.cross(-ahead).normalize(),
+                            along,
+                            -ahead,
+                        )),
+                    );
+                    let tall = low.distance(high) + 0.4;
+                    let wide = if one { 4.2 } else { 2.7 };
+                    let deep = 4.6 - 1.4 * t;
+                    slab(mesh, turned, Vec3::new(wide, tall, deep), TOWER_LIT);
                     // The strips of light up its faces.
-                    let strip = Vec3::new(0.7, b - a - 0.8, 4.4 * thin + 0.12);
+                    let strip = Vec3::new(0.5, tall - 0.8, deep + 0.14);
                     slab(mesh, turned, strip, glow);
                 }
-                let pier = at(into, side * (out + 1.6), (foot - 3.0) / 2.0);
-                let turned = Transform::from_translation(pier).looking_to(ahead, Vec3::Y);
-                slab(mesh, turned, Vec3::new(5.0, -3.0 - foot, 8.0), CONCRETE);
-            }
-            for (up, high) in [(-4.2, 2.4), (0.52 * self.high, 2.4), (self.high - 4.0, 3.0)] {
-                let ends = [-1.0, 1.0].map(|side| at(into, side * (out + 1.6), up));
-                mesh.beam(ends[0], ends[1], 2.6, high, TOWER_LIT);
-                if up > 0.0 {
-                    let low = Vec3::Y * (0.5 * high + 0.06);
-                    mesh.beam(ends[0] - low, ends[1] - low, 0.5, 0.12, DECK_LIGHT);
-                }
             }
             for side in [-1.0, 1.0] {
-                let light = at(into, side * (out + 1.6), self.high - 1.6);
-                boxed(mesh, light - 0.6, light + 0.6, BEACON);
+                let (lateral, _) = leg(0.0);
+                let pier = at(into, side * lateral, (foot - 1.0) / 2.0);
+                let turned = Transform::from_translation(pier).looking_to(ahead, Vec3::Y);
+                slab(mesh, turned, Vec3::new(5.0, -1.0 - foot, 8.0), CONCRETE);
             }
+            let ends = [-1.0, 1.0].map(|side| at(into, side * leg(0.0).0, -3.6));
+            mesh.beam(ends[0], ends[1], 3.0, 2.8, TOWER_LIT);
+            let light = at(into, 0.0, self.high - 1.0);
+            boxed(mesh, light - 0.8, light + 0.8, BEACON);
         }
     }
 }
 
-/// Its towers, lit from the deck.
+/// Its towers, lit from the deck, and its cables, by the lights along it.
 const TOWER_LIT: Color = of(0.42, 0.44, 0.5, LIT_UP);
-/// The lights of the bridge's cables, and those along its deck.
+const CABLE: Color = of(0.2, 0.25, 0.34, LIGHT);
+/// The lights at its cables' feet, and those along its deck.
 const COOL: Color = of(0.6, 0.8, 1.0, LIGHT);
 const DECK_LIGHT: Color = of(0.22, 0.5, 1.0, LIGHT);
 

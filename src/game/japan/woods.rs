@@ -96,6 +96,10 @@ impl Flora for Plant {
         self.seen().is_none()
     }
 
+    fn stone(self) -> bool {
+        self == Plant::Boulder
+    }
+
     fn grow(self, grow: &mut Growth, seed: u32) {
         match self {
             Plant::Maple => maple(grow, &TURNED, seed),
@@ -360,8 +364,10 @@ fn cedar(grow: &mut Growth, seed: u32) {
     );
     let mass = one_of(&CEDAR, random(1));
     let bare = 0.24 + 0.14 * random(2);
-    for k in 0..15 {
-        let up = k as f32 / 14.0;
+    // (From afar, fewer and wider.)
+    let count = if grow.far { 11 } else { 15 };
+    for k in 0..count {
+        let up = k as f32 / (count - 1) as f32;
         let turn = TAU * (0.382 * k as f32 + 0.15 * random(10 + k));
         let wide = 2.0 * (1.0 - up).powf(0.7) + 0.35;
         let at = Vec3::Y * tall * bare.lerp(0.97, up) + around(turn) * 0.42 * wide;
@@ -379,7 +385,7 @@ fn cedar(grow: &mut Growth, seed: u32) {
 
 /// A clump of canes, each bowing out at its top under its leaves.
 fn bamboo(grow: &mut Growth, seed: u32) {
-    let count = if grow.far { 7 } else { 11 };
+    let count = if grow.far { 6 } else { 11 };
     for k in 0..count {
         let random = |n: u32| random01(seed + 41 * k + n);
         let out = around(TAU * (0.382 * k as f32 + 0.1 * random(0)));
@@ -399,19 +405,23 @@ fn bamboo(grow: &mut Growth, seed: u32) {
         // (From afar one is as thick as several.)
         let thin = if grow.far { 0.05 } else { 0.016 };
         let cane = one_of(&CANES, random(3));
-        grow.wood(&line, 5, (thick, thin), cane);
+        if grow.far {
+            grow.wood(&[line[0], line[4], line[8]], 3, (thick, thin), cane);
+        } else {
+            grow.wood(&line, 5, (thick, thin), cane);
+        }
         let mass = one_of(&LANCES, random(4));
         if grow.far {
             for piece in 0..2 {
                 let at = line[5 + 2 * piece];
                 let size = Vec3::new(1.5, 1.35, 1.5);
-                grow.clump(at, size, (6, 3), mass, seed + 500 + 3 * k + piece as u32);
+                grow.clump(at, size, (5, 3), mass, seed + 500 + 3 * k + piece as u32);
             }
             continue;
         }
-        for spray in 0..15 {
+        for spray in 0..6 {
             let random = |n: u32| random01(seed + 700 + 97 * k + 7 * spray + n);
-            let along = 0.42 + 0.58 * (spray as f32 + random(0)) / 15.0;
+            let along = 0.42 + 0.58 * (spray as f32 + random(0)) / 6.0;
             let on = along * (line.len() - 1) as f32;
             let on =
                 line[on as usize].lerp(line[(on as usize + 1).min(line.len() - 1)], on.fract());
@@ -419,7 +429,7 @@ fn bamboo(grow: &mut Growth, seed: u32) {
             let at = on + way * (0.35 + 0.55 * random(2)) - 0.1 * Vec3::Y;
             let facing = (way + Vec3::Y * (random(3) - 0.1)).normalize_or(Vec3::Y);
             let lit = way + 0.8 * Vec3::Y;
-            let wide = 0.62 + 0.3 * random(4);
+            let wide = 0.95 + 0.4 * random(4);
             grow.spray(
                 at,
                 facing,
@@ -455,6 +465,9 @@ fn grove(grow: &mut Growth, seed: u32) {
             let at = foot + aside + Vec3::Y * tall * (0.62 + 0.36 * random(1));
             let size = Vec3::new(1.0, 0.92, 1.0) * (2.3 + 0.9 * random(2));
             grow.clump(at, size, parts, mass, seed + 300 + 7 * k + piece);
+            if piece == 2 {
+                grow.sprays(at, size, 14, spray_of(mass), seed + 350 + k);
+            }
         }
         if grow.far {
             continue;
@@ -475,7 +488,8 @@ fn cedar_grove(grow: &mut Growth, seed: u32) {
         let foot = around(TAU * k as f32 / 7.0) * out;
         let tall = 11.0 + 7.0 * random(1);
         let trunk = [foot - Vec3::Y * 2.5, foot + Vec3::Y * 0.9 * tall];
-        grow.wood(&trunk, 4, (0.34, 0.12), RED_BARK);
+        let sides = if grow.far { 3 } else { 4 };
+        grow.wood(&trunk, sides, (0.34, 0.12), RED_BARK);
         let mass = one_of(&CEDAR, random(2));
         for piece in 0..pieces {
             let up = piece as f32 / (pieces - 1) as f32;
@@ -483,6 +497,9 @@ fn cedar_grove(grow: &mut Growth, seed: u32) {
             let at = foot + Vec3::Y * tall * (0.2 + 0.74 * up);
             let size = Vec3::new(wide, 0.62 * tall / pieces as f32, wide);
             grow.clump(at, size, parts, mass, seed + 200 + 5 * k + piece);
+            if piece % 2 == 1 {
+                grow.sprays(at, size, 8, needles_of(mass), seed + 260 + 5 * k + piece);
+            }
         }
     }
 }
@@ -526,17 +543,17 @@ fn shrub(grow: &mut Growth, seed: u32) {
 }
 
 fn sasa(grow: &mut Growth, seed: u32) {
-    for k in 0..16 {
+    for k in 0..8 {
         let random = |n: u32| random01(seed + 17 * k + n);
         let way = around(TAU * (0.382 * k as f32));
-        let at = way * 1.5 * (k as f32 / 16.0).sqrt() + Vec3::Y * (0.3 + 0.35 * random(0));
+        let at = way * 1.4 * (k as f32 / 8.0).sqrt() + Vec3::Y * (0.3 + 0.35 * random(0));
         let mass = one_of(&LANCES, random(1));
         let facing = (Vec3::Y + 0.8 * around(TAU * random(2))).normalize();
         grow.spray(
             at,
             facing,
             Vec3::Y,
-            0.5 + 0.2 * random(3),
+            0.72 + 0.25 * random(3),
             lances_of(mass),
             seed + k,
         );

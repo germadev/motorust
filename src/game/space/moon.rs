@@ -143,24 +143,24 @@ pub fn garden(wide: f32) -> Work {
                 let on = Vec2::new(at.dot(across), at.dot(up)) * ball_wide;
                 (middle + at * ball_wide * (1.0 + far), on)
             });
-            work.hull.triangle(pane, out * way, color);
+            work.lace.triangle(pane, out * way, color);
         }
     }
     for (a, b) in bars.values() {
         let [a, b] = [a, b].map(|at| middle + *at * ball_wide * 1.003);
-        bar(&mut work.hull, a, b, 0.2, STEEL);
+        bar(&mut work.lace, a, b, 0.2, STEEL);
     }
     surface_of_glass(&mut work.clear, middle, ball_wide);
     // On its top, a lamp and its aerial.
     let top = middle + Vec3::Y * ball_wide;
     drum(
-        &mut work.hull,
+        &mut work.lace,
         Transform::from_translation(top),
         &[(1.5, -0.2), (1.5, 0.5), (0.9, 0.9), (0.0, 0.9)],
         20,
         |_| WHITE,
     );
-    bar(&mut work.hull, top, top + 5.0 * Vec3::Y, 0.14, STEEL);
+    bar(&mut work.lace, top, top + 5.0 * Vec3::Y, 0.14, STEEL);
     slab(
         &mut work.red,
         Transform::from_translation(top + 5.1 * Vec3::Y),
@@ -183,7 +183,7 @@ pub fn garden(wide: f32) -> Work {
         let room = (ball_wide.powi(2) - far * far).max(0.0).sqrt() + middle.y - ground;
         let tall = (3.4 + 5.0 * r(1)).min(0.62 * room);
         tube(
-            &mut work.hull,
+            &mut work.lace,
             &[foot, foot + tall * Vec3::new(0.08 * r(2), 0.9, 0.05)],
             0.2,
             0.1,
@@ -197,7 +197,7 @@ pub fn garden(wide: f32) -> Work {
                 0.1 * tall * lump as f32,
             );
             ball(
-                &mut work.hull,
+                &mut work.lace,
                 foot + Vec3::Y * 0.72 * tall + off,
                 Vec3::new(0.32, 0.26, 0.32) * tall,
                 9,
@@ -215,7 +215,7 @@ pub fn garden(wide: f32) -> Work {
             _ => LEAF,
         };
         ball(
-            &mut work.hull,
+            &mut work.lace,
             foot,
             Vec3::new(1.2, 0.8, 1.2) * size,
             7,
@@ -224,7 +224,7 @@ pub fn garden(wide: f32) -> Work {
     }
     for lamp in 0..6 {
         let foot = round(TAU * (lamp as f32 + 0.5) / 6.0, 0.62 * wide, ground);
-        bar(&mut work.hull, foot, foot + 3.6 * Vec3::Y, 0.12, IRON);
+        bar(&mut work.lace, foot, foot + 3.6 * Vec3::Y, 0.12, IRON);
         slab(
             &mut work.warm,
             Transform::from_translation(foot + 3.8 * Vec3::Y),

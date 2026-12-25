@@ -13,6 +13,7 @@
 //! circuit's file writes it in its `themes` as `"tokyo": (...)`.
 
 mod blocks;
+mod forms;
 mod kit;
 mod landmarks;
 mod quarters;
@@ -37,7 +38,7 @@ use crate::game::people::{self, Crowd, Dress};
 use blocks::{Block, Style};
 use kit::{City, Pools};
 use trains::{Railway, Rolling};
-use works::Suspension;
+use works::Stayed;
 
 /// A great city at night (see [`crate::game::tokyo`]).
 #[derive(serde::Deserialize)]
@@ -55,7 +56,7 @@ pub struct Tokyo {
     /// Where people cross the road.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub crossings: &'static [f32],
-    pub bridge: Option<Suspension>,
+    pub bridge: Option<Stayed>,
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub railways: &'static [Railway],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
@@ -781,20 +782,34 @@ mod tests {
     }
 
     #[test]
-    fn the_bridge_s_cables_hang_from_its_towers_to_the_deck() {
+    fn the_bridge_s_cables_come_down_clear_of_the_road() {
         each(|tokyo, track, _| {
             let bridge = tokyo.bridge.expect("a bridge");
-            let long = bridge.span.length(track.lap_length());
-            let (a, b) = (
-                bridge.towers.0 - bridge.span.from,
-                bridge.towers.1 - bridge.span.from,
-            );
-            for tower in [a, b] {
-                assert!((bridge.cable(long, tower) - bridge.high + 1.5).abs() < 0.1);
-            }
-            assert!(bridge.cable(long, 0.0) < 1.5 && bridge.cable(long, long) < 1.5);
-            for into in 0..long as usize {
-                assert!(bridge.cable(long, into as f32) > 0.4, "{into}");
+            let out = track.wall() + 2.0;
+            let place = |along: f32, lateral: f32, up: f32| {
+                let index = track.index_at(along);
+                let point = track.offset_point(index, lateral);
+                Vec3::new(point.x, track.surface_point(index, 0.0).y + up, point.y)
+            };
+            for tower in [bridge.towers.0, bridge.towers.1] {
+                for (far, up) in bridge.cables() {
+                    assert!(up < bridge.high && far <= bridge.reach + 0.1);
+                    for (way, side) in [(-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)] {
+                        let (top, low) = (
+                            place(tower, 0.0, up),
+                            place(tower + way * far, side * out, 0.0),
+                        );
+                        for k in 0..60 {
+                            let at = low.lerp(top, k as f32 / 60.0);
+                            let nearest = track.nearest_at(at.xz(), at.y);
+                            let over = at.y - track.height_beside(&nearest);
+                            assert!(
+                                nearest.distance > track.wall() - 0.3 || over > 4.5,
+                                "{far} m from its tower: {over} m over the road"
+                            );
+                        }
+                    }
+                }
             }
         });
     }

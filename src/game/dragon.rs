@@ -7,21 +7,25 @@
 //! Its models are Meshy's (`docs/dragons-back-props.md`), in the pack
 //! `dragon` (`tools/import_dragon.py`), as they come. Made here, in code: the
 //! round white town, by the track and across the water ([`town`]), and the
-//! dragon, whose body follows the lap, whatever its line (its head and its
-//! crest until their models come), and the orbs, on stands of their own till
-//! then.
+//! dragon, whose body follows the lap, whatever its line, and what moves of it
+//! ([`alive`]).
 //!
 //! A theme of the game's (see [`motorust_engine::world::themes`]): a
 //! circuit's file writes it in its `themes` as `"dragon": (...)`.
 //!
 //! [`BridgeStyle::Aloft`]: motorust_engine::world::scenery::BridgeStyle::Aloft
 
+mod alive;
 mod town;
 
 use std::f32::consts::TAU;
+use std::ops::Range;
 
 use bevy::light::NotShadowCaster;
+use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
+
+use alive::{Held, Limb, Rest};
 
 use super::shapes::tube;
 use super::stands::{Model, Scattered, placed, scattered};
@@ -240,7 +244,7 @@ pub struct DragonPlugin;
 
 impl Plugin for DragonPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, fly);
+        app.add_systems(Update, (fly, alive::live, alive::swing));
     }
 }
 
@@ -312,6 +316,10 @@ const WHISKERS: [Vec3; 8] = [
     Vec3::new(25.4, 6.4, 8.0),
     Vec3::new(30.0, 7.4, 6.4),
 ];
+/// How many joints each has, and how many stretches of it from one to the
+/// next.
+const WHISKER_JOINTS: usize = 8;
+const HAIRS: usize = 4;
 /// Half its section, from the brim of its back down to the middle of its
 /// belly: how far out, as a share of the brim's, and how far down, as one of
 /// its depth.
@@ -525,9 +533,10 @@ impl<'a> Body<'a> {
         self.head = Transform::from_translation(at).looking_to(-looks, Vec3::Y);
     }
 
-    /// Its flanks and its belly.
-    fn flanks(&self, mesh: &mut MeshBuilder) {
-        for (row, pair) in self.bones.windows(2).enumerate() {
+    /// Its flanks and its belly, between those of its bones.
+    fn flanks(&self, rows: Range<usize>, mesh: &mut MeshBuilder) {
+        for row in rows {
+            let pair = &self.bones[row..row + 2];
             for side in [1.0, -1.0] {
                 for ring in 0..SECTION.len() - 1 {
                     let corner = |end: usize, ring: usize| {
@@ -603,8 +612,8 @@ impl<'a> Body<'a> {
 
     /// The plates of its crest, leaning to its tail: along both edges of its
     /// back where it is ridden, small at the end of its tail; and big ones up
-    /// the middle of its neck.
-    fn crest(&self) -> Vec<Transform> {
+    /// the middle of its neck. Each with the bone it is on.
+    fn crest(&self) -> Vec<(usize, Transform)> {
         let mut plates = Vec::new();
         let (mut next, mut number) = (PLATES, 0);
         for (row, bone) in self.bones.iter().enumerate() {
@@ -616,7 +625,7 @@ impl<'a> Body<'a> {
             let size = (0.5 + 0.65 * smoothstep(0.0, TAIL, bone.at))
                 * if number % 2 == 0 { 1.0 } else { 0.72 };
             let mut plate = |foot: Vec3, up: Vec3, size: f32| {
-                plates.push(Transform {
+                let frame = Transform {
                     translation: foot - 0.25 * size * up,
                     // (Its tip curls to its +X.)
                     rotation: Quat::from_mat3(&Mat3::from_cols(
@@ -625,7 +634,8 @@ impl<'a> Body<'a> {
                         up.cross(bone.ahead),
                     )),
                     scale: Vec3::splat(size),
-                });
+                };
+                plates.push((row, frame));
             };
             if row >= self.ridden {
                 plate(bone.middle, bone.up, 1.7);
@@ -643,10 +653,9 @@ impl<'a> Body<'a> {
     }
 
     /// Its legs, hanging under it, a pair at each of `pairs` (m along the
-    /// lap); and its arms, out before its breast.
+    /// lap).
     fn legs(&self, pairs: &[f32]) -> Vec<Transform> {
         let lap = self.track.lap_length();
-        let turned = |out: Vec3, up: Vec3| Transform::IDENTITY.looking_to(-out, up).rotation;
         let mut legs = Vec::new();
         for along in pairs {
             let at = self.length - (along - self.from).rem_euclid(lap);
@@ -664,18 +673,22 @@ impl<'a> Body<'a> {
                 );
             }
         }
+        legs
+    }
+
+    /// Its arms, out before its breast, and the bone they are on.
+    fn arms(&self) -> (usize, [Transform; 2]) {
         let neck = self.bones.len() - self.ridden;
-        let bone = &self.bones[self.ridden + (ARMS * neck as f32) as usize];
-        for side in [1.0, -1.0] {
+        let row = self.ridden + (ARMS * neck as f32) as usize;
+        let bone = &self.bones[row];
+        let arms = [1.0, -1.0].map(|side: f32| {
             let away = side * bone.out;
             let reach = (0.9 * away - bone.up - 0.25 * Vec3::Y).normalize();
             let toes = (Vec3::Y - 0.4 * bone.up).reject_from(reach).normalize();
-            legs.push(
-                Transform::from_translation(bone.place(side, 3) + (LEG - 1.8) * reach)
-                    .with_rotation(turned(toes, -reach)),
-            );
-        }
-        legs
+            Transform::from_translation(bone.place(side, 3) + (LEG - 1.8) * reach)
+                .with_rotation(turned(toes, -reach))
+        });
+        (row, arms)
     }
 
     /// Where its head is: its piece, from `low` to `high` as made.
@@ -684,9 +697,9 @@ impl<'a> Body<'a> {
         self.head * Transform::from_translation(-middle)
     }
 
-    /// Its whiskers, from either side of its muzzle.
-    fn whiskers(&self, mesh: &mut MeshBuilder) {
-        for side in [1.0, -1.0] {
+    /// The way of each of its whiskers, from either side of its muzzle.
+    fn whiskers(&self) -> [Vec<Vec3>; 2] {
+        [1.0, -1.0].map(|side| {
             let way = WHISKERS.map(|at| {
                 self.head
                     .transform_point(Vec3::new(side * at.x, at.y, at.z))
@@ -694,10 +707,90 @@ impl<'a> Body<'a> {
             let way = CubicCardinalSpline::new_catmull_rom(way)
                 .to_curve()
                 .expect("points enough");
-            let whisker: Vec<Vec3> = way.iter_positions(28).collect();
-            tube(mesh, &whisker, 0.55, 0.1, WHISKER);
+            way.iter_positions(HAIRS * (WHISKER_JOINTS - 1)).collect()
+        })
+    }
+
+    /// Its neck from the last bone the track goes along, its head and its
+    /// whiskers, as they are at rest.
+    fn rest(&self) -> Rest {
+        let neck = (self.bones[self.ridden - 1..].iter())
+            .map(|bone| {
+                let ahead = bone.ahead.reject_from(bone.up).normalize();
+                let axes = Mat3::from_cols(bone.up.cross(ahead), bone.up, ahead);
+                Transform::from_translation(bone.middle).with_rotation(Quat::from_mat3(&axes))
+            })
+            .collect();
+        let whiskers = (self.whiskers().iter())
+            .map(|way| {
+                (way.iter().step_by(HAIRS))
+                    .map(|&at| Transform::from_translation(at))
+                    .collect()
+            })
+            .collect();
+        Rest {
+            neck,
+            head: self.head,
+            whiskers,
         }
     }
+
+    /// The skin of what moves of it, over its joints: its neck's, then each
+    /// whisker's.
+    fn neck_skin(&self) -> Mesh {
+        let first = self.ridden - 1;
+        let bones = &self.bones[first..];
+        let rows = bones.len() - 1;
+        let mut skin = MeshBuilder::default();
+        let mut held: Vec<Held> = Vec::new();
+        // (Each part made once more, alone, to see where its corners are.)
+        let mut put = |part: &dyn Fn(&mut MeshBuilder), hold: &dyn Fn(usize, Vec3) -> Held| {
+            let mut alone = MeshBuilder::default();
+            part(&mut alone);
+            let points = positions(&alone.build());
+            // (As many between any two bones as between others.)
+            let each = (points.len() / rows).max(1);
+            let holds = points.iter().enumerate();
+            held.extend(holds.map(|(k, &point)| hold(k / each, point)));
+            part(&mut skin);
+        };
+        let between = |row: usize, point: Vec3| {
+            let (a, b) = (&bones[row], &bones[row + 1]);
+            let from = (point - a.middle).dot(a.ahead).max(0.0);
+            let to = (b.middle - point).dot(b.ahead).max(0.0);
+            (row as u16, row as u16 + 1, from / (from + to).max(1e-4))
+        };
+        put(&|mesh| self.flanks(first..first + rows, mesh), &between);
+        put(&|mesh| self.back(bones, mesh), &between);
+        for (which, way) in self.whiskers().iter().enumerate() {
+            let root = bones.len() + which * WHISKER_JOINTS;
+            put(&|mesh| tube(mesh, way, 0.55, 0.1, WHISKER), &|_, point| {
+                let far = |k: &usize| way[*k].distance_squared(point);
+                let nearest = (0..way.len())
+                    .min_by(|a, b| far(a).total_cmp(&far(b)))
+                    .unwrap_or(0);
+                let before = (nearest / HAIRS).min(WHISKER_JOINTS - 2);
+                let share = (nearest - before * HAIRS) as f32 / HAIRS as f32;
+                let before = (root + before) as u16;
+                (before, before + 1, share)
+            });
+        }
+        alive::skinned(skin.build(), &held)
+    }
+}
+
+/// The turn of a limb whose toes point `out` and whose top is `up`.
+fn turned(out: Vec3, up: Vec3) -> Quat {
+    Transform::IDENTITY.looking_to(-out, up).rotation
+}
+
+/// Where the corners of `mesh` are.
+fn positions(mesh: &Mesh) -> Vec<Vec3> {
+    let Some(VertexAttributeValues::Float32x3(points)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+    else {
+        return Vec::new();
+    };
+    points.iter().copied().map(Vec3::from).collect()
 }
 
 /// Each course of the crag, from the track's edge down: how far out it is, as
@@ -923,9 +1016,8 @@ impl Theme for Dragon {
     ) -> Vec<Footprint> {
         let body = Body::new(track, self);
         let mut skin = MeshBuilder::default();
-        body.flanks(&mut skin);
-        body.back(&body.bones, &mut skin);
-        body.whiskers(&mut skin);
+        body.flanks(0..body.ridden - 1, &mut skin);
+        body.back(&body.bones[..body.ridden], &mut skin);
         if let Some(span) = self.crag {
             let rock = assets.materials.add(StandardMaterial {
                 perceptual_roughness: 0.95,
@@ -955,14 +1047,48 @@ impl Theme for Dragon {
                 taken.push((frame.translation.xz(), reach + 1.0));
             }
         }
-        for (piece, frames) in [
-            (PLATE_PIECE, body.crest()),
-            (LEG_PIECE, body.legs(self.legs)),
-        ] {
-            for frame in frames {
-                world.spawn((pack.piece(piece).drawn(), lit.clone(), frame));
-            }
+        // What moves of it, and what is on its neck and its head with it.
+        let hide = MeshMaterial3d(assets.materials.add(StandardMaterial {
+            perceptual_roughness: 0.62,
+            reflectance: 0.3,
+            ..default()
+        }));
+        let (plate, limb) = (pack.piece(PLATE_PIECE), pack.piece(LEG_PIECE));
+        let head = pack.piece(HEAD_PIECE);
+        let (first, crest, arms) = (body.ridden - 1, body.crest(), body.arms());
+        for (_, frame) in crest.iter().filter(|(row, _)| *row <= first) {
+            world.spawn((plate.drawn(), lit.clone(), *frame));
         }
+        let swinging = |rest: Transform, phase: f32| Limb {
+            rest,
+            hip: LEG * Vec3::Y,
+            phase,
+        };
+        for (k, frame) in body.legs(self.legs).into_iter().enumerate() {
+            let swinging = swinging(frame, 0.37 * k as f32);
+            world.spawn((limb.drawn(), lit.clone(), frame, swinging));
+        }
+        let rest = body.rest();
+        let bones = rest.neck.clone();
+        let stands = body.head_stands(head.low, head.high);
+        let on_its_head = Transform::from_matrix(body.head.to_matrix().inverse()) * stands;
+        let neck = assets.meshes.add(body.neck_skin());
+        alive::spawn(world, rest, neck, hide.clone(), |on, bone| {
+            let Some(bone) = bone else {
+                on.spawn((head.drawn(), lit.clone(), on_its_head));
+                return;
+            };
+            let from = Transform::from_matrix(bones[bone].to_matrix().inverse());
+            let row = first + bone;
+            for (_, frame) in crest.iter().filter(|(at, _)| *at == row && bone > 0) {
+                on.spawn((plate.drawn(), lit.clone(), from * *frame));
+            }
+            for (k, arm) in arms.1.iter().enumerate().filter(|_| arms.0 == row) {
+                let frame = from * *arm;
+                let swinging = swinging(frame, 0.5 * k as f32);
+                on.spawn((limb.drawn(), lit.clone(), frame, swinging));
+            }
+        });
         for bus in self.buses {
             let drawn = pack.piece(BUS_PIECE).drawn();
             world.spawn((drawn, lit.clone(), bus.at(0.0), Flying(*bus, 0.0)));
@@ -1008,9 +1134,6 @@ impl Theme for Dragon {
                 }
             }
         }
-        let head = pack.piece(HEAD_PIECE);
-        let stands = body.head_stands(head.low, head.high);
-        world.spawn((head.drawn(), lit.clone(), stands));
         let ball = assets
             .meshes
             .add(Sphere::new(1.0).mesh().ico(4).expect("few enough"));
@@ -1039,22 +1162,15 @@ impl Theme for Dragon {
                 Transform::from_translation(foot - 0.1 * Vec3::Y).with_scale(Vec3::splat(STAND));
             world.spawn((pack.piece(STAND_PIECE).drawn(), lit.clone(), stand));
         }
-        world.spawn((
-            Mesh3d(assets.meshes.add(skin.build())),
-            MeshMaterial3d(assets.materials.add(StandardMaterial {
-                perceptual_roughness: 0.62,
-                reflectance: 0.3,
-                ..default()
-            })),
-        ));
+        world.spawn((Mesh3d(assets.meshes.add(skin.build())), hide));
         taken
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::alive::Pose;
     use super::*;
-    use bevy::mesh::VertexAttributeValues;
     use motorust_engine::bike::model::imported::read;
     use motorust_engine::world::prop_pack::bounds;
     use motorust_engine::world::scenery::BridgeStyle;
@@ -1128,17 +1244,25 @@ mod tests {
         each(|dragon, _, track, _| {
             let body = Body::new(track, dragon);
             let mut mesh = MeshBuilder::default();
-            body.flanks(&mut mesh);
-            body.whiskers(&mut mesh);
+            body.flanks(0..body.bones.len() - 1, &mut mesh);
             body.back(&body.bones[body.ridden - 1..], &mut mesh);
             let mut all = points(mesh);
+            all.extend(body.whiskers().iter().flatten());
             let head = piece(HEAD_PIECE);
             let (low, high) = bounds(&head);
             let stands = body.head_stands(low, high);
             all.extend(of(&head).into_iter().map(|p| stands.transform_point(p)));
             for (name, frames) in [
-                (PLATE_PIECE, body.crest()),
-                (LEG_PIECE, body.legs(dragon.legs)),
+                (
+                    PLATE_PIECE,
+                    body.crest().into_iter().map(|on| on.1).collect(),
+                ),
+                (
+                    LEG_PIECE,
+                    (body.legs(dragon.legs).into_iter())
+                        .chain(body.arms().1)
+                        .collect::<Vec<_>>(),
+                ),
             ] {
                 assert!(!frames.is_empty(), "{name}");
                 // (The corners of the box round it.)
@@ -1165,6 +1289,57 @@ mod tests {
                     assert!(
                         apart > track.wall() + 0.1 || !(0.6..9.0).contains(&over),
                         "{point}: {apart} m from the middle, {over} m over it"
+                    );
+                }
+            }
+        });
+    }
+
+    #[test]
+    fn nor_is_it_in_their_way_however_it_moves() {
+        each(|dragon, _, track, terrain| {
+            let body = Body::new(track, dragon);
+            let rest = body.rest();
+            let bones = &body.bones[body.ridden - 1..];
+            let (low, high) = bounds(&piece(HEAD_PIECE));
+            let stands = body.head.to_matrix().inverse() * body.head_stands(low, high).to_matrix();
+            for k in 0..24 {
+                let [yaw, pitch] = [k % 3, k / 3 % 2].map(|k| k as f32);
+                let posed = rest.posed(Pose {
+                    yaw: alive::TURN * (yaw - 1.0),
+                    pitch: alive::NOD.0.lerp(alive::NOD.1, pitch),
+                    now: 2.3 * k as f32,
+                });
+                let mut all: Vec<Vec3> = posed
+                    .whiskers
+                    .iter()
+                    .flatten()
+                    .map(|j| j.translation)
+                    .collect();
+                let head = posed.head.to_matrix() * stands;
+                all.extend((0..8).map(|k| {
+                    let far = BVec3::new(k & 1 > 0, k & 2 > 0, k & 4 > 0);
+                    head.transform_point3(Vec3::select(far, high, low))
+                }));
+                for point in &all {
+                    let ground = terrain.height(point.xz());
+                    assert!(point.y > ground + 6.0, "{point}, the ground at {ground}");
+                }
+                // (Of its neck, what is off its back.)
+                for (k, joint) in posed.neck.iter().enumerate().skip(14) {
+                    let moved = joint.to_matrix() * rest.neck[k].to_matrix().inverse();
+                    all.extend((0..SECTION.len()).flat_map(|ring| {
+                        [1.0, -1.0].map(|side| moved.transform_point3(bones[k].place(side, ring)))
+                    }));
+                }
+                for point in all {
+                    let on = track.nearest_at(point.xz(), point.y);
+                    let over = point.y - track.height_beside(&on);
+                    assert!(
+                        on.distance > track.wall() + 0.1 || !(0.1..9.0).contains(&over),
+                        "{k}: {point}: {} m from the middle at {}, {over} m over it",
+                        on.distance,
+                        track.along(&on)
                     );
                 }
             }
