@@ -1170,6 +1170,7 @@ mod world_sea {
                 "La Gran Muralla",
                 "Arenas de Giza",
                 "Puerto Alpino",
+                "Selva del Jaguar",
             ],
         );
     }

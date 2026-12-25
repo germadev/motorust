@@ -168,11 +168,11 @@ The fifth circuit for the hover bikes ([docs/tracks.md](docs/tracks.md#atlántid
 
 ## Alongside: circuits to come
 
-Nine ideas, three for each kind of bike, and two of the author's. The Caldera, the stadium supercross, the city in the clouds, Lomo del Dragón, Atlantis, the Alpine pass and Tokyo at night are made (above). Next: the Maya jungle.
+Nine ideas, three for each kind of bike, and two of the author's. The Caldera, the stadium supercross, the city in the clouds, Lomo del Dragón, Atlantis, the Alpine pass, Tokyo at night and the Maya jungle are made.
 
 **Motocross**
 
-- **Maya jungle:** mud and roots, stepped pyramids climbed in jumps, and a cenote crossed in the air.
+- **Maya jungle:** made and can be ridden, as Selva del Jaguar ([docs/tracks.md](docs/tracks.md#selva-del-jaguar)): a ball court, a causeway, roots over the track, a great pyramid ridden through and leapt off over a sacred well, a river, a market and a swamp. Left: to ride it and tune it; its own song; and how much its forest costs on a Mac.
 - **Quarry:** terraces of rock, giant trucks, and conveyor belts for ramps.
 
 **Road bikes**

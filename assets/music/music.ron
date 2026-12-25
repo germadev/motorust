@@ -35,5 +35,9 @@
             name: "Crown of the Track",
             song: (file: "crown_of_the_track.mp3", length: 172.9, loudness: -14.4),
         ),
+        (
+            name: "Trench Runner",
+            song: (file: "trench_runner.mp3", length: 177.0, loudness: -15.0),
+        ),
     ],
 )

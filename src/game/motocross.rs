@@ -575,6 +575,7 @@ impl Theme for Motocross {
 mod tests {
     use super::*;
     use crate::game::CIRCUITS;
+    use crate::game::jungle::Jungle;
     use crate::game::supercross::Supercross;
     use motorust_engine::bike::model::imported::read;
     use motorust_engine::world::prop_pack::bounds;
@@ -758,8 +759,12 @@ mod tests {
                                 (stadium.blocks.iter())
                                     .any(|run| run.side == side && run.span.contains(along, lap))
                             });
+                        // (Or the stones of a city, in a forest.)
+                        let stones = (circuit.scenery.themes.get::<Jungle>())
+                            .is_some_and(|jungle| jungle.walls(along, lap));
                         assert!(
                             blocks
+                                || stones
                                 || (theme.boards.iter())
                                     .any(|run| run.side == side && run.span.contains(along, lap)),
                             "{}: nothing stands at {along}",
@@ -861,7 +866,7 @@ mod tests {
             }
             watched.push(name);
         }
-        assert_eq!(watched.len(), 2, "{watched:?}");
+        assert_eq!(watched.len(), 3, "{watched:?}");
     }
 
     #[test]

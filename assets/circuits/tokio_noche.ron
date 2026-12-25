@@ -23,7 +23,7 @@
     description: "En desarrollo (WIP) · La gran ciudad de noche: la avenida, la autopista elevada,\nun bucle sobre sí mismo, el puente de la bahía y las callejuelas",
     description_en: "Work in progress (WIP) · The great city by night: the avenue, the elevated motorway,\na loop over itself, the bridge over the bay and the narrow streets",
     ambience: (sea: 0.15, gulls: 0.0, birds: 0.0, cicadas: 0.1, wind: 0.35),
-    song: (file: "apex_velocity.mp3", length: 178.1, loudness: -17.5, title: Some("Apex Velocity")),
+    song: (file: "midnight_apex.mp3", length: 170.5, loudness: -14.5, title: Some("Midnight Apex")),
     pace: 0.97,
     layout: (
         control_points: [

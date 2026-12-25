@@ -14,7 +14,6 @@
     description: "En desarrollo (WIP) · Antigravedad hasta el fondo del mar: el remolino,\nel arrecife de cristal, la ciudad sumergida, la fosa y el salto fuera del agua",
     description_en: "Work in progress (WIP) · Anti-gravity to the bottom of the sea: the whirlpool,\nthe reef of glass, the drowned city, the trench and the leap out of the water",
     ambience: (sea: 0.7, gulls: 0.0, birds: 0.0, cicadas: 0.0, wind: 0.35),
-    // (A loose one, until its own comes.)
     song: (file: "currents_of_the_sunken_city.mp3", length: 175.0, loudness: -16.3, title: Some("Currents of the Sunken City")),
     pace: 1.88,
     hover: true,

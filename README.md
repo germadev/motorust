@@ -172,6 +172,12 @@ water into a tube of glass past a reef, between the city's towers and domes and
 through bubbles of air, along a trench, and up round its palace to leap out of
 the sea.
 
+**Selva del Jaguar** ("Jaguar Jungle") is a motocross circuit through a
+rainforest and the stone city it has swallowed: a ball court, a white causeway,
+under the roots of a fig, up through the cleft of a great pyramid and off its
+top over a sacred well, along a river, between twin temples and flat out
+through a swamp.
+
 **Supercross** is the fourth for motocross bikes, by night on the floor of a
 stadium with its two stands full: a short lap folded over itself, off the
 finish jump through the flames and under the bridge, two rhythm sections, a row

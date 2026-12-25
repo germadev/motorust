@@ -21,6 +21,7 @@ pub mod giza;
 pub mod great_wall;
 pub mod hill_city;
 pub mod japan;
+pub mod jungle;
 pub mod loop_island;
 pub mod middle_earth;
 pub mod mine;
@@ -92,6 +93,7 @@ pub fn register() {
     themes::register::<great_wall::GreatWall>("great_wall");
     themes::register::<hill_city::HillCity>("hill_city");
     themes::register::<japan::Japan>("japan");
+    themes::register::<jungle::Jungle>("jungle");
     themes::register::<loop_island::LoopIsland>("loop_island");
     themes::register::<middle_earth::MiddleEarth>("middle_earth");
     themes::register::<mine::Mine>("mine");
@@ -113,6 +115,7 @@ impl Plugin for GamePlugin {
         app.add_plugins((
             alpine::AlpinePlugin,
             atlantis::AtlantisPlugin,
+            jungle::JunglePlugin,
             tokyo::TokyoPlugin,
         ))
         .add_plugins((

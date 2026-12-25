@@ -27,6 +27,7 @@ music/iron_and_sand.mp3
 music/orange_asphalt.mp3
 music/pinned_at_the_hairpin.mp3
 music/currents_of_the_sunken_city.mp3
+music/midnight_apex.mp3
 
 # The menus' song and free ride's chill songs, and their list.
 music/music.ron
@@ -38,6 +39,7 @@ music/menu_asphalt_shift.mp3
 # The loose songs, which only the music player plays.
 music/sunset_victory_lap.mp3
 music/crown_of_the_track.mp3
+music/trench_runner.mp3
 music/last_lap_of_the_quest.mp3
 music/pursuit_at_the_high_pass.mp3
 
@@ -65,6 +67,7 @@ circuits/puerto_alpino.ron
 circuits/tokio_noche.ron
 circuits/lomo_dragon.ron
 circuits/atlantida.ron
+circuits/selva_jaguar.ron
 
 # The letters of Tokio de Noche's signs (tools/tokyo_signs.py).
 textures/tokyo_signs.png
