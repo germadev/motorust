@@ -350,10 +350,10 @@ Puerto Alpino ("Alpine Pass") is a track for the road bikes over a mountain pass
 - **716 m, the hairpins:** three, left, right and left (916, 1250 and 1586 m), up the mountain's side at up to 10 %, level round each.
 - **2070 m, the viaduct:** a long bend to the left on its pillars, up to 60 m over the gorge between the mountain's two halves.
 - **2352 m, the top,** 128 m up, **and the gallery** (2880 m) through the rock.
-- **3056 m, the way down:** flat out for a kilometre and a half, sweeping left and right between the meadows, 100 m down. Three brows (3305, 3700 and 4415 m) throw the bikes some 50 m each, 0.7 s in the air; the second lands them already turning.
+- **3056 m, the way down:** flat out for a kilometre and a half, sweeping left and right between the meadows, 100 m down. Three brows (3305, 3690 and 4415 m) throw the bikes some 50 m each, 0.7 s in the air; the second lands them already turning.
 - **4682 m, the wood,** and round back into the village.
 
-Checkpoints at 1420, 2560, 3560 and 4640 m. The mountain (`massifs`, `climbed`) was worked out from the lap, for the road to lie on its sides, cut into them or built up some 3 m on average, and for the viaduct to have a gorge under it. What stands round it is the engine's, for now: its own scenery is to come. Its data is in `assets/circuits/puerto_alpino.ron`, its lap and heights written there by `tools/alpine_pass_layout.py`; its song, until its own comes, is "Sunset Victory Lap".
+Checkpoints at 1120, 2560, 3560 and 4640 m. The mountain (`massifs`, `climbed`) was worked out from the lap, for the road to lie on its sides, cut into them or built up some 3 m on average, and for the viaduct to have a gorge under it. What stands round it is the engine's, for now: its own scenery is to come. Its data is in `assets/circuits/puerto_alpino.ron`, its lap and heights written there by `tools/alpine_pass_layout.py`; its song, until its own comes, is "Sunset Victory Lap".
 
 ## Lomo del Dragón
 
@@ -392,7 +392,7 @@ Each track is a `Circuit`, written in RON in `assets/circuits/` (`bahia.ron`, `t
 - `description`: shown on the track select screen; `\n` breaks the line.
 - `song`: the music for the race, if it has any (none if left out: nothing plays), an MP3 in `assets/music/`, named by its file (`song: (file: "bahia.mp3", length: 178.4, loudness: -16.1)`) and loaded from the content pack as it plays (see `motorust-engine/src/content.rs`; a release build has it built in if `assets/pack.txt` lists it), its `length` in seconds (as `ffprobe` gives it) and its `loudness`: the integrated loudness (LUFS) of its first two minutes above 500 Hz, which `ffmpeg -t 120 -i song.mp3 -af highpass=f=500,ebur128 -f null -` prints as `I:` in its summary. The game turns each song up or down by the difference so they all sound equally loud over the engine (whose drone covers the lower notes), and well under it.
 - `ambience`: what its surroundings sound like on the bike select screen: how much sea, seagulls, small birds, cicadas and wind (0 to 1 each).
-- `pace`: how fast the track is ridden against most (1): against the clock, the checkpoints of a slower one, narrow and twisting, give their seconds at that much of the usual pace (`CheckpointTimes::at`), so that a good ride earns as much on it as on the others (Juguetería's is 0.875, and Valle MX's and La Gran Muralla's 0.62, Siete Colinas' 0.953, Puerto Alpino's 0.96; every other track's 1).
+- `pace`: how fast the track is ridden against most (1): against the clock, the checkpoints of a slower one, narrow and twisting, give their seconds at that much of the usual pace (`CheckpointTimes::at`), so that a good ride earns as much on it as on the others (Juguetería's is 0.875, and Valle MX's and La Gran Muralla's 0.62, Siete Colinas' 0.953, Puerto Alpino's 0.955; every other track's 1).
 - `hover`, `motocross`: what its bikes are, if not road bikes: hover bikes or motocross ones (`false` if left out).
 - `layout`: the road itself (a `Layout` from `motorust-engine/src/track.rs`).
 - `scenery`: everything around the road (a `Scenery` from `motorust-engine/src/world/scenery.rs`).
