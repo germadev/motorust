@@ -667,7 +667,8 @@ mod circuits {
         crate::game::register();
         // As the engine's check (`circuits_have_checkpoints_on`), which has
         // the game's circuits' checkpoints written in it, but for
-        // Juguetería's, moved with its wider helix and slide.
+        // Juguetería's, moved with its wider helix and slide, and again with
+        // its wider bends.
         let circuits = &*CIRCUITS;
         assert_eq!(circuits[0].checkpoints(), vec![780.0]);
         assert_eq!(
@@ -696,7 +697,7 @@ mod circuits {
         );
         assert_eq!(
             circuits.named("Juguetería").checkpoints(),
-            vec![1045.0, 1630.0, 2564.0]
+            vec![1077.0, 1662.0, 2603.0]
         );
         assert_eq!(
             circuits.named("Costa Bits").checkpoints(),

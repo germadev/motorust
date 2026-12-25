@@ -2,57 +2,57 @@
 // as small as toys, under a ceiling of lamps instead of a sky. Short and
 // twisting, on a narrow road (a slot-car track's, its walls 7.5 m from the
 // middle, see `Layout::wall`), it climbs and drops all the way, over the
-// furniture and along the toy tracks (see `src/world/toys.rs`), and
+// furniture and along the toy tracks (see `src/game/toys.rs`), and
 // splits twice: through a castle and round a loop.
 //
 // 1. **The drag strip** (start straight, north): Hot Wheels' orange track
 //    on the floor, with a booster's kicker (about 75 m), and on under the
 //    diorama table the lap crosses on top later (110–180 m).
-// 2. **The chair and the first table** (about 170–650 m): round to the
+// 2. **The chair and the first table** (about 180–690 m): round to the
 //    right onto a slot-car track, up a ramp onto a chair's seat (5.5 m up,
 //    a jump onto it), on up another onto a table (14 m), wide esses across
 //    it and a hairpin round its far end.
-// 3. **The diorama** (about 650–1050 m): across the gap onto it, as high,
+// 3. **The diorama** (about 690–1080 m): across the gap onto it, as high,
 //    swinging gently out to the left round a castle of plastic bricks
 //    while a way to the right runs through it, in at its gate and out at
-//    the other (about 725–910 m), the two ways mirror images, as long and
+//    the other (about 756–940 m), the two ways mirror images, as long and
 //    as fast; then swinging gently right and left over the start straight
 //    below.
-// 4. **The Hot Wheels helix** (about 1050–1510 m): orange track, banked
+// 4. **The Hot Wheels helix** (about 1080–1545 m): orange track, banked
 //    steeply and gripping a little harder than the slot-car track, a turn
 //    and a quarter round a blue column (58 m round) up to the top of a tall
 //    shelving unit (39 m), near the ceiling's lamps, climbed flat out.
-// 5. **Along the top of the shelves** (about 1510–1640 m).
-// 6. **The slide** (about 1640–2080 m): a helter-skelter's chute, a turn
-//    and a quarter round its tower (52 m round, its last quarter 38 m),
+// 5. **Along the top of the shelves** (about 1545–1670 m).
+// 6. **The slide** (about 1670–2110 m): a helter-skelter's chute, a turn
+//    and a quarter round its tower (52 m round, its last quarter 44 m),
 //    down to the floor.
-// 7. **The north wall** (about 2080–2400 m): east along the floor beside a
+// 7. **The north wall** (about 2110–2425 m): east along the floor beside a
 //    row of wooden blocks, the lap swinging away toward the wall while a
 //    way to the right goes straight on round a loop of orange track (about
-//    2115–2360 m), a booster on each.
-// 8. **Under the first table** (about 2400–2730 m): south under it and in
+//    2140–2386 m), a booster on each.
+// 8. **Under the first table** (about 2425–2750 m): south under it and in
 //    wide esses down the east side.
-// 9. **The train table** (about 2730–3100 m): up a ramp onto it (9 m) and
+// 9. **The train table** (about 2750–3110 m): up a ramp onto it (9 m) and
 //    round it in one wide bend (76 m round), the shop's glass and its
 //    doors ahead all the way round and its electric train on the bend's
 //    outside, between the road and the glass; then along the glass and
 //    straight off the table's edge back down to the floor.
-// 10. **Home** (about 3100 m to the finish): round onto the drag strip.
+// 10. **Home** (about 3110 m to the finish): round onto the drag strip.
 //
 // Named in its source, and written out where used here:
 //
 //   Key stretches of the lap, in metres from the finish line.
-// - drag_strip: Span(3163.0, 130.0)
-// - tables: Span(222.0, 1047.0)
-// - helix: Span(1047.0, 1514.0)
-// - shelves: Span(1514.0, 1639.0)
-// - slide: Span(1639.0, 2074.0)
-// - train_table: Span(2711.0, 3073.0)
+// - drag_strip: Span(3202.0, 131.0)
+// - tables: Span(242.0, 1079.0)
+// - helix: Span(1079.0, 1546.0)
+// - shelves: Span(1546.0, 1671.0)
+// - slide: Span(1671.0, 2110.0)
+// - train_table: Span(2749.0, 3112.0)
 //   Along the north wall, past the loop; round the north-east corner, under
 //   the first table and down the east side; and round the last bend.
-// - north_wall: Span(2094.0, 2396.0)
-// - brick_walls: Span(2396.0, 2711.0)
-// - home: Span(3073.0, 3163.0)
+// - north_wall: Span(2130.0, 2424.0)
+// - brick_walls: Span(2424.0, 2749.0)
+// - home: Span(3112.0, 3202.0)
 //   How far the walls stand from the middle of the road (m): a toy track's,
 //   narrow.
 // - wall: 7.5
@@ -86,9 +86,9 @@
 //   Where the branches leave the lap and join it again (m from the finish
 //   line), as `tools/toy_store_layout.py` works them out: the way through
 //   the castle, and the way round the loop.
-// - castle: Span(724.0, 908.0)
-// - loop: Span(2104.0, 2352.0)
-// - loop_mouth: (83.3, -386.5)
+// - castle: Span(756.0, 940.0)
+// - loop: Span(2140.3, 2386.4)
+// - loop_mouth: (83.3, -378.5)
 // - loop_heading: -1.5707964
 //
 // Its lap and branches are designed with tools/toy_store_layout.py, which
@@ -119,119 +119,124 @@
             (0.0, -85.0),
             (0.0, -99.0),
             (0.0, -113.0),
-            (0.0, -124.4),
-            (0.0, -135.8),
-            (0.0, -147.2),
-            (0.0, -158.6),
-            (0.0, -170.0),
-            (0.61, -176.24),
-            (2.44, -182.25),
-            (5.39, -187.78),
-            (9.37, -192.63),
-            (14.22, -196.61),
-            (19.75, -199.56),
-            (25.76, -201.39),
-            (32.0, -202.0),
-            (40.0, -202.0),
-            (50.0, -202.0),
-            (62.5, -202.0),
-            (75.0, -202.0),
-            (87.5, -202.0),
-            (100.0, -202.0),
-            (110.0, -202.0),
-            (120.0, -202.0),
-            (128.0, -202.0),
-            (140.0, -202.0),
-            (152.0, -202.0),
-            (164.0, -202.0),
-            (176.0, -202.0),
-            (188.0, -202.0),
-            (202.0, -202.0),
-            (214.0, -202.0),
-            (226.0, -202.0),
-            (231.7, -202.2),
-            (237.36, -202.81),
-            (242.97, -203.82),
-            (248.5, -205.23),
-            (254.02, -206.64),
-            (259.63, -207.65),
-            (265.3, -208.25),
-            (271.0, -208.46),
-            (276.69, -208.25),
-            (282.36, -207.65),
-            (287.97, -206.64),
-            (293.49, -205.23),
-            (299.02, -203.82),
-            (304.63, -202.81),
-            (310.29, -202.2),
-            (315.99, -202.0),
-            (323.99, -202.0),
-            (329.84, -201.42),
-            (335.47, -199.72),
-            (340.66, -196.94),
-            (345.2, -193.21),
-            (348.93, -188.67),
-            (351.71, -183.48),
-            (353.41, -177.85),
-            (353.99, -172.0),
-            (353.41, -166.15),
-            (351.71, -160.52),
-            (348.93, -155.33),
-            (345.2, -150.79),
-            (340.66, -147.06),
-            (335.47, -144.28),
-            (329.84, -142.58),
-            (323.99, -142.0),
-            (310.66, -142.0),
-            (297.32, -142.0),
-            (283.99, -142.0),
-            (271.99, -142.0),
-            (259.99, -142.0),
-            (247.99, -142.0),
-            (234.66, -142.0),
-            (221.32, -142.0),
-            (207.99, -142.0),
-            (197.99, -142.0),
-            (191.97, -141.82),
-            (185.98, -141.28),
-            (180.02, -140.37),
-            (174.14, -139.11),
-            (168.34, -137.5),
-            (162.64, -135.54),
-            (156.95, -133.59),
-            (151.15, -131.98),
-            (145.26, -130.72),
-            (139.31, -129.81),
-            (133.31, -129.27),
-            (127.3, -129.09),
-            (117.3, -129.09),
-            (107.3, -129.09),
-            (101.28, -129.27),
-            (95.28, -129.81),
-            (89.33, -130.72),
-            (83.44, -131.98),
-            (77.64, -133.59),
-            (71.95, -135.54),
-            (66.25, -137.5),
-            (60.45, -139.11),
-            (54.57, -140.37),
-            (48.61, -141.28),
-            (42.62, -141.82),
-            (36.6, -142.0),
-            (26.6, -142.0),
-            (19.71, -142.26),
-            (12.85, -143.06),
-            (6.08, -144.37),
-            (0.28, -145.53),
-            (-5.58, -146.3),
-            (-11.49, -146.69),
-            (-17.4, -146.69),
-            (-23.3, -146.3),
-            (-29.16, -145.53),
-            (-34.96, -144.37),
-            (-41.74, -143.06),
-            (-48.59, -142.26),
-            (-55.48, -142.0),
+            (0.0, -125.2),
+            (0.0, -137.4),
+            (0.0, -149.6),
+            (0.0, -161.8),
+            (0.0, -174.0),
+            (0.39, -180.0),
+            (1.57, -185.91),
+            (3.5, -191.6),
+            (6.16, -197.0),
+            (9.51, -202.0),
+            (13.47, -206.53),
+            (18.0, -210.49),
+            (23.0, -213.84),
+            (28.4, -216.5),
+            (34.09, -218.43),
+            (40.0, -219.61),
+            (46.0, -220.0),
+            (50.0, -220.0),
+            (60.0, -220.0),
+            (72.5, -220.0),
+            (85.0, -220.0),
+            (97.5, -220.0),
+            (110.0, -220.0),
+            (120.0, -220.0),
+            (130.0, -220.0),
+            (138.0, -220.0),
+            (150.0, -220.0),
+            (162.0, -220.0),
+            (174.0, -220.0),
+            (186.0, -220.0),
+            (198.0, -220.0),
+            (212.0, -220.0),
+            (224.0, -220.0),
+            (236.0, -220.0),
+            (242.76, -220.29),
+            (249.46, -221.14),
+            (256.08, -222.56),
+            (261.74, -223.81),
+            (267.47, -224.65),
+            (273.25, -225.07),
+            (279.05, -225.07),
+            (284.83, -224.65),
+            (290.57, -223.81),
+            (296.23, -222.56),
+            (302.84, -221.14),
+            (309.54, -220.29),
+            (316.3, -220.0),
+            (320.3, -220.0),
+            (326.4, -219.52),
+            (332.35, -218.09),
+            (338.01, -215.75),
+            (343.22, -212.55),
+            (347.88, -208.58),
+            (351.85, -203.92),
+            (355.05, -198.71),
+            (357.39, -193.05),
+            (358.82, -187.1),
+            (359.3, -181.0),
+            (358.82, -174.9),
+            (357.39, -168.95),
+            (355.05, -163.29),
+            (351.85, -158.08),
+            (347.88, -153.42),
+            (343.22, -149.45),
+            (338.01, -146.25),
+            (332.35, -143.91),
+            (326.4, -142.48),
+            (320.3, -142.0),
+            (308.2, -142.0),
+            (296.1, -142.0),
+            (284.0, -142.0),
+            (272.0, -142.0),
+            (260.0, -142.0),
+            (248.0, -142.0),
+            (234.67, -142.0),
+            (221.33, -142.0),
+            (208.0, -142.0),
+            (198.0, -142.0),
+            (191.98, -141.82),
+            (185.99, -141.28),
+            (180.03, -140.37),
+            (174.15, -139.11),
+            (168.35, -137.5),
+            (162.65, -135.54),
+            (156.96, -133.59),
+            (151.16, -131.98),
+            (145.27, -130.72),
+            (139.32, -129.81),
+            (133.32, -129.27),
+            (127.31, -129.09),
+            (117.31, -129.09),
+            (107.31, -129.09),
+            (101.29, -129.27),
+            (95.29, -129.81),
+            (89.34, -130.72),
+            (83.45, -131.98),
+            (77.65, -133.59),
+            (71.96, -135.54),
+            (66.26, -137.5),
+            (60.46, -139.11),
+            (54.58, -140.37),
+            (48.62, -141.28),
+            (42.63, -141.82),
+            (36.61, -142.0),
+            (26.61, -142.0),
+            (19.72, -142.26),
+            (12.86, -143.06),
+            (6.09, -144.37),
+            (0.29, -145.53),
+            (-5.57, -146.3),
+            (-11.48, -146.69),
+            (-17.39, -146.69),
+            (-23.29, -146.3),
+            (-29.15, -145.53),
+            (-34.95, -144.37),
+            (-41.73, -143.06),
+            (-48.58, -142.26),
+            (-55.47, -142.0),
             (-70.0, -142.0),
             (-83.33, -142.0),
             (-96.67, -142.0),
@@ -379,81 +384,83 @@
             (-166.7, -325.43),
             (-167.67, -331.18),
             (-168.0, -337.0),
-            (-167.53, -342.94),
-            (-166.14, -348.74),
-            (-163.86, -354.25),
-            (-160.74, -359.34),
-            (-156.87, -363.87),
-            (-152.34, -367.74),
-            (-147.25, -370.86),
-            (-141.74, -373.14),
-            (-135.94, -374.53),
-            (-130.0, -375.0),
-            (-119.0, -375.0),
-            (-108.0, -375.0),
-            (-97.0, -375.0),
-            (-86.0, -375.0),
-            (-74.0, -375.0),
-            (-62.0, -375.0),
-            (-50.0, -375.0),
-            (-40.0, -375.0),
-            (-33.99, -375.23),
-            (-28.02, -375.9),
-            (-22.11, -377.03),
-            (-16.31, -378.59),
-            (-10.63, -380.58),
-            (-5.13, -383.0),
-            (0.38, -385.42),
-            (6.05, -387.41),
-            (11.85, -388.97),
-            (17.76, -390.1),
-            (23.73, -390.77),
-            (29.74, -391.0),
-            (41.31, -391.0),
-            (52.87, -391.0),
-            (64.44, -391.0),
-            (76.0, -391.0),
-            (87.56, -391.0),
-            (99.13, -391.0),
-            (110.69, -391.0),
-            (122.26, -391.0),
-            (128.27, -390.77),
-            (134.24, -390.1),
-            (140.15, -388.97),
-            (145.95, -387.41),
-            (151.62, -385.42),
-            (157.13, -383.0),
-            (162.63, -380.58),
-            (168.31, -378.59),
-            (174.11, -377.03),
-            (180.02, -375.9),
-            (185.99, -375.23),
-            (192.0, -375.0),
-            (205.33, -375.0),
-            (218.67, -375.0),
-            (232.0, -375.0),
-            (238.24, -374.39),
-            (244.25, -372.56),
-            (249.78, -369.61),
-            (254.63, -365.63),
-            (258.61, -360.78),
-            (261.56, -355.25),
-            (263.39, -349.24),
-            (264.0, -343.0),
-            (264.0, -331.33),
-            (264.0, -319.67),
-            (264.0, -308.0),
-            (264.0, -296.33),
-            (264.0, -284.67),
-            (264.0, -273.0),
-            (264.0, -261.33),
-            (264.0, -249.67),
-            (264.0, -238.0),
-            (264.0, -226.33),
-            (264.0, -214.67),
-            (264.0, -203.0),
-            (264.0, -191.33),
-            (264.0, -179.67),
+            (-167.62, -342.74),
+            (-166.5, -348.39),
+            (-164.65, -353.84),
+            (-162.11, -359.0),
+            (-158.91, -363.79),
+            (-155.11, -368.11),
+            (-150.79, -371.91),
+            (-146.0, -375.11),
+            (-140.84, -377.65),
+            (-135.39, -379.5),
+            (-129.74, -380.62),
+            (-124.0, -381.0),
+            (-111.33, -381.0),
+            (-98.67, -381.0),
+            (-86.0, -381.0),
+            (-74.0, -381.0),
+            (-62.0, -381.0),
+            (-50.0, -381.0),
+            (-40.0, -381.0),
+            (-33.99, -381.23),
+            (-28.02, -381.9),
+            (-22.11, -383.03),
+            (-16.31, -384.59),
+            (-10.63, -386.58),
+            (-5.13, -389.0),
+            (0.38, -391.42),
+            (6.05, -393.41),
+            (11.85, -394.97),
+            (17.76, -396.1),
+            (23.73, -396.77),
+            (29.74, -397.0),
+            (41.31, -397.0),
+            (52.87, -397.0),
+            (64.44, -397.0),
+            (76.0, -397.0),
+            (87.56, -397.0),
+            (99.13, -397.0),
+            (110.69, -397.0),
+            (122.26, -397.0),
+            (128.27, -396.77),
+            (134.24, -396.1),
+            (140.15, -394.97),
+            (145.95, -393.41),
+            (151.62, -391.42),
+            (157.13, -389.0),
+            (162.63, -386.58),
+            (168.31, -384.59),
+            (174.11, -383.03),
+            (180.02, -381.9),
+            (185.99, -381.23),
+            (192.0, -381.0),
+            (204.67, -381.0),
+            (217.33, -381.0),
+            (230.0, -381.0),
+            (235.9, -380.48),
+            (241.63, -378.95),
+            (247.0, -376.44),
+            (251.85, -373.05),
+            (256.05, -368.85),
+            (259.44, -364.0),
+            (261.95, -358.63),
+            (263.48, -352.9),
+            (264.0, -347.0),
+            (264.0, -335.07),
+            (264.0, -323.13),
+            (264.0, -311.2),
+            (264.0, -299.27),
+            (264.0, -287.33),
+            (264.0, -275.4),
+            (264.0, -263.47),
+            (264.0, -251.53),
+            (264.0, -239.6),
+            (264.0, -227.67),
+            (264.0, -215.73),
+            (264.0, -203.8),
+            (264.0, -191.87),
+            (264.0, -179.93),
             (264.0, -168.0),
             (264.24, -162.16),
             (264.97, -156.37),
@@ -533,74 +540,74 @@
         elevation: [
             (0.0, 0.0), // start
             (40.0, 0.0),
-            (54.0, 0.05),
-            (74.0, 0.9), // kicker
-            (84.0, 1.2),
-            (98.0, 0.1),
-            (112.0, 0.0),
-            (170.0, 0.0), // north
-            (228.0, 0.0), // ramp
-            (238.0, 0.4),
-            (288.0, 5.5), // chair
-            (308.0, 5.5), // chair end
-            (316.0, 6.3),
-            (376.0, 12.5), // T0
-            (390.0, 13.4),
-            (402.0, 13.85),
-            (414.0, 14.0),
-            (438.0, 14.0), // T0 esses
-            (482.0, 14.0),
-            (506.0, 14.0), // T0 esses end
-            (514.0, 14.0),
-            (608.0, 14.0), // hairpin
-            (648.0, 14.0), // T0 edge
-            (684.0, 14.0), // T1 edge
-            (724.0, 14.0),
-            (816.0, 14.0), // castle
-            (908.0, 14.0), // castle join
-            (928.0, 14.0),
-            (970.0, 14.0),
-            (992.0, 14.0),
-            (1006.0, 14.0),
-            (1046.0, 14.0), // X
-            (1136.0, 18.6),
-            (1228.0, 23.2),
-            (1318.0, 27.8),
-            (1410.0, 32.4),
-            (1502.0, 37.0), // helix top
-            (1546.0, 39.0), // gondola
-            (1592.0, 39.0), // shelves end
-            (1638.0, 37.0), // slide
-            (1720.0, 29.71),
-            (1802.0, 22.41),
-            (1884.0, 15.12),
-            (1964.0, 7.83),
-            (2024.0, 2.5),
-            (2068.0, 0.3), // floor
-            (2104.0, 0.0),
-            (2114.0, 0.0), // loop fork
-            (2150.0, 0.0),
-            (2186.0, 0.0),
-            (2280.0, 0.0),
-            (2316.0, 0.0),
-            (2352.0, 0.0), // loop join
-            (2392.0, 0.0), // north wall end
-            (2442.0, 0.0),
-            (2616.0, 0.0), // under T0
-            (2640.0, 0.0), // east esses
-            (2686.0, 0.0),
-            (2710.0, 0.0), // east esses end
-            (2714.0, 0.3),
-            (2772.0, 7.1), // T2
-            (2786.0, 8.1),
-            (2800.0, 8.6),
-            (2812.0, 8.8), // train table
-            (2932.0, 9.0), // doors
-            (2964.0, 9.0),
-            (2988.0, 9.0), // drop
-            (3068.0, 0.3), // drop end
-            (3080.0, 0.0),
-            (3142.0, 0.0), // home
+            (56.0, 0.05),
+            (76.0, 0.9), // kicker
+            (86.0, 1.2),
+            (100.0, 0.1),
+            (114.0, 0.0),
+            (173.9, 0.0), // north
+            (249.9, 0.0), // ramp
+            (259.9, 0.4),
+            (309.9, 5.5), // chair
+            (329.9, 5.5), // chair end
+            (337.9, 6.3),
+            (397.9, 12.5), // T0
+            (411.9, 13.4),
+            (423.9, 13.85),
+            (435.9, 14.0),
+            (455.9, 14.0), // T0 esses
+            (497.9, 14.0),
+            (517.8, 14.0), // T0 esses end
+            (521.8, 14.0),
+            (643.8, 14.0), // hairpin
+            (679.8, 14.0), // T0 edge
+            (715.8, 14.0), // T1 edge
+            (755.8, 14.0),
+            (847.8, 14.0), // castle
+            (939.7, 14.0), // castle join
+            (961.7, 14.0),
+            (1003.7, 14.0),
+            (1023.7, 14.0),
+            (1037.7, 14.0),
+            (1077.7, 14.0), // X
+            (1169.7, 18.6),
+            (1259.6, 23.2),
+            (1351.6, 27.8),
+            (1441.6, 32.4),
+            (1533.6, 37.0), // helix top
+            (1579.5, 39.0), // gondola
+            (1625.5, 39.0), // shelves end
+            (1671.5, 37.0), // slide
+            (1751.5, 29.88),
+            (1833.5, 22.76),
+            (1915.4, 15.64),
+            (1997.4, 8.52),
+            (2065.4, 2.5),
+            (2103.4, 0.3), // floor
+            (2139.4, 0.0),
+            (2149.4, 0.0), // loop fork
+            (2187.4, 0.0),
+            (2223.4, 0.0),
+            (2315.3, 0.0),
+            (2351.3, 0.0),
+            (2387.3, 0.0), // loop join
+            (2425.3, 0.0), // north wall end
+            (2479.3, 0.0),
+            (2657.2, 0.0), // under T0
+            (2681.2, 0.0), // east esses
+            (2727.2, 0.0),
+            (2751.2, 0.0), // east esses end
+            (2755.2, 0.3),
+            (2813.2, 7.1), // T2
+            (2827.2, 8.1),
+            (2841.2, 8.6),
+            (2853.2, 8.8), // train table
+            (2973.1, 9.0), // doors
+            (3005.1, 9.0),
+            (3029.1, 9.0), // drop
+            (3109.1, 0.3), // drop end
+            (3121.1, 0.0),
+            (3183.1, 0.0), // home
         ],
         // Banked in the bends on the floor and on the furniture as a
         // slot-car track's banked curves are, raised on supports under
@@ -619,83 +626,83 @@
         // bend to bend (over three quarters of the top speed for 58 % of the
         // lap; with this, 76 %; the others, 86 to 99 %).
         banking: [
-            (from: 0.0, to: 410.0, factor: 1.5, raised: true, grip: 1.25),
-            (from: 410.0, to: 512.0, factor: 0.7, grip: 1.25),
-            (from: 512.0, to: 724.0, factor: 1.5, raised: true, grip: 1.25),
-            (from: 724.0, to: 908.0, factor: 0.0, grip: 1.25),
-            (from: 908.0, to: 995.0, factor: 0.7, grip: 1.25),
-            (from: 995.0, to: 1031.0, factor: 1.5, raised: true, grip: 1.25),
+            (from: 0.0, to: 432.0, factor: 1.5, raised: true, grip: 1.25),
+            (from: 432.0, to: 521.0, factor: 0.7, grip: 1.25),
+            (from: 521.0, to: 755.8, factor: 1.5, raised: true, grip: 1.25),
+            (from: 755.8, to: 939.7, factor: 0.0, grip: 1.25),
+            (from: 939.7, to: 1027.0, factor: 0.7, grip: 1.25),
+            (from: 1027.0, to: 1063.0, factor: 1.5, raised: true, grip: 1.25),
             // Hot Wheels' banked track, steep.
-            (from: 1031.0, to: 1047.0, factor: 1.5, raised: true, grip: 1.25),
-            (from: 1047.0, to: 1514.0, factor: 2.5, grip: 1.25),
-            (from: 1514.0, to: 1639.0, factor: 0.0, grip: 1.25),
-            (from: 1639.0, to: 2074.0, factor: 2.0, grip: 1.25),
-            (from: 2074.0, to: 2104.0, factor: 1.5, raised: true, grip: 1.25),
-            (from: 2104.0, to: 2352.0, factor: 0.0, grip: 1.25),
-            (from: 2352.0, to: 2612.0, factor: 1.5, raised: true, grip: 1.25),
-            (from: 2612.0, to: 2714.0, factor: 0.0, grip: 1.25),
-            (from: 2714.0, to: 3.4028235e38, factor: 1.5, raised: true, grip: 1.25),
+            (from: 1063.0, to: 1079.0, factor: 1.5, raised: true, grip: 1.25),
+            (from: 1079.0, to: 1546.0, factor: 2.5, grip: 1.25),
+            (from: 1546.0, to: 1671.0, factor: 0.0, grip: 1.25),
+            (from: 1671.0, to: 2110.0, factor: 2.0, grip: 1.25),
+            (from: 2110.0, to: 2139.4, factor: 1.5, raised: true, grip: 1.25),
+            (from: 2139.4, to: 2387.3, factor: 0.0, grip: 1.25),
+            (from: 2387.3, to: 2650.0, factor: 1.5, raised: true, grip: 1.25),
+            (from: 2650.0, to: 2752.0, factor: 0.0, grip: 1.25),
+            (from: 2752.0, to: 3.4028235e38, factor: 1.5, raised: true, grip: 1.25),
         ],
         branches: [
             // Through the castle on the diorama, as the lap swings round it.
             (
-                from: 724.0,
-                to: 908.0,
+                from: 755.8,
+                to: 939.7,
                 // The way through the castle's control points, as the tool walks them.
                 approach: [
-                    (204.66, -142.0),
-                    (201.32, -142.0),
-                    (197.99, -142.0),
-                    (191.97, -142.18),
-                    (185.98, -142.72),
-                    (180.02, -143.63),
-                    (174.14, -144.89),
-                    (168.34, -146.5),
-                    (162.64, -148.46),
-                    (156.95, -150.41),
-                    (151.15, -152.02),
-                    (145.26, -153.28),
-                    (139.31, -154.19),
-                    (133.31, -154.73),
-                    (127.3, -154.91),
-                    (117.3, -154.91),
-                    (107.3, -154.91),
-                    (101.28, -154.73),
-                    (95.28, -154.19),
-                    (89.33, -153.28),
-                    (83.44, -152.02),
-                    (77.64, -150.41),
-                    (71.95, -148.46),
-                    (66.25, -146.5),
-                    (60.45, -144.89),
-                    (54.57, -143.63),
-                    (48.61, -142.72),
-                    (42.62, -142.18),
-                    (36.6, -142.0),
-                    (33.27, -142.0),
-                    (29.93, -142.0),
+                    (204.67, -142.0),
+                    (201.33, -142.0),
+                    (198.0, -142.0),
+                    (191.98, -142.18),
+                    (185.99, -142.72),
+                    (180.03, -143.63),
+                    (174.15, -144.89),
+                    (168.35, -146.5),
+                    (162.65, -148.46),
+                    (156.96, -150.41),
+                    (151.16, -152.02),
+                    (145.27, -153.28),
+                    (139.32, -154.19),
+                    (133.32, -154.73),
+                    (127.31, -154.91),
+                    (117.31, -154.91),
+                    (107.31, -154.91),
+                    (101.29, -154.73),
+                    (95.29, -154.19),
+                    (89.34, -153.28),
+                    (83.45, -152.02),
+                    (77.65, -150.41),
+                    (71.96, -148.46),
+                    (66.26, -146.5),
+                    (60.46, -144.89),
+                    (54.58, -143.63),
+                    (48.62, -142.72),
+                    (42.63, -142.18),
+                    (36.61, -142.0),
+                    (33.28, -142.0),
+                    (29.94, -142.0),
                 ],
             ),
             // Round a loop of orange track beside the north wall.
             (
-                from: 2104.0,
-                to: 2352.0,
+                from: 2139.4,
+                to: 2387.3,
                 // The way round the loop: the control points of the road into it, its
                 // mouth (the bikes go in heading east) and the road out of it.
                 approach: [
-                    (-40.0, -375.0),
-                    (-34.41, -374.92),
-                    (-28.82, -374.69),
-                    (-23.24, -374.3),
-                    (-17.67, -373.75),
-                    (-12.11, -373.2),
-                    (-6.53, -372.81),
-                    (-0.94, -372.58),
-                    (4.65, -372.5),
-                    (19.0, -372.5),
+                    (-40.0, -381.0),
+                    (-34.41, -380.92),
+                    (-28.82, -380.69),
+                    (-23.24, -380.3),
+                    (-17.67, -379.75),
+                    (-12.11, -379.2),
+                    (-6.53, -378.81),
+                    (-0.94, -378.58),
+                    (4.65, -378.5),
+                    (19.0, -378.5),
                 ],
                 vertical_loop: Some((
-                    mouth: (83.3, -372.5),
+                    mouth: (83.3, -378.5),
                     heading: -1.5707964,
                     height: 0.0,
                     radius: 14.0,
@@ -705,14 +712,14 @@
                     boosters: true,
                 )),
                 exit: [
-                    (139.85, -359.03),
-                    (146.19, -360.62),
-                    (152.18, -363.21),
-                    (157.67, -366.75),
-                    (163.16, -370.29),
-                    (169.15, -372.88),
-                    (175.49, -374.47),
-                    (182.0, -375.0),
+                    (139.85, -365.03),
+                    (146.19, -366.62),
+                    (152.18, -369.21),
+                    (157.67, -372.75),
+                    (163.16, -376.29),
+                    (169.15, -378.88),
+                    (175.49, -380.47),
+                    (182.0, -381.0),
                 ],
             ),
         ],
@@ -729,13 +736,13 @@
         // Toy blocks along the north wall, and elsewhere a slot-car track's
         // borders.
         walls: [
-            (span: Span(2094.0, 2396.0), side: Left, style: Blocks),
+            (span: Span(2130.0, 2424.0), side: Left, style: Blocks),
             // Walls of bricks round the north-east corner, under the first
             // table and down the east side, and round the last bend.
-            (span: Span(2396.0, 2711.0), side: Left, style: Bricks),
-            (span: Span(2396.0, 2711.0), side: Right, style: Bricks),
-            (span: Span(3073.0, 3163.0), side: Left, style: Bricks),
-            (span: Span(3073.0, 3163.0), side: Right, style: Bricks),
+            (span: Span(2424.0, 2749.0), side: Left, style: Bricks),
+            (span: Span(2424.0, 2749.0), side: Right, style: Bricks),
+            (span: Span(3112.0, 3202.0), side: Left, style: Bricks),
+            (span: Span(3112.0, 3202.0), side: Right, style: Bricks),
             (span: Lap, side: Left, style: SlotBorder),
             (span: Lap, side: Right, style: SlotBorder),
         ],
@@ -744,25 +751,25 @@
         // turn, and the floor under the first table.
         tunnels: [
             Span(112.0, 180.0),
-            Span(978.0, 1202.0),
-            Span(1902.0, 2114.0),
-            Span(2542.0, 2678.0),
+            Span(1010.0, 1234.0),
+            Span(1934.0, 2146.0),
+            Span(2564.0, 2716.0),
         ],
         bridges: [
-            (span: Span(3163.0, 130.0), style: OrangeTrack, fence: 1.2),
-            (span: Span(222.0, 1047.0), style: SlotTrack, fence: 1.2),
-            (span: Span(1047.0, 1514.0), style: OrangeTrack, fence: 1.2),
-            (span: Span(1514.0, 1639.0), style: SlotTrack, fence: 1.2),
-            (span: Span(1639.0, 2074.0), style: Slide, fence: 1.2),
-            (span: Span(2711.0, 3073.0), style: SlotTrack, fence: 1.2),
+            (span: Span(3202.0, 131.0), style: OrangeTrack, fence: 1.2),
+            (span: Span(242.0, 1079.0), style: SlotTrack, fence: 1.2),
+            (span: Span(1079.0, 1546.0), style: OrangeTrack, fence: 1.2),
+            (span: Span(1546.0, 1671.0), style: SlotTrack, fence: 1.2),
+            (span: Span(1671.0, 2110.0), style: Slide, fence: 1.2),
+            (span: Span(2749.0, 3112.0), style: SlotTrack, fence: 1.2),
         ],
         gantries: [
             (along: 0.0, color: (0.12, 0.32, 0.86), text: Some("TOY STORE")),
             // At the foot of the helix, at the end of the shelves and under the
             // first table.
-            (along: 1045.0, color: (1.0, 0.76, 0.05), text: Some("CHECKPOINT")),
-            (along: 1630.0, color: (1.0, 0.76, 0.05), text: Some("CHECKPOINT")),
-            (along: 2564.0, color: (1.0, 0.76, 0.05), text: Some("CHECKPOINT")),
+            (along: 1077.0, color: (1.0, 0.76, 0.05), text: Some("CHECKPOINT")),
+            (along: 1662.0, color: (1.0, 0.76, 0.05), text: Some("CHECKPOINT")),
+            (along: 2603.0, color: (1.0, 0.76, 0.05), text: Some("CHECKPOINT")),
         ],
         houses: (max: 0, paints: [], style: Cottage),
         sky: Indoor,
@@ -772,8 +779,8 @@
         // The game's own themes (see src/world/themes.rs).
         themes: {
             "toys": (
-                room: ((-197.0, -406.0), (380.0, 130.0)),
-                ceiling: 55.0,
+                room: ((-197.0, -424.0), (390.0, 130.0)),
+                ceiling: 66.0,
                 // In the south wall, the glass ahead of the bikes coming down the east
                 // side onto the train table and all the way round its wide bend, the
                 // shop's doors ahead-left, and along the left of the road past it,
@@ -784,7 +791,7 @@
                     // north.
                     (
                         kind: Chair,
-                        center: (109.0, -202.0),
+                        center: (121.0, -220.0),
                         size: (24.0, 18.0),
                         heading: 0.0,
                         top: 5.1,
@@ -795,16 +802,16 @@
                     // between their legs.
                     (
                         kind: Table,
-                        center: (280.5, -195.0),
-                        size: (169.0, 70.0),
+                        center: (289.5, -200.0),
+                        size: (165.0, 84.0),
                         heading: 0.0,
                         top: 13.0,
                         color: (0.24, 0.52, 0.3),
                     ),
                     (
                         kind: Table,
-                        center: (317.5, -145.5),
-                        size: (95.0, 29.0),
+                        center: (321.0, -143.5),
+                        size: (102.0, 29.0),
                         heading: 0.0,
                         top: 13.0,
                         color: (0.24, 0.52, 0.3),
@@ -933,7 +940,7 @@
                     ),
                 ],
                 mats: [
-                    (center: (-95.0, 0.0), size: (120.0, 180.0), heading: 0.0, kind: Foam),
+                    (center: (-29.0, 5.0), size: (32.0, 172.8), heading: 0.0, kind: Foam),
                     (
                         center: (198.0, -65.0),
                         size: (124.0, 52.0),
@@ -971,18 +978,18 @@
                     ),
                     (kind: CrocCar, position: (-18.0, -85.0), heading: 1.5707964, scale: 1.0, base: 0.0),
                     (kind: Dollhouse, position: (95.0, 55.0), heading: 0.0, scale: 1.0, base: 0.0),
-                    (kind: Pegasus, position: (320.0, -178.0), heading: -2.0, scale: 1.0, base: 13.0),
+                    (kind: Pegasus, position: (322.0, -170.0), heading: -2.0, scale: 1.0, base: 13.0),
                     // A tyrannosaurus beside the home straight, its head reaching out
                     // over the road, well over the bikes; a rocket by the road to the
                     // chair; a teepee by the start straight; a dump truck by the north
                     // wall's road, facing the bikes coming; a toy chest by the start
                     // straight, its open front to the road.
                     (kind: Trex, position: (45.0, 119.7), heading: 3.1415927, scale: 1.0, base: 0.0),
-                    (kind: Rocket, position: (95.0, -183.0), heading: 3.1415927, scale: 1.0, base: 0.0),
+                    (kind: Rocket, position: (95.0, -199.0), heading: 3.1415927, scale: 1.0, base: 0.0),
                     (kind: Teepee, position: (-19.5, 62.0), heading: 1.5707964, scale: 1.0, base: 0.0),
                     (
                         kind: DumpTruck,
-                        position: (205.0, -353.0),
+                        position: (205.0, -359.0),
                         heading: -1.5707964,
                         scale: 1.0,
                         base: 0.0,
@@ -1046,10 +1053,10 @@
                     // Two nutcrackers on guard either side of the road where it comes
                     // off the slide; a garage playset by the road down the east side;
                     // a rocking horse by the start straight, side on to it.
-                    (kind: Nutcracker, position: (-65.0, -388.0), heading: 0.0, scale: 1.0, base: 0.0),
+                    (kind: Nutcracker, position: (-65.0, -394.0), heading: 0.0, scale: 1.0, base: 0.0),
                     (
                         kind: Nutcracker,
-                        position: (-65.0, -362.0),
+                        position: (-65.0, -368.0),
                         heading: 3.1415927,
                         scale: 1.0,
                         base: 0.0,
@@ -1063,9 +1070,9 @@
                     ),
                     (kind: RockingHorse, position: (-19.0, 4.0), heading: 0.0, scale: 1.0, base: 0.0),
                     // Spinning tops on the first table, among its esses.
-                    (kind: Top, position: (229.0, -214.0), heading: 0.0, scale: 1.0, base: 13.0),
-                    (kind: Top, position: (289.0, -186.0), heading: 1.0, scale: 0.85, base: 13.0),
-                    (kind: Top, position: (325.0, -214.0), heading: 2.0, scale: 1.0, base: 13.0),
+                    (kind: Top, position: (229.0, -196.0), heading: 0.0, scale: 1.0, base: 13.0),
+                    (kind: Top, position: (272.0, -184.0), heading: 1.0, scale: 0.85, base: 13.0),
+                    (kind: Top, position: (336.0, -196.0), heading: 2.0, scale: 1.0, base: 13.0),
                     // Hanging from the ceiling over the floor's roads, their
                     // undersides well over the bikes, clear of the high roads: a
                     // biplane over the start straight and another over the road
@@ -1081,16 +1088,94 @@
                         base: 20.0,
                     ),
                     // Built in code: blocks, balls and tyres.
-                    (kind: Blocks, position: (-60.0, -40.0), heading: 0.3, scale: 6.0, base: 0.0),
+                    (kind: Blocks, position: (-52.0, -44.0), heading: 0.3, scale: 6.0, base: 0.0),
                     // In the middle of the last bend.
                     (kind: Blocks, position: (40.0, 40.0), heading: -0.4, scale: 6.0, base: 0.0),
-                    (kind: Ball, position: (-120.0, -60.0), heading: 0.0, scale: 8.0, base: 0.0),
+                    (kind: Ball, position: (-48.0, 38.0), heading: 0.0, scale: 8.0, base: 0.0),
                     (kind: Ball, position: (110.0, -5.0), heading: 1.0, scale: 7.0, base: 0.0),
                     // Tyres round the outside of the floor's corners.
                     (kind: Tyres, position: (-20.0, -215.0), heading: 0.8, scale: 3.0, base: 0.0),
                     (kind: Tyres, position: (285.0, -390.0), heading: -0.8, scale: 3.0, base: 0.0),
                     (kind: Tyres, position: (358.0, 106.0), heading: 0.4, scale: 3.0, base: 0.0),
                     (kind: Tyres, position: (-20.0, 100.0), heading: 1.57, scale: 3.0, base: 0.0),
+                ],
+                // What fills its floor: aisles, and the great things between them.
+                displays: [
+                    // The fair, inside the north leg: what turns, a marble run, a pool of
+                    // balls and a bear on its stand, low aisles before and behind them.
+                    (kind: FerrisWheel(radius: 24.0), center: (112.0, -300.0), heading: 1.5707964),
+                    (kind: Carousel(radius: 15.0), center: (50.0, -297.0)),
+                    (kind: MarbleRun(height: 42.0), center: (4.0, -296.0)),
+                    (kind: BallPool(radius: 14.0), center: (186.0, -296.0), heading: 3.1415927),
+                    (kind: Stand(height: 27.0), center: (228.0, -272.0)),
+                    (kind: Aisle(length: 46.0, height: 12.0), center: (24.0, -247.0)),
+                    (kind: Aisle(length: 50.0, height: 12.0), center: (178.0, -247.0)),
+                    (kind: Aisle(length: 46.0, height: 12.0), center: (18.0, -340.0)),
+                    (kind: Aisle(length: 46.0, height: 12.0), center: (72.0, -340.0)),
+                    (kind: Bin(plush: false), center: (88.0, -258.0)),
+                    (kind: Bin(plush: true), center: (98.0, -256.0)),
+                    (kind: Bin(plush: false), center: (128.0, -258.0)),
+                    (kind: Balloons, center: (74.0, -268.0)),
+                    (kind: Balloons, center: (150.0, -262.0)),
+                    (kind: Balloons, center: (220.0, -318.0)),
+                    (kind: Cartons(high: 3), center: (240.0, -306.0)),
+                    (kind: Cartons(high: 2), center: (236.0, -250.0)),
+                    // Between the helix, the slide and the start straight.
+                    (kind: Aisle(length: 42.0, height: 18.0), center: (-26.0, -328.0), heading: 1.5707964),
+                    (kind: Aisle(length: 42.0, height: 18.0), center: (-26.0, -276.0), heading: 1.5707964),
+                    (kind: Cartons(high: 3), center: (-30.0, -238.0)),
+                    (kind: Cartons(high: 2), center: (-29.0, -192.0)),
+                    (kind: Column, center: (-42.0, -222.0)),
+                    // The aisles of the west hall, seen down from the start straight one
+                    // after the other, and between them a carpet with a town on it.
+                    (kind: Aisle(length: 100.0, height: 18.0), center: (-115.0, -82.0)),
+                    (kind: Aisle(length: 100.0, height: 14.0), center: (-115.0, -58.0)),
+                    (kind: Aisle(length: 100.0, height: 14.0), center: (-115.0, 50.0)),
+                    (kind: Aisle(length: 100.0, height: 18.0), center: (-115.0, 76.0)),
+                    (kind: Aisle(length: 100.0, height: 18.0), center: (-115.0, 102.0)),
+                    (kind: Town(size: (84.0, 60.0)), center: (-106.0, -9.0)),
+                    (kind: Stand(height: 30.0), center: (-167.0, -5.0)),
+                    (kind: Bin(plush: true), center: (-52.0, -24.0)),
+                    (kind: Bin(plush: false), center: (-51.0, 16.0)),
+                    (kind: Balloons, center: (-54.0, -4.0)),
+                    (kind: Column, center: (-52.0, -70.0)),
+                    (kind: Column, center: (-52.0, 89.0)),
+                    (kind: Sign(which: 3), center: (-100.0, -70.0), base: 36.0),
+                    (kind: Sign(which: 1), center: (-100.0, 63.0), base: 36.0),
+                    // Inside the last bend, before the train table and on it.
+                    (kind: Stand(height: 24.0), center: (72.0, 18.0)),
+                    (kind: Bin(plush: false), center: (50.0, -9.0)),
+                    (kind: Bin(plush: true), center: (60.0, -11.0)),
+                    (kind: Cartons(high: 3), center: (118.0, 26.0)),
+                    (kind: Column, center: (122.0, 44.0)),
+                    (kind: Balloons, center: (50.0, 8.0)),
+                    (kind: Balloons, center: (92.0, 4.0)),
+                    (kind: Aisle(length: 46.0, height: 12.0), center: (164.0, -18.0)),
+                    (kind: Aisle(length: 34.0, height: 12.0), center: (208.0, -18.0)),
+                    (kind: Town(size: (76.0, 50.0)), center: (188.0, 44.0), base: 8.2),
+                    // Under and beside the road to the first table.
+                    (kind: Aisle(length: 48.0, height: 10.0), center: (152.0, -192.0)),
+                    (kind: Cartons(high: 2), center: (198.0, -190.0)),
+                    // The east side: aisles along the road, north and south of the tables.
+                    (kind: Aisle(length: 72.0, height: 18.0), center: (312.0, -300.0), heading: 1.5707964),
+                    (kind: Aisle(length: 72.0, height: 18.0), center: (338.0, -300.0), heading: 1.5707964),
+                    (kind: Aisle(length: 72.0, height: 18.0), center: (362.0, -300.0), heading: 1.5707964),
+                    (kind: Stand(height: 32.0), center: (336.0, -364.0)),
+                    (kind: Column, center: (296.0, -262.0)),
+                    (kind: Balloons, center: (306.0, -352.0)),
+                    (kind: Aisle(length: 96.0, height: 18.0), center: (334.0, -48.0), heading: 1.5707964),
+                    (kind: Aisle(length: 96.0, height: 18.0), center: (360.0, -48.0), heading: 1.5707964),
+                    (kind: Cartons(high: 3), center: (297.0, -62.0)),
+                    (kind: Cartons(high: 2), center: (297.0, -36.0)),
+                    (kind: Bin(plush: false), center: (290.0, -14.0)),
+                    (kind: Bin(plush: true), center: (299.0, -10.0)),
+                    (kind: Column, center: (314.0, 14.0)),
+                    (kind: Balloons, center: (318.0, 30.0)),
+                    (kind: Sign(which: 7), center: (325.0, -300.0), heading: 1.5707964, base: 36.0),
+                    (kind: Sign(which: 5), center: (347.0, -48.0), heading: 1.5707964, base: 36.0),
+                    (kind: Bin(plush: false), center: (326.0, 56.0)),
+                    (kind: Bin(plush: true), center: (336.0, 62.0)),
+                    (kind: Cartons(high: 2), center: (368.0, 36.0)),
                 ],
                 bricks: [
                     // A village of little houses of bricks on the diorama, round its
@@ -1134,13 +1219,13 @@
                     // Towers of bricks stacked crosswise by the start straight, on the
                     // first table and on the train table.
                     (kind: Tower(count: 9), position: (15.0, -12.0), heading: 0.3, base: 0.0),
-                    (kind: Tower(count: 7), position: (300.0, -226.0), heading: 1.1, base: 13.0),
-                    (kind: Tower(count: 6), position: (200.0, 73.0), heading: -0.4, base: 8.2),
+                    (kind: Tower(count: 7), position: (300.0, -188.0), heading: 1.1, base: 13.0),
+                    (kind: Tower(count: 6), position: (150.0, 80.0), heading: -0.4, base: 8.2),
                     // Heaps of them spilled on the floor by the road: inside the
                     // north-east corner, by the road to the chair, beside the start
                     // straight and by the road down the east side.
-                    (kind: Heap(count: 14), position: (242.0, -347.0), heading: 0.0, base: 0.0),
-                    (kind: Heap(count: 14), position: (60.0, -180.0), heading: 1.0, base: 0.0),
+                    (kind: Heap(count: 14), position: (234.0, -343.0), heading: 0.0, base: 0.0),
+                    (kind: Heap(count: 14), position: (62.0, -194.0), heading: 1.0, base: 0.0),
                     (kind: Heap(count: 14), position: (-26.0, -62.0), heading: 2.0, base: 0.0),
                     (kind: Heap(count: 12), position: (243.0, -10.0), heading: 0.5, base: 0.0),
                 ],

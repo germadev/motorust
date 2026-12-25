@@ -72,6 +72,9 @@ circuits/selva_jaguar.ron
 # The letters of Tokio de Noche's signs (tools/tokyo_signs.py).
 textures/tokyo_signs.png
 
+# Juguetería's boxes and signs (tools/shop_pictures.py).
+textures/shop_prints.jpg
+
 # The bikes' roster.
 bikes/roster.ron
 
