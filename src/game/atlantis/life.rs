@@ -571,7 +571,7 @@ fn scaled(mesh: MeshBuilder, size: f32) -> Mesh {
 pub(super) fn spawn_shoal(world: &mut ChildSpawnerCommands, assets: &mut Assets3d, of: &Shoal) {
     let route = Circling::from(of);
     // (Its circle's middle is on the side it turns to.)
-    let mesh = shoal(of.fish, of.round, of.every.signum() * -1.0);
+    let mesh = shoal(of.fish, of.round, -of.every.signum());
     world.spawn((
         Mesh3d(assets.meshes.add(mesh.build())),
         Look::Moving {

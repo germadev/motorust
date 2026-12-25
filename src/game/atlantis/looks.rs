@@ -153,11 +153,9 @@ pub(super) fn plugin(app: &mut App) {
 fn dress(
     mut commands: Commands,
     mut made: ResMut<Made>,
-    (mut built, mut moving, mut light): (
-        ResMut<Assets<Built>>,
-        ResMut<Assets<Moving>>,
-        ResMut<Assets<Light>>,
-    ),
+    mut built: ResMut<Assets<Built>>,
+    mut moving: ResMut<Assets<Moving>>,
+    mut light: ResMut<Assets<Light>>,
     looks: Query<(Entity, &Look), Added<Look>>,
 ) {
     for (entity, look) in &looks {

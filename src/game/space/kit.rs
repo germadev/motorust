@@ -303,12 +303,15 @@ pub(super) fn plugin(app: &mut App) {
         .add_systems(Update, dress);
 }
 
+/// What the station's works are drawn with: their hulls, and what is lit.
+type Dress = (Handle<Hull>, [Handle<StandardMaterial>; 4]);
+
 /// Gives the station's works their materials as they come into the world.
 fn dress(
     mut commands: Commands,
     mut hulls: ResMut<Assets<Hull>>,
     mut plain: ResMut<Assets<StandardMaterial>>,
-    mut made: Local<Option<(Handle<Hull>, [Handle<StandardMaterial>; 4])>>,
+    mut made: Local<Option<Dress>>,
     pieces: Query<(Entity, &Stuff), Added<Stuff>>,
 ) {
     if pieces.is_empty() {

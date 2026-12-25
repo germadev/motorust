@@ -103,7 +103,7 @@ mod bike_ai {
         crate::game::register();
         motorust_engine::bike::ai::tests::jumps_are_short_but_down_stepped_streets_on(
             &CIRCUITS,
-            "Siete Colinas",
+            &["Siete Colinas", "Puerto Alpino"],
         );
     }
 
@@ -1164,7 +1164,13 @@ mod world_sea {
     fn the_sea_is_blue_the_water_of_a_mine_red_and_a_river_green_grey() {
         crate::game::register();
         motorust_engine::world::sea::tests::the_sea_is_blue_the_water_of_a_mine_red_and_a_river_green_grey_on(
-            &CIRCUITS, &["Fellowship Road", "Valle MX", "La Gran Muralla", "Arenas de Giza"],
+            &CIRCUITS, &[
+                "Fellowship Road",
+                "Valle MX",
+                "La Gran Muralla",
+                "Arenas de Giza",
+                "Puerto Alpino",
+            ],
         );
     }
 

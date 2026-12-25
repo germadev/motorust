@@ -61,6 +61,7 @@ circuits/caldera.ron
 circuits/supercross.ron
 circuits/ciudad_nubes.ron
 circuits/siete_colinas.ron
+circuits/puerto_alpino.ron
 circuits/lomo_dragon.ron
 circuits/atlantida.ron
 

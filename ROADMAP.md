@@ -168,7 +168,7 @@ The fifth circuit for the hover bikes ([docs/tracks.md](docs/tracks.md#atlántid
 
 ## Alongside: circuits to come
 
-Nine ideas, three for each kind of bike, and one of the author's. The Caldera, the stadium supercross, the city in the clouds, Lomo del Dragón and Atlantis are made (above). Next: the Maya jungle and the Alpine pass.
+Nine ideas, three for each kind of bike, and two of the author's. The Caldera, the stadium supercross, the city in the clouds, Lomo del Dragón and Atlantis are made (above), and the Alpine pass has its lap. Next: the Maya jungle and Tokyo at night.
 
 **Motocross**
 
@@ -177,8 +177,9 @@ Nine ideas, three for each kind of bike, and one of the author's. The Caldera, t
 
 **Road bikes**
 
-- **Alpine pass:** hairpins, stone tunnels, a railway viaduct and a very fast way down between meadows.
+- **Alpine pass:** made and can be ridden, as Puerto Alpino ([docs/tracks.md](docs/tracks.md#puerto-alpino)): hairpins, a viaduct, a gallery through the rock and a very fast way down between meadows. Left: what stands round it (the village and its church, chalets, the railway, the lake at the top, snow, cattle), and its own song.
 - **Mediterranean city:** an invented one, of narrow streets, a tunnel, a harbour with yachts, and stairs.
+- **Tokyo at night** (the author's idea, after the Alpine pass): the elevated motorway between the towers, tunnels of lights, a bridge over the bay, a great crossing and narrow streets of lanterns; the city of today, not Puerto Neón's of science fiction, its signs all invented.
 - **American desert road:** huge straights, red mesas, a neon filling station and a freight train running alongside.
 
 ## Alongside: Juguetería's toys

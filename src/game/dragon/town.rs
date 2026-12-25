@@ -197,7 +197,7 @@ fn house(mesh: &mut MeshBuilder, foot: Vec3, turn: f32, scale: f32, own: impl Fn
 
 fn pair(mesh: &mut MeshBuilder, foot: Vec3, turn: f32, scale: f32, own: impl Fn(u32) -> f32) {
     let side = round(turn + PI / 2.0, 1.0);
-    house(mesh, foot - side * 3.5 * scale, turn, scale, |n| own(n));
+    house(mesh, foot - side * 3.5 * scale, turn, scale, &own);
     house(
         mesh,
         foot + side * 5.5 * scale,
