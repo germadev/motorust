@@ -57,6 +57,10 @@ const LANTERNS: [(f32, f32); 13] = [
 /// How far past the walls an arch's feet are, how high it is, and how thick
 /// its foot (m).
 const ARCH: (f32, f32, f32) = (4.2, 19.0, 1.0);
+/// The way in through the water: how high its middle is over the track, how
+/// far out the ring round it is, how thick, and how long its shell's ribs are
+/// (m).
+const GATE: (f32, f32, f32, f32) = (4.0, 17.4, 1.5, 15.0);
 /// How far past the walls a pearl stands, how high, and how big it is (m).
 const PEARL_AT: (f32, f32, f32) = (0.9, 2.6, 0.42);
 /// How far under the track its columns' tops are, and how wide they are (m).
@@ -893,6 +897,71 @@ impl Yard<'_> {
                 })
                 .collect();
             tube(&mut plot.solid, &line, 0.07, 0.07, gold());
+        }
+    }
+
+    /// The way in through the water at point `index`: a ring of nacre and light
+    /// round the track, and behind it the ribs of a great scallop's shell,
+    /// open like a fan, a pearl of light at the tip of each.
+    pub(super) fn gate(&mut self, index: usize) {
+        let (high, far, thick, long) = GATE;
+        let left = self.track.surface_point(index, 6.0) - self.track.surface_point(index, -6.0);
+        let left = left.normalize();
+        let ahead = self.ahead(index);
+        let up = ahead.cross(left);
+        let up = if up.y < 0.0 { -up } else { up };
+        let middle = self.track.surface_point(index, 0.0) + up * high;
+        let at = |turn: f32, out: f32| middle + (left * turn.cos() + up * turn.sin()) * out;
+        let hoop = |out: f32, on: f32| -> Vec<Vec3> {
+            (0..=96)
+                .map(|k| at(TAU * k as f32 / 96.0, out) + ahead * on)
+                .collect()
+        };
+        let plot = self.plot(middle);
+        let ribbed = |along: f32| 0.9 + 0.1 * (along * PI * 48.0).sin().abs();
+        rope(
+            &mut plot.solid,
+            &hoop(far + thick, 0.0),
+            12,
+            |along| thick * ribbed(along),
+            |along| nacre(SHELL[0]).shaded(1.4 * ribbed(along) - 0.35),
+        );
+        tube(&mut plot.solid, &hoop(far + 0.1, -0.7), 0.3, 0.3, gold());
+        for on in [-0.2, 0.9] {
+            tube(&mut plot.cool, &hoop(far, on), 0.32, 0.32, COOL);
+        }
+        // The shell: from one side of the ring over its top to the other, the
+        // longer the nearer the top, leaning back over the water.
+        const RIBS: usize = 13;
+        const FROM: f32 = 0.06;
+        let turn = |rib: f32| PI * (FROM + (1.0 - 2.0 * FROM) * rib / (RIBS - 1) as f32);
+        let tip = |rib: f32| long * (0.5 + 0.5 * turn(rib).sin());
+        let on_it = |rib: f32, out: f32| {
+            let reach = far + thick + out * tip(rib);
+            at(turn(rib), reach) + ahead * (1.0 + 5.0 * out * out)
+        };
+        surface(
+            &mut plot.solid,
+            (12 * (RIBS - 1), 14),
+            |u, t| {
+                let rib = (1.0 - u) * (RIBS - 1) as f32;
+                // (Sunk between the ribs, and scalloped at its edge.)
+                let between = (PI * rib).sin().abs();
+                on_it(rib, t * (1.0 - 0.13 * between)) + ahead * 0.9 * between * t
+            },
+            |u, t| {
+                let between = (PI * u * (RIBS - 1) as f32).sin().abs();
+                let shade = (1.0 - 0.25 * between) * (0.86 + 0.14 * (t * 26.0).sin());
+                nacre(SHELL[2]).mixed(SHELL[0], t).shaded(shade)
+            },
+        );
+        for rib in 0..RIBS {
+            let line: Vec<Vec3> = (0..=14)
+                .map(|k| on_it(rib as f32, k as f32 / 14.0) - ahead * 0.25)
+                .collect();
+            tube(&mut plot.solid, &line, 0.42, 0.2, nacre(PEARL));
+            let end = line[14] + (line[14] - line[13]).normalize() * 0.5;
+            ball(&mut plot.warm, end, Vec3::splat(0.75), 10, WARM);
         }
     }
 

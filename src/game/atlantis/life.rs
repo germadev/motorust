@@ -13,6 +13,7 @@ use super::ruins::{Section, lofted};
 use crate::game::shapes::{Paint, ball, curve, rope, surface};
 use motorust_engine::geometry::random01;
 use motorust_engine::world::Assets3d;
+use motorust_engine::world::deep::Drowned;
 use motorust_engine::world::quads::MeshBuilder;
 
 /// So many fish going round `at` (x, height, z), `round` metres from it, once
@@ -580,6 +581,7 @@ pub(super) fn spawn_shoal(world: &mut ChildSpawnerCommands, assets: &mut Assets3
         },
         route.at(0.0),
         route,
+        Drowned,
         NotShadowCaster,
     ));
 }
@@ -613,7 +615,7 @@ pub(super) fn spawn_beast(world: &mut ChildSpawnerCommands, assets: &mut Assets3
     };
     let route = Circling::from(of);
     world
-        .spawn((route.at(0.0), route, Visibility::default()))
+        .spawn((route.at(0.0), route, Drowned))
         .with_children(|beast| {
             for (mesh, look) in parts {
                 beast.spawn((

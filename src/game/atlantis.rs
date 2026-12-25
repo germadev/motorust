@@ -21,6 +21,7 @@ use std::collections::HashMap;
 use std::f32::consts::PI;
 
 use bevy::light::NotShadowCaster;
+use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
 
 use life::{Beast, Shoal};
@@ -28,7 +29,7 @@ use looks::Look;
 use motorust_engine::geometry::random01;
 use motorust_engine::track::Track;
 use motorust_engine::world::Assets3d;
-use motorust_engine::world::deep::Surface;
+use motorust_engine::world::deep::{Drowned, Surface};
 use motorust_engine::world::props::{Footprint, row_points};
 use motorust_engine::world::quads::MeshBuilder;
 use motorust_engine::world::scenery::{Row, Scenery, Span};
@@ -87,6 +88,10 @@ pub struct Atlantis {
     /// Arches over the track, one every so many metres.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub arches: &'static [Along],
+    /// The way in through the water, `along` the lap: a great shell of light
+    /// standing round the track, to be seen from across the whirlpool.
+    #[serde(default)]
+    pub gate: Option<f32>,
     /// Pearls of light along both its edges.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub pearls: &'static [Along],
@@ -321,6 +326,14 @@ impl Plugin for AtlantisPlugin {
     }
 }
 
+/// Where each corner of a mesh is.
+fn corners(mesh: &Mesh) -> Option<&[[f32; 3]]> {
+    match mesh.attribute(Mesh::ATTRIBUTE_POSITION) {
+        Some(VertexAttributeValues::Float32x3(corners)) => Some(corners),
+        _ => None,
+    }
+}
+
 /// Everything that stands still, built.
 fn built<'a>(
     track: &'a Track,
@@ -404,6 +417,9 @@ fn built<'a>(
             .into_iter()
             .for_each(|index| yard.arch(index));
     }
+    if let Some(along) = city.gate {
+        yard.gate(track.index_at(along));
+    }
     for along in city.pearls {
         yard.each(along)
             .into_iter()
@@ -444,14 +460,26 @@ impl Theme for Atlantis {
             swing: CURRENT,
             glow,
         };
+        // (Not drawn while the water over it hides it all.)
+        let sea = &yard.sea;
+        let drowned = |mesh: &Mesh| {
+            corners(mesh).is_some_and(|corners| {
+                (corners.iter()).all(|&corner| sea.hides(Vec3::from(corner)))
+            })
+        };
         for plot in yard.plots.into_values() {
             for (mesh, material) in [(plot.warm, &warm), (plot.cool, &cool)] {
                 if !mesh.is_empty() {
-                    world.spawn((
-                        Mesh3d(assets.meshes.add(mesh.build())),
+                    let mesh = mesh.build();
+                    let hidden = drowned(&mesh);
+                    let mut drawn = world.spawn((
+                        Mesh3d(assets.meshes.add(mesh)),
                         MeshMaterial3d(material.clone()),
                         NotShadowCaster,
                     ));
+                    if hidden {
+                        drawn.insert(Drowned);
+                    }
                 }
             }
             for (mesh, look) in [
@@ -464,7 +492,12 @@ impl Theme for Atlantis {
                 if mesh.is_empty() {
                     continue;
                 }
-                let mut drawn = world.spawn((Mesh3d(assets.meshes.add(mesh.build())), look));
+                let mesh = mesh.build();
+                let hidden = drowned(&mesh);
+                let mut drawn = world.spawn((Mesh3d(assets.meshes.add(mesh)), look));
+                if hidden {
+                    drawn.insert(Drowned);
+                }
                 if look != Look::Built {
                     drawn.insert(NotShadowCaster);
                 }
@@ -483,7 +516,6 @@ impl Theme for Atlantis {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bevy::mesh::VertexAttributeValues;
 
     /// Every circuit with a city under the sea.
     fn each(check: impl Fn(&Atlantis, &Scenery, &Track, &Terrain)) {
@@ -505,12 +537,8 @@ mod tests {
             return Vec::new();
         }
         let mesh = mesh.build();
-        let Some(VertexAttributeValues::Float32x3(points)) =
-            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
-        else {
-            panic!("a mesh has positions");
-        };
-        points.iter().copied().map(Vec3::from).collect()
+        let corners = corners(&mesh).expect("a mesh has positions");
+        corners.iter().copied().map(Vec3::from).collect()
     }
 
     #[test]
@@ -538,6 +566,27 @@ mod tests {
                 "{} points: {:?}",
                 wrong.len(),
                 &wrong[..12.min(wrong.len())]
+            );
+        });
+    }
+
+    #[test]
+    fn most_of_the_city_is_left_out_from_over_the_water() {
+        each(|city, scenery, track, terrain| {
+            let yard = built(track, terrain, scenery, city);
+            let (mut all, mut left_out) = (0, 0);
+            for plot in yard.plots.into_values() {
+                for mesh in [plot.solid, plot.leafy, plot.shining, plot.glass] {
+                    let points = points(mesh);
+                    all += points.len();
+                    if points.iter().all(|&point| yard.sea.hides(point)) {
+                        left_out += points.len();
+                    }
+                }
+            }
+            assert!(
+                left_out as f32 > 0.6 * all as f32,
+                "{left_out} of {all} corners"
             );
         });
     }
