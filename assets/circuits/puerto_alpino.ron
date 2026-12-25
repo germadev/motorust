@@ -264,8 +264,30 @@
             (center: (381.0, -886.0), radius: 520.0, height: 36.0, climbed: true),
             (center: (284.0, -974.0), radius: 317.0, height: 81.0, climbed: true),
             (center: (89.0, -1189.0), radius: 283.0, height: 108.0, climbed: true),
-            // The rock the gallery goes through.
-            (center: (762.0, -1215.0), radius: 120.0, height: 42.0),
+            // The rock over the gallery, and the hill the valley's trains
+            // come out of.
+            (center: (668.0, -1225.0), radius: 105.0, height: 30.0),
+            (center: (-62.0, 432.0), radius: 80.0, height: 36.0),
+        ],
+        // Level ground for the station, the church and the refuge.
+        terraces: [
+            (center: (-68.0, 40.0), radius: 42.0, height: 7.2, skirt: 45.0),
+            (center: (22.0, -440.0), radius: 25.0, height: 8.0, skirt: 22.0),
+            (center: (458.0, -1318.0), radius: 14.0, height: 128.2, skirt: 20.0),
+        ],
+        // The lake at the top, and the last of the snow round it.
+        tarns: [
+            (
+                shore: [
+                    (505.0, -1352.0), (520.0, -1390.0), (575.0, -1407.0), (638.0, -1391.0), (690.0, -1350.0),
+                    (686.0, -1312.0), (630.0, -1288.0), (560.0, -1290.0), (515.0, -1315.0),
+                ],
+                level: 126.3,
+            ),
+        ],
+        snowfields: [
+            (center: (600.0, -1400.0), radius: 270.0, cover: 0.52),
+            (center: (740.0, -1190.0), radius: 190.0, cover: 0.48),
         ],
         // High peaks all round, snow on them.
         mountains: [
@@ -281,10 +303,10 @@
         walls: [
             (span: Span(2070.0, 2320.0), side: Left, style: Stone),
             (span: Span(2070.0, 2320.0), side: Right, style: Stone),
+            (span: Span(2330.0, 2850.0), side: Right, style: Fence),
             (span: Span(3060.0, 4600.0), side: Left, style: Fence),
             (span: Span(3060.0, 4600.0), side: Right, style: Fence),
         ],
-        tunnels: [Span(2880.0, 3030.0)],
         bridges: [
             (span: Span(505.0, 580.0), style: Wooden),
             (span: Span(2070.0, 2320.0), style: Viaduct),
@@ -341,6 +363,79 @@
             (along: 1486.0, side: Left, distance: 100),
             (along: 1536.0, side: Left, distance: 50),
         ],
+        themes: {
+            "alpine": (
+                buildings: [
+                    (kind: Church, at: (22.0, -442.0), heading: -0.09),
+                    (kind: Station, at: (-64.0, 30.0), heading: -1.571),
+                    (kind: Refuge, at: (458.0, -1318.0), heading: 1.571),
+                    (kind: Fountain, at: (24.0, -30.0), heading: -1.571),
+                    (kind: Cross, at: (-17.0, -628.0), heading: 0.5),
+                    (kind: Cross, at: (478.0, -1395.0), heading: 0.9),
+                    (kind: Signpost, at: (-68.0, -560.0), heading: 0.4),
+                    (kind: Signpost, at: (418.0, -1368.0), heading: 1.2),
+                    (kind: Signpost, at: (730.0, -1052.0), heading: -0.6),
+                    (kind: Barn, at: (690.0, -1015.0), heading: 1.3),
+                    (kind: Barn, at: (839.0, -923.0), heading: -1.0),
+                    (kind: Barn, at: (838.0, -700.0), heading: 1.8),
+                    (kind: Barn, at: (878.0, -468.0), heading: -1.2),
+                    (kind: Barn, at: (648.0, -245.0), heading: 1.4),
+                    (kind: Barn, at: (628.0, 20.0), heading: 0.8),
+                    (kind: Barn, at: (18.0, -610.0), heading: -2.4),
+                ],
+                // (The left one lets the station be seen from the grid.)
+                streets: [
+                    (span: Span(5070.0, 300.0), side: Right),
+                    (span: Span(5070.0, 5160.0), side: Left),
+                    (span: Span(60.0, 300.0), side: Left),
+                ],
+                railways: [
+                    // Along the village, past the station, over the river and
+                    // into the mountain.
+                    (
+                        points: [
+                            (-62.0, 7.0, 425.0), (-72.0, 7.0, 250.0), (-74.0, 7.0, 100.0), (-74.0, 7.5, -60.0),
+                            (-76.0, 8.4, -230.0), (-105.0, 9.0, -390.0), (-120.0, 11.0, -540.0),
+                            (-90.0, 13.0, -680.0), (-40.0, 15.0, -800.0),
+                        ],
+                        every: 44.0,
+                    ),
+                    // Over the gorge, beside the road's viaduct.
+                    (
+                        points: [
+                            (110.0, 98.0, -1215.0), (170.0, 98.0, -1262.0), (235.0, 98.0, -1312.0),
+                            (300.0, 99.0, -1350.0), (365.0, 100.0, -1392.0), (420.0, 101.0, -1445.0),
+                        ],
+                        every: 33.0,
+                        after: 9.0,
+                    ),
+                ],
+                // From the meadow at the foot of the hairpins, over each of
+                // their legs, to the shoulder over the viaduct.
+                cableways: [
+                    (
+                        masts: [
+                            ((250.0, -560.0), 7.0), ((236.0, -612.0), 13.0), ((208.0, -705.0), 14.0),
+                            ((183.0, -795.0), 15.0), ((158.0, -905.0), 14.0), ((133.0, -1015.0), 22.0),
+                            ((100.0, -1130.0), 9.0),
+                        ],
+                        cabins: 16,
+                    ),
+                ],
+                galleries: [(span: Span(2880.0, 3030.0), open: Left)],
+                herds: [
+                    (along: 690.0, side: Right, lateral: 62.0, radius: 24.0, count: 7),
+                    (along: 3150.0, side: Right, lateral: 34.0, radius: 18.0, count: 6),
+                    (along: 3280.0, side: Left, lateral: 38.0, radius: 20.0, count: 7),
+                    (along: 3500.0, side: Right, lateral: 38.0, radius: 20.0, count: 8),
+                    (along: 3720.0, side: Left, lateral: 36.0, radius: 18.0, count: 6),
+                    (along: 3900.0, side: Right, lateral: 34.0, radius: 18.0, count: 6),
+                    (along: 4130.0, side: Left, lateral: 36.0, radius: 20.0, count: 8),
+                    (along: 4360.0, side: Right, lateral: 36.0, radius: 18.0, count: 7),
+                ],
+                snow_poles: [Span(2340.0, 2870.0), Span(3040.0, 3130.0)],
+            ),
+        },
         soil: Rock,
         sky: Temperate,
         water: River,

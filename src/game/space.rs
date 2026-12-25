@@ -13,7 +13,7 @@
 //! realms are the engine's ([`motorust_engine::world::portals`]).
 
 mod earth;
-mod kit;
+pub(super) mod kit;
 mod moon;
 
 use std::f32::consts::{PI, TAU};

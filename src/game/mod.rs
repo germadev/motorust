@@ -4,6 +4,7 @@
 //! its own, the engine's apart (step 4 of the engine's split,
 //! `ROADMAP.md`); a test keeps it so.
 
+pub mod alpine;
 pub mod atlantis;
 pub mod bay;
 pub mod bricks;
@@ -77,6 +78,7 @@ pub fn register() {
         "ghost_island_volcano_relief",
         circuits::ghost_island::volcano_gullies,
     );
+    themes::register::<alpine::Alpine>("alpine");
     themes::register::<atlantis::Atlantis>("atlantis");
     themes::register::<bay::Bay>("bay");
     themes::register::<caldera::Caldera>("caldera");
@@ -106,22 +108,23 @@ impl Plugin for GamePlugin {
     fn build(&self, app: &mut App) {
         register();
         // (No more than fifteen to a tuple.)
-        app.add_plugins(atlantis::AtlantisPlugin).add_plugins((
-            caldera::CalderaPlugin,
-            canyon::CanyonPlugin,
-            cloud_city::CloudCityPlugin,
-            costa::CostaPlugin,
-            desert::DesertPlugin,
-            dragon::DragonPlugin,
-            hill_city::HillCityPlugin,
-            loop_island::LoopIslandPlugin,
-            mine::MinePlugin,
-            neon::NeonPlugin,
-            space::SpacePlugin,
-            stands::StandsPlugin,
-            supercross::SupercrossPlugin,
-            people::PeoplePlugin,
-            toys::ToysPlugin,
-        ));
+        app.add_plugins((alpine::AlpinePlugin, atlantis::AtlantisPlugin))
+            .add_plugins((
+                caldera::CalderaPlugin,
+                canyon::CanyonPlugin,
+                cloud_city::CloudCityPlugin,
+                costa::CostaPlugin,
+                desert::DesertPlugin,
+                dragon::DragonPlugin,
+                hill_city::HillCityPlugin,
+                loop_island::LoopIslandPlugin,
+                mine::MinePlugin,
+                neon::NeonPlugin,
+                space::SpacePlugin,
+                stands::StandsPlugin,
+                supercross::SupercrossPlugin,
+                people::PeoplePlugin,
+                toys::ToysPlugin,
+            ));
     }
 }
