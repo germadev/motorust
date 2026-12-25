@@ -670,34 +670,61 @@ mod circuits {
         // Juguetería's, moved with its wider helix and slide.
         let circuits = &*CIRCUITS;
         assert_eq!(circuits[0].checkpoints(), vec![780.0]);
-        assert_eq!(circuits[1].checkpoints(), vec![960.0, 1980.0, 2980.0]);
-        assert_eq!(circuits[2].checkpoints(), vec![700.0, 1560.0]);
         assert_eq!(
-            circuits[3].checkpoints(),
+            circuits.named("Turbo Bay").checkpoints(),
+            vec![960.0, 1980.0, 2980.0]
+        );
+        assert_eq!(
+            circuits.named("Loop Island").checkpoints(),
+            vec![700.0, 1560.0]
+        );
+        assert_eq!(
+            circuits.named("Mina Dorada").checkpoints(),
             vec![1200.0, 2640.0, 3540.0, 4440.0, 5250.0]
         );
         assert_eq!(
-            circuits[4].checkpoints(),
+            circuits.named("Ghost Island").checkpoints(),
             vec![1000.0, 2200.0, 3150.0, 4230.0, 5100.0]
         );
-        assert_eq!(circuits[5].checkpoints(), vec![1090.0, 2240.0, 3450.0]);
         assert_eq!(
-            circuits[6].checkpoints(),
+            circuits.named("Space Station").checkpoints(),
+            vec![1090.0, 2240.0, 3450.0]
+        );
+        assert_eq!(
+            circuits.named("Fellowship Road").checkpoints(),
             vec![868.0, 1905.1, 2955.1, 3585.1, 4565.1]
         );
-        assert_eq!(circuits[7].checkpoints(), vec![1045.0, 1630.0, 2564.0]);
         assert_eq!(
-            circuits[8].checkpoints(),
+            circuits.named("Juguetería").checkpoints(),
+            vec![1045.0, 1630.0, 2564.0]
+        );
+        assert_eq!(
+            circuits.named("Costa Bits").checkpoints(),
             vec![800.0, 1700.0, 2700.0, 3700.0]
         );
-        assert_eq!(circuits[9].checkpoints(), vec![1500.0, 3950.0, 5700.0]);
-        assert_eq!(circuits[10].checkpoints(), vec![660.0, 1334.0, 2208.0]);
-        assert_eq!(circuits[13].checkpoints(), vec![1830.0, 3570.0, 5420.0]);
-        assert_eq!(circuits[14].checkpoints(), vec![1945.0, 3650.0, 5610.0]);
-        assert_eq!(circuits[16].checkpoints(), vec![1900.0, 3520.0, 5480.0]);
-        assert_eq!(circuits[15].checkpoints(), vec![718.0]);
         assert_eq!(
-            circuits[17].checkpoints(),
+            circuits.named("Puerto Neón").checkpoints(),
+            vec![1500.0, 3950.0, 5700.0]
+        );
+        assert_eq!(
+            circuits.named("Valle MX").checkpoints(),
+            vec![660.0, 1334.0, 2208.0]
+        );
+        assert_eq!(
+            circuits.named("Cañón Helado").checkpoints(),
+            vec![1830.0, 3570.0, 5420.0]
+        );
+        assert_eq!(
+            circuits.named("La Caldera").checkpoints(),
+            vec![1945.0, 3650.0, 5610.0]
+        );
+        assert_eq!(
+            circuits.named("Ciudad de las Nubes").checkpoints(),
+            vec![1900.0, 3520.0, 5480.0]
+        );
+        assert_eq!(circuits.named("Supercross").checkpoints(), vec![718.0]);
+        assert_eq!(
+            circuits.named("Siete Colinas").checkpoints(),
             vec![1150.0, 2150.0, 2990.0, 3980.0]
         );
     }
@@ -1021,62 +1048,37 @@ mod world {
         motorust_engine::world::tests::no_piece_of_a_circuit_is_left_empty_on(&CIRCUITS);
     }
 
+    /// Not a check: a table of what each circuit costs to load (`cargo test
+    /// --release how_long_each_circuit_takes -- --ignored --nocapture`).
+    #[test]
+    #[ignore = "it measures, and takes minutes"]
+    fn how_long_each_circuit_takes() {
+        crate::game::register();
+        motorust_engine::world::tests::how_long_each_circuit_takes_on(&CIRCUITS);
+    }
+
     #[test]
     fn circuits_are_prepared_in_the_menus_and_let_go_for_a_race() {
         crate::game::register();
-        motorust_engine::world::tests::circuits_are_prepared_in_the_menus_and_let_go_for_a_race_on(
-            &CIRCUITS,
-        );
+        motorust_engine::world::loading::tests::circuits_are_prepared_in_the_menus_and_let_go_for_a_race_on(&CIRCUITS);
     }
 
     #[test]
-    fn a_circuit_chosen_before_it_is_ready_comes_without_stopping_the_menu() {
+    fn a_circuit_chosen_before_it_is_ready_comes_whole_without_stopping_the_menu() {
         crate::game::register();
-        motorust_engine::world::tests::a_circuit_chosen_before_it_is_ready_comes_without_stopping_the_menu_on(
-            &CIRCUITS,
-        );
+        motorust_engine::world::loading::tests::a_circuit_chosen_before_it_is_ready_comes_whole_without_stopping_the_menu_on(&CIRCUITS, "Fellowship Road");
     }
 
     #[test]
-    fn a_circuit_is_shown_before_its_rest_comes_and_raced_on_whole() {
+    fn circuits_gone_past_are_not_worked_on() {
         crate::game::register();
-        motorust_engine::world::tests::a_circuit_is_shown_before_its_rest_comes_and_raced_on_whole_on(
-            &CIRCUITS, "Fellowship Road",
-        );
+        motorust_engine::world::loading::tests::circuits_gone_past_are_not_worked_on_on(&CIRCUITS);
     }
 
     #[test]
-    fn seen_from_the_road_a_circuit_shows_its_start_first() {
+    fn circuits_far_from_the_one_chosen_are_let_go() {
         crate::game::register();
-        motorust_engine::world::tests::seen_from_the_road_a_circuit_shows_its_start_first_on(
-            &CIRCUITS,
-        );
-    }
-
-    #[test]
-    fn the_looks_at_the_starts_stay_through_a_race() {
-        crate::game::register();
-        motorust_engine::world::tests::the_looks_at_the_starts_stay_through_a_race_on(&CIRCUITS);
-    }
-
-    #[test]
-    fn seen_from_above_no_circuit_is_looked_at_by_its_start() {
-        crate::game::register();
-        motorust_engine::world::tests::seen_from_above_no_circuit_is_looked_at_by_its_start_on(
-            &CIRCUITS,
-        );
-    }
-
-    #[test]
-    fn the_circuits_nearest_in_the_menu_come_first() {
-        crate::game::register();
-        motorust_engine::world::tests::the_circuits_nearest_in_the_menu_come_first_on(&CIRCUITS);
-    }
-
-    #[test]
-    fn seen_from_above_the_looks_at_the_starts_go_with_a_race() {
-        crate::game::register();
-        motorust_engine::world::tests::seen_from_above_the_looks_at_the_starts_go_with_a_race_on(
+        motorust_engine::world::loading::tests::circuits_far_from_the_one_chosen_are_let_go_on(
             &CIRCUITS,
         );
     }
@@ -1090,18 +1092,6 @@ mod world_petals {
         crate::game::register();
         motorust_engine::world::petals::tests::petals_drift_over_their_areas_red_and_white_on(
             &CIRCUITS,
-        );
-    }
-}
-
-mod world_preview {
-    use super::*;
-
-    #[test]
-    fn a_look_at_the_start_is_quicker_to_work_out_than_the_whole() {
-        crate::game::register();
-        motorust_engine::world::preview::tests::a_look_at_the_start_is_quicker_to_work_out_than_the_whole_on(
-            &CIRCUITS, "Fellowship Road",
         );
     }
 }

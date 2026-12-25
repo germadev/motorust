@@ -30,7 +30,7 @@ use motorust_engine::world::Assets3d;
 use motorust_engine::world::prop_pack::{Piece, PropPacks};
 use motorust_engine::world::props::Footprint;
 use motorust_engine::world::quads::MeshBuilder;
-use motorust_engine::world::scenery::{BridgeStyle, Scenery, Side, Span, WallStyle};
+use motorust_engine::world::scenery::{BridgeStyle, Scenery, Side, WallStyle};
 use motorust_engine::world::structures::indices;
 use motorust_engine::world::terrain::Terrain;
 use motorust_engine::world::textures::{
@@ -352,10 +352,9 @@ impl Theme for ToyStore {
         &self,
         track: &Track,
         scenery: &Scenery,
-        within: Option<Span>,
         textures: &WorldTextures,
     ) -> Vec<(Mesh, StandardMaterial)> {
-        let mut pieces = bridge_pieces(track, scenery, self, within);
+        let mut pieces = bridge_pieces(track, scenery, self);
         pieces.extend(store_pieces(track, scenery, self, textures));
         pieces.extend(super::shopfront::pieces(self));
         pieces
@@ -477,7 +476,6 @@ pub fn bridge_pieces(
     track: &Track,
     scenery: &Scenery,
     store: &ToyStore,
-    within: Option<Span>,
 ) -> Vec<(Mesh, StandardMaterial)> {
     let lap = track.lap_length();
     let mut decks = MeshBuilder::default();
@@ -486,7 +484,7 @@ pub fn bridge_pieces(
         matches!(
             bridge.style,
             BridgeStyle::SlotTrack | BridgeStyle::OrangeTrack | BridgeStyle::Slide
-        ) && within.is_none_or(|stretch| bridge.span.overlaps(&stretch, lap))
+        )
     }) {
         let indices = indices(track, bridge.span, lap);
         let (depth, color) = deck_of(bridge.style);
@@ -507,11 +505,8 @@ pub fn bridge_pieces(
             .iter()
             .any(|bridge| bridge.span.contains(index as f32 * step, lap))
     };
-    let wanted = |along: f32| within.is_none_or(|stretch| stretch.contains(along, lap));
     let raised: Vec<usize> = (0..track.sample_count())
-        .filter(|&index| {
-            track.lift(index) > LEAST_LIFT && !on_a_bridge(index) && wanted(index as f32 * step)
-        })
+        .filter(|&index| track.lift(index) > LEAST_LIFT && !on_a_bridge(index))
         .collect();
     let (depth, color) = deck_of(BridgeStyle::SlotTrack);
     for run in runs(&raised, track.sample_count()) {
@@ -521,7 +516,7 @@ pub fn bridge_pieces(
     for number in 0..=track.side_roads().len() {
         let road = track.road(number);
         for index in (0..road.sample_count()).step_by(RISER_EVERY) {
-            if road.lift(index) > LEAST_LIFT && wanted(road.lap_along_at(index)) {
+            if road.lift(index) > LEAST_LIFT {
                 riser(&mut supports, road, store, index, depth);
             }
         }
