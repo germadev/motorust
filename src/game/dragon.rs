@@ -974,21 +974,36 @@ impl Theme for Dragon {
                 ..default()
             });
             for part in self.town.chunk_by(|a, b| near(a.at) == near(b.at)) {
+                if part.iter().all(|of| of.modelled) {
+                    continue;
+                }
                 let mesh = town::built(terrain, part);
                 world.spawn((
                     Mesh3d(assets.meshes.add(mesh.build())),
                     MeshMaterial3d(plaster.clone()),
                 ));
             }
+            for of in self.town {
+                if let Some(piece) = of.piece() {
+                    world.spawn((pack.piece(piece).drawn(), lit.clone(), of.frame(terrain)));
+                }
+            }
             taken.extend((self.town.iter()).map(|of| (of.at, of.kind.reach() * of.scale + 1.0)));
             let kinds = [0, 1, 2, 3].map(|kind| assets.meshes.add(town::car(kind)));
             for (line, round) in self.cars.iter().enumerate() {
                 for k in 0..CARS {
+                    let flying = Flying(*round, k as f32 * CAR_GAP);
+                    // (One in three, the pack's.)
+                    if (k + line) % 3 == 2 {
+                        let drawn = pack.piece(town::CAR_PIECE).drawn();
+                        world.spawn((drawn, lit.clone(), round.at(0.0), flying));
+                        continue;
+                    }
                     world.spawn((
                         Mesh3d(kinds[(k + line) % kinds.len()].clone()),
                         MeshMaterial3d(plaster.clone()),
                         round.at(0.0),
-                        Flying(*round, k as f32 * CAR_GAP),
+                        flying,
                     ));
                 }
             }

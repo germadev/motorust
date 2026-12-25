@@ -29,9 +29,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import import_hill_city  # noqa: E402
 import import_toys  # noqa: E402
 from import_caldera import dulled  # noqa: E402
-from import_hill_city import creased, placed  # noqa: E402
+from import_hill_city import CREASE, creased, placed  # noqa: E402
 from import_trees import read_glb  # noqa: E402
 
 OUT = import_toys.MODELS / "dragon"
@@ -64,6 +65,13 @@ SIZES = {
     "dr_long_neck": ("length", 24.0),
     "dr_pagoda": ("height", 26.0),
     "dr_sky_bus": ("length", 13.0),
+    # The round white town's, beside what `src/game/dragon/town.rs` builds of
+    # it, and as big.
+    "dr_dome_house": ("height", 10.2),
+    "dr_dome_tower": ("height", 55.0),
+    "dr_dome_hall": ("length", 72.0),
+    "dr_landing_pad": ("length", 26.0),
+    "dr_sky_car": ("length", 5.4),
 }
 # How saturated each texture is left (1 as it came; `REST` the others').
 SATURATION = {
@@ -74,10 +82,18 @@ SATURATION = {
     "dr_dragon_tail": 1.3,
     "dr_dragon_claw": 1.45,
     "dr_dragon_crest": 1.2,
+    # (As white as the houses built in code.)
+    "dr_dome_house": 0.7,
+    "dr_dome_tower": 0.6,
 }
 REST = 0.9
 # Those with a small cell of the texture (512 px).
 SMALL = {"dr_drum", "dr_stone_lantern", "dr_pine", "dr_dragon_crest", "dr_orb_stand", "dr_palm", "dr_long_neck", "dr_sky_bus"}
+SMALL |= {"dr_dome_tower", "dr_landing_pad", "dr_sky_car"}
+# Domes and shafts of few faces: their light is smooth between any that turn
+# less than this from one to the next (rad; the others' `CREASE` is less).
+ROUND = {"dr_dome_house", "dr_dome_tower", "dr_dome_hall", "dr_landing_pad", "dr_sky_car"}
+ROUND_CREASE = 0.95
 
 
 # How far each quarter of the great mesa is pushed in (of the unit box).
@@ -113,6 +129,7 @@ def mended(name, prop):
         positions = slit(positions)
     if name == "dr_beach_house":
         indices = floored(positions, indices)
+    import_hill_city.CREASE = ROUND_CREASE if name in ROUND else CREASE
     positions, normals, uvs, indices = creased(positions, uvs, indices)
     color = dulled(color.convert("RGB"), SATURATION.get(name, REST))
     return positions, normals, uvs, indices, color

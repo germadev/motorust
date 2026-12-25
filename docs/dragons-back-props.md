@@ -1,6 +1,6 @@
 # Lomo del Dragón: props to make with Meshy
 
-These are the props to model with Meshy for Lomo del Dragón ("Dragon's Back", a name for now), a motocross circuit, with the prompts to make them from. Twenty-three of the twenty-eight are made and in the game. **The other five are no longer needed:** the town's (`dr_dome_house`, `dr_dome_tower`, `dr_dome_hall`, `dr_landing_pad`) and `dr_sky_car` are built in code since 2026-12-25 (`src/game/dragon/town.rs`).
+These are the props to model with Meshy for Lomo del Dragón ("Dragon's Back", a name for now), a motocross circuit, with the prompts to make them from. All twenty-eight are made and in the game. The town's (`dr_dome_house`, `dr_dome_tower`, `dr_dome_hall`, `dr_landing_pad`) and `dr_sky_car` came last: until then they were built in code, and since 2026-12-25 those and the models stand side by side (`src/game/dragon/town.rs`).
 
 It was asked for "in the world of Dragon Ball". It takes from it what makes it fun to ride through: a tournament of martial arts, needles of rock in the mist, an island beach, a desert of craters, white domes in the distance, and a road along a dragon's back in the sky. **It copies nothing of it:** no character, name, emblem, vehicle or building of the series, and the prompts name none. The dragon is an eastern one of our own; the seven orbs are lights of seven colours, with no star in them.
 

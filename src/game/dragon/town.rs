@@ -2,7 +2,8 @@
 //! balls, with their portholes and their porches, some by the track; and the
 //! city across the water, on round decks out of the sea: towers of domes one
 //! over another, its great hall in a ring, tall capsules, platforms to land
-//! on; and the cars that fly between them.
+//! on; and the cars that fly between them. Some of each are models of the
+//! pack's instead, of the same shapes and as big ([`Building::modelled`]).
 
 use std::f32::consts::{PI, TAU};
 
@@ -24,7 +25,33 @@ pub struct Building {
     pub heading: f32,
     #[serde(default = "as_made")]
     pub scale: f32,
+    /// Whether it is the pack's model of it and not the one built here.
+    #[serde(default)]
+    pub modelled: bool,
 }
+
+impl Building {
+    /// The pack's piece it is drawn as, if it is.
+    pub fn piece(&self) -> Option<&'static str> {
+        self.modelled.then(|| match self.kind {
+            Kind::House => "dr_dome_house",
+            Kind::Tower => "dr_dome_tower",
+            Kind::Hall => "dr_dome_hall",
+            Kind::Pad => "dr_landing_pad",
+            kind => panic!("no model of a {kind:?}"),
+        })
+    }
+
+    /// Where the pack's piece of it stands.
+    pub fn frame(&self, terrain: &Terrain) -> Transform {
+        Transform::from_translation(foot(terrain, self.at) - 0.1 * Vec3::Y)
+            .with_rotation(Quat::from_rotation_y(self.heading))
+            .with_scale(Vec3::splat(self.scale))
+    }
+}
+
+/// The pack's flying car, one of the traffic's.
+pub const CAR_PIECE: &str = "dr_sky_car";
 
 fn as_made() -> f32 {
     1.0
@@ -416,13 +443,16 @@ pub fn foot(terrain: &Terrain, at: Vec2) -> Vec3 {
     at.extend(high).xzy()
 }
 
-/// The whole of a town, in one mesh.
+/// All of a town that is built here, in one mesh.
 pub fn built(terrain: &Terrain, town: &[Building]) -> MeshBuilder {
     let mut mesh = MeshBuilder::default();
     for (k, building) in town.iter().enumerate() {
         let (turn, scale) = (building.heading, building.scale);
         let foot = foot(terrain, building.at);
         let own = |n: u32| random01(k as u32 * 23 + n);
+        if building.modelled {
+            continue;
+        }
         match building.kind {
             Kind::House => house(&mut mesh, foot, turn, scale, own),
             Kind::Pair => pair(&mut mesh, foot, turn, scale, own),
