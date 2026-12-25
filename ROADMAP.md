@@ -162,13 +162,13 @@ A road circuit asked for by its author, in the spirit of the arcade taxi games o
 
 A motocross circuit asked for by its author, in the spirit of Dragon Ball with nothing copied from it ([docs/tracks.md](docs/tracks.md#lomo-del-dragón)). It is made and can be ridden, drawn in ink as a cartoon, twenty-three of its twenty-eight models in. Left: to ride it and tune it; the city of domes across the water, its five models still to come ([docs/dragons-back-props.md](docs/dragons-back-props.md)); its own song; a name that stays; and how much the ink costs on a Mac.
 
+## Alongside: Atlántida, a city under the sea
+
+The fifth circuit for the hover bikes ([docs/tracks.md](docs/tracks.md#atlántida)), its author's idea: down a whirlpool to Atlantis and back out of the sea. It is made and can be ridden, what stands round it built in code. Left: its twenty-eight models ([docs/atlantis-props.md](docs/atlantis-props.md)); to ride it and tune it; its own song; and how much the water costs on a Mac.
+
 ## Alongside: circuits to come
 
-Nine ideas, three for each kind of bike, and one of the author's. The Caldera, the stadium supercross, the city in the clouds and Lomo del Dragón are made (above). Next: Atlantis, then the Maya jungle and the Alpine pass.
-
-**Hover bikes**
-
-- **Abyssal trench, in Atlantis** (its author's idea): from a harbour at dusk down through a whirlpool, glass tunnels past a reef, whales and a sunken submarine, the avenue of the sunken city between temples and giant statues, its canals in rings, a trench in the dark, and a jump up out of the water from the palace. Classic ruins under coral on the way in; then a city that is alive, its look after two its author named, Zora's Domain and Otoh Gunga, copying neither: pale blue stone carved in curves like fins and ribs, glowing patterns and waterfalls, and great bubbles in golden frames, full of air and warm light, that the bikes burst in and out of.
+Nine ideas, three for each kind of bike, and one of the author's. The Caldera, the stadium supercross, the city in the clouds, Lomo del Dragón and Atlantis are made (above). Next: the Maya jungle and the Alpine pass.
 
 **Motocross**
 

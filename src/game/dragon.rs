@@ -20,6 +20,7 @@ use std::f32::consts::TAU;
 use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
 
+use super::shapes::tube;
 use super::stands::{Model, Scattered, placed, scattered};
 use motorust_engine::geometry::{random01, smoothstep};
 use motorust_engine::track::Track;
@@ -681,43 +682,6 @@ impl<'a> Body<'a> {
                 .expect("points enough");
             let whisker: Vec<Vec3> = way.iter_positions(28).collect();
             tube(mesh, &whisker, 0.55, 0.1, WHISKER);
-        }
-    }
-}
-
-/// A tube through `points`, from `thick` to `thin` metres of radius.
-fn tube(mesh: &mut MeshBuilder, points: &[Vec3], thick: f32, thin: f32, color: Color) {
-    const ROUND: usize = 7;
-    let last = points.len() - 1;
-    let ring = |k: usize| {
-        let way = (points[(k + 1).min(last)] - points[k.saturating_sub(1)]).normalize_or_zero();
-        let across = way.any_orthonormal_vector();
-        let up = way.cross(across);
-        let radius = thick.lerp(thin, k as f32 / last as f32);
-        (0..=ROUND).map(move |n| {
-            let round = TAU * n as f32 / ROUND as f32;
-            let facing = across * round.cos() + up * round.sin();
-            (points[k] + radius * facing, facing, Vec2::ZERO)
-        })
-    };
-    for k in 0..last {
-        let near: Vec<_> = ring(k).collect();
-        // (From one ring to the next, the corners closest together.)
-        let far: Vec<_> = ring(k + 1).collect();
-        let turn = (0..ROUND)
-            .min_by(|&a, &b| {
-                let apart = |turn: usize| (far[turn].1 - near[0].1).length();
-                apart(a).total_cmp(&apart(b))
-            })
-            .unwrap_or(0);
-        let same = far[(turn + 1) % ROUND].1.dot(near[1].1)
-            >= far[(turn + ROUND - 1) % ROUND].1.dot(near[1].1);
-        let of = |n: usize| match same {
-            true => far[(turn + n) % ROUND],
-            false => far[(turn + ROUND * 2 - n) % ROUND],
-        };
-        for n in 0..ROUND {
-            mesh.smooth_quad([near[n], near[n + 1], of(n + 1), of(n)], color);
         }
     }
 }

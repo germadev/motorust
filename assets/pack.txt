@@ -61,6 +61,7 @@ circuits/supercross.ron
 circuits/ciudad_nubes.ron
 circuits/siete_colinas.ron
 circuits/lomo_dragon.ron
+circuits/atlantida.ron
 
 # The bikes' roster.
 bikes/roster.ron

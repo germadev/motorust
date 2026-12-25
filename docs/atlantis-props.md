@@ -1,6 +1,6 @@
 # Atlantis: props to make with Meshy
 
-What is to be modelled with Meshy for Atlantis, the hover bikes' lap under the sea: 28 props. None is made yet; until they come, the circuit has what is built in code. Its lap:
+What is to be modelled with Meshy for Atlantis, the hover bikes' lap under the sea: 28 props. None is made yet; until they come, the circuit has what is built in code (`src/game/atlantis.rs`). Its lap:
 
 1. **The harbour:** the start straight along the mole of an old port, at the end of the day.
 2. **The whirlpool:** off the mole and once round the wall of a great whirlpool, down 50 m, ever nearer its throat.

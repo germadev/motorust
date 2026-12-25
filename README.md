@@ -166,6 +166,12 @@ needles of rock, along a beach, over a desert's great jump, up a mountain and
 off its brink, under the eyes of a green dragon that rears up beside it, down
 onto its coiled back.
 
+**Atlántida** ("Atlantis") is the fifth for the hover bikes, down to a city
+under the sea: from its harbour round the wall of a whirlpool, out through the
+water into a tube of glass past a reef, between the city's towers and domes and
+through bubbles of air, along a trench, and up round its palace to leap out of
+the sea.
+
 **Supercross** is the fourth for motocross bikes, by night on the floor of a
 stadium with its two stands full: a short lap folded over itself, off the
 finish jump through the flames and under the bridge, two rhythm sections, a row

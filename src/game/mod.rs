@@ -4,6 +4,7 @@
 //! its own, the engine's apart (step 4 of the engine's split,
 //! `ROADMAP.md`); a test keeps it so.
 
+pub mod atlantis;
 pub mod bay;
 pub mod bricks;
 pub mod caldera;
@@ -25,6 +26,7 @@ pub mod mine;
 pub mod motocross;
 pub mod neon;
 pub mod people;
+pub mod shapes;
 pub mod shopfront;
 pub mod space;
 pub mod stands;
@@ -75,6 +77,7 @@ pub fn register() {
         "ghost_island_volcano_relief",
         circuits::ghost_island::volcano_gullies,
     );
+    themes::register::<atlantis::Atlantis>("atlantis");
     themes::register::<bay::Bay>("bay");
     themes::register::<caldera::Caldera>("caldera");
     themes::register::<canyon::Canyon>("canyon");
@@ -102,7 +105,8 @@ pub struct GamePlugin;
 impl Plugin for GamePlugin {
     fn build(&self, app: &mut App) {
         register();
-        app.add_plugins((
+        // (No more than fifteen to a tuple.)
+        app.add_plugins(atlantis::AtlantisPlugin).add_plugins((
             caldera::CalderaPlugin,
             canyon::CanyonPlugin,
             cloud_city::CloudCityPlugin,
