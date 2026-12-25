@@ -177,7 +177,7 @@ Nine ideas, three for each kind of bike, and two of the author's. The Caldera, t
 
 **Road bikes**
 
-- **Alpine pass:** made and can be ridden, as Puerto Alpino ([docs/tracks.md](docs/tracks.md#puerto-alpino)): a village with its church and its red trains, hairpins, a viaduct, a lake and snow at the top, a gallery and a very fast way down between meadows. Left: its own song.
+- **Alpine pass:** made and can be ridden, as Puerto Alpino ([docs/tracks.md](docs/tracks.md#puerto-alpino)): a village with its church and its red trains, a staircase of six hairpins up a steep mountain's face, a tunnel through its top, a lake and snow, and a very fast way down its other side, by a gallery and a viaduct. Left: its own song.
 - **Mediterranean city:** an invented one, of narrow streets, a tunnel, a harbour with yachts, and stairs.
 - **Tokyo at night** (the author's idea): made and can be ridden, as Tokio de Noche ([docs/tracks.md](docs/tracks.md#tokio-de-noche)): an avenue and its great crossing, the elevated motorway between the towers, a loop over itself, a bridge over the bay, a tunnel of lights and the narrow streets of the old quarter. Left: to ride it and tune it, and its own song.
 - **American desert road:** huge straights, red mesas, a neon filling station and a freight train running alongside.

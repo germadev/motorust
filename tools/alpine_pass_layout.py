@@ -16,68 +16,70 @@ from motocross_layout import ROAD, Design, L, R, S, main
 
 # The lap, from the finish line. `None`: as long as it takes to close it.
 LAP = [
-    # 0. The village street, and left and right round its church.
-    S(330, name="village"),
-    L(110, 34),
-    S(30),
-    R(110, 34),
-    # 4. Over the stream and across the meadows, to the foot of the pass.
-    S(110, name="stream"),
-    R(70, 95),
-    # 6. Up it: three hairpins, wide and banked.
-    S(200, name="first leg"),
-    L(42, 170),
-    S(210, name="second leg"),
-    R(42, 170),
-    S(210, name="third leg"),
-    L(46, 150),
-    S(140, name="fourth leg"),
-    R(90, 130),
-    # 14. The viaduct, in a long bend over the gorge.
-    S(40),
-    L(210, 58),
-    # 16. The top: by the lake, and through the gallery in the rock.
-    S(50),
-    R(120, 88),
-    S(170, name="lake"),
-    R(95, 84),
-    S(210, name="gallery"),
-    # 21. And down, flat out, from meadow to meadow: off the first brow,
-    # and off the second to land already turning.
-    L(260, 42),
-    S(160, name="first brow"),
-    R(190, 70),
-    S(None, name="second brow"),
-    L(1300, 8),
-    L(210, 54),
-    R(190, 74),
-    S(230, name="third brow"),
-    # 29. Through the wood and back into the village.
-    R(160, 45),
-    S(None, name="wood"),
-    R(95, 86),
-    S(140, name="grid"),
+    # 0. The village street, and right, to the foot of the wall.
+    S(250, name="village"),
+    R(75, 84),
+    # 2. The staircase: seven legs straight up the mountain's face, one over
+    # the other, no two alike.
+    S(230, name="first ramp"),
+    L(38, 172),
+    S(230, name="second leg"),
+    R(36, 176),
+    S(170, name="third leg"),
+    L(36, 180),
+    S(110, name="fourth leg"),
+    R(36, 172),
+    S(130, name="fifth leg"),
+    L(40, 176),
+    S(210, name="sixth leg"),
+    R(44, 168),
+    # 14. Up to the top, and through it.
+    S(120, name="last leg"),
+    L(80, 78),
+    S(200, name="summit tunnel"),
+    # 17. Out into the air, and down round the mountain's other side.
+    S(90, name="balcony"),
+    R(150, 106),
+    S(130, name="first drop"),
+    R(170, 84),
+    L(210, 26),
+    S(None, name="second drop"),
+    R(200, 50),
+    L(230, 46),
+    S(150, name="third drop"),
+    R(150, 102),
+    # 27. Along the foot of the staircase, and back into the village.
+    S(None, name="meadows"),
+    R(80, 96),
+    S(150, name="grid"),
 ]
 # The hills under it: heights (m) at places, as (piece, share of it, height).
 HILLS = [
-    # The village and the stream, and up by the hairpins, level round each.
-    (0, 0.0, 6.0), (1, 0.5, 7.0), (4, 0.3, 6.0), (5, 0.6, 11.0),
-    (6, 0.15, 15.0), (7, 0.2, 33.0), (7, 0.8, 36.0), (9, 0.2, 57.0), (9, 0.8, 60.0),
-    (11, 0.2, 81.0), (11, 0.8, 84.0), (13, 0.3, 102.0),
-    # The viaduct, the lake and the gallery.
-    (15, 0.0, 115.0), (15, 1.0, 124.0), (17, 0.6, 128.0), (18, 0.8, 128.5), (20, 0.1, 124.0),
-    (20, 0.9, 114.0),
-    # Down: a little up to each brow, and steep past it.
-    (21, 0.75, 103.4), (22, 0.04, 100.2), (22, 0.12, 100.4), (22, 0.35, 102.4), (22, 0.41, 102.4),
-    (22, 0.95, 92.2), (23, 0.38, 83.6), (23, 0.75, 79.2),
-    (24, 0.02, 77.8), (24, 0.10, 78.0), (24, 0.52, 79.4), (24, 0.64, 79.4), (25, 0.39, 68.9),
-    (25, 0.70, 62.6), (25, 0.95, 59.2), (26, 0.90, 46.5), (27, 0.50, 36.5), (27, 0.93, 31.6),
-    (28, 0.08, 31.2), (28, 0.16, 31.5), (28, 0.36, 33.9), (28, 0.40, 33.9), (28, 0.90, 20.3),
-    (29, 0.40, 14.2), (30, 0.10, 10.5), (30, 0.80, 6.5), (32, 0.3, 6.0),
+    # The village, and the staircase: some 17 % up each leg, less round each
+    # bend.
+    (0, 0.0, 6.0), (0, 0.7, 7.0), (1, 0.6, 12.0),
+    (2, 0.1, 17.0), (2, 1.0, 51.0), (3, 1.0, 57.5),
+    (4, 0.86, 91.0), (4, 1.0, 95.0), (5, 1.0, 102.5), (6, 0.82, 126.0), (6, 1.0, 129.5), (7, 1.0, 136.5),
+    (8, 0.74, 149.5), (8, 1.0, 153.0), (9, 1.0, 160.5), (10, 0.78, 177.0), (10, 1.0, 180.3), (11, 1.0, 188.0),
+    (12, 0.86, 218.5), (12, 1.0, 222.5), (13, 1.0, 230.5), (14, 0.9, 247.0),
+    # The top, level through the rock and out onto the balcony.
+    (15, 0.8, 254.0), (16, 0.5, 255.0), (17, 0.8, 254.0),
+    # And down: steep, level for a moment at each brow, and steep again.
+    (18, 0.4, 248.0), (18, 0.93, 238.0), (19, 0.12, 238.5), (20, 0.0, 220.0), (20, 0.8, 182.0),
+    (21, 0.8, 164.0), (22, 0.05, 157.0), (22, 0.15, 159.0), (22, 0.47, 126.0),
+    (22, 0.565, 128.0), (22, 0.97, 86.0), (23, 0.8, 72.0), (24, 0.8, 50.0), (25, 0.05, 45.0),
+    (25, 0.32, 46.5), (25, 1.0, 30.0), (26, 0.8, 13.0), (27, 0.12, 8.0), (27, 0.3, 6.0), (28, 0.5, 6.0),
 ]
 
+
+def banked(_, radius):
+    """The hairpins a little less than any bend is, for the bank to come and
+    go smoothly between one and the next; the others as any is."""
+    return "factor: 0.85" if radius < 60 else None
+
+
 DESIGN = Design("puerto_alpino.ron", LAP, HILLS, wall=9.0, bikes=ROAD, turns=-1,
-                spacing=60.0, near=14.0, banked=lambda piece, radius: None)
+                spacing=60.0, near=14.0, ease=28.0, banked=banked)
 
 
 if __name__ == "__main__":

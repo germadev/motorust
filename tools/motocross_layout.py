@@ -335,7 +335,7 @@ def report(t):
     print(f"tightest bend {1 / curvature.max():.1f} m, {step / np.abs(turns).max():.1f} m for a moment "
           f"(limit {2.5 * wall:.1f})")
     heights = np.array([engine.profile_height(t["elevation"], lap, i * step) for i in range(len(speed))])
-    print(f"steepest grade {100 * np.abs(np.diff(heights, append=heights[0])).max() / step:.1f} % (limit 13)")
+    print(f"steepest grade {100 * np.abs(np.diff(heights, append=heights[0])).max() / step:.1f} % (limit 20)")
     crest = -(np.roll(heights, -2) - 2 * heights + np.roll(heights, 2)) / (2 * step) ** 2
     print(f"sharpest crest {1 / max(crest.max(), 1e-6):.0f} m (flown under {TOP ** 2 / RISE:.0f} m flat out)")
     for i, piece in enumerate(t["pieces"]):
