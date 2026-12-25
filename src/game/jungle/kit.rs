@@ -17,6 +17,11 @@ pub use crate::game::space::kit::{boxed, drum, sheet, slab};
 const fn of(red: f32, green: f32, blue: f32, stuff: f32) -> Color {
     Color::srgba(red, green, blue, stuff)
 }
+const LANCES: f32 = 1.5;
+const ROCKY: f32 = 1.4;
+const CANES: f32 = 1.3;
+const STARS: f32 = 1.2;
+const NEEDLES: f32 = 1.1;
 const BLOCKS: f32 = 1.0;
 const SPRAYED: f32 = 0.9;
 const CARVED: f32 = 0.8;
@@ -66,6 +71,25 @@ pub const CROWN: [Color; 4] = [
 pub fn spray_of(crown: Color) -> Color {
     crown.with_alpha(SPRAYED)
 }
+/// The same, of a tuft of needles, of maple leaves and of bamboo's.
+pub fn needles_of(crown: Color) -> Color {
+    crown.with_alpha(NEEDLES)
+}
+pub fn stars_of(crown: Color) -> Color {
+    crown.with_alpha(STARS)
+}
+pub fn lances_of(crown: Color) -> Color {
+    crown.with_alpha(LANCES)
+}
+/// A tree's crown, and a cane, of any colour.
+pub const fn crown_of(red: f32, green: f32, blue: f32) -> Color {
+    of(red, green, blue, CROWNS)
+}
+pub const fn cane_of(red: f32, green: f32, blue: f32) -> Color {
+    of(red, green, blue, CANES)
+}
+pub const ROCK: Color = of(0.42, 0.4, 0.36, ROCKY);
+pub const RED_BARK: Color = of(0.42, 0.25, 0.17, BARKED);
 pub const PALE_BARK: Color = of(0.53, 0.5, 0.43, BARKED);
 pub const BARK: Color = of(0.33, 0.26, 0.19, BARKED);
 pub const LIANA: Color = of(0.23, 0.25, 0.13, BARKED);

@@ -1,9 +1,10 @@
-// What Selva del Jaguar's city and its forest are made of (see
-// src/game/jungle/kit.rs): the standard material in the colour of each
+// What Selva del Jaguar's city and its forest are made of, and Ghost
+// Island's woods (see src/game/jungle/kit.rs): the standard material in the colour of each
 // vertex, and over it, on coordinates in metres, what its colour's alpha says
 // it is: limestone in courses, moss on it; the same, carved with glyphs;
 // painted stucco; thatch; a palm's fronds; broad leaves; the crown of a
-// tree, or a spray of leaves out of it; bark; trodden earth; or wood.
+// tree, or a spray of leaves out of it, or of needles, of maple leaves or of
+// bamboo's; a cane of bamboo; bark; rock; trodden earth; or wood.
 
 #import bevy_pbr::{
     forward_io::{FragmentOutput, VertexOutput},
@@ -101,7 +102,91 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     var shine = vec3(0.0);
     var rough = 0.9;
 
-    if kind > 8.5 && kind < 9.5 {
+    if kind > 14.5 {
+        // A spray of long narrow leaves, as bamboo's: ten of them hanging
+        // round a twig.
+        let which = floor((on.x + 2.0) / 4.0);
+        let card = vec2(on.x - 4.0 * which, on.y);
+        var leaf = 9.0;
+        var shade = 0.5;
+        for (var k = 0; k < 10; k++) {
+            let sign = hash2(vec2(which + 40.0, f32(k)));
+            let turn = 0.63 * f32(k) + 0.9 * sign;
+            let way = vec2(cos(turn), sin(turn));
+            let from_it = card - way * (0.42 + 0.14 * fract(sign * 7.0));
+            let along = dot(from_it, way) / 0.44;
+            let across = dot(from_it, vec2(-way.y, way.x)) / mix(0.13, 0.085, near);
+            let edge = abs(across) + along * along;
+            if edge < leaf {
+                leaf = edge;
+                shade = fract(sign * 13.0);
+            }
+        }
+        if leaf > 1.0 {
+            discard;
+        }
+        color *= 0.65 + 0.7 * shade;
+        color = through(color, normal, look, aslant);
+        rough = 0.5;
+    } else if kind > 13.5 {
+        // Rock in the open: cracks and beds in it, lichen on it, and moss
+        // where it lies level.
+        let beds = noise3(at * vec3(0.5, 1.9, 0.5));
+        let rough_of = noise3(at * 3.3);
+        let crack = 1.0 - smoothstep(0.0, 0.05, abs(noise3(at * 0.9 + 17.0) - 0.5));
+        color *= 0.5 + 0.55 * beds + 0.35 * rough_of;
+        color = mix(color, vec3(0.5, 0.5, 0.42), 0.4 * smoothstep(0.62, 0.78, noise3(at * 1.7 + 5.0)));
+        color *= 1.0 - 0.5 * crack;
+        let moss = smoothstep(0.55, 0.85, normal.y + 0.7 * (noise3(at * 1.2) - 0.5));
+        color = mix(color, mix(vec3(0.09, 0.13, 0.03), vec3(0.2, 0.22, 0.06), rough_of), 0.85 * moss);
+        height = 0.25 * beds + 0.1 * rough_of - 0.08 * crack;
+    } else if kind > 12.5 {
+        // A cane of bamboo: a ring at each joint, pale under it.
+        let joint = fract(on.y / 0.42);
+        color *= 0.8 + 0.3 * noise2(vec2(on.x * 9.0, on.y * 0.4));
+        color = mix(color, vec3(0.62, 0.62, 0.47), 0.7 * smoothstep(0.86, 0.95, joint));
+        color *= 1.0 - 0.55 * line(on.y / 0.42, 0.07);
+        rough = 0.45;
+    } else if kind > 11.5 {
+        // A spray of maple leaves: stars of five points.
+        let which = floor((on.x + 2.0) / 4.0);
+        let card = vec2(on.x - 4.0 * which, on.y);
+        var inside = false;
+        var shade = 0.5;
+        for (var k = 0; k < 9; k++) {
+            let sign = hash2(vec2(which + 80.0, f32(k)));
+            let turn = 0.7 * f32(k) + 1.2 * sign;
+            let from_it = card - vec2(cos(turn), sin(turn)) * (0.2 + 0.5 * fract(sign * 7.0));
+            let round = atan2(from_it.y, from_it.x) + 6.28 * sign;
+            let point = abs(cos(2.5 * round));
+            if length(from_it) < 0.3 * mix(0.75, 0.36 + 0.64 * point * point, near) {
+                inside = true;
+                shade = fract(sign * 13.0);
+            }
+        }
+        if !inside {
+            discard;
+        }
+        // (No two leaves have turned as far.)
+        color *= mix(vec3(0.72, 0.6, 0.6), vec3(1.3, 1.45, 1.1), shade);
+        color = through(color, normal, look, aslant);
+        rough = 0.6;
+    } else if kind > 10.5 {
+        // A tuft of a pine's needles, or a cedar's.
+        let which = floor((on.x + 2.0) / 4.0);
+        let card = vec2(on.x - 4.0 * which, on.y);
+        let out = length(card);
+        let turn = atan2(card.y, card.x) / 6.2832 * 30.0 + 0.37 * which;
+        let needle = floor(turn);
+        let sign = hash2(vec2(needle, which));
+        let wide = mix(0.5, 0.3 * (1.0 - 0.6 * out), near);
+        if out > 0.55 + 0.45 * sign || (abs(fract(turn) - 0.5) > wide && out > 0.12) {
+            discard;
+        }
+        color *= 0.6 + 0.6 * out + 0.4 * sign;
+        color = through(color, normal, look, aslant);
+        rough = 0.6;
+    } else if kind > 8.5 && kind < 9.5 {
         // A spray of leaves: nine of them round a twig, cut out one by one.
         let which = floor((on.x + 2.0) / 4.0);
         let card = vec2(on.x - 4.0 * which, on.y);

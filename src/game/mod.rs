@@ -17,6 +17,7 @@ pub mod cloud_city;
 pub mod costa;
 pub mod desert;
 pub mod dragon;
+pub mod forest;
 pub mod giza;
 pub mod great_wall;
 pub mod hill_city;
