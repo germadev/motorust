@@ -62,8 +62,12 @@ circuits/supercross.ron
 circuits/ciudad_nubes.ron
 circuits/siete_colinas.ron
 circuits/puerto_alpino.ron
+circuits/tokio_noche.ron
 circuits/lomo_dragon.ron
 circuits/atlantida.ron
+
+# The letters of Tokio de Noche's signs (tools/tokyo_signs.py).
+textures/tokyo_signs.png
 
 # The bikes' roster.
 bikes/roster.ron

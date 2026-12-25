@@ -103,7 +103,7 @@ mod bike_ai {
         crate::game::register();
         motorust_engine::bike::ai::tests::jumps_are_short_but_down_stepped_streets_on(
             &CIRCUITS,
-            &["Siete Colinas", "Puerto Alpino"],
+            &["Siete Colinas", "Puerto Alpino", "Tokio de Noche"],
         );
     }
 

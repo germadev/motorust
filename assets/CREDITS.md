@@ -65,3 +65,4 @@ The flowers, the lawn in flower and the snow are painted in code.
 - The Caldera's props (`assets/models/caldera/`): made with Meshy by the author, prepared by `tools/import_caldera.py`.
 - The city in the clouds' props (`assets/models/clouds/`): made with Meshy by the author, prepared by `tools/import_clouds.py`.
 - The stadium supercross's props (`assets/models/supercross/`): made with Meshy by the author, prepared by `tools/import_supercross.py`; the pictures of its fans, from those models, and of its screens are drawn by `tools/make_supercross_pictures.py`.
+- The letters of Tokio de Noche's signs (`assets/textures/tokyo_signs.png`): drawn by `tools/tokyo_signs.py` with the IPA Gothic font (IPA Font License 1.0); the font itself is not in the game.

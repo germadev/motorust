@@ -32,6 +32,7 @@ pub mod shopfront;
 pub mod space;
 pub mod stands;
 pub mod supercross;
+pub mod tokyo;
 pub mod toys;
 
 use bevy::prelude::*;
@@ -98,6 +99,7 @@ pub fn register() {
     themes::register::<neon::Neon>("neon");
     themes::register::<space::Space>("space");
     themes::register::<supercross::Supercross>("supercross");
+    themes::register::<tokyo::Tokyo>("tokyo");
     themes::register::<toys::ToyStore>("toys");
 }
 
@@ -108,23 +110,27 @@ impl Plugin for GamePlugin {
     fn build(&self, app: &mut App) {
         register();
         // (No more than fifteen to a tuple.)
-        app.add_plugins((alpine::AlpinePlugin, atlantis::AtlantisPlugin))
-            .add_plugins((
-                caldera::CalderaPlugin,
-                canyon::CanyonPlugin,
-                cloud_city::CloudCityPlugin,
-                costa::CostaPlugin,
-                desert::DesertPlugin,
-                dragon::DragonPlugin,
-                hill_city::HillCityPlugin,
-                loop_island::LoopIslandPlugin,
-                mine::MinePlugin,
-                neon::NeonPlugin,
-                space::SpacePlugin,
-                stands::StandsPlugin,
-                supercross::SupercrossPlugin,
-                people::PeoplePlugin,
-                toys::ToysPlugin,
-            ));
+        app.add_plugins((
+            alpine::AlpinePlugin,
+            atlantis::AtlantisPlugin,
+            tokyo::TokyoPlugin,
+        ))
+        .add_plugins((
+            caldera::CalderaPlugin,
+            canyon::CanyonPlugin,
+            cloud_city::CloudCityPlugin,
+            costa::CostaPlugin,
+            desert::DesertPlugin,
+            dragon::DragonPlugin,
+            hill_city::HillCityPlugin,
+            loop_island::LoopIslandPlugin,
+            mine::MinePlugin,
+            neon::NeonPlugin,
+            space::SpacePlugin,
+            stands::StandsPlugin,
+            supercross::SupercrossPlugin,
+            people::PeoplePlugin,
+            toys::ToysPlugin,
+        ));
     }
 }
