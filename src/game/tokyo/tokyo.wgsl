@@ -4,11 +4,13 @@
 // front of glass, its floors lit here and there; a block of flats', with its
 // balconies; concrete; a shop's sign, its letters from the picture of them; a
 // tube or a panel of light; a shop's window; a wooden house's front; tiles;
-// paint; or what lamps light up. What is lit shines by itself, whatever the light of the night.
+// paint; what lamps light up; blossom; moving pictures; corrugated steel; or
+// panes with light behind them. What is lit shines by itself, whatever the
+// light of the night.
 
 #import bevy_pbr::{
     forward_io::{FragmentOutput, VertexOutput},
-    mesh_view_bindings::{lights, view},
+    mesh_view_bindings::{globals, lights, view},
     pbr_fragment::pbr_input_from_standard_material,
     pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing},
 }
@@ -53,6 +55,45 @@ fn told(x: vec2<f32>) -> f32 {
     return 1.0 - smoothstep(0.35, 1.1, wide);
 }
 
+// One of the pictures the great screens show, `which` of them, at `p` (m from
+// its low corner) and `time`: colours that drift, with shapes going by.
+fn picture(p: vec2<f32>, which: f32, time: f32) -> vec3<f32> {
+    let seed = hash2(vec2(which, 5.0));
+    let hue = 6.2832 * seed;
+    let one = 0.5 + 0.5 * cos(hue + vec3(0.0, 2.1, 4.2));
+    let two = 0.5 + 0.5 * cos(hue + 1.9 + vec3(0.0, 2.1, 4.2));
+    let kind = floor(4.0 * hash2(vec2(which, 9.0)));
+    let drift = noise2(p * 0.16 + vec2(0.12 * time, seed * 40.0));
+    var color = mix(one * 0.75, two * 0.4, drift);
+    if kind < 0.5 {
+        // Rings out of a sun.
+        let far = length(p - vec2(7.0, 5.0));
+        color = mix(color, one + 0.25, 1.0 - smoothstep(2.4, 2.7, far));
+        color += two * 0.5 * smoothstep(0.75, 1.0, sin(far * 1.5 - 0.8 * time)) * smoothstep(2.7, 4.0, far);
+    } else if kind < 1.5 {
+        // Bands going up it aslant.
+        let band = fract((p.x + p.y) * 0.13 - 0.07 * time);
+        color = mix(color, two + 0.2, smoothstep(0.0, 0.04, band) * (1.0 - smoothstep(0.3, 0.34, band)));
+    } else if kind < 2.5 {
+        // Hills under a sky, one behind another.
+        color = mix(two * 0.8, one, clamp(p.y * 0.12, 0.0, 1.0));
+        for (var k = 0; k < 3; k++) {
+            let up = 5.2 - 1.6 * f32(k) + 1.8 * noise2(vec2(p.x * 0.35 + 0.1 * time * f32(k + 1), 7.0 * f32(k) + which));
+            color = mix(color, one * (0.42 - 0.13 * f32(k)), 1.0 - smoothstep(up - 0.1, up + 0.1, p.y));
+        }
+    } else {
+        // Bubbles, rising.
+        for (var k = 0; k < 5; k++) {
+            let own = hash2(vec2(f32(k), which));
+            let up = fract(own + 0.035 * time * (0.6 + own)) * 22.0 - 3.0;
+            let far = length(p - vec2(16.0 * fract(own * 17.0), up));
+            let size = 0.9 + 1.6 * fract(own * 5.0);
+            color = mix(color, mix(two, vec3(1.0), 0.3), 0.8 * (1.0 - smoothstep(size - 0.15, size, far)));
+        }
+    }
+    return max(color, vec3(0.0));
+}
+
 const COOL: vec3<f32> = vec3(0.72, 0.86, 1.0);
 const WARM: vec3<f32> = vec3(1.0, 0.7, 0.38);
 
@@ -73,7 +114,69 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     // (The sky's light on glass, seen aslant.)
     let sheen = lights.ambient_color.rgb * view.exposure * (0.02 + 0.45 * pow(aslant, 5.0));
 
-    if kind > 9.5 {
+    if kind > 14.5 {
+        // Panes of frosted glass in their frames, lit from behind.
+        let frame = 1.0 - between(on.x / 1.25, 0.06, 0.94) * between(on.y / 1.5, 0.05, 0.95);
+        let cloud = 0.75 + 0.35 * noise2(on * 0.6);
+        color = own * mix(0.5, 0.2, frame);
+        glow = own * vec3(1.0, 0.93, 0.8) * cloud * mix(0.52, 0.05, frame);
+        rough = 0.4;
+    } else if kind > 13.5 {
+        // Corrugated steel, rusted and streaked, lit a little from the ground.
+        let near = told(vec2(on.x / 0.3, on.x / 0.3));
+        let rib = mix(0.5, 0.5 + 0.5 * sin(on.x / 0.3 * 6.2832), near);
+        let streak = noise2(vec2(on.x * 1.6, on.y * 0.22) + floor(at.xz * 0.08) * 7.0);
+        let rust = smoothstep(0.62, 0.85, noise2(on * 0.9 + 11.0) * 0.6 + streak * 0.5);
+        color *= (0.55 + 0.5 * rib) * (0.7 + 0.45 * streak);
+        color = mix(color, vec3(0.2, 0.09, 0.045), 0.7 * rust);
+        glow = color * 0.16;
+        rough = 0.6;
+    } else if kind > 12.5 {
+        // Moving pictures, on a wall of lights 14 cm apart: a few of them,
+        // each a while, one dissolving into the next. (Slow: nothing on it
+        // flashes.)
+        let which = floor(on.x / 64.0);
+        let place = vec2(on.x - 64.0 * which, on.y);
+        let dot_of = place / 0.14;
+        let near = told(dot_of);
+        let p = mix(place, (floor(dot_of) + 0.5) * 0.14, near);
+        let clock = globals.time / 9.0 + 0.37 * which;
+        let now = picture(p, floor(clock) + which, globals.time);
+        let next = picture(p, floor(clock) + 1.0 + which, globals.time);
+        let shown = mix(now, next, smoothstep(0.86, 1.0, fract(clock)));
+        let bead = mix(0.72, 1.25 * (1.0 - smoothstep(0.25, 0.6, length(fract(dot_of) - 0.5))), near);
+        color = vec3(0.01);
+        glow = shown * bead * 1.25;
+        rough = 0.35;
+    } else if kind > 11.5 {
+        // A spray of blossom, five petals to each, lit from the ground.
+        let card_of = floor((on.x + 2.0) / 4.0);
+        let card = vec2(on.x - 4.0 * card_of, on.y);
+        let close = 1.0 - smoothstep(0.012, 0.05, fwidth(card.x));
+        var inside = false;
+        var shade = 0.5;
+        for (var k = 0; k < 16; k++) {
+            let sign = hash2(vec2(card_of + 30.0, f32(k)));
+            let turn = 0.7 * f32(k) + 1.3 * sign;
+            let from_it = card - vec2(cos(turn), sin(turn)) * (0.1 + 0.72 * fract(sign * 7.0));
+            let point = abs(cos(2.5 * atan2(from_it.y, from_it.x) + 6.28 * sign));
+            if length(from_it) < 0.17 * mix(0.9, 0.55 + 0.45 * point, close) {
+                inside = true;
+                shade = fract(sign * 13.0);
+            }
+        }
+        if !inside {
+            discard;
+        }
+        color = own * (0.85 + 0.3 * shade);
+        glow = color * (0.2 + 0.5 * (0.5 - 0.5 * normal.y)) * (0.7 + 0.6 * shade);
+    } else if kind > 10.5 {
+        // The mass of it: clusters light and dark.
+        let near = told(on * 9.0);
+        let cluster = noise2(on * 2.6) * 0.5 + noise2(on * 6.0 + 5.0) * 0.3 + mix(0.1, 0.2 * noise2(on * 15.0), near);
+        color = own * (0.12 + 1.15 * cluster * cluster + 0.2 * cluster);
+        glow = color * (0.1 + 0.5 * (0.5 - 0.5 * normal.y));
+    } else if kind > 9.5 {
         // An office tower's glass: floors of 3.6 m, panes of 1.5 m, the
         // lights left on in runs of a few panes, now and then a whole floor.
         let cell = vec2(on.x / 1.5, on.y / 3.6);
@@ -87,7 +190,16 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         let pane = between(cell.x, 0.06, 0.94) * between(cell.y, 0.3, 0.86);
         let dim = 0.55 + 0.45 * mix(0.5, hash2(floor(cell) + 21.0), told(cell));
         color = mix(own, vec3(0.02, 0.025, 0.035), pane);
-        glow = mix(COOL, WARM, 0.75 * smoothstep(0.45, 0.8, tone)) * lit * pane * dim * 1.15
+        // Within: the rows of lights on the ceiling, what stands by the glass,
+        // and a blind let down here and there.
+        let close = told(vec2(cell.x * 2.0, on.y / 0.8));
+        let high = fract(cell.y);
+        let blind = 1.0 - 0.45 * hash2(floor(cell) + 57.0) * step(0.6, hash2(floor(cell) + 59.0));
+        let blinded = 1.0 - 0.72 * step(blind, high);
+        let ceiling = 0.7 + 0.75 * smoothstep(0.62, 0.84, high);
+        let desk = 1.0 - 0.6 * step(high, 0.36 + 0.16 * hash2(vec2(floor(cell.x * 2.0), floor_of + 5.0)));
+        let within = mix(0.86, blinded * ceiling * desk, close);
+        glow = mix(COOL, WARM, 0.75 * smoothstep(0.45, 0.8, tone)) * lit * pane * dim * within * 1.2
             + sheen * pane;
         rough = mix(0.6, 0.15, pane);
     } else if kind > 8.5 {
@@ -101,9 +213,16 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         let sash = 1.0 - 0.6 * between(cell.x, 0.45, 0.49);
         let rail = between(cell.y, 0.0, 0.34);
         let gap = between(cell.y, 0.34, 0.4);
-        color = own * (0.72 + 0.3 * rail) * (1.0 - 0.7 * gap);
+        // Tiled walls, streaked under each window; curtains half across.
+        let close = told(on / vec2(0.3, 0.3));
+        let tiles = between(on.x / 0.3, 0.05, 1.0) * between(on.y / 0.1, 0.12, 1.0);
+        let streak = noise2(vec2(on.x * 2.2, on.y * 0.12));
+        let drawn = hash2(floor(cell) + 71.0);
+        let curtain = mix(1.0, 0.5 + 0.12 * sin(on.x * 34.0), step(abs(fract(cell.x) - 0.47), 0.31) * step(0.31 * (1.0 - drawn), abs(fract(cell.x) - 0.47)));
+        color = own * (0.72 + 0.3 * rail) * (1.0 - 0.7 * gap) * (0.72 + 0.4 * streak);
+        color *= mix(0.9, 0.72 + 0.3 * tiles, close);
         color = mix(color, vec3(0.03, 0.03, 0.04), window);
-        glow = mix(WARM, COOL, 0.8 * step(0.68, tone)) * lit * window * sash * (0.7 + 0.7 * tone)
+        glow = mix(WARM, COOL, 0.8 * step(0.68, tone)) * lit * window * sash * mix(0.85, curtain, close) * (0.7 + 0.7 * tone)
             // (And a little of it on the balcony before it.)
             + own * WARM * lit * rail * 0.12;
     } else if kind > 7.5 {

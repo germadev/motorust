@@ -10,6 +10,7 @@ use motorust_engine::geometry::random01;
 use motorust_engine::world::quads::MeshBuilder;
 
 use super::kit::*;
+use super::quarters::screened;
 
 /// How far under its foot a building's walls go down (m).
 const DOWN: f32 = 3.0;
@@ -35,11 +36,13 @@ pub struct Block {
     pub size: Vec3,
     /// Whether its front is on a street, with shops and signs on it.
     pub on_street: bool,
+    /// Whether it is seen from close by, and so has all its details.
+    pub close: bool,
     pub seed: u32,
 }
 
 /// Four walls from `low` to `high`, and a roof on them.
-fn walls(mesh: &mut MeshBuilder, low: Vec3, high: Vec3, wall: Color, roof: Color) {
+pub fn walls(mesh: &mut MeshBuilder, low: Vec3, high: Vec3, wall: Color, roof: Color) {
     let (a, b) = (low, high);
     let tall = b.y - a.y;
     for (from, to, out) in [
@@ -161,12 +164,21 @@ impl Block {
                 glass,
                 ROOF,
             );
+            if self.close {
+                self.dressed(mesh, out, from, to);
+            }
             from = to;
             if k + 1 < steps {
                 out *= 0.76 + 0.16 * self.random(6 + k);
             }
         }
         self.roof(mesh, out, from);
+        // Moving pictures over the shops, on some of those by the avenue.
+        if self.on_street && self.close && self.random(13) < 0.62 {
+            let size = Vec2::new(wide * 0.8, (0.3 * tall).min(12.0));
+            let at = Transform::from_xyz(0.0, SHOPS + 3.0 + 0.5 * size.y, half.y + 0.5);
+            screened(mesh, at, size, self.seed);
+        }
         // A strip of light round its top, on some.
         if tall > 45.0 && self.random(11) < 0.4 {
             let (r, g, b) = pick(&NEON, self.random(12));
@@ -179,6 +191,183 @@ impl Block {
                 color,
                 ROOF,
             );
+        }
+    }
+
+    /// The fins, or the ledges, of an office tower's stage, `out` metres each
+    /// way, from `low` to `high`; and its parapet.
+    fn dressed(&self, mesh: &mut MeshBuilder, out: Vec2, low: f32, high: f32) {
+        let (r, g, b) = pick(&FACED, self.random(0));
+        let edge = of(0.18 + r, 0.18 + g, 0.19 + b, PAINTED);
+        if self.random(14) < 0.6 {
+            // Every few panes, on the three sides seen from the road.
+            let every = [3.0, 4.5, 6.0][(self.random(15) * 2.99) as usize];
+            for (long, turn) in [(out.x, 0.0), (out.y, FRAC_PI_2), (out.y, -FRAC_PI_2)] {
+                let front = if turn == 0.0 { out.y } else { out.x };
+                let count = (2.0 * long / every).round().max(1.0) as u32;
+                for k in 0..=count {
+                    let x = long * (2.0 * k as f32 / count as f32 - 1.0);
+                    let on = |y: f32| Quat::from_rotation_y(turn) * Vec3::new(x, y, front + 0.12);
+                    bar(mesh, on(low), on(high + 0.9), 0.34, edge);
+                }
+            }
+        } else {
+            let mut up = low + 3.6;
+            while up < high + 0.1 {
+                let size = Vec3::new(2.0 * out.x + 0.7, 0.22, 2.0 * out.y + 0.7);
+                slab(mesh, Transform::from_xyz(0.0, up, 0.0), size, edge);
+                up += 7.2;
+            }
+        }
+        self.parapet(mesh, out, high, edge);
+    }
+
+    /// A low wall round a roof.
+    fn parapet(&self, mesh: &mut MeshBuilder, out: Vec2, up: f32, color: Color) {
+        let corner = |x: f32, z: f32| Vec3::new(x * out.x, up + 0.45, z * out.y);
+        for (a, b) in [
+            ((-1.0, 1.0), (1.0, 1.0)),
+            ((1.0, 1.0), (1.0, -1.0)),
+            ((1.0, -1.0), (-1.0, -1.0)),
+            ((-1.0, -1.0), (-1.0, 1.0)),
+        ] {
+            mesh.beam(corner(a.0, a.1), corner(b.0, b.1), 0.3, 0.9, color);
+        }
+    }
+
+    /// The balconies of flats: a ledge and its wall to each floor, what
+    /// stands on them, and the stairs down one side.
+    fn balconies(&self, mesh: &mut MeshBuilder, half: Vec2, low: f32, high: f32, wall: Color) {
+        let floors = ((high - low) / 2.9).round() as u32;
+        let wide = 2.0 * half.x;
+        let kind = self.random(70);
+        for floor in 0..floors {
+            let up = low + 2.9 * floor as f32;
+            let ledge = Transform::from_xyz(0.0, up - 0.06, half.y + 0.55);
+            slab(mesh, ledge, Vec3::new(wide, 0.2, 1.1), CONCRETE);
+            // A wall, or bars.
+            if kind < 0.6 {
+                let rail = Transform::from_xyz(0.0, up + 0.5, half.y + 1.06);
+                slab(mesh, rail, Vec3::new(wide, 0.95, 0.1), wall);
+            } else {
+                for y in [0.35, 0.68, 1.02] {
+                    let rail = Transform::from_xyz(0.0, up + y, half.y + 1.06);
+                    slab(mesh, rail, Vec3::new(wide, 0.07, 0.07), STEEL);
+                }
+            }
+            // The walls between one home's and the next's, and their fans.
+            let homes = (wide / 6.6).round().max(1.0) as u32;
+            for home in 0..homes {
+                let x = wide * (home as f32 / homes as f32) - half.x;
+                if home > 0 {
+                    let part = Transform::from_xyz(x, up + 1.0, half.y + 0.55);
+                    slab(mesh, part, Vec3::new(0.09, 2.0, 1.0), wall);
+                }
+                if self.random(71 + 7 * floor + home) < 0.55 {
+                    fan(mesh, Transform::from_xyz(x + 0.75, up + 0.32, half.y + 0.6));
+                }
+            }
+        }
+        // Its pipes, down its front.
+        for side in [-1.0, 1.0] {
+            let on = |y: f32| Vec3::new(side * (half.x - 0.25), y, half.y + 0.12);
+            bar(mesh, on(low), on(high), 0.13, STEEL);
+        }
+        if self.random(72) < 0.5 {
+            self.stairs(mesh, half, low, floors);
+        }
+        self.parapet(mesh, half, high, wall);
+    }
+
+    /// Steel stairs, floor to floor, down a side of it.
+    fn stairs(&self, mesh: &mut MeshBuilder, half: Vec2, low: f32, floors: u32) {
+        let side = if self.random(73) < 0.5 { -1.0 } else { 1.0 };
+        let x = side * (half.x + 0.55);
+        let (near, far) = (half.y - 1.2, half.y - 5.2);
+        for floor in 0..floors {
+            let up = low + 2.9 * floor as f32;
+            let (a, b) = if floor % 2 == 0 {
+                (near, far)
+            } else {
+                (far, near)
+            };
+            let (from, to) = (Vec3::new(x, up, a), Vec3::new(x, up + 2.9, b));
+            mesh.beam(from, to, 0.95, 0.16, STEEL);
+            let out = Vec3::new(side * 0.5, 0.95, 0.0);
+            bar(mesh, from + out, to + out, 0.07, STEEL);
+            let landing = Transform::from_xyz(x, up + 2.86, b);
+            slab(mesh, landing, Vec3::new(1.1, 0.1, 1.3), STEEL);
+        }
+        for z in [near + 0.6, far - 0.6] {
+            let post = Vec3::new(x + side * 0.5, 0.0, z);
+            bar(
+                mesh,
+                post,
+                post.with_y(low + 2.9 * floors as f32),
+                0.12,
+                STEEL,
+            );
+        }
+    }
+
+    /// What a street of shops has before them: an awning over some, a mat of
+    /// light under it, boxes and bottles by their doors, a lit board on the
+    /// pavement.
+    fn before_shops(&self, mesh: &mut MeshBuilder, half: Vec2, count: u32, each: f32) {
+        for k in 0..count {
+            let random = |n: u32| self.random(140 + 11 * k + n);
+            let x = (k as f32 + 0.5) * each - half.x;
+            // The posts between one shop and the next.
+            let post = Transform::from_xyz(x - 0.5 * each, 0.5 * SHOPS, half.y + 0.1);
+            slab(mesh, post, Vec3::new(0.4, SHOPS, 0.3), CONCRETE);
+            if random(0) < 0.55 {
+                let cloth = [
+                    (0.5, 0.1, 0.08),
+                    (0.1, 0.28, 0.2),
+                    (0.13, 0.17, 0.36),
+                    (0.56, 0.44, 0.2),
+                ];
+                let (r, g, b) = pick(&cloth, random(1));
+                let stripes = (each / 0.62) as u32;
+                for stripe in 0..stripes {
+                    let at = x + ((stripe as f32 + 0.5) / stripes as f32 - 0.5) * 0.9 * each;
+                    let (top, low) = (
+                        Vec3::new(at, 3.12, half.y + 0.1),
+                        Vec3::new(at, 2.62, half.y + 1.5),
+                    );
+                    let color = if stripe % 2 == 0 {
+                        of(r, g, b, LIT_UP)
+                    } else {
+                        of(0.62, 0.6, 0.55, LIT_UP)
+                    };
+                    mesh.beam(top, low, 0.9 * each / stripes as f32, 0.05, color);
+                }
+            }
+            if random(2) < 0.5 {
+                // A lit board by the door.
+                let at = Transform::from_xyz(x + 0.3 * each, 0.62, half.y + 1.7)
+                    .with_rotation(Quat::from_rotation_y(0.9 * (random(3) - 0.5)));
+                let said = Said::Upright((random(4) * 15.99) as u32);
+                slab(mesh, at, Vec3::new(0.62, 1.24, 0.3), DARK);
+                let face = at * Transform::from_xyz(0.0, 0.0, 0.16);
+                let size = Vec2::new(0.29, 1.16);
+                sign(mesh, face, size, said, pick(&NEON, random(5)));
+            }
+            for thing in 0..(random(6) * 3.99) as u32 {
+                let size = 0.38 + 0.2 * self.random(170 + 5 * k + thing);
+                let at = Vec3::new(
+                    x - 0.36 * each + 0.62 * thing as f32,
+                    0.5 * size,
+                    half.y + 0.7,
+                );
+                let color = pick(
+                    &[(0.36, 0.25, 0.14), (0.14, 0.2, 0.34), (0.3, 0.3, 0.3)],
+                    self.random(180 + 5 * k + thing),
+                );
+                let (r, g, b) = color;
+                let at = Transform::from_translation(at);
+                slab(mesh, at, Vec3::splat(size), of(r, g, b, LIT_UP));
+            }
         }
     }
 
@@ -236,6 +425,34 @@ impl Block {
             let face = at * Transform::from_xyz(0.0, 0.0, 0.17);
             sign(mesh, face, size, said, pick(&NEON, self.random(43 + k)));
         }
+        if self.close {
+            self.before_shops(mesh, half, count as u32, each);
+        }
+    }
+
+    /// A sign to a floor, over one another in the middle of a narrow front,
+    /// as where every floor is another place to eat.
+    fn floor_signs(&self, mesh: &mut MeshBuilder, half: Vec2, up: f32) {
+        let floors = (((up - SHOPS) / 2.9) as u32).min(7);
+        for floor in 1..floors {
+            if self.random(190 + floor) < 0.2 {
+                continue;
+            }
+            let wide = (1.1 * half.x).min(6.4);
+            let y = SHOPS + 2.9 * floor as f32 + 0.45;
+            let at = Transform::from_xyz(0.0, y, half.y + 0.24);
+            let size = Vec2::new(wide, (wide / 4.0).min(1.5));
+            slab(mesh, at, size.extend(0.24), DARK);
+            let face = at * Transform::from_xyz(0.0, 0.0, 0.14);
+            let said = Said::Lying((self.random(200 + floor) * 13.99) as u32);
+            sign(
+                mesh,
+                face,
+                size,
+                said,
+                pick(&NEON, self.random(210 + floor)),
+            );
+        }
     }
 
     /// The upright signs that stand out of its front, one over another, up
@@ -277,6 +494,21 @@ impl Block {
             ROOF,
         );
         self.roof(mesh, half, up);
+        // Homes with their balconies, or a place to eat on every floor.
+        let eaten = self.on_street && self.random(74) < 0.45;
+        if self.close {
+            let plain = of(0.92 * r, 0.92 * g, 0.92 * b, CAST);
+            if eaten {
+                self.floor_signs(mesh, half, up);
+                self.parapet(mesh, half, up, plain);
+                if self.random(72) < 0.6 {
+                    let floors = ((up - from) / 2.9).round() as u32;
+                    self.stairs(mesh, half, from, floors);
+                }
+            } else {
+                self.balconies(mesh, half, from, up, plain);
+            }
+        }
         if self.on_street {
             self.shops(mesh, half, self.size.x);
             self.upright_signs(mesh, half, up);
@@ -367,6 +599,9 @@ impl Block {
             glow,
             6,
         );
+        if self.close {
+            self.before_house(mesh, half, up, door);
+        }
         if self.on_street && self.random(8) < 0.55 {
             let high = 2.8;
             let at = Transform::from_xyz(half.x - 0.3, 4.6, half.y + 0.75)
@@ -377,12 +612,87 @@ impl Block {
         }
     }
 
+    /// What a wooden house has before it: a step, posts, the rail and the
+    /// planter under its windows, a fan; barrels, or flowers in their pots.
+    fn before_house(&self, mesh: &mut MeshBuilder, half: Vec2, up: f32, door: f32) {
+        let dark = of(0.13, 0.08, 0.05, PAINTED);
+        let step = Transform::from_xyz(0.0, 0.1, half.y + 0.35);
+        slab(mesh, step, Vec3::new(2.0 * half.x, 0.24, 0.7), CONCRETE);
+        let posts = (half.x / 0.95).round() as u32;
+        for k in 0..=posts {
+            let x = half.x * (2.0 * k as f32 / posts as f32 - 1.0);
+            let on = |y: f32| Vec3::new(x, y, half.y + 0.05);
+            bar(mesh, on(0.0), on(up), 0.17, dark);
+        }
+        for y in [0.75, 2.45, 3.55, up - 0.12] {
+            if y < up {
+                let beam = Transform::from_xyz(0.0, y, half.y + 0.05);
+                slab(mesh, beam, Vec3::new(2.0 * half.x, 0.15, 0.15), dark);
+            }
+        }
+        if up > 5.0 {
+            // The rail of the windows over its roof.
+            for y in [3.95, 4.25] {
+                let rail = Transform::from_xyz(0.0, y, half.y + 0.4);
+                slab(mesh, rail, Vec3::new(1.7 * half.x, 0.07, 0.07), dark);
+            }
+            let bars = (1.7 * half.x / 0.45) as u32;
+            for k in 0..=bars {
+                let x = 0.85 * half.x * (2.0 * k as f32 / bars as f32 - 1.0);
+                let on = |y: f32| Vec3::new(x, y, half.y + 0.4);
+                bar(mesh, on(3.6), on(4.25), 0.05, dark);
+            }
+        }
+        let away = if door > 0.0 { -1.0 } else { 1.0 };
+        fan(
+            mesh,
+            Transform::from_xyz(away * (half.x - 0.6), 0.5, half.y + 0.85),
+        );
+        if self.random(90) < 0.4 {
+            // Barrels, in a stack, each with its band.
+            for (x, y) in [(0.0, 0.0), (0.72, 0.0), (0.36, 0.7)] {
+                let shape = [(0.3, 0.0), (0.36, 0.33), (0.3, 0.66), (0.0, 0.68)];
+                let at = Transform::from_xyz(away * (0.3 * half.x + x), 0.22 + y, half.y + 0.6);
+                drum(mesh, at, &shape, 8, |ring| {
+                    if ring == 1 {
+                        of(0.72, 0.66, 0.52, LIT_UP)
+                    } else {
+                        of(0.5, 0.38, 0.2, LIT_UP)
+                    }
+                });
+            }
+        } else {
+            for k in 0..4 {
+                let x = away * (0.2 + 0.24 * k as f32) * half.x;
+                let at = Vec3::new(x, 0.36, half.y + 0.62);
+                slab(
+                    mesh,
+                    Transform::from_translation(at),
+                    Vec3::new(0.34, 0.3, 0.34),
+                    of(0.36, 0.17, 0.1, LIT_UP),
+                );
+                let green = 0.75 + 0.4 * self.random(91 + k);
+                let leaves = at + Vec3::Y * 0.36;
+                slab(
+                    mesh,
+                    Transform::from_translation(leaves)
+                        .with_rotation(Quat::from_rotation_y(0.7 + k as f32)),
+                    Vec3::new(0.36, 0.5, 0.36),
+                    of(0.12 * green, 0.24 * green, 0.1 * green, LIT_UP),
+                );
+            }
+        }
+    }
+
     fn shed(&self, mesh: &mut MeshBuilder) {
         let half = self.size.xz() / 2.0;
         self.foot(mesh, half);
         let up = self.size.y;
+        if self.close {
+            self.shed_works(mesh, half, up);
+        }
         let (r, g, b) = pick(&FLATS_OF, self.random(0));
-        let wall = of(0.7 * r, 0.75 * g, 0.85 * b, CAST);
+        let wall = of(0.7 * r, 0.75 * g, 0.85 * b, RIBBED);
         walls(
             mesh,
             Vec3::new(-half.x, 0.0, -half.y),
@@ -407,6 +717,73 @@ impl Block {
             );
         }
     }
+}
+
+impl Block {
+    /// A warehouse's roof, low-pitched, with its vents; its ledge for lorries,
+    /// a roof over that; and its number on its wall.
+    fn shed_works(&self, mesh: &mut MeshBuilder, half: Vec2, up: f32) {
+        let roof = of(0.24, 0.27, 0.3, RIBBED);
+        let ridge = up + 1.7;
+        for way in [-1.0, 1.0] {
+            let corners = [
+                Vec3::new(-half.x - 0.5, up - 0.1, way * (half.y + 0.6)),
+                Vec3::new(half.x + 0.5, up - 0.1, way * (half.y + 0.6)),
+                Vec3::new(half.x + 0.5, ridge, 0.0),
+                Vec3::new(-half.x - 0.5, ridge, 0.0),
+            ];
+            let told = corners.map(|at| (at, at.xz()));
+            mesh.quad(told, Vec3::new(0.0, 1.0, 0.2 * way), roof);
+            let x = way * half.x;
+            let on = |y: f32, z: f32| (Vec3::new(x, y, z), Vec2::new(z, y));
+            let gable = [on(up, -half.y), on(up, half.y), on(ridge, 0.0)];
+            mesh.triangle(gable, Vec3::X * way, roof);
+        }
+        let vents = (half.x / 4.0) as u32;
+        for k in 0..vents {
+            let x = half.x * (2.0 * (k as f32 + 0.5) / vents as f32 - 1.0);
+            let shape = [
+                (0.45, 0.0),
+                (0.45, 0.6),
+                (0.7, 0.75),
+                (0.55, 1.2),
+                (0.0, 1.3),
+            ];
+            let at = Transform::from_xyz(x, ridge - 0.2, 0.0);
+            drum(mesh, at, &shape, 8, |_| STEEL);
+        }
+        let ledge = Transform::from_xyz(0.0, 0.5, half.y + 0.9);
+        slab(mesh, ledge, Vec3::new(2.0 * half.x, 1.0, 1.8), CONCRETE);
+        let shade = Transform::from_xyz(0.0, 5.3, half.y + 1.5);
+        slab(mesh, shade, Vec3::new(2.0 * half.x, 0.2, 3.0), roof);
+        let posts = (half.x / 5.0) as u32;
+        for k in 0..=posts {
+            let x = (half.x - 0.4) * (2.0 * k as f32 / posts as f32 - 1.0);
+            let foot = Vec3::new(x, 0.0, half.y + 2.8);
+            bar(mesh, foot, foot.with_y(5.2), 0.24, STEEL);
+        }
+        for k in 0..2 * vents {
+            let x = half.x * (2.0 * (k as f32 + 0.5) / (2 * vents) as f32 - 1.0);
+            let tube = Transform::from_xyz(x, 5.12, half.y + 1.6);
+            slab(mesh, tube, Vec3::new(1.6, 0.09, 0.2), LAMP);
+        }
+        let said = Said::Lying((self.random(95) * 13.99) as u32);
+        let at = Transform::from_xyz(0.0, up - 1.35, half.y + 0.1);
+        let size = Vec2::new(7.2, 1.8);
+        sign(mesh, at, size, said, (0.75, 0.8, 0.85));
+    }
+}
+
+/// A fan's box, such as cools a home, its front to +Z.
+fn fan(mesh: &mut MeshBuilder, at: Transform) {
+    slab(
+        mesh,
+        at,
+        Vec3::new(0.82, 0.6, 0.32),
+        of(0.6, 0.6, 0.57, PAINTED),
+    );
+    let grille = at * Transform::from_xyz(-0.13, 0.0, 0.165);
+    slab(mesh, grille, Vec3::new(0.46, 0.46, 0.02), DARK);
 }
 
 /// A slope of tiles, its first two corners along its eaves.

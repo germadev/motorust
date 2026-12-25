@@ -15,6 +15,7 @@
 mod blocks;
 mod kit;
 mod landmarks;
+mod quarters;
 mod trains;
 mod works;
 
@@ -66,6 +67,25 @@ pub struct Tokyo {
     /// The signs over the motorway, and which two each has.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub road_signs: &'static [(f32, (u32, u32))],
+    /// Where the road goes through a tower, and where the great screens are
+    /// beside it (see [`quarters`]).
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub pierced: &'static [f32],
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub screens: &'static [(f32, Side)],
+    /// Where it goes between walls of containers, under a street's glass
+    /// roof, between cherry trees, by poles and their wires, and under
+    /// another motorway.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub containers: &'static [Span],
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub arcades: &'static [Span],
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub blossoms: &'static [Span],
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub poles: &'static [Span],
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub skyways: &'static [Span],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub crowd: &'static [Crowd],
 }
@@ -233,7 +253,14 @@ impl Tokyo {
             (landmark.place()).is_some_and(|(at, _, out)| at.distance(middle) < out + 0.8 * reach)
         };
         let railway = |line: &Railway| line.takes(middle, reach);
-        if self.landmarks.iter().any(landmark) || self.railways.iter().any(railway) {
+        let pierced = |along: &f32| {
+            let at = track.offset_point(track.index_at(*along), 0.0);
+            at.distance(middle) < quarters::pierced_room(track) + 0.8 * reach
+        };
+        if self.landmarks.iter().any(landmark)
+            || self.railways.iter().any(railway)
+            || self.pierced.iter().any(pierced)
+        {
             return false;
         }
         let near = track.distance_to_centerline(middle) < reach + track.wall() + clear;
@@ -326,6 +353,7 @@ impl Tokyo {
                     style,
                     size,
                     on_street: street.kind != Part::Towers,
+                    close: true,
                     seed: key,
                 };
                 plan.take(lot, block);
@@ -384,6 +412,7 @@ impl Tokyo {
                         style,
                         size,
                         on_street: false,
+                        close: far < 60.0,
                         seed: key,
                     };
                     plan.take(lot, block);
@@ -426,6 +455,37 @@ impl Tokyo {
         for &span in self.lanterns {
             works::lanterns(&mut city, &mut pools, track, span, 21.0);
             works::machines(&mut city, track, terrain, span, track.wall() + 2.2);
+        }
+        for &along in self.pierced {
+            quarters::pierced(&mut city, &mut pools, track, terrain, along);
+        }
+        for &(along, side) in self.screens {
+            quarters::billboard(&mut city, track, terrain, along, side);
+        }
+        // (Whether there is room for something so far across.)
+        let free = |at: Vec2, out: f32| {
+            let lot = Lot {
+                at: Transform::from_xyz(at.x, 0.0, at.y),
+                half: Vec2::splat(out),
+            };
+            plan.free(&lot)
+                && terrain.height(at) > terrain.water_level(at) + 0.6
+                && track.distance_to_centerline(at) > track.wall() + 0.6
+        };
+        for &span in self.containers {
+            quarters::containers(&mut city, track, terrain, span, free);
+        }
+        for &span in self.arcades {
+            quarters::arcade(&mut city, &mut pools, track, terrain, span);
+        }
+        for &span in self.blossoms {
+            quarters::blossoms(&mut city, &mut pools, track, terrain, span, free);
+        }
+        for &span in self.poles {
+            quarters::poles(&mut city, track, terrain, span);
+        }
+        for &span in self.skyways {
+            quarters::skyway(&mut city, &mut pools, track, terrain, span);
         }
         for &along in self.crossings {
             works::crossing(&mut city, track, along);
@@ -666,6 +726,28 @@ mod tests {
             }
             for railway in tokyo.railways {
                 railway.build(&mut city, track, terrain);
+            }
+            let free = |_: Vec2, _: f32| true;
+            for &along in tokyo.pierced {
+                quarters::pierced(&mut city, &mut pools, track, terrain, along);
+            }
+            for &(along, side) in tokyo.screens {
+                quarters::billboard(&mut city, track, terrain, along, side);
+            }
+            for &span in tokyo.containers {
+                quarters::containers(&mut city, track, terrain, span, free);
+            }
+            for &span in tokyo.arcades {
+                quarters::arcade(&mut city, &mut pools, track, terrain, span);
+            }
+            for &span in tokyo.blossoms {
+                quarters::blossoms(&mut city, &mut pools, track, terrain, span, free);
+            }
+            for &span in tokyo.poles {
+                quarters::poles(&mut city, track, terrain, span);
+            }
+            for &span in tokyo.skyways {
+                quarters::skyway(&mut city, &mut pools, track, terrain, span);
             }
             for mesh in city.meshes() {
                 for at in corners(mesh) {

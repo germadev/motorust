@@ -183,10 +183,11 @@
             (2009.3, 45.50),
             (2324.3, 47.50),
             (2639.4, 45.50),
-            (2840.8, 38.50),
-            (3091.4, 23.00),
-            (3511.5, 9.50),
-            (3606.3, 6.00),
+            (2840.8, 36.50),
+            (3073.1, 17.50),
+            (3187.2, 6.60),
+            (3413.5, 6.00),
+            (3606.3, 5.60),
             (3847.5, 5.00),
             (4134.6, 11.00),
             (4154.6, 11.10),
@@ -281,10 +282,10 @@
                     (span: Span(5015.0, 330.0), side: Right, kind: Avenue),
                     (span: Span(360.0, 1470.0), side: Left, kind: Towers),
                     (span: Span(360.0, 1870.0), side: Right, kind: Towers),
-                    (span: Span(3080.0, 3560.0), side: Left, kind: Docks),
-                    (span: Span(3080.0, 3560.0), side: Right, kind: Docks),
-                    (span: Span(4055.0, 5010.0), side: Left, kind: OldQuarter),
-                    (span: Span(4055.0, 5010.0), side: Right, kind: OldQuarter),
+                    (span: Span(3450.0, 3570.0), side: Left, kind: Docks),
+                    (span: Span(3450.0, 3570.0), side: Right, kind: Docks),
+                    (span: Span(4335.0, 5010.0), side: Left, kind: OldQuarter),
+                    (span: Span(4335.0, 5010.0), side: Right, kind: OldQuarter),
                 ],
                 districts: [
                     (at: (180.0, 860.0), radius: 150.0, kind: OldQuarter),
@@ -309,8 +310,20 @@
                 // Over the avenue, between the great crossing and its end.
                 railways: [(from: (-470.0, -204.0), to: (520.0, -190.0), height: 14.6, every: 38.0)],
                 tunnels: [Span(3590.0, 4040.0)],
-                lamps: [Span(5030.0, 250.0), Span(400.0, 2020.0), Span(2785.0, 3560.0)],
-                lanterns: [Span(4085.0, 4880.0)],
+                lamps: [Span(5185.0, 250.0), Span(400.0, 2020.0), Span(2785.0, 3560.0)],
+                lanterns: [Span(4335.0, 4725.0)],
+                // The motorway goes through a tower, past great screens; the
+                // docks' road between walls of containers; the old quarter's
+                // first street between cherry trees in flower, its last ones
+                // under a roof of glass; and the way back to the avenue
+                // under another motorway.
+                pierced: [1330.0],
+                screens: [(560.0, Right), (880.0, Left), (1120.0, Right), (1460.0, Right)],
+                containers: [Span(3165.0, 3445.0)],
+                blossoms: [Span(4085.0, 4330.0)],
+                arcades: [Span(4735.0, 4870.0)],
+                poles: [Span(4335.0, 4715.0)],
+                skyways: [Span(4985.0, 5165.0)],
                 road_signs: [(640.0, (10, 15)), (1010.0, (15, 10)), (3040.0, (10, 9))],
                 crowd: [
                     (span: Span(60.0, 160.0), side: Left, lateral: 11.4, rows: 3),

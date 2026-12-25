@@ -325,7 +325,13 @@ const WARM: Vec3 = Vec3::new(1.0, 0.8, 0.6);
 
 /// Throws light on the road, `across` metres from its middle `along` it, and
 /// as far as its walls.
-fn on_road(pools: &mut Pools, track: &Track, (along, across): (f32, f32), size: Vec2, color: Vec3) {
+pub fn on_road(
+    pools: &mut Pools,
+    track: &Track,
+    (along, across): (f32, f32),
+    size: Vec2,
+    color: Vec3,
+) {
     let wall = track.wall() - 0.3;
     pools.throw(size, color, |on| {
         let index = track.index_at((along + on.x).rem_euclid(track.lap_length()));

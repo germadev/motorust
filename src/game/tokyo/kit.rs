@@ -21,6 +21,13 @@ pub use crate::game::space::kit::{boxed, drum, slab};
 pub const fn of(red: f32, green: f32, blue: f32, stuff: f32) -> Color {
     Color::srgba(red, green, blue, stuff)
 }
+/// Panes with light behind them, corrugated steel, moving pictures, and
+/// blossom: its sprays, and the mass of it.
+pub const PANES: f32 = 1.5;
+pub const RIBBED: f32 = 1.4;
+pub const SCREEN: f32 = 1.3;
+pub const PETALS: f32 = 1.2;
+pub const BLOOM: f32 = 1.1;
 pub const OFFICE: f32 = 1.0;
 pub const FLATS: f32 = 0.9;
 pub const CAST: f32 = 0.8;
