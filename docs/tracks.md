@@ -350,7 +350,7 @@ Puerto Alpino ("Alpine Pass") is a track for the road bikes over a mountain pass
 - **716 m, the hairpins:** three, left, right and left (916, 1250 and 1586 m), up the mountain's side at up to 10 %, level round each.
 - **2070 m, the viaduct:** a long bend to the left on its pillars, up to 60 m over the gorge between the mountain's two halves.
 - **2352 m, the top,** 128 m up, **and the gallery** (2880 m) through the rock.
-- **3056 m, the way down:** flat out for a kilometre and a half, sweeping left and right between the meadows, 100 m down. Three brows (3305, 3690 and 4415 m) throw the bikes some 50 m each, 0.7 s in the air; the second lands them already turning.
+- **3056 m, the way down:** flat out for a kilometre and a half, sweeping left and right between the meadows, 100 m down. Three brows (3305, 3675 and 4415 m) throw the bikes some 50 m each, 0.6 s in the air; the second lands them already turning.
 - **4682 m, the wood,** and round back into the village.
 
 Checkpoints at 1120, 2560, 3560 and 4640 m. The mountain (`massifs`, `climbed`) was worked out from the lap, for the road to lie on its sides, cut into them or built up some 3 m on average, and for the viaduct to have a gorge under it. What stands round it is the engine's, for now: its own scenery is to come. Its data is in `assets/circuits/puerto_alpino.ron`, its lap and heights written there by `tools/alpine_pass_layout.py`; its song, until its own comes, is "Sunset Victory Lap".
