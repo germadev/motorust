@@ -6,6 +6,7 @@
 //!
 //! Its models are Meshy's (`docs/dragons-back-props.md`), in the pack
 //! `dragon` (`tools/import_dragon.py`), as they come. Made here, in code: the
+//! round white town, by the track and across the water ([`town`]), and the
 //! dragon, whose body follows the lap, whatever its line (its head and its
 //! crest until their models come), and the orbs, on stands of their own till
 //! then.
@@ -14,6 +15,8 @@
 //! circuit's file writes it in its `themes` as `"dragon": (...)`.
 //!
 //! [`BridgeStyle::Aloft`]: motorust_engine::world::scenery::BridgeStyle::Aloft
+
+mod town;
 
 use std::f32::consts::TAU;
 
@@ -58,6 +61,12 @@ pub struct Dragon {
     pub orbs: &'static [Orb],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub buses: &'static [Round],
+    /// The round white town's houses, and its city across the water.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub town: &'static [town::Building],
+    /// The lines of flying cars, one round of [`CARS`] of them each.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub cars: &'static [Round],
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Deserialize)]
@@ -198,7 +207,8 @@ pub struct Orb {
 pub struct Round {
     /// The middle of its round, and how high it flies (x, height, z).
     pub center: Vec3,
-    /// How far out it goes (m), and how long a round takes it (s).
+    /// How far out it goes (m), and how long a round takes it (s; the other
+    /// way round, if negative).
     pub radius: f32,
     pub every: f32,
 }
@@ -208,7 +218,7 @@ impl Round {
     fn at(&self, now: f32) -> Transform {
         let turn = TAU * now / self.every;
         let out = Vec3::new(turn.sin(), 0.0, turn.cos());
-        let ahead = Vec3::Y.cross(out);
+        let ahead = Vec3::Y.cross(out) * self.every.signum();
         Transform::from_translation(
             self.center + self.radius * out + (3.0 * turn).sin() * 1.5 * Vec3::Y,
         )
@@ -217,9 +227,13 @@ impl Round {
     }
 }
 
-/// What flies its round.
+/// What flies its round, so long after the first of its line (s).
 #[derive(Component)]
-struct Flying(Round);
+struct Flying(Round, f32);
+
+/// How many cars a line has, and how long after one the next flies (s).
+const CARS: usize = 5;
+const CAR_GAP: f32 = 1.7;
 
 /// Flies what flies.
 pub struct DragonPlugin;
@@ -232,7 +246,7 @@ impl Plugin for DragonPlugin {
 
 fn fly(time: Res<Time>, mut flying: Query<(&Flying, &mut Transform)>) {
     for (flying, mut transform) in &mut flying {
-        *transform = flying.0.at(time.elapsed_secs());
+        *transform = flying.0.at(time.elapsed_secs() - flying.1);
     }
 }
 
@@ -857,11 +871,26 @@ fn crag(track: &Track, terrain: &Terrain, span: Span) -> MeshBuilder {
     mesh
 }
 
+/// Which part of the land something is in: what is drawn as one.
+fn near(at: Vec2) -> IVec2 {
+    (at / 220.0).round().as_ivec2()
+}
+
 /// What stands round it, and where.
 fn stood(track: &Track, terrain: &Terrain, dragon: &Dragon) -> Vec<(DragonModel, Transform)> {
     (dragon.props.iter())
         .map(|prop| (prop.model, placed(track, terrain, prop)))
-        .chain((dragon.rows.iter()).flat_map(|row| scattered(track, terrain, row)))
+        .chain(
+            (dragon.rows.iter())
+                .flat_map(|row| scattered(track, terrain, row))
+                // (No palm in a house.)
+                .filter(|(model, frame)| {
+                    let at = frame.translation.xz();
+                    let wide = model.reach() * frame.scale.x;
+                    (dragon.town.iter())
+                        .all(|of| of.at.distance(at) > of.kind.reach() * of.scale + wide)
+                }),
+        )
         .collect()
 }
 
@@ -936,7 +965,33 @@ impl Theme for Dragon {
         }
         for bus in self.buses {
             let drawn = pack.piece(BUS_PIECE).drawn();
-            world.spawn((drawn, lit.clone(), bus.at(0.0), Flying(*bus)));
+            world.spawn((drawn, lit.clone(), bus.at(0.0), Flying(*bus, 0.0)));
+        }
+        if !self.town.is_empty() {
+            let plaster = assets.materials.add(StandardMaterial {
+                perceptual_roughness: 0.55,
+                reflectance: 0.35,
+                ..default()
+            });
+            for part in self.town.chunk_by(|a, b| near(a.at) == near(b.at)) {
+                let mesh = town::built(terrain, part);
+                world.spawn((
+                    Mesh3d(assets.meshes.add(mesh.build())),
+                    MeshMaterial3d(plaster.clone()),
+                ));
+            }
+            taken.extend((self.town.iter()).map(|of| (of.at, of.kind.reach() * of.scale + 1.0)));
+            let kinds = [0, 1, 2, 3].map(|kind| assets.meshes.add(town::car(kind)));
+            for (line, round) in self.cars.iter().enumerate() {
+                for k in 0..CARS {
+                    world.spawn((
+                        Mesh3d(kinds[(k + line) % kinds.len()].clone()),
+                        MeshMaterial3d(plaster.clone()),
+                        round.at(0.0),
+                        Flying(*round, k as f32 * CAR_GAP),
+                    ));
+                }
+            }
         }
         let head = pack.piece(HEAD_PIECE);
         let stands = body.head_stands(head.low, head.high);
@@ -1155,6 +1210,46 @@ mod tests {
     }
 
     #[test]
+    fn its_town_stands_clear_of_the_track_and_of_all_else_its_feet_in_the_ground() {
+        each(|dragon, _, track, terrain| {
+            let decks = |kind: town::Kind| kind == town::Kind::Deck;
+            assert!(dragon.town.len() > 20);
+            assert!((0..4).all(|kind| of(&town::car(kind)).iter().all(|at| at.is_finite())));
+            let props = stood(track, terrain, dragon);
+            for (k, of) in dragon.town.iter().enumerate() {
+                let reach = of.kind.reach() * of.scale;
+                let named = format!("{:?} at {}", of.kind, of.at);
+                let near = track.nearest(of.at).distance;
+                assert!(near > track.wall() + 1.0 + reach, "{named}: {near}");
+                for (model, frame) in &props {
+                    let far = frame.translation.xz().distance(of.at);
+                    let theirs = model.reach() * frame.scale.x;
+                    assert!(theirs == 0.0 || far > reach + theirs, "{named}: {model:?}");
+                }
+                for other in &dragon.town[k + 1..] {
+                    let far = other.at.distance(of.at);
+                    let theirs = other.kind.reach() * other.scale;
+                    // (What stands on a deck, all of it on it.)
+                    let clear = match decks(of.kind) && !decks(other.kind) {
+                        true => far > reach + theirs || far < reach - 0.8 * theirs,
+                        false => far > reach + theirs,
+                    };
+                    assert!(clear, "{named}: {:?} at {}", other.kind, other.at);
+                }
+                let mesh = points(town::built(terrain, &[*of]));
+                assert!(mesh.iter().all(|at| at.is_finite()), "{named}");
+                let foot = town::foot(terrain, of.at);
+                for turn in 0..12 {
+                    let out = Vec2::from_angle(TAU * turn as f32 / 12.0) * 0.75 * reach;
+                    let ground = terrain.height(of.at + out);
+                    let sea = foot.y < motorust_engine::world::terrain::SEA_LEVEL + 4.0;
+                    assert!(sea || ground > foot.y - 1.6, "{named}: {ground} {}", foot.y);
+                }
+            }
+        });
+    }
+
+    #[test]
     fn the_bikes_go_through_its_gate_and_its_arches() {
         let made = [StartGate, RockArch, FloatRock].map(|model| (model, of(&piece(model.piece()))));
         each(|dragon, _, track, terrain| {
@@ -1231,7 +1326,8 @@ mod tests {
     fn its_buses_fly_nose_ahead_over_everything() {
         each(|dragon, _, track, terrain| {
             assert!(!dragon.buses.is_empty());
-            for bus in dragon.buses {
+            assert!(!dragon.cars.is_empty());
+            for bus in dragon.buses.iter().chain(dragon.cars) {
                 for k in 0..60 {
                     let now = bus.every * k as f32 / 60.0;
                     let (at, soon) = (bus.at(now), bus.at(now + 0.1));

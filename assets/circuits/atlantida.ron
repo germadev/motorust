@@ -7,8 +7,7 @@
 // Its control points, heights, jumps and banked spans are written by
 // `tools/atlantis_layout.py --write`, where the lap is told as a rider
 // would: change them there. What stands round it is made in code by the theme
-// `atlantis` (`src/game/atlantis.rs`), until its models come
-// (`docs/atlantis-props.md`).
+// `atlantis` (`src/game/atlantis.rs`).
 (
     name: "Atlántida",
     name_en: "Atlantis",
@@ -16,7 +15,7 @@
     description_en: "Work in progress (WIP) · Anti-gravity to the bottom of the sea: the whirlpool,\nthe reef of glass, the drowned city, the trench and the leap out of the water",
     ambience: (sea: 0.7, gulls: 0.0, birds: 0.0, cicadas: 0.0, wind: 0.35),
     // (A loose one, until its own comes.)
-    song: (file: "sunset_victory_lap.mp3", length: 176.2, loudness: -14.4, title: Some("Sunset Victory Lap")),
+    song: (file: "currents_of_the_sunken_city.mp3", length: 175.0, loudness: -16.3, title: Some("Currents of the Sunken City")),
     pace: 1.88,
     hover: true,
     layout: (
@@ -566,11 +565,84 @@
                     (row: (span: Span(2940.0, 3500.0), side: Right, lateral: 140.0, every: 30.0), size: (28.0, 52.0), wander: 110.0),
                     (row: (span: Span(3500.0, 4500.0), side: Left, lateral: 44.0, every: 36.0), size: (30.0, 52.0), wander: 130.0),
                     (row: (span: Span(3700.0, 4300.0), side: Right, lateral: 60.0, every: 34.0), size: (30.0, 54.0), wander: 110.0),
-                    // The palace: out of the sea.
-                    (row: (span: Span(6410.0, 6440.0), side: Right, lateral: 238.0, every: 30.0), size: (150.0, 150.0)),
+                    // Round the palace.
                     (row: (span: Span(6180.0, 6700.0), side: Right, lateral: 150.0, every: 104.0), size: (78.0, 104.0), wander: 20.0),
                     (row: (span: Span(5760.0, 6700.0), side: Right, lateral: 40.0, every: 60.0), size: (30.0, 52.0), wander: 60.0),
                     (row: (span: Span(5760.0, 6700.0), side: Left, lateral: 46.0, every: 70.0), size: (28.0, 50.0), wander: 80.0),
+                ],
+                houses: [
+                    (row: (span: Span(3000.0, 3440.0), side: Left, lateral: 25.0, every: 21.0), size: (4.5, 7.5), wander: 4.0),
+                    (row: (span: Span(3000.0, 3440.0), side: Right, lateral: 25.0, every: 21.0), size: (4.5, 7.5), wander: 4.0),
+                    (row: (span: Span(3520.0, 4480.0), side: Left, lateral: 30.0, every: 26.0), size: (5.0, 9.0), wander: 40.0),
+                    (row: (span: Span(3520.0, 4480.0), side: Right, lateral: 30.0, every: 26.0), size: (5.0, 9.0), wander: 40.0),
+                    (row: (span: Span(5780.0, 6200.0), side: Left, lateral: 28.0, every: 30.0), size: (5.0, 8.0), wander: 20.0),
+                    (row: (span: Span(5780.0, 6200.0), side: Right, lateral: 28.0, every: 30.0), size: (5.0, 8.0), wander: 20.0),
+                    (row: (span: Span(10.0, 330.0), side: Right, lateral: 30.0, every: 17.0), size: (4.5, 7.5), wander: 60.0),
+                ],
+                // Its foot on the sea's floor, its spires out of the sea.
+                palaces: [(along: 6425.0, lateral: -238.0, height: 165.0)],
+                boats: [
+                    (at: (-27.0, -38.0), heading: 0.10),
+                    (at: (-29.0, -92.0), heading: 3.00),
+                    (at: (-26.0, -170.0), heading: 0.20),
+                    (at: (-40.0, -60.0), heading: 0.50),
+                    (at: (112.0, 8.0), heading: 1.10),
+                    (at: (118.0, -146.0), heading: 2.20),
+                ],
+                // At the avenue's two ends, and at the foot of the palace.
+                guardians: [
+                    (along: 2985.0, lateral: 27.0, size: 26.0),
+                    (along: 2985.0, lateral: -27.0, size: 26.0),
+                    (along: 3452.0, lateral: 28.0, size: 28.0),
+                    (along: 3452.0, lateral: -28.0, size: 28.0),
+                    (along: 5742.0, lateral: 28.0, size: 28.0),
+                    (along: 5742.0, lateral: -28.0, size: 28.0),
+                    (along: 6190.0, lateral: 27.0, size: 24.0),
+                    (along: 6190.0, lateral: -27.0, size: 24.0),
+                ],
+                // Along the avenue, by the reef and out of the trench.
+                temples: [
+                    (along: 3150.0, lateral: 60.0, size: 21.0),
+                    (along: 3252.0, lateral: -60.0, size: 21.0),
+                    (along: 2060.0, lateral: -66.0, size: 20.0, turn: 15.0),
+                    (along: 5640.0, lateral: 64.0, size: 20.0, turn: -20.0),
+                ],
+                // On the reef, and at the end of the trench.
+                wrecks: [
+                    (along: 2430.0, lateral: 60.0, size: 46.0, turn: 20.0),
+                    (along: 5700.0, lateral: -66.0, size: 40.0, turn: -30.0),
+                ],
+                // By the tube of glass.
+                submarines: [
+                    (along: 2200.0, lateral: -58.0, size: 60.0, turn: 12.0),
+                ],
+                rocks: [
+                    (row: (span: Span(1850.0, 2960.0), side: Left, lateral: 32.0, every: 34.0), size: (4.0, 13.0), wander: 50.0),
+                    (row: (span: Span(1850.0, 2960.0), side: Right, lateral: 32.0, every: 34.0), size: (4.0, 13.0), wander: 50.0),
+                    (row: (span: Span(4480.0, 5760.0), side: Left, lateral: 22.0, every: 52.0), size: (3.0, 7.0), wander: 8.0),
+                    (row: (span: Span(4480.0, 5760.0), side: Right, lateral: 22.0, every: 52.0), size: (3.0, 7.0), wander: 8.0),
+                    (row: (span: Span(5760.0, 6300.0), side: Left, lateral: 40.0, every: 60.0), size: (4.0, 10.0), wander: 60.0),
+                    (row: (span: Span(5760.0, 6300.0), side: Right, lateral: 40.0, every: 60.0), size: (4.0, 10.0), wander: 60.0),
+                ],
+                clams: [
+                    (row: (span: Span(1850.0, 2960.0), side: Left, lateral: 22.0, every: 48.0), size: (1.6, 3.2), wander: 16.0),
+                    (row: (span: Span(1850.0, 2960.0), side: Right, lateral: 22.0, every: 48.0), size: (1.6, 3.2), wander: 16.0),
+                    (row: (span: Span(2960.0, 3480.0), side: Left, lateral: 20.5, every: 46.0), size: (1.5, 2.6), wander: 2.0),
+                    (row: (span: Span(2960.0, 3480.0), side: Right, lateral: 20.5, every: 46.0), size: (1.5, 2.6), wander: 2.0),
+                    (row: (span: Span(4500.0, 5700.0), side: Left, lateral: 20.0, every: 70.0), size: (1.5, 2.8), wander: 5.0),
+                    (row: (span: Span(4500.0, 5700.0), side: Right, lateral: 20.0, every: 70.0), size: (1.5, 2.8), wander: 5.0),
+                ],
+                vents: [
+                    (row: (span: Span(4620.0, 5580.0), side: Left, lateral: 25.0, every: 58.0), size: (6.0, 14.0), wander: 9.0),
+                    (row: (span: Span(4620.0, 5580.0), side: Right, lateral: 25.0, every: 58.0), size: (6.0, 14.0), wander: 9.0),
+                ],
+                shining: [
+                    (row: (span: Span(4480.0, 5720.0), side: Left, lateral: 19.5, every: 17.0), size: (1.8, 5.5), wander: 9.0),
+                    (row: (span: Span(4480.0, 5720.0), side: Right, lateral: 19.5, every: 17.0), size: (1.8, 5.5), wander: 9.0),
+                    (row: (span: Span(3480.0, 4480.0), side: Left, lateral: 20.0, every: 42.0), size: (2.0, 4.0), wander: 14.0),
+                    (row: (span: Span(3480.0, 4480.0), side: Right, lateral: 20.0, every: 42.0), size: (2.0, 4.0), wander: 14.0),
+                    (row: (span: Span(2960.0, 3480.0), side: Left, lateral: 20.0, every: 60.0), size: (1.6, 3.0), wander: 3.0),
+                    (row: (span: Span(2960.0, 3480.0), side: Right, lateral: 20.0, every: 60.0), size: (1.6, 3.0), wander: 3.0),
                 ],
                 corals: [
                     (row: (span: Span(1850.0, 2960.0), side: Left, lateral: 20.0, every: 9.0), size: (1.6, 5.0), wander: 34.0),
@@ -612,6 +684,28 @@
                     (at: (1060.0, 52.0, -780.0), round: 60.0, every: -44.0, fish: 90),
                     (at: (1130.0, 44.0, -420.0), round: 40.0, every: 30.0, fish: 60),
                     (at: (300.0, 48.0, 720.0), round: 60.0, every: 46.0, fish: 80),
+                ],
+                beasts: [
+                    (kind: Whale, at: (30.0, 46.0, -800.0), round: 88.0, every: 64.0, size: 32.0),
+                    (kind: Whale, at: (560.0, 49.0, -1010.0), round: 120.0, every: -88.0, size: 34.0),
+                    (kind: Whale, at: (620.0, 48.0, -640.0), round: 100.0, every: 96.0, size: 30.0),
+                    (kind: Manta, at: (1050.0, 40.0, -790.0), round: 52.0, every: 30.0, size: 11.0),
+                    (kind: Manta, at: (1070.0, 46.0, -760.0), round: 46.0, every: 28.0, size: 9.0),
+                    (kind: Manta, at: (330.0, 44.0, -1000.0), round: 50.0, every: -31.0, size: 12.0),
+                    (kind: Manta, at: (-60.0, 42.0, -640.0), round: 40.0, every: 27.0, size: 10.0),
+                    (kind: Turtle, at: (-60.0, 36.0, -980.0), round: 34.0, every: 44.0, size: 5.0),
+                    (kind: Turtle, at: (-190.0, 34.0, -700.0), round: 30.0, every: -40.0, size: 4.5),
+                    (kind: Turtle, at: (150.0, 38.0, -1080.0), round: 36.0, every: 46.0, size: 5.0),
+                    (kind: Turtle, at: (430.0, 40.0, -930.0), round: 30.0, every: 38.0, size: 4.0),
+                    (kind: Jellyfish, at: (1108.0, 44.0, -200.0), round: 12.0, every: 70.0, size: 9.0),
+                    (kind: Jellyfish, at: (1095.0, 40.0, 60.0), round: 14.0, every: -80.0, size: 8.0),
+                    (kind: Jellyfish, at: (960.0, 42.0, 240.0), round: 12.0, every: 75.0, size: 10.0),
+                    (kind: Jellyfish, at: (1180.0, 42.0, -520.0), round: 16.0, every: 85.0, size: 8.0),
+                    (kind: Jellyfish, at: (1210.0, 46.0, -640.0), round: 14.0, every: -72.0, size: 7.0),
+                    (kind: Jellyfish, at: (860.0, 44.0, -880.0), round: 14.0, every: 78.0, size: 8.0),
+                    (kind: Jellyfish, at: (250.0, 48.0, -1130.0), round: 14.0, every: 82.0, size: 7.0),
+                    (kind: Angler, at: (1108.0, 44.0, -40.0), round: 16.0, every: 46.0, size: 14.0),
+                    (kind: Angler, at: (900.0, 44.0, 330.0), round: 16.0, every: -50.0, size: 12.0),
                 ],
             ),
         },

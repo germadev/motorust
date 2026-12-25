@@ -1,5 +1,7 @@
 # Space Station: models to make with Meshy
 
+**None is needed.** All of it was built again in code on 2026-12-25 (`src/game/space.rs`), with the hall, the tanks and the lander of this list among it.
+
 Space Station (called Base Lunar, "Moon Base", until 2026-12-10) starts at a space center in the mountains on the Earth, at night, crosses a portal onto a lunar colony and comes back through another. All that stands by its road is built in code today (`src/game/space.rs`: biodomes, rovers, radio dishes, observatories, rockets with their towers, the arches over the road, solar arrays and boulders), out of boxes, cylinders and spheres. These are the models to make with Meshy to replace them with better ones, and a few more to fill the space center and the colony.
 
 Every model is a generic, original design of near-future space hardware. None carries a space agency's or a country's name, flag, emblem or mission patch, a maker's logo, or lettering of any kind: no "USA", no agency initials, no numbers on the rockets. The game paints its own texts (the start arch's and the checkpoints').

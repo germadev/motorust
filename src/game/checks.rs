@@ -544,6 +544,12 @@ mod world_realm {
             &CIRCUITS,
         );
     }
+
+    #[test]
+    fn each_realm_has_its_own_air() {
+        crate::game::register();
+        motorust_engine::world::realm::tests::each_realm_has_its_own_air_on(&CIRCUITS);
+    }
 }
 
 mod bench {

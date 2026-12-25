@@ -14,8 +14,9 @@
 //    twice, and down its tail to the tournament.
 //
 // Its lap, its jumps, its berms and the hills under it are written by
-// tools/dragons_back_layout.py (`--write`): change them there. The models to
-// come are listed in docs/dragons-back-props.md.
+// tools/dragons_back_layout.py (`--write`): change them there. Its models are listed in
+// docs/dragons-back-props.md; its dragon and its round white town are code
+// (src/game/dragon.rs).
 //
 // How a circuit's file is written: see src/circuits/data.rs.
 (
@@ -461,6 +462,55 @@
                 buses: [
                     (center: (640.0, 62.0, -40.0), radius: 190.0, every: 95.0),
                     (center: (150.0, 88.0, -90.0), radius: 260.0, every: 120.0),
+                ],
+                // The round white town: houses by the lap, and its city across
+                // the water, off the beach, on its decks.
+                town: [
+                    (kind: Pair, at: (-34.0, -176.0), heading: 0.90, scale: 1.00),
+                    (kind: House, at: (-22.0, -216.0), heading: 0.40, scale: 1.10),
+                    (kind: House, at: (-56.0, -208.0), heading: 0.80, scale: 0.90),
+                    (kind: Tower, at: (-46.0, -240.0), heading: 0.00, scale: 0.80),
+                    (kind: House, at: (14.0, -236.0), heading: 0.00, scale: 1.00),
+                    (kind: Capsule, at: (40.0, -258.0), heading: 0.20, scale: 0.70),
+                    (kind: House, at: (462.0, -112.0), heading: 1.70, scale: 1.00),
+                    (kind: House, at: (474.0, -62.0), heading: 1.70, scale: 0.90),
+                    (kind: House, at: (474.0, 70.0), heading: 3.60, scale: 0.90),
+                    (kind: House, at: (318.0, -52.0), heading: 1.20, scale: 1.05),
+                    (kind: Capsule, at: (420.0, -70.0), heading: 4.20, scale: 0.60),
+                    (kind: House, at: (45.0, 40.0), heading: 4.50, scale: 1.00),
+                    (kind: Pair, at: (52.0, 74.0), heading: 4.40, scale: 1.00),
+                    (kind: Deck, at: (830.0, 60.0), heading: 0.00, scale: 2.00),
+                    (kind: Hall, at: (830.0, 60.0), heading: -1.60, scale: 1.00),
+                    (kind: Deck, at: (748.0, -22.0), heading: 0.00, scale: 1.10),
+                    (kind: Tower, at: (752.0, -30.0), heading: 0.00, scale: 1.00),
+                    (kind: House, at: (738.0, -8.0), heading: -1.40, scale: 0.90),
+                    (kind: House, at: (733.5, -33.0), heading: -1.60, scale: 0.80),
+                    (kind: Deck, at: (765.0, 150.0), heading: 0.00, scale: 1.20),
+                    (kind: Tower, at: (774.0, 158.0), heading: 0.00, scale: 1.20),
+                    (kind: Capsule, at: (756.0, 137.0), heading: -1.40, scale: 0.80),
+                    (kind: House, at: (749.0, 157.0), heading: -1.40, scale: 0.90),
+                    (kind: Deck, at: (905.0, -38.0), heading: 0.00, scale: 1.10),
+                    (kind: Capsule, at: (898.0, -42.0), heading: -1.40, scale: 1.10),
+                    (kind: Tower, at: (918.0, -34.0), heading: 0.00, scale: 0.90),
+                    (kind: Deck, at: (935.0, 120.0), heading: 0.00, scale: 1.20),
+                    (kind: Tower, at: (935.0, 120.0), heading: 0.00, scale: 1.70),
+                    (kind: Pad, at: (748.0, 60.0), heading: 1.60, scale: 1.00),
+                    (kind: Pad, at: (835.0, -52.0), heading: 1.60, scale: 1.10),
+                    // Close by the lap, one here and one there.
+                    (kind: House, at: (46.0, -178.0), heading: 2.87, scale: 0.8),
+                    (kind: House, at: (236.0, -128.0), heading: 2.88, scale: 1.0),
+                    (kind: Pair, at: (322.0, -140.0), heading: 0.34, scale: 0.85),
+                    (kind: House, at: (430.0, -292.0), heading: -0.81, scale: 1.0),
+                    (kind: House, at: (300.0, -325.0), heading: 0.82, scale: 0.9),
+                    (kind: Pair, at: (30.0, -100.0), heading: 0.32, scale: 0.8),
+                    (kind: House, at: (500.0, 30.0), heading: -2.49, scale: 0.9),
+                    (kind: Capsule, at: (300.0, 120.0), heading: 2.21, scale: 0.7),
+                ],
+                cars: [
+                    (center: (800.0, 46.0, 40.0), radius: 120.0, every: -34.0),
+                    (center: (880.0, 60.0, 60.0), radius: 150.0, every: 41.0),
+                    (center: (700.0, 38.0, -60.0), radius: 130.0, every: 37.0),
+                    (center: (120.0, 74.0, -150.0), radius: 230.0, every: -58.0),
                 ],
                 orbs: [
                     (along: 24.0, lateral: 9.5),

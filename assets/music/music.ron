@@ -35,5 +35,9 @@
             name: "Crown of the Track",
             song: (file: "crown_of_the_track.mp3", length: 172.9, loudness: -14.4),
         ),
+        (
+            name: "Sunset Victory Lap",
+            song: (file: "sunset_victory_lap.mp3", length: 176.2, loudness: -14.4),
+        ),
     ],
 )

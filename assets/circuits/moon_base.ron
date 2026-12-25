@@ -295,8 +295,8 @@
         ]),
         hills: 28.0,
         soil: Lunar,
-        greens: Countryside,
-        grass_shade: 0.5,
+        greens: Lush,
+        grass_shade: 0.72,
         massifs: [
             // The central Earth massif that the Launch Complex Tunnel runs under and
             // the high return road climbs 45 m over.
@@ -437,14 +437,37 @@
         ],
         // Trees, forests and cottages populate the Earth stretch
         // (2895..4600..1120 m), where `is_earth_realm` is true and
-        // `Terrain::ground` is `Ground::Grass`. Not all green: autumn maples
-        // in crimson, golden ginkgos and almonds and cherries in pink blossom
-        // among the greens.
-        trees: [Broadleaf, Tall, MaritimePine, Poplar, Momiji, Ginkgo, Almond, Sakura],
+        // `Terrain::ground` is `Ground::Grass`. Each stretch has woods of its
+        // own: the coast's pines by the pads; firs, black pines and the first
+        // autumn oaks up the Observatory Peak; mountain pines and apricots in
+        // blossom on the summit; cedars, maples and bamboo down in the deep
+        // valley; and oaks, ginkgos and poplars turning along the western
+        // ridge.
+        trees: [Broadleaf, MaritimePine, UmbrellaPine, AutumnOak, ChinesePine, Tall],
         forests: [
-            (span: Span(320.0, 760.0), species: [Tall, Broadleaf, Momiji, Ginkgo]),
-            (span: Span(3140.0, 3840.0), species: [MaritimePine, Broadleaf, Almond, Momiji]),
-            (span: Span(3860.0, 4480.0), species: [Tall, Poplar, Ginkgo, Sakura]),
+            (span: Span(4480.0, 310.0), species: [UmbrellaPine, MaritimePine, BlackPine], every: 9.0),
+            (span: Span(320.0, 560.0), species: [Tall, BlackPine, AutumnOak]),
+            (span: Span(560.0, 800.0), species: [ChinesePine, Tall, Sugi]),
+            (span: Span(2900.0, 3180.0), species: [ChinesePine, WildApricot, BlackPine], every: 6.0),
+            (span: Span(3180.0, 3520.0), species: [Sugi, Momiji, Broadleaf]),
+            (span: Span(3520.0, 3860.0), species: [Bamboo, Broadleaf, Momiji, Sugi]),
+            (span: Span(3860.0, 4180.0), species: [AutumnOak, Ginkgo, Tall]),
+            (span: Span(4180.0, 4480.0), species: [Poplar, AutumnOak, Sakura, MaritimePine]),
+        ],
+        // The ground under them: worn bare round the works, susuki along the
+        // coast, leaves fallen under the oaks and the maples, moss phlox on
+        // the summit and irises down in the valley.
+        flowers: [
+            (area: Round(center: (28.0, -215.0), inner: 0.0, outer: 34.0), kinds: [BareEarth]),
+            (area: Round(center: (125.0, -150.0), inner: 0.0, outer: 80.0), kinds: [BareEarth]),
+            (area: Round(center: (320.0, -368.0), inner: 0.0, outer: 34.0), kinds: [BareEarth]),
+            (area: Round(center: (-135.0, -295.0), inner: 0.0, outer: 34.0), kinds: [BareEarth]),
+            (area: Road(span: Span(4440.0, 330.0), near: 12.5, far: 60.0), kinds: [Susuki, White]),
+            (area: Road(span: Span(330.0, 790.0), near: 12.5, far: 70.0), kinds: [FallenLeaves, White]),
+            (area: Road(span: Span(2900.0, 3180.0), near: 12.5, far: 80.0), kinds: [Phlox, White]),
+            (area: Road(span: Span(3180.0, 3520.0), near: 12.5, far: 60.0), kinds: [FallenLeaves]),
+            (area: Road(span: Span(3520.0, 3860.0), near: 12.5, far: 50.0), kinds: [Iris, FallenLeaves]),
+            (area: Road(span: Span(3860.0, 4440.0), near: 12.5, far: 70.0), kinds: [FallenLeaves, Susuki]),
         ],
         houses: (
             max: 10,
@@ -456,7 +479,9 @@
             (along: 40.0, side: Left, lateral: 25.5, length: 64.0),
             (along: 2100.0, side: Right, lateral: 25.5, length: 54.0),
         ],
+        // The Moon's, black; and the Earth's, at daybreak.
         sky: Space,
+        earth_sky: Some(Daybreak),
         water: Sea,
         // The portals between the Earth and the Moon (see src/world/portals.rs).
         portals: [
@@ -477,8 +502,7 @@
                     (along: 1430.0, side: Right, radius: 16.0),
                     (along: 1650.0, side: Right, radius: 18.0),
                     (along: 1795.0, side: Left, radius: 17.0),
-                    (along: 1935.0, side: Left, radius: 18.0),
-                    (along: 2120.0, side: Left, radius: 17.0),
+                    (along: 1910.0, side: Left, radius: 18.0),
                     (along: 2265.0, side: Right, radius: 16.0),
                     (along: 2765.0, side: Right, radius: 18.0),
                 ],
@@ -546,6 +570,20 @@
                     (along: 3056.0),
                     (along: 4050.0),
                     (along: 4510.0),
+                ],
+                // The hall the rockets are put together in, its doors to the
+                // start straight, and the tanks they are filled from.
+                halls: [(position: (125.0, -150.0), heading: -1.57)],
+                tanks: [
+                    (position: (84.0, -246.0), heading: 0.5),
+                    (position: (330.0, -306.0), heading: 0.2),
+                    (position: (-82.0, -262.0), heading: 1.9),
+                ],
+                // What brought the first of them: in the middle of the crater,
+                // and by the first portal.
+                landers: [
+                    (position: (828.0, 300.0), heading: 0.7),
+                    (position: (858.0, -340.0), heading: 2.4),
                 ],
                 // Solar panel arrays on the Moon (1120..2895 m).
                 solar_arrays: [

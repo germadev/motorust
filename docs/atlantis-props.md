@@ -1,6 +1,8 @@
 # Atlantis: props to make with Meshy
 
-What is to be modelled with Meshy for Atlantis, the hover bikes' lap under the sea: 28 props. None is made yet; until they come, the circuit has what is built in code (`src/game/atlantis.rs`). Its lap:
+**None is needed.** Since 2026-12-25 all of it is built in code (`src/game/atlantis.rs` and what is in `src/game/atlantis/`): the harbour's houses and boats, the reef, the temples, the living city's houses and towers, its palaces and guardians, wrecks and submarines, the trench's chimneys and plants, and all that swims. If there are credits to spare, one of these would add what code does worst, a face or a body: `at_colossus`, the seated giants of the avenue, of which there is nothing in the game. The rest of this list is kept for its prompts.
+
+What is to be modelled with Meshy for Atlantis, the hover bikes' lap under the sea: 28 props. Its lap:
 
 1. **The harbour:** the start straight along the mole of an old port, at the end of the day.
 2. **The whirlpool:** off the mole and once round the wall of a great whirlpool, down 50 m, ever nearer its throat.

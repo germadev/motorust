@@ -26,6 +26,7 @@ music/iron_horse_on_the_ramparts.mp3
 music/iron_and_sand.mp3
 music/orange_asphalt.mp3
 music/pinned_at_the_hairpin.mp3
+music/currents_of_the_sunken_city.mp3
 
 # The menus' song and free ride's chill songs, and their list.
 music/music.ron
