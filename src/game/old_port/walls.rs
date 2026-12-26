@@ -6,21 +6,29 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use super::kit::*;
 use bevy::prelude::*;
-use motorust_engine::geometry::smoothstep;
+use motorust_engine::geometry::{random01, smoothstep};
 use motorust_engine::track::{Nearest, SURFACE_Y, Track};
 use motorust_engine::world::quads::MeshBuilder;
 use motorust_engine::world::scenery::{Side, Span};
 use motorust_engine::world::terrain::Terrain;
 
 /// How thick the parapets are, and how high over the way along the top (m):
-/// the one inside, and the one to the enemy's side under its merlons, and
-/// how high those stand.
-const THICK: f32 = 0.6;
-const INNER: f32 = 1.05;
-const OUTER: f32 = 1.15;
-const MERLON: f32 = 2.3;
-/// A merlon and the gap after it (m).
-const MERLONS: (f32, f32) = (1.7, 0.95);
+/// the one inside, no more than a kerb, for the city to be seen over it, and the one to the enemy's side, a plain thick wall; and
+/// how high its merlons stand, where it has them.
+const THICK: f32 = 0.8;
+const INNER: f32 = 0.5;
+const OUTER: f32 = 1.25;
+const MERLON: f32 = 2.15;
+/// A merlon and the gap after it (m), broad, for guns between them; and how
+/// often there is a row of them, and how much of that it is long (m).
+const MERLONS: (f32, f32) = (3.4, 1.0);
+const ROWS: (f32, f32) = (128.0, 36.0);
+/// How far apart the watchmen's boxes are (m), and where the first is.
+const BOXES: (f32, f32) = (128.0, 78.0);
+/// How high the parapet of a round tower is over its crown of corbels (m),
+/// and how much higher it is on the side it was built to face.
+const CROWN: f32 = 1.9;
+const HIGHER: f32 = 1.5;
 /// How much further out a wall stands for each metre down.
 const BATTER: f32 = 0.07;
 /// How far into the ground a wall goes (m).
@@ -255,8 +263,19 @@ impl<'a> Wall<'a> {
                 let every = MERLONS.0 + MERLONS.1;
                 for n in 0..(long / every) as usize {
                     let from = n as f32 * every + 0.4;
+                    if from % ROWS.0 > ROWS.1 {
+                        continue;
+                    }
                     let piece = (from / PIECE) as usize;
                     self.merlon(&mut pieces[piece], from, side);
+                }
+                for n in 0..=(long / BOXES.0) as usize {
+                    let along = BOXES.1 + n as f32 * BOXES.0;
+                    if along < long - 10.0 {
+                        let top = self.top(along);
+                        let at = top.point(side * (top.half + THICK + 0.35), 0.0);
+                        watch_box(&mut pieces[(along / PIECE) as usize], at);
+                    }
                 }
             }
         }
@@ -299,7 +318,7 @@ impl<'a> Wall<'a> {
         for strip in 0..STRIPS {
             let [low, high] = [strip, strip + 1].map(|k| k as f32 / STRIPS as f32);
             let corners = [on(a, low), on(b, low), on(b, high), on(a, high)];
-            mesh.quad(corners, Vec3::Y, STREET);
+            mesh.quad(corners, Vec3::Y, WALKWAY);
         }
         if !self.ridden {
             return;
@@ -342,11 +361,11 @@ impl<'a> Wall<'a> {
         band(line(0.0, -0.1), line(0.0, high), -out, WALL);
         band(
             line(-0.05, high),
-            across(line(THICK + 0.05, high), 0.7),
+            across(line(THICK + 0.05, high - 0.12), THICK + 0.1),
             Vec3::Y,
-            FRAME,
+            CAPPED,
         );
-        band(line(THICK, -0.3), line(THICK, high), out, WALL);
+        band(line(THICK, -0.3), line(THICK, high - 0.12), out, WALL);
         band(
             line(THICK + 0.2, -0.62),
             line(THICK + 0.2, -0.3),
@@ -432,6 +451,14 @@ impl<'a> Wall<'a> {
                 Vec3::new(at.x, up, at.y)
             });
             flat(mesh, corners, Vec3::new(way.x, 0.0, way.y), WALL);
+            // From the top of it to where the arch begins.
+            let ledge = [(shut, -1.0), (open, -1.0), (open, 1.0), (shut, 1.0)].map(
+                |(top, side): (&Top, f32)| {
+                    let at = top.at(side * (top.half + THICK));
+                    Vec3::new(at.x, high, at.y)
+                },
+            );
+            flat(mesh, ledge, Vec3::NEG_Y, WALL);
         }
     }
 
@@ -471,7 +498,118 @@ impl<'a> Wall<'a> {
             on(1, THICK + 0.06, MERLON),
             on(0, THICK + 0.06, MERLON),
         ];
-        flat(mesh, cap, Vec3::Y, FRAME);
+        flat(mesh, cap, Vec3::Y, CAPPED);
+    }
+}
+
+/// A watchman's box on the edge of a wall, whose way along the top is at the
+/// height of `at`: round, on a stone that comes out of the wall to a point,
+/// slits to look through, under a little dome.
+fn watch_box(mesh: &mut MeshBuilder, at: Vec3) {
+    let profile = [
+        (0.0, -2.6),
+        (0.5, -1.7),
+        (0.95, -0.9),
+        (1.15, -0.6),
+        (1.15, -0.4),
+        (1.02, -0.4),
+        (1.02, 2.5),
+        (1.2, 2.55),
+        (1.2, 2.72),
+        (1.02, 3.05),
+        (0.62, 3.5),
+        (0.2, 3.72),
+        (0.12, 3.8),
+        (0.2, 4.0),
+        (0.0, 4.2),
+    ];
+    let here = Transform::from_translation(at);
+    drum(mesh, here, &profile, 14, |k| match k {
+        5 => WALL,
+        8..=10 => CAPPED,
+        _ => FRAME,
+    });
+    for k in 0..6 {
+        let turned = Transform::from_translation(at)
+            .with_rotation(Quat::from_rotation_y(TAU * k as f32 / 6.0));
+        let hole = turned * Transform::from_xyz(0.0, 1.75, 1.0);
+        slab(mesh, hole, Vec3::new(0.24, 0.7, 0.1), SHADED);
+    }
+}
+
+/// The rocks along the foot of a wall that stands in the sea, on the side
+/// `side` of the lap over `span`: pale, broken, in groups, some out in the
+/// water.
+pub fn rocks(track: &Track, terrain: &Terrain, span: Span, side: f32) -> Vec<MeshBuilder> {
+    const EVERY: f32 = 7.0;
+    let long = span.length(track.lap_length());
+    let mut pieces: Vec<MeshBuilder> = Vec::new();
+    for k in 0..(long / EVERY) as u32 {
+        let random = |n: u32| random01(k * 37 + n);
+        let along = (k as f32 + 0.8 * random(0)) * EVERY;
+        let index = track.index_at((span.from + along) % track.lap_length());
+        // (Out past how far the wall leans.)
+        let past = 3.6 + 15.0 * random(1) * random(2);
+        let at = track.offset_point(index, side * (track.wall_at(index) + THICK + past));
+        let sea = terrain.water_level(at);
+        let ground = terrain.height(at);
+        if ground > sea + 2.6 || ground < sea - 5.0 || track.nearest(at).distance < 12.0 {
+            continue;
+        }
+        let piece = (along / (2.0 * PIECE)) as usize;
+        if pieces.len() <= piece {
+            pieces.resize_with(piece + 1, MeshBuilder::default);
+        }
+        let wide = 1.3 + 2.6 * random(3) * random(4) + 0.6 * random(5);
+        let foot = Vec3::new(at.x, ground.max(sea - 1.2) + 0.1 * wide, at.y);
+        rock(&mut pieces[piece], foot, wide, k);
+    }
+    pieces
+}
+
+/// A broken rock about `at`, some `wide` metres each way.
+fn rock(mesh: &mut MeshBuilder, at: Vec3, wide: f32, seed: u32) {
+    const AROUND: usize = 9;
+    const RINGS: usize = 5;
+    let random = |n: usize| random01(seed.wrapping_mul(173) + n as u32);
+    let tall = wide * (0.55 + 0.7 * random(0));
+    let turn = TAU * random(1);
+    let lean = Vec2::from_angle(turn) * 0.35 * wide;
+    let on = |ring: usize, k: usize| {
+        let up = ring as f32 / RINGS as f32;
+        let k = k % AROUND;
+        let out = match ring {
+            RINGS => 0.0,
+            _ => (1.0 - up.powi(2)).sqrt() * (0.62 + 0.62 * random(10 + ring * AROUND + k)),
+        };
+        let way = Vec2::from_angle(turn + TAU * k as f32 / AROUND as f32) * out;
+        let step = 0.16 * (random(90 + ring * AROUND + k) - 0.5);
+        let up = -0.7 + 1.7 * (up + if ring < RINGS { step } else { 0.0 });
+        at + Vec3::new(
+            way.x * wide * 1.25 + lean.x * up,
+            up * tall,
+            way.y * wide * 0.85 + lean.y * up,
+        )
+    };
+    for ring in 0..RINGS {
+        for k in 0..AROUND {
+            let [a, b, c, d] = [
+                on(ring, k),
+                on(ring, k + 1),
+                on(ring + 1, k + 1),
+                on(ring + 1, k),
+            ];
+            for [a, b, c] in [[a, b, c], [a, c, d]] {
+                let mut facing = (b - a).cross(c - a).normalize_or_zero();
+                if facing.dot((a + b + c) / 3.0 - at) < 0.0 {
+                    facing = -facing;
+                }
+                if facing != Vec3::ZERO {
+                    let laid = |p: Vec3| (p, Vec2::new(p.x + p.z, p.y));
+                    mesh.triangle([laid(a), laid(b), laid(c)], facing, ROCK);
+                }
+            }
+        }
     }
 }
 
@@ -485,38 +623,44 @@ pub fn round_tower(mesh: &mut MeshBuilder, middle: Vec2, out: f32, low: f32, hig
     drum(mesh, at, &body, sides, |_| WALL);
     let crown = [
         (out, high - 2.3),
-        (wide, high - 1.5),
-        (wide, high + OUTER),
-        (wide - THICK, high + OUTER),
+        (out, high - 0.9),
+        (wide, high - 0.75),
+        (wide, high + CROWN),
+        (wide - THICK, high + CROWN + 0.1),
         (wide - THICK, high),
         (0.0, high + 0.02),
     ];
     drum(mesh, at, &crown, sides, |k| match k {
-        0 => SHADED,
-        2 => FRAME,
-        4 => STREET,
+        0 | 1 => SHADED,
+        3 => CAPPED,
+        5 => WALKWAY,
         _ => WALL,
     });
-    // The corbels, and the merlons over them.
-    let corbels = sides * 2;
+    // The corbels, close together, each two stones, one over the other.
+    let corbels = (TAU * wide / 0.85).round() as usize;
     for k in 0..corbels {
         let turned = Transform::from_translation(at.translation)
             .with_rotation(Quat::from_rotation_y(TAU * k as f32 / corbels as f32));
-        let middle = turned * Transform::from_xyz(0.0, high - 1.9, out + 0.25);
-        slab(mesh, middle, Vec3::new(0.32, 0.8, 0.6), FRAME);
+        for (up, deep, tall) in [(-1.12, 0.55, 0.62), (-1.7, 0.3, 0.62)] {
+            let middle = turned * Transform::from_xyz(0.0, high + up, out + deep / 2.0 - 0.05);
+            slab(mesh, middle, Vec3::new(0.4, tall, deep + 0.1), FRAME);
+        }
     }
-    let count = (TAU * wide / (MERLONS.0 + MERLONS.1)).round().max(4.0) as usize;
-    for k in 0..count {
+    // Its parapet stands higher to one side, and there are gaps in it.
+    let step = TAU / sides as f32;
+    let blocks = sides * 5 / 9;
+    let long = 2.0 * wide * (step / 2.0).tan() + 0.04;
+    for k in 0..blocks {
         let turned = Transform::from_translation(at.translation)
-            .with_rotation(Quat::from_rotation_y(TAU * k as f32 / count as f32));
-        let tall = MERLON - OUTER;
-        let middle = Transform::from_xyz(0.0, high + OUTER + tall / 2.0, wide - THICK / 2.0);
-        slab(
-            mesh,
-            turned * middle,
-            Vec3::new(MERLONS.0, tall, THICK),
-            WALL,
-        );
+            .with_rotation(Quat::from_rotation_y(step * (k as f32 + 0.5)));
+        let middle = Transform::from_xyz(0.0, high + CROWN + HIGHER / 2.0, wide - THICK / 2.0);
+        slab(mesh, turned * middle, Vec3::new(long, HIGHER, THICK), WALL);
+    }
+    for k in 0..6 {
+        let turned = Transform::from_translation(at.translation)
+            .with_rotation(Quat::from_rotation_y(TAU * (k as f32 + 0.3) / 6.0));
+        let gap = turned * Transform::from_xyz(0.0, high + 1.15, wide);
+        slab(mesh, gap, Vec3::new(0.7, 0.8, 0.12), SHADED);
     }
     // Loopholes, in two rows.
     for (row, up) in [0.35, 0.68].into_iter().enumerate() {
@@ -581,15 +725,15 @@ pub fn square_tower(
             on(wide, high + OUTER, deep),
             on(-wide, high + OUTER, deep),
         ];
-        flat(mesh, top, Vec3::Y, FRAME);
-        let count = (2.0 * wide / (MERLONS.0 + MERLONS.1)).round().max(2.0);
-        for k in 0..count as usize {
-            let x = wide * (2.0 * (k as f32 + 0.5) / count - 1.0);
-            let tall = MERLON - OUTER;
-            let middle =
-                Transform::from_translation(on(x, high + OUTER + tall / 2.0, deep - THICK / 2.0))
-                    .with_rotation(at.rotation * turned);
-            slab(mesh, middle, Vec3::new(1.5, tall, THICK), WALL);
+        flat(mesh, top, Vec3::Y, CAPPED);
+        // The course under it, and a gap for a gun.
+        for (up, size) in [
+            (-0.2, Vec3::new(2.0 * wide + 0.3, 0.28, 0.3)),
+            (0.75, Vec3::new(0.8, 0.8, 0.12)),
+        ] {
+            let middle = Transform::from_translation(on(0.0, high + up, deep))
+                .with_rotation(at.rotation * turned);
+            slab(mesh, middle, size, if up < 0.0 { FRAME } else { SHADED });
         }
         for x in [-0.4, 0.4] {
             let hole =
@@ -600,7 +744,7 @@ pub fn square_tower(
     }
     let floor = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
         .map(|(x, z)| at.transform_point(Vec3::new(x * half.x, high, z * half.y)));
-    flat(mesh, floor, Vec3::Y, STREET);
+    flat(mesh, floor, Vec3::Y, WALKWAY);
 }
 
 /// The great keep at the corner of the walls: a drum on a drum, the crown of

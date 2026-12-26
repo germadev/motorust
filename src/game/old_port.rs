@@ -15,6 +15,7 @@
 //!
 //! [`BridgeStyle::Aloft`]: motorust_engine::world::scenery::BridgeStyle::Aloft
 
+mod gate;
 mod houses;
 mod kit;
 mod landmarks;
@@ -50,6 +51,9 @@ pub struct OldPort {
     pub walls: &'static [Rampart],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub towers: &'static [Tower],
+    /// Where the lap goes through a gate of the city's (m along it).
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub gates: &'static [f32],
     /// Stretches of the lap that are streets of the city.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub streets: &'static [Span],
@@ -148,6 +152,8 @@ pub enum Kind {
     Church,
     Cathedral,
     BellTower,
+    /// A convent's.
+    Campanile,
     Fountain,
     Palace,
     Standard,
@@ -163,6 +169,7 @@ impl Kind {
             Kind::Church => landmarks::church(),
             Kind::Cathedral => landmarks::cathedral(),
             Kind::BellTower => landmarks::bell_tower(),
+            Kind::Campanile => landmarks::campanile(),
             Kind::Fountain => landmarks::fountain(),
             Kind::Palace => landmarks::palace(PALACE),
             Kind::Standard => landmarks::standard(),
@@ -182,6 +189,8 @@ const LANE: f32 = 3.2;
 const BLOCK: u32 = 3;
 /// How far houses keep from the walls beside the lap: in a street, and
 /// from the foot of the walls it runs along the top of (m).
+/// How close to the lap a house is built with all its detail (m).
+const FINE: f32 = 44.0;
 const FROM_A_STREET: f32 = 3.1;
 const FROM_THE_WALLS: f32 = 4.6;
 
@@ -273,6 +282,24 @@ impl Quarter {
             low + back
         };
         Vec3::new(x, self.level + high, z)
+    }
+
+    /// How high its ground is at `point`, if that is in it.
+    fn ground_at(&self, point: Vec2) -> Option<f32> {
+        let (low, high) = (self.from.min(self.to), self.from.max(self.to));
+        if point.cmplt(low).any() || point.cmpgt(high).any() {
+            return None;
+        }
+        let back = match self.street > 0.0 {
+            true => high.y - point.y,
+            false => point.y - low.y,
+        };
+        let begun = self
+            .terraces()
+            .iter()
+            .filter(|begin| **begin <= back)
+            .count();
+        Some(self.level + self.raised(begun.max(1) - 1))
     }
 
     /// Its ground: its terraces, what holds them up and the steps up to each.
@@ -404,6 +431,12 @@ impl Quarter {
                                 _ => 1 + (random < 0.7) as u32 + (random < 0.15) as u32,
                             },
                             shops: row == 0,
+                            fine: false,
+                            // (The row turns round with its front.)
+                            against: match out > 0.0 {
+                                true => [k + 1 < BLOCK as usize, k > 0],
+                                false => [k > 0, k + 1 < BLOCK as usize],
+                            },
                             seed: own,
                         },
                         at: Transform::from_translation(self.at(x + wide / 2.0, raised, middle))
@@ -418,6 +451,9 @@ impl Quarter {
                             && taken.iter().all(|(at, reach)| at.distance(corner) > *reach)
                     });
                     if free {
+                        let seen = |near: &motorust_engine::track::Nearest| near.distance < FINE;
+                        let mut lot = lot;
+                        lot.house.fine = track.nearest_of(middle, seen).is_some();
                         lots.push(lot);
                     }
                 }
@@ -437,7 +473,7 @@ fn reach(kind: Kind) -> f32 {
     match kind {
         Kind::Church => 17.0,
         Kind::Cathedral => 24.0,
-        Kind::BellTower => 5.5,
+        Kind::BellTower | Kind::Campanile => 5.5,
         Kind::Fountain => 9.5,
         Kind::Palace => 19.0,
         Kind::Standard => 3.0,
@@ -445,8 +481,10 @@ fn reach(kind: Kind) -> f32 {
     }
 }
 
-/// How high the low walls beside a street are, and how thick (m).
-const KERB: (f32, f32) = (0.62, 0.42);
+/// How high the kerbs beside a street are, and how thick (m); and how far
+/// apart the posts on them are, chains from one to the next (m).
+const KERB: (f32, f32) = (0.24, 0.42);
+const POSTS: f32 = 4.0;
 /// How far apart its lanterns are, and the strings of little flags over it
 /// (m).
 const LANTERNS: f32 = 26.0;
@@ -508,6 +546,39 @@ fn street(track: &Track, span: Span) -> Vec<MeshBuilder> {
                 Vec3::Y,
                 LINE,
             );
+        }
+    }
+    let step = (POSTS / track.step_length()) as usize;
+    for k in (0..steps).step_by(step) {
+        for side in [-1.0, 1.0] {
+            let mesh = &mut pieces[k / PIECE];
+            let foot = |k: usize| on(k, side, KERB.1 / 2.0, KERB.0);
+            let post = [
+                (0.17, 0.0),
+                (0.13, 0.12),
+                (0.11, 0.62),
+                (0.16, 0.68),
+                (0.0, 0.86),
+            ];
+            drum(mesh, Transform::from_translation(foot(k)), &post, 7, |_| {
+                WHITE_STONE
+            });
+            if k + step < steps {
+                let (from, to) = (foot(k), foot(k + step));
+                let sag = |share: f32| {
+                    let down = 0.26 * (1.0 - (2.0 * share - 1.0).powi(2));
+                    from.lerp(to, share) + Vec3::Y * (0.58 - down)
+                };
+                for n in 0..4 {
+                    bar(
+                        mesh,
+                        sag(n as f32 / 4.0),
+                        sag((n + 1) as f32 / 4.0),
+                        0.05,
+                        IRON,
+                    );
+                }
+            }
         }
     }
     let every = |apart: f32| {
@@ -631,6 +702,14 @@ impl OldPort {
         buildings.chain(towers).collect()
     }
 
+    /// How high the ground is where something of its stands: a quarter's
+    /// terrace, or as it lies.
+    fn ground_at(&self, terrain: &Terrain, point: Vec2) -> f32 {
+        let quarters = self.quarters.iter();
+        let terrace = quarters.filter_map(|quarter| quarter.ground_at(point));
+        terrace.fold(terrain.height(point), f32::max)
+    }
+
     /// Every house of its quarters.
     fn lots(&self, track: &Track) -> Vec<Vec<Lot>> {
         let taken = self.taken();
@@ -653,6 +732,9 @@ impl Theme for OldPort {
         let still = Transform::default();
         for ride in self.rides {
             for piece in Wall::ridden(track, terrain, ride.span, ride.sea).built() {
+                put(world, assets, piece, still);
+            }
+            for piece in walls::rocks(track, terrain, ride.span, ride.sea.sign()) {
                 put(world, assets, piece, still);
             }
         }
@@ -679,6 +761,9 @@ impl Theme for OldPort {
                 Shape::Keep => walls::keep(&mut mesh, tower.at, low, tower.high),
             }
             put(world, assets, mesh, still);
+        }
+        for &along in self.gates {
+            put(world, assets, gate::gate(track, terrain, along), still);
         }
         for &span in self.streets {
             for piece in street(track, span) {
@@ -708,7 +793,8 @@ impl Theme for OldPort {
             }
         }
         for building in self.buildings {
-            let at = Transform::from_xyz(building.at.x, terrain.height(building.at), building.at.y)
+            let high = self.ground_at(terrain, building.at);
+            let at = Transform::from_xyz(building.at.x, high, building.at.y)
                 .with_rotation(Quat::from_rotation_y(building.heading));
             put(world, assets, building.kind.built(), at);
         }
@@ -743,6 +829,8 @@ impl Theme for OldPort {
             deep: house.depth,
             storeys: house.floors.clamp(1, 2),
             shops: false,
+            fine: true,
+            against: [false; 2],
             seed: (house.position.x * 7.0 + house.position.y * 13.0).abs() as u32,
         }
         .built();
@@ -801,7 +889,7 @@ mod tests {
                 assert!(near > 0.5, "{}: {near} m", tower.at);
             }
             for building in city.buildings {
-                let foot = terrain.height(building.at);
+                let foot = city.ground_at(terrain, building.at);
                 // (The fort is seen from the ways round it, higher or lower.)
                 let near = from_the_lap(track, building.at, |high| high > foot - 5.0);
                 let kept = match building.kind {
@@ -912,6 +1000,9 @@ mod tests {
                         .into_iter()
                         .map(|piece| ("street", piece)),
                 );
+            }
+            for &along in city.gates {
+                pieces.push(("gate", gate::gate(track, terrain, along)));
             }
             for &span in city.bridges {
                 pieces.push(("bridge", landmarks::cable_stayed(track, span, 0.0)));

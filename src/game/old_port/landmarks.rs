@@ -251,7 +251,7 @@ pub fn church() -> MeshBuilder {
 }
 
 /// Somebody of stone, robed, `tall` metres high.
-fn statue(mesh: &mut MeshBuilder, foot: Vec3, tall: f32) {
+pub(super) fn statue(mesh: &mut MeshBuilder, foot: Vec3, tall: f32) {
     let here = Transform::from_translation(foot);
     let t = tall / 2.5;
     let robe = [
@@ -429,6 +429,70 @@ pub fn bell_tower() -> MeshBuilder {
         if k < 2 { FRAME } else { LEAD }
     });
     bar(mesh_, Vec3::Y * 31.9, Vec3::Y * 34.0, 0.12, GOLD);
+    mesh
+}
+
+/// The bell tower of a convent: tall and plain, its windows more and wider
+/// from storey to storey, under a small dome on eight sides.
+pub fn campanile() -> MeshBuilder {
+    const HALF: f32 = 2.7;
+    const STOREYS: [(f32, f32, f32, &[f32]); 4] = [
+        // From where, how high and how wide the windows are, and where.
+        (9.0, 2.2, 0.32, &[0.0]),
+        (15.5, 2.6, 0.48, &[0.0]),
+        (22.0, 2.8, 0.5, &[-0.75, 0.75]),
+        (28.5, 3.2, 0.5, &[-1.35, 0.0, 1.35]),
+    ];
+    const TOP: f32 = 34.5;
+    let mut mesh = MeshBuilder::default();
+    let half = Vec3::new(HALF, 0.0, HALF);
+    boxed(
+        &mut mesh,
+        -half - Vec3::Y * 3.0,
+        half + Vec3::Y * TOP,
+        HOUSES[0],
+    );
+    for up in STOREYS
+        .map(|storey| storey.0 - 1.4)
+        .into_iter()
+        .chain([TOP])
+    {
+        let out = Vec3::new(HALF + 0.28, 0.2, HALF + 0.28);
+        boxed(&mut mesh, up * Vec3::Y - out, up * Vec3::Y + out, FRAME);
+    }
+    for turn in 0..4 {
+        let turned = Transform::from_rotation(Quat::from_rotation_y(FRAC_PI_2 * turn as f32));
+        let mut side = MeshBuilder::default();
+        for (from, tall, wide, places) in STOREYS {
+            for x in places {
+                arch(&mut side, (*x, from, HALF), wide, tall, SHADED);
+            }
+        }
+        mesh.join(side, turned);
+    }
+    let drum_ = [
+        (2.35, TOP),
+        (2.35, TOP + 3.0),
+        (2.65, TOP + 3.1),
+        (2.65, TOP + 3.35),
+        (2.3, TOP + 3.4),
+        (1.9, TOP + 4.7),
+        (1.1, TOP + 5.6),
+        (0.4, TOP + 6.0),
+        (0.4, TOP + 6.9),
+        (0.0, TOP + 7.5),
+    ];
+    drum(&mut mesh, Transform::IDENTITY, &drum_, 8, |k| match k {
+        0..=2 => FRAME,
+        _ => LEAD,
+    });
+    bar(
+        &mut mesh,
+        Vec3::Y * (TOP + 7.4),
+        Vec3::Y * (TOP + 9.2),
+        0.1,
+        GOLD,
+    );
     mesh
 }
 

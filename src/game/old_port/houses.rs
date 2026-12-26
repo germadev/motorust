@@ -25,6 +25,12 @@ pub struct House {
     pub storeys: u32,
     /// Whether there are shops on the street, in its front (+Z).
     pub shops: bool,
+    /// Whether it is close enough to the lap for its stonework to be made
+    /// out: its frames, its balconies, its gutters.
+    pub fine: bool,
+    /// Whether another house stands against its right side (+X), and against
+    /// its left one.
+    pub against: [bool; 2],
     pub seed: u32,
 }
 
@@ -76,6 +82,153 @@ impl Face {
         }
     }
 
+    /// A piece standing up out of the wall about (x, y): its front and its
+    /// two sides.
+    fn post(&self, mesh: &mut MeshBuilder, (x, y): (f32, f32), size: Vec2, out: f32, color: Color) {
+        let (w, h) = (size.x / 2.0, size.y / 2.0);
+        self.panel(mesh, (x, y), size, out, color);
+        for side in [-1.0, 1.0] {
+            let corners = [(-h, 0.0), (-h, out), (h, out), (h, 0.0)]
+                .map(|(b, deep)| (self.at(x + side * w, y + b, deep), Vec2::new(deep, b)));
+            mesh.quad(corners, self.along * side, color);
+        }
+    }
+
+    /// A window of a house looked at from close by: jambs, a lintel and a
+    /// sill standing out of the wall, a cornice over it if `noble`, flowers on
+    /// some sills.
+    fn fine_window(
+        &self,
+        mesh: &mut MeshBuilder,
+        (x, y): (f32, f32),
+        size: Vec2,
+        green: Color,
+        seed: u32,
+        noble: bool,
+    ) {
+        const JAMB: f32 = 0.17;
+        let (w, h) = (size.x / 2.0, size.y / 2.0);
+        let shut = random01(seed) < 0.25;
+        let inside = if shut { green } else { GLASS };
+        self.panel(mesh, (x, y), size, 0.02, inside);
+        for side in [-1.0, 1.0] {
+            let at = (x + side * (w + JAMB / 2.0), y);
+            self.post(mesh, at, Vec2::new(JAMB, size.y), 0.11, FRAME);
+            if !shut {
+                // (Leaning off the wall a little, each its own way.)
+                let leaf = Vec2::new(w, size.y + 0.04);
+                let to = (x + side * (w + JAMB + leaf.x / 2.0 + 0.02), y);
+                let off = 0.14 + 0.1 * random01(seed + 2);
+                self.post(mesh, to, leaf, off, green);
+            }
+        }
+        let wide = size.x + 2.0 * JAMB;
+        let lintel = (x, y + h + 0.11);
+        self.ledge(mesh, lintel, Vec2::new(wide, 0.22), 0.13, FRAME);
+        let sill = (x, y - h - 0.08);
+        self.ledge(mesh, sill, Vec2::new(wide + 0.24, 0.13), 0.24, FRAME);
+        if noble {
+            let over = y + h + 0.42;
+            self.ledge(mesh, (x, over), Vec2::new(wide + 0.36, 0.13), 0.34, FRAME);
+            for side in [-1.0, 1.0] {
+                let under = (x + side * (wide / 2.0 - 0.02), over - 0.2);
+                self.post(mesh, under, Vec2::new(0.13, 0.28), 0.24, FRAME);
+            }
+        }
+        if random01(seed + 5) < 0.16 {
+            let on = |a: f32| (x + a, y - h + 0.1);
+            self.ledge(mesh, on(0.0), Vec2::new(size.x, 0.24), 0.34, LEAVES);
+            for k in 0..4 {
+                let (a, up) = on(size.x * (0.22 * k as f32 - 0.33));
+                let bloom = (a, up + 0.1 * random01(seed + 7 + k));
+                self.panel(mesh, bloom, Vec2::splat(0.13), 0.36, RED);
+            }
+        }
+    }
+
+    /// A pair of narrow windows under round arches, a thin column between
+    /// them, as in the old palaces.
+    fn twin_window(&self, mesh: &mut MeshBuilder, (x, y): (f32, f32), tall: f32) {
+        const HALF: f32 = 0.36;
+        let low = y - tall / 2.0;
+        for (side, out, grown, color) in [
+            (-1.0, 0.09, 0.2, FRAME),
+            (1.0, 0.09, 0.2, FRAME),
+            (-1.0, 0.12, 0.0, GLASS),
+            (1.0, 0.12, 0.0, GLASS),
+        ] {
+            let middle = x + side * (HALF + 0.09);
+            let (half, springs) = (HALF + grown, low + tall - HALF);
+            let size = Vec2::new(2.0 * half, springs - low);
+            self.panel(mesh, (middle, (low + springs) / 2.0), size, out, color);
+            const PARTS: usize = 6;
+            let on = |k: usize| {
+                let turn = std::f32::consts::PI * k as f32 / PARTS as f32;
+                let on = Vec2::from_angle(turn) * half;
+                (self.at(middle + on.x, springs + on.y, out), on)
+            };
+            for k in 0..PARTS {
+                let centre = (self.at(middle, springs, out), Vec2::ZERO);
+                mesh.triangle([centre, on(k), on(k + 1)], self.out, color);
+            }
+        }
+        let column = Vec2::new(0.12, tall - HALF);
+        self.post(mesh, (x, low + column.y / 2.0), column, 0.24, WHITE_STONE);
+        self.ledge(
+            mesh,
+            (x, low + tall - HALF),
+            Vec2::new(0.3, 0.14),
+            0.28,
+            WHITE_STONE,
+        );
+        self.ledge(
+            mesh,
+            (x, low - 0.08),
+            Vec2::new(4.0 * HALF + 0.7, 0.15),
+            0.26,
+            FRAME,
+        );
+    }
+
+    /// A balcony of stone `wide` metres across, its floor at `y`, on
+    /// brackets, its rail of iron or of little columns.
+    fn balcony(&self, mesh: &mut MeshBuilder, x: f32, y: f32, wide: f32, iron: bool) {
+        const OUT: f32 = 1.0;
+        self.ledge(mesh, (x, y - 0.09), Vec2::new(wide, 0.18), OUT, FRAME);
+        let ends = [-1.0, 1.0].map(|side| x + side * wide / 2.0);
+        for end in ends {
+            let corners = [(-0.18, 0.0), (-0.18, OUT), (0.0, OUT), (0.0, 0.0)]
+                .map(|(up, out)| self.at(end, y + up, out));
+            flat(mesh, corners, self.along * (end - x), FRAME);
+        }
+        let brackets = (wide / 1.0).round() as i32;
+        for k in 0..=brackets {
+            let at = x + (k as f32 / brackets as f32 - 0.5) * (wide - 0.3);
+            for (up, out) in [(-0.32, 0.72), (-0.56, 0.42)] {
+                self.ledge(mesh, (at, y + up), Vec2::new(0.2, 0.26), out, FRAME);
+                self.post(mesh, (at, y + up), Vec2::new(0.2, 0.26), out, FRAME);
+            }
+        }
+        let rail = OUT - 0.08;
+        let (thick, tall, color) = match iron {
+            true => (0.05, 0.95, IRON),
+            false => (0.16, 0.85, WHITE_STONE),
+        };
+        let top = |a: f32, out: f32| self.at(a, y + tall, out);
+        bar(mesh, top(ends[0], rail), top(ends[1], rail), thick, color);
+        for end in ends {
+            bar(mesh, top(end, 0.0), top(end, rail), thick, color);
+        }
+        let apart = if iron { 0.2 } else { 0.34 };
+        let posts = (wide / apart) as i32;
+        for k in 0..=posts {
+            let a = ends[0] + wide * k as f32 / posts as f32;
+            let foot = self.at(a, y, rail);
+            let wide = if iron { 0.025 } else { 0.13 };
+            bar(mesh, foot, foot + Vec3::Y * tall, wide, color);
+        }
+    }
+
     /// A window with its frame of stone, its sill and its shutters, open or
     /// shut.
     fn window(&self, mesh: &mut MeshBuilder, x: f32, y: f32, size: Vec2, green: Color, shut: bool) {
@@ -101,7 +254,7 @@ impl Face {
 
     /// The doors of the shops on the street, each under its arch with its
     /// counter beside the way in, as in all that street.
-    fn shop(&self, mesh: &mut MeshBuilder, x: f32, seed: u32, green: Color) {
+    fn shop(&self, mesh: &mut MeshBuilder, x: f32, seed: u32) {
         const HALF: f32 = 1.3;
         let arch = |half: f32, out: f32, foot: f32, color: Color, mesh: &mut MeshBuilder| {
             self.panel(
@@ -138,7 +291,11 @@ impl Face {
         );
         if random01(seed + 1) < 0.55 {
             // An awning over it, or a lamp beside it.
-            let cloth = CLOTHS[(random01(seed + 2) * 4.99) as usize];
+            // (Of white canvas, but for a few.)
+            let cloth = match random01(seed + 2) {
+                few if few < 0.12 => CLOTHS[(few * 41.0) as usize],
+                _ => CANVAS,
+            };
             let on = |x_: f32, y: f32, out: f32| self.at(x + x_, y, out);
             let (low, high) = (2.75, 3.45);
             let slope = [
@@ -160,7 +317,21 @@ impl Face {
             let arm = self.at(x + 2.0, 3.3, 0.0);
             bar(mesh, arm, arm + self.out * 0.7, 0.06, IRON);
             let lamp = Transform::from_translation(arm + self.out * 0.7 - Vec3::Y * 0.3);
-            slab(mesh, lamp, Vec3::new(0.26, 0.42, 0.26), green);
+            slab(mesh, lamp, Vec3::new(0.26, 0.42, 0.26), CANVAS);
+            // The shop's sign, hung out over the street.
+            let arm = self.at(x - 1.75, 3.35, 0.0);
+            bar(mesh, arm, arm + self.out * 1.05, 0.05, IRON);
+            let sign = CLOTHS[(random01(seed + 4) * 4.99) as usize];
+            for side in [-1.0, 1.0] {
+                let on = |out: f32, up: f32| arm + self.out * out - Vec3::Y * up;
+                let corners = [
+                    on(0.25, 0.85),
+                    on(0.95, 0.85),
+                    on(0.95, 0.12),
+                    on(0.25, 0.12),
+                ];
+                flat(mesh, corners, self.along * side, sign);
+            }
         }
     }
 }
@@ -175,7 +346,10 @@ impl House {
         let mut mesh = MeshBuilder::default();
         let random = |n: u32| random01(self.seed.wrapping_mul(131) + n);
         let half = Vec2::new(self.wide, self.deep) / 2.0;
-        let stone = HOUSES[(random(0) * 4.99) as usize];
+        let stone = match random(7) {
+            few if few < 0.13 => PLASTERS[(few * 23.0) as usize],
+            _ => HOUSES[(random(0) * 4.99) as usize],
+        };
         let green = SHUTTERS[(random(1) * 2.99) as usize];
         let eaves = self.eaves();
         for turn in 0..4 {
@@ -194,7 +368,7 @@ impl House {
             };
             self.side(&mut mesh, &face, turn, stone, green);
         }
-        self.roof(&mut mesh, half, eaves);
+        self.roof(&mut mesh, half, eaves, stone);
         mesh
     }
 
@@ -210,6 +384,12 @@ impl House {
         ]
         .map(|(x, y)| face.at(x, y, 0.0));
         flat(mesh, corners, face.out, stone);
+        // Against another house there is nothing on it to be seen; at its
+        // back, over the one behind it, only its top windows.
+        if (turn == 1 && self.against[0]) || (turn == 3 && self.against[1]) {
+            return;
+        }
+        let fine = self.fine && turn != 2;
         // The cornice.
         face.ledge(
             mesh,
@@ -221,6 +401,35 @@ impl House {
         let bays = ((face.long - 0.8) / 2.9).floor().max(1.0) as u32;
         let every = face.long / bays as f32;
         let shops = self.shops && turn == 0;
+        // What kind of front it has: a palace's, a merchant's with its
+        // balcony, or a plain one.
+        let front = if fine && turn == 0 { random(3) } else { 1.0 };
+        let (palace, merchant) = (front < 0.16, (0.16..0.42).contains(&front));
+        if fine {
+            // The long stones of its corners, and the gutter with its pipe.
+            const STONE: f32 = 0.6;
+            for side in [-1.0, 1.0] {
+                for k in 0..((eaves - 0.5) / STONE) as i32 {
+                    let long = 0.34 + 0.2 * (k % 2) as f32;
+                    let at = (side * (half - long / 2.0), STONE * (k as f32 + 0.5));
+                    let size = Vec2::new(long, STONE - 0.07);
+                    face.panel(mesh, at, size, 0.045, FRAME);
+                }
+            }
+            let gutter = [-half, half].map(|x| face.at(x, eaves + 0.02, EAVES + 0.05));
+            bar(mesh, gutter[0], gutter[1], 0.13, COPPER);
+            let x = half - 0.75;
+            let bend = face.at(x, eaves - 0.6, 0.12);
+            bar(mesh, face.at(x, eaves, EAVES), bend, 0.09, COPPER);
+            bar(mesh, bend, face.at(x, 0.0, 0.12), 0.09, COPPER);
+            // A course at the foot of each storey, on some.
+            if palace || random(4) < 0.4 {
+                for storey in 1..self.storeys {
+                    let up = GROUND + STOREY * storey as f32;
+                    face.ledge(mesh, (0.0, up), Vec2::new(face.long, 0.14), 0.1, FRAME);
+                }
+            }
+        }
         if shops {
             // The course over the shops.
             face.ledge(mesh, (0.0, GROUND), Vec2::new(face.long, 0.18), 0.1, FRAME);
@@ -230,7 +439,7 @@ impl House {
             for storey in 0..self.storeys {
                 let up = GROUND + STOREY * storey as f32 + 1.55;
                 let n = 20 + bay * 7 + storey * 90;
-                if !shops && random(n) < 0.14 {
+                if (!shops && random(n) < 0.14) || (turn == 2 && storey + 1 < self.storeys) {
                     continue;
                 }
                 // The top storey's are smaller.
@@ -239,11 +448,33 @@ impl House {
                 } else {
                     Vec2::new(0.95, 1.65)
                 };
-                face.window(mesh, x, up, size, green, random(n + 1) < 0.3);
+                if !fine {
+                    face.window(mesh, x, up, size, green, random(n + 1) < 0.3);
+                    continue;
+                }
+                let middle = bay == bays / 2;
+                let first = storey == 0 && self.storeys > 1;
+                if first && (merchant && middle || palace && bays < 4 && middle) {
+                    // A door onto its balcony.
+                    let door = Vec2::new(1.05, 2.25);
+                    let floor = GROUND + 0.35;
+                    let wide = if palace { every * 1.5 } else { 2.3 };
+                    let at = (x, floor + door.y / 2.0);
+                    face.fine_window(mesh, at, door, green, self.seed + n, true);
+                    face.balcony(mesh, x, floor, wide, merchant);
+                } else if first && palace {
+                    face.twin_window(mesh, (x, up), 1.9);
+                } else {
+                    let own = self.seed.wrapping_mul(7) + 1000 * turn + n;
+                    face.fine_window(mesh, (x, up), size, green, own, first && front < 0.7);
+                }
+            }
+            if turn == 2 {
+                continue;
             }
             let n = 700 + bay * 5;
             if shops {
-                face.shop(mesh, x, self.seed.wrapping_mul(17) + n, green);
+                face.shop(mesh, x, self.seed.wrapping_mul(17) + n);
             } else if random(n) < 0.3 {
                 face.panel(mesh, (x, 1.25), Vec2::new(1.5, 2.6), 0.03, FRAME);
                 face.panel(mesh, (x, 1.15), Vec2::new(1.1, 2.3), 0.06, DOOR);
@@ -261,9 +492,9 @@ impl House {
     }
 
     /// A roof of tiles hipped at both ends, its chimney and its dormers.
-    fn roof(&self, mesh: &mut MeshBuilder, half: Vec2, eaves: f32) {
+    fn roof(&self, mesh: &mut MeshBuilder, half: Vec2, eaves: f32, stone: Color) {
         let random = |n: u32| random01(self.seed.wrapping_mul(131) + 5000 + n);
-        let tiles = TILES[(random(0) * 3.99) as usize];
+        let tiles = TILES[(random(0) * 7.99) as usize];
         let long_way = half.x >= half.y;
         // Along its ridge and across it.
         let out = half + EAVES;
@@ -280,7 +511,7 @@ impl House {
             }
         };
         let rise = PITCH * short;
-        let hip = if random(1) < 0.7 { short } else { 0.0 };
+        let hip = if random(1) < 0.45 { short } else { 0.0 };
         let ridge = long - hip;
         let slope = (short * short + rise * rise).sqrt();
         for side in [-1.0_f32, 1.0] {
@@ -300,7 +531,20 @@ impl House {
             if hip > 0.0 {
                 mesh.triangle(end, on(side * PITCH, 1.0, 0.0), tiles);
             } else {
-                mesh.triangle(end, on(side, 0.0, 0.0), HOUSES[0]);
+                // (Its gable is over the wall, not over the edge of the roof.)
+                let end = end.map(|(at, uv)| (at - on(side * EAVES, 0.0, 0.0), uv));
+                mesh.triangle(end, on(side, 0.0, 0.0), stone);
+                let face = Face {
+                    foot: on(side * (long - EAVES), eaves, 0.0),
+                    along: Vec3::Y.cross(on(side, 0.0, 0.0)),
+                    out: on(side, 0.0, 0.0),
+                    long: 2.0 * short,
+                };
+                if self.fine {
+                    let size = Vec2::new(0.6, 0.75);
+                    face.panel(mesh, (0.0, 0.42 * rise), size + 0.28, 0.03, FRAME);
+                    face.panel(mesh, (0.0, 0.42 * rise), size, 0.05, GLASS);
+                }
             }
         }
         // What is seen of it from the street.
@@ -325,6 +569,41 @@ impl House {
             );
             let cap = Transform::from_translation(foot + Vec3::Y * 1.75);
             slab(mesh, cap, Vec3::new(0.8, 0.12, 0.8), tiles);
+        }
+        // Windows laid in its slopes, and what is on it for the television.
+        for k in 0..2_u32 {
+            if random(20 + k) > 0.34 {
+                continue;
+            }
+            let side = if k == 0 { 1.0 } else { -1.0 };
+            let a = (ridge - 0.8).max(0.0) * (2.0 * random(22 + k) - 1.0);
+            let on_slope = |x: f32, share: f32, over: f32| {
+                on(
+                    a + x,
+                    eaves + rise * share + over,
+                    side * short * (1.0 - share),
+                )
+            };
+            for (wide, grown, over, color) in [(0.62, 0.04, 0.05, COPPER), (0.48, 0.0, 0.08, GLASS)]
+            {
+                let (low, high) = (0.42 - grown, 0.7 + grown);
+                let corners = [
+                    on_slope(-wide, low, over),
+                    on_slope(wide, low, over),
+                    on_slope(wide, high, over),
+                    on_slope(-wide, high, over),
+                ];
+                flat(mesh, corners, on(0.0, 1.0, side * PITCH), color);
+            }
+        }
+        if self.fine && random(24) < 0.4 {
+            let foot = on(-0.7 * ridge, eaves + rise, 0.0);
+            bar(mesh, foot, foot + Vec3::Y * 2.1, 0.04, IRON);
+            for k in 0..4 {
+                let up = Vec3::Y * (2.05 - 0.2 * k as f32);
+                let half = Vec3::X * (0.55 - 0.09 * k as f32);
+                bar(mesh, foot + up - half, foot + up + half, 0.025, IRON);
+            }
         }
         // Dormers along the front of the houses with shops.
         if self.shops && long_way {

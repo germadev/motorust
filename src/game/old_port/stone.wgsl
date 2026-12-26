@@ -70,14 +70,6 @@ fn bumped(at: vec3<f32>, normal: vec3<f32>, height: f32) -> vec3<f32> {
     return normalize(max(abs(area), 1e-6) * normal - lean);
 }
 
-// Where two coordinates lie in rows `size` big, each other one shifted by
-// half, as bricks are laid: which piece it is, and how far across it.
-fn laid(on: vec2<f32>, size: vec2<f32>) -> vec4<f32> {
-    let row = floor(on.y / size.y);
-    let piece = vec2(on.x / size.x + 0.5 * (row - 2.0 * floor(row / 2.0)), on.y / size.y);
-    return vec4(floor(piece), fract(piece));
-}
-
 @fragment
 fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     var pbr_input = pbr_input_from_standard_material(in, is_front);
@@ -98,29 +90,52 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     if kind > 9.5 {
         // Limestone in courses, no two blocks of one shade, stained by the
         // rain down from the top of the wall, its joints fine and dark.
-        let course = 0.42 + 0.12 * hash2(vec2(floor(on.y / 2.6), 3.0));
-        let piece = laid(on, vec2(0.92, course));
+        let course = 0.27 + 0.1 * hash2(vec2(floor(on.y / 2.6), 3.0));
+        let row = floor(on.y / course);
+        // (Each course of blocks of its own length, some wandering.)
+        let wide = 0.42 + 0.4 * hash2(vec2(row, 13.0));
+        let shift = 0.09 * sin(on.x * 1.7 + 5.0 * hash2(vec2(row, 31.0)));
+        let along = (on.x + shift) / wide + hash2(vec2(row, 7.0));
+        let piece = vec4(floor(along), row, fract(along), 0.0);
         let tone = hash2(piece.xy + 5.0);
-        let joint = max(line(piece.z, 0.035), line(on.y / course, 0.07));
+        let joint = max(line(piece.z, 0.05), line(on.y / course, 0.08));
         let grain = noise2(on * 7.0);
         let broad = noise2(on * 0.11 + 4.0);
         let runs = noise2(vec2(on.x * 0.8, on.y * 0.09));
-        color *= 0.74 + 0.24 * tone + 0.16 * broad + 0.2 * (grain - 0.5) * near;
-        color = mix(color, color * vec3(1.05, 0.97, 0.84), hash2(piece.xy + 29.0));
-        color *= 1.0 - 0.24 * smoothstep(0.5, 0.85, runs);
-        color *= 1.0 - 0.42 * joint;
-        height = -0.025 * joint + 0.015 * grain;
+        let patched = noise2(on * 0.37 + 21.0);
+        color *= 0.66 + mix(0.16, 0.36, near) * tone + 0.26 * broad + 0.28 * (grain - 0.5) * near;
+        // From the warm of fresh stone to the grey of old, block by block and
+        // where it has been mended.
+        let warm = hash2(piece.xy + 29.0);
+        color = mix(color, color * vec3(1.08, 0.97, 0.82), warm);
+        color = mix(color, vec3(dot(color, vec3(0.3, 0.6, 0.1))) * vec3(0.98, 0.98, 0.95), 0.75 * smoothstep(0.42, 0.75, patched));
+        color *= 1.0 - 0.42 * smoothstep(0.5, 0.85, runs);
+        // (The mortar is of the stone's own dust: it is the joint's shade that
+        // is seen.)
+        color *= 1.0 - 0.24 * joint;
+        height = -0.012 * joint + 0.022 * grain;
     } else if kind > 8.5 {
         // A street of the same stone, worn smooth: it shines a little.
-        let piece = laid(on, vec2(1.15, 0.62));
-        let tone = hash2(piece.xy + 11.0);
-        let joint = max(line(piece.z, 0.025), line(on.y / 0.62, 0.05));
+        // In rows across it, no two as long; the way along the walls, which
+        // is darker, of small stones, uneven and dirty.
+        let small = 1.0 - smoothstep(0.38, 0.5, color.g);
+        let deep = mix(0.6, 0.36, small);
+        let row = floor(on.x / deep);
+        let wide = mix(0.95, 0.5, small) * (0.75 + 0.6 * hash2(vec2(row, 3.0)));
+        let bent = 0.05 * small * sin(on.y * 3.1 + row);
+        let along = (on.y + bent) / wide + hash2(vec2(row, 17.0));
+        let piece = vec2(floor(along), row);
+        let tone = hash2(piece + 11.0);
+        let joint = max(line(fract(along), 0.04), line((on.x + bent) / deep, 0.07));
         let broad = noise2(on * 0.16);
-        let grain = noise2(on * 5.0);
-        color *= 0.8 + 0.16 * tone + 0.14 * broad + 0.08 * (grain - 0.5) * near;
-        color *= 1.0 - 0.34 * joint;
-        height = -0.01 * joint;
-        rough = 0.42 + 0.25 * grain + 0.2 * joint;
+        let stains = noise2(on * vec2(0.09, 0.5) + 40.0);
+        let grain = noise2(on * 6.0);
+        color *= 0.74 + mix(0.12, 0.3, small * near) * tone + 0.2 * broad + 0.14 * (grain - 0.5) * near;
+        color = mix(color, color * vec3(1.06, 0.98, 0.86), hash2(piece + 23.0));
+        color *= 1.0 - mix(0.12, 0.3, small) * smoothstep(0.45, 0.8, stains);
+        color *= 1.0 - mix(0.26, 0.3, small) * joint;
+        height = mix(-0.006, -0.012, small) * joint + 0.014 * small * grain;
+        rough = mix(0.3, 0.72, small) + 0.22 * grain + 0.2 * joint;
     } else if kind > 7.5 {
         // Curved tiles in rows down the roof, each row lapping the next, from
         // fresh orange to a bleached, lichened brown.
@@ -131,8 +146,11 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         let patches = noise2(on * 0.33 + 9.0);
         let round = abs(sin(3.14159 * across));
         let lap = line(row, 0.14);
-        color = mix(color, color * vec3(0.8, 0.84, 0.86), smoothstep(0.45, 0.8, patches));
-        color *= mix(0.88, 0.62 + 0.5 * tone, near);
+        color = mix(color, color * vec3(0.72, 0.78, 0.82), smoothstep(0.4, 0.75, patches));
+        // A tile here and there from another house.
+        let other = step(0.9, hash2(which + 51.0)) * near;
+        color = mix(color, vec3(0.5, 0.36, 0.24), 0.6 * other);
+        color *= mix(0.86, 0.56 + 0.58 * tone, near);
         color *= mix(1.0, 0.55 + 0.5 * sqrt(round), near);
         color *= 1.0 - 0.3 * lap * near;
         height = 0.05 * round + 0.02 * fract(row);
@@ -166,8 +184,11 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         // Rough rock, in strata.
         let strata = noise2(vec2(on.x * 0.12, on.y * 1.3));
         let grain = noise3(at * 1.4);
-        color *= 0.55 + 0.4 * strata + 0.35 * grain;
-        height = 0.25 * grain + 0.12 * strata;
+        let fine = noise3(at * 5.0);
+        let lichen = smoothstep(0.6, 0.72, noise3(at * 2.3 + 11.0));
+        color *= 0.52 + 0.3 * strata + 0.3 * grain + 0.3 * (fine - 0.3) * near;
+        color = mix(color, color * vec3(0.72, 0.7, 0.62), lichen);
+        height = 0.16 * grain + 0.06 * strata + 0.04 * fine;
     } else {
         // Paint on wood, iron or cloth, a little worn.
         let worn = noise3(at * 1.1);

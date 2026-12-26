@@ -298,7 +298,7 @@
             (400.0, -2450.0),
         ]),
         hills: 16.0,
-        greens: Lawn,
+        greens: Mediterranean,
         grass_shade: 1.0,
         massifs: [
             // A la derecha de la recta de meta: la pared de roca de Speed Bay.
@@ -400,7 +400,7 @@
             (along: 620.0, side: Left, text: "SUPERBIKE", color: (0.75, 0.1, 0.08)),
             (along: 1700.0, side: Left, text: "GRAND PRIX", color: (0.1, 0.5, 0.2)),
         ],
-        trees: [UmbrellaPine, Cypress, Olive, MaritimePine, Almond, Poplar],
+        trees: [UmbrellaPine, Cypress, Olive, MaritimePine],
         houses: (
             max: 26,
             paints: [
@@ -487,10 +487,12 @@
                     (span: Span(2936.0, 3225.0), sea: Right),
                 ],
                 walls: [
+                    // Beside the lap, low; and behind the city, over its last houses.
+                    (points: [(-15.0, 752.0), (-9.0, 690.0)], wide: 3.6, high: 21.0, sea: Left),
                     (
-                        points: [(-15.0, 752.0), (-9.0, 690.0), (150.0, 697.0), (300.0, 698.0), (430.0, 693.0), (520.0, 712.0), (578.0, 742.0)],
+                        points: [(-9.0, 690.0), (150.0, 697.0), (300.0, 698.0), (430.0, 693.0), (520.0, 712.0), (578.0, 742.0)],
                         wide: 3.6,
-                        high: 21.0,
+                        high: 28.0,
                         sea: Left,
                     ),
                 ],
@@ -502,18 +504,21 @@
                     (shape: Square, at: (64.3, 935.3), out: 5.5, high: 31.5, heading: 0.0),
                     (shape: Round, at: (-19.9, 915.3), out: 7.5, high: 32.5, heading: 0.0),
                     (shape: Square, at: (-41.3, 783.5), out: 5.5, high: 30.0, heading: 0.0),
-                    (shape: Keep, at: (-8.0, 690.0), out: 13.5, high: 42.0),
-                    (shape: Square, at: (150.0, 697.0), out: 5.0, high: 25.0),
-                    (shape: Square, at: (300.0, 698.0), out: 5.0, high: 25.0),
-                    (shape: Square, at: (419.0, 692.0), out: 5.0, high: 27.0),
-                    (shape: Square, at: (461.0, 694.0), out: 5.0, high: 27.0),
-                    (shape: Round, at: (520.0, 712.0), out: 6.0, high: 26.0),
+                    (shape: Keep, at: (-8.0, 690.0), out: 13.5, high: 48.0),
+                    (shape: Square, at: (150.0, 697.0), out: 5.0, high: 33.0),
+                    (shape: Square, at: (300.0, 698.0), out: 5.0, high: 33.0),
+                    (shape: Square, at: (419.0, 692.0), out: 5.0, high: 32.0),
+                    (shape: Square, at: (461.0, 694.0), out: 5.0, high: 32.0),
+                    (shape: Round, at: (520.0, 712.0), out: 6.0, high: 32.0),
                 ],
+                // Onto the walls, on along them, and down into the high street.
+                gates: [2034.0, 2650.0, 3214.0],
                 streets: [Span(3221.0, 3885.0)],
                 quarters: [
-                    // Between the high street and the sea, and behind it.
-                    (from: (-6.0, 826.4), to: (384.0, 904.0), level: 4.7, street: -1.0, rises: 14.5),
-                    (from: (-6.0, 708.0), to: (426.0, 801.6), level: 4.7, street: 1.0, rises: 8.0),
+                    // Between the high street and the sea, its roofs under the way
+                    // along the walls; and behind it, up the hillside opposite.
+                    (from: (-6.0, 826.4), to: (384.0, 904.0), level: 4.7, street: -1.0, rises: 4.5),
+                    (from: (-6.0, 708.0), to: (426.0, 801.6), level: 4.7, street: 1.0, rises: 16.0),
                     (from: (478.0, 722.0), to: (570.0, 836.0), level: 4.7, street: 1.0, rises: 5.0),
                 ],
                 squares: [((384.0, 760.0), (478.0, 904.0), 4.72), ((478.0, 836.0), (570.0, 904.0), 4.72), ((-15.0, 801.6), (-6.0, 904.0), 4.72)],
@@ -521,6 +526,10 @@
                     (kind: Church, at: (424.0, 872.0), heading: 3.1416),
                     (kind: Cathedral, at: (522.0, 872.0), heading: 3.1416),
                     (kind: BellTower, at: (470.0, 812.0), heading: -1.5708),
+                    (kind: Church, at: (250.0, 868.0), heading: 3.1416),
+                    (kind: Campanile, at: (110.0, 886.0)),
+                    (kind: Campanile, at: (16.0, 786.0)),
+                    (kind: Campanile, at: (396.0, 744.0)),
                     (kind: Standard, at: (447.0, 846.0), heading: 3.1416),
                     (kind: Fountain, at: (8.0, 836.0)),
                     (kind: Fort, at: (-92.0, 748.0)),
@@ -529,8 +538,8 @@
                 moles: [[(-46.0, 922.0), (-80.0, 938.0), (-126.0, 934.0)]],
             ),
         },
-        soil: Rock,
-        sky: Day,
-        water: Sea,
+        soil: Karst,
+        sky: Mediterranean,
+        water: Clear,
     ),
 )
