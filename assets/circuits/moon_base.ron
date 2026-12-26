@@ -479,9 +479,12 @@
             (along: 40.0, side: Left, lateral: 25.5, length: 64.0),
             (along: 2100.0, side: Right, lateral: 25.5, length: 54.0),
         ],
-        // The Moon's, black; and the Earth's, at daybreak.
+        // The Moon's, black; and the Earth's, at daybreak as the race begins
+        // and later each time one is back from the Moon: the last lap is by
+        // night.
         sky: Space,
         earth_sky: Some(Daybreak),
+        earth_hours: [Temperate, GoldenHour, Dusk, Night],
         water: Sea,
         // The portals between the Earth and the Moon (see src/world/portals.rs).
         portals: [
