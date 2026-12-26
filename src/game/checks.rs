@@ -558,6 +558,12 @@ mod world_realm {
         crate::game::register();
         motorust_engine::world::realm::tests::each_realm_has_its_own_air_on(&CIRCUITS);
     }
+
+    #[test]
+    fn the_day_goes_by_on_the_earth_of_a_split_circuit() {
+        crate::game::register();
+        motorust_engine::world::hours::tests::the_day_goes_by_out_on_the_moon_on(&CIRCUITS);
+    }
 }
 
 mod bench {
@@ -678,7 +684,10 @@ mod circuits {
         // Juguetería's, moved with its wider helix and slide, and again with
         // its wider bends.
         let circuits = &*CIRCUITS;
-        assert_eq!(circuits[0].checkpoints(), vec![780.0]);
+        assert_eq!(
+            circuits[0].checkpoints(),
+            vec![780.0, 1745.0, 2750.0, 3935.0]
+        );
         assert_eq!(
             circuits.named("Turbo Bay").checkpoints(),
             vec![960.0, 1980.0, 2980.0]

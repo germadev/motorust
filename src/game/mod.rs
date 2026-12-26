@@ -28,6 +28,7 @@ pub mod middle_earth;
 pub mod mine;
 pub mod motocross;
 pub mod neon;
+pub mod old_port;
 pub mod people;
 pub mod shapes;
 pub mod shopfront;
@@ -100,6 +101,7 @@ pub fn register() {
     themes::register::<mine::Mine>("mine");
     themes::register::<motocross::Motocross>("motocross");
     themes::register::<neon::Neon>("neon");
+    themes::register::<old_port::OldPort>("old_port");
     themes::register::<space::Space>("space");
     themes::register::<supercross::Supercross>("supercross");
     themes::register::<tokyo::Tokyo>("tokyo");
@@ -117,6 +119,7 @@ impl Plugin for GamePlugin {
             alpine::AlpinePlugin,
             atlantis::AtlantisPlugin,
             jungle::JunglePlugin,
+            old_port::OldPortPlugin,
             tokyo::TokyoPlugin,
         ))
         .add_plugins((

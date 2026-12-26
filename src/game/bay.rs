@@ -686,6 +686,7 @@ fn lamp_spots(track: &Track, terrain: &Terrain, scenery: &Scenery, row: &Row) ->
 mod tests {
     use super::*;
     use crate::game::CIRCUITS;
+    use crate::game::old_port::OldPort;
     use motorust_engine::bike::model::imported::read;
     use motorust_engine::world::prop_pack::bounds;
 
@@ -1044,8 +1045,12 @@ mod tests {
             let scenery = &circuit.scenery;
             assert!(!bay.lamps.is_empty() && !bay.lighthouses.is_empty() && !bay.boats.is_empty());
             assert!(
-                !bay.houses.is_empty(),
-                "{}: its houses are the theme's",
+                !bay.houses.is_empty()
+                    || scenery
+                        .themes
+                        .get::<OldPort>()
+                        .is_some_and(|city| city.houses),
+                "{}: its houses are a theme's",
                 circuit.name
             );
             assert!(
