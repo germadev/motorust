@@ -21,7 +21,7 @@ from motocross_layout import Design, L, R, S, main, row, table
 # already turning. (Never into a tighter one: in the air a bike hardly turns.)
 LAP = [
     # The avenue, out of the temple's gate, straight at the pyramids.
-    S(320, table(94, 1.9, 14, 26, 40), table(194, 1.2, 12, 20, 36), table(282, 1.4, 12, 22, 40)),
+    S(320, table(66, 5.0, 26, 50, 50), table(210, 1.2, 12, 18, 30), table(282, 1.4, 12, 22, 40)),
     # Round the foot of the first of them, into which the last table lands.
     L(85, 90),
     # The whoops, skimmed from top to top.
@@ -44,7 +44,7 @@ LAP = [
     S(None, row(16, 0.5, 7, 7, 2, 14), table(100, 1.1, 11, 18, 36)),
     R(110, 40),
     # Along the river, by the palms.
-    S(None, table(14, 2.2, 15, 30, 44), name="river"),
+    S(None, table(10, 4.8, 26, 52, 50), name="river"),
     R(70, 90),
     S(140, table(14, 1.0, 11, 14, 32), table(96, 1.4, 12, 22, 42)),
     L(78, 160),

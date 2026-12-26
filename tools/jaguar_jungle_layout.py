@@ -16,7 +16,7 @@ from motocross_layout import Design, L, R, S, brow, main, row, table
 # The lap, from the finish line. `None`: as long as it takes to close it.
 LAP = [
     # 0. The ball court, between its sloping walls, over the finish table.
-    S(218, table(80, 1.7, 14, 24, 34), name="ball court"),
+    S(218, table(58, 4.6, 26, 48, 48), name="ball court"),
     R(42, 120),
     # 2. The white causeway, over its stone humps, into the trees.
     S(224, row(16, 0.4, 5.5, 5.5, 6, 11), table(116, 2.2, 15, 30, 34), name="causeway"),
@@ -36,7 +36,7 @@ LAP = [
     S(126, table(34, 1.4, 13, 20, 26), name="market"),
     L(60, 40),
     # 14. Down the farmers' terraces.
-    S(240, table(20, 1.8, 14, 26, 32), table(128, 1.8, 14, 26, 32), name="terraces"),
+    S(240, table(44, 5.4, 28, 54, 54), name="terraces"),
     R(32, 115),
     # 16. The swamp, flat out from hump to hump.
     S(None, table(22, 1.6, 13, 22, 28), row(116, 0.4, 6.0, 6.0, 7, 12), name="swamp"),

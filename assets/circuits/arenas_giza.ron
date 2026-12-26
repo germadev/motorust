@@ -185,8 +185,8 @@
             (from: 2678.8, to: 2916.9, factor: 1.89, grip: 1.12, steep: 2.4),
         ],
         jumps: [
-            (along: 94.0, height: 1.90, up: 14.0, top: 26.0, down: 40.0),
-            (along: 194.0, height: 1.20, up: 12.0, top: 20.0, down: 36.0),
+            (along: 66.0, height: 5.00, up: 26.0, top: 50.0, down: 50.0),
+            (along: 210.0, height: 1.20, up: 12.0, top: 18.0, down: 30.0),
             (along: 282.0, height: 1.40, up: 12.0, top: 22.0, down: 40.0),
             (along: 472.1, height: 0.42, up: 6.5, down: 6.5, count: 8, every: 13.0),
             (along: 654.2, height: 1.20, up: 12.0, top: 14.0, down: 34.0),
@@ -199,7 +199,7 @@
             (along: 1790.6, height: 1.20, up: 12.0, top: 16.0, down: 36.0),
             (along: 2054.6, height: 0.50, up: 7.0, down: 7.0, count: 2, every: 14.0),
             (along: 2138.6, height: 1.10, up: 11.0, top: 18.0, down: 36.0),
-            (along: 2270.7, height: 2.20, up: 15.0, top: 30.0, down: 44.0),
+            (along: 2266.7, height: 4.80, up: 26.0, top: 52.0, down: 50.0),
             (along: 2562.8, height: 1.00, up: 11.0, top: 14.0, down: 32.0),
             (along: 2644.8, height: 1.40, up: 12.0, top: 22.0, down: 42.0),
             (along: 2920.9, height: 0.50, up: 7.0, down: 7.0, count: 2, every: 14.0),
@@ -385,7 +385,7 @@
                 ],
                 shades: [
                     (span: Span(2208.0, 2232.0), side: Left, lateral: 0.0, every: 10.0),
-                    (span: Span(2368.3, 2433.8), side: Left, lateral: 0.0, every: 9.0),
+                    (span: Span(2397.0, 2442.0), side: Left, lateral: 0.0, every: 9.0),
                 ],
                 // Along the river, as an oasis.
                 palms: [
@@ -447,8 +447,8 @@
                     (model: Bulldozer, spot: Road(along: 612.0, lateral: 17.5), turn: 0.6),
                     (model: WaterTruck, spot: Road(along: 2481.4, lateral: -17.5)),
                     // The marshals, at the jumps.
-                    (model: FlagStand, spot: Road(along: 84.0, lateral: 9.0)),
-                    (model: FlagStand, spot: Road(along: 184.0, lateral: -9.0)),
+                    (model: FlagStand, spot: Road(along: 60.0, lateral: 9.0)),
+                    (model: FlagStand, spot: Road(along: 200.0, lateral: -9.0)),
                     (model: FlagStand, spot: Road(along: 712.0, lateral: 9.0)),
                     (model: FlagStand, spot: Road(along: 1292.7, lateral: 9.0)),
                     (model: FlagStand, spot: Road(along: 1667.0, lateral: 9.0)),

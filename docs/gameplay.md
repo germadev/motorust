@@ -110,6 +110,17 @@ On Puerto Neón, Cañón Helado, La Caldera and Ciudad de las Nubes (see [tracks
 
 On Valle MX, La Gran Muralla and Arenas de Giza (see [tracks.md](tracks.md#valle-mx)) the bikes are motocross ones, up to 180 km/h (on a speedometer that reads to 240 km/h, or 180 mph): quicker off the mark and on the brakes and turning tighter than the road ones, on earth and on stone. They float over the jumps longer than a road bike does over a crest: flat out, each jump is cleared and lands on its way down. The rider stands on the pegs in the air, and puts a foot out in the bends.
 
+**Tricks in the air**, off the jumps that give the time for them (the flight is foreseen as the bike takes off: with no time for it, nothing begins):
+
+| | On its own | With the brake | With the steering |
+|---|---|---|---|
+| **The wheelie's control** (Space, or X / B on a gamepad), held | the stretch: flat out behind the bars | the heel click, over the bars | a leg over the back, the bike whipped to that side |
+| **The nitro's** (E / Left Ctrl, or A on a gamepad), held | a backflip | a front flip | a spin, round |
+
+- The rider comes back from a trick when it is let go. A flip or a spin let go before a third of the way comes back; later it goes to its end; held on, it goes into another.
+- **Landed** back on the bike and the right way up, what was done drives the bike on, up to 3 seconds, more for two different things in a flight; almost, it only costs speed; far from it, the rider falls. On "easy" what is begun ends in time, and on "medium" the landing is more lenient. The screen says what was landed and what for.
+- The rivals do some too, off the longest jumps.
+
 ### Jumps, wheelies and suspension
 
 - **Jumps.** Taken flat out, crests make the bike take off. Jumps are short and sharp: in the air the bike falls with more gravity than in real life. You can correct your direction a little, but you cannot accelerate. Pulling back in the air lifts the nose.
@@ -177,6 +188,8 @@ These are the defaults. Every action except the sticks, mute and fullscreen can 
 | Wheelie (with throttle) | Space / Left Shift | A (✕ on PlayStation) / X / B |
 | Drift, on hover bikes | Space / Left Shift | X (□ on PlayStation) / B |
 | Nitro, on hover bikes | E / Left Ctrl | A (✕ on PlayStation) |
+| Tricks in the air, on motocross bikes | Space / Left Shift | X (□ on PlayStation) / B |
+| Flips and spins in the air, on motocross bikes | E / Left Ctrl | A (✕ on PlayStation) |
 | Look around | | Right stick |
 | Restart the race | R | Select (when let go of) |
 | Pause | Esc | Start |

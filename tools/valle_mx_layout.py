@@ -19,7 +19,8 @@ from motocross_layout import Design, L, R, S, main, row, table
 # the finish, and rollers where the bikes come out of a bend.
 LAP = [
     # The start straight, wide open over the finish table into the first bend.
-    S(235, table(96, 1.8, 13, 22, 24)),
+    # It is a great one: time for a turn over in the air.
+    S(235, table(62, 4.8, 26, 50, 46)),
     # The first bend, a big berm all the way round.
     R(40, 180),
     # Out of it over two rollers and down the hill: the big table, over the
@@ -38,10 +39,9 @@ LAP = [
     S(235, table(6, 0.9, 9, 0, 11), table(50, 2.2, 14, 28, 36),
       table(146, 1.1, 12, 14, 22)),
     L(44, 90),
-    # Along the ridge flat out: three in a row, the middle one the longest
-    # flight of the lap...
-    S(None, table(14, 1.3, 11, 0, 14), table(66, 2.8, 17, 36, 32),
-      table(164, 1.4, 12, 18, 32), name="ridge"),
+    # Along the ridge flat out: a kicker, and the longest flight of the
+    # lap...
+    S(None, table(14, 1.3, 11, 0, 14), table(62, 5.6, 28, 54, 50), name="ridge"),
     # ...and the esses down off it, taken without lifting: between one bend
     # and the next, a low table, straight on (nobody turns in the air).
     R(100, 30),

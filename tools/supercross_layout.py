@@ -39,7 +39,7 @@ LAP = [
     S(124, row(8, 0.32, 4.5, 4.5, 11, 9)),
     L(20, 90),
     # Down the west side, a table, and up to the bridge: over the start.
-    S(106.5, table(8, 1.5, 11, 18, 20)),
+    S(106.5, table(8, 3.0, 15, 28, 30)),
     L(22, 90),
     S(None, name="bridge"),
     R(22, 90),

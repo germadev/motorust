@@ -36,17 +36,17 @@ LAP = [
     # Round the shoulder of the mountain.
     L(42, 125),
     # The tower on the summit, and the dive off it, flown twice.
-    S(None, table(80, 2.4, 14, 34, 50), table(204, 2.0, 13, 28, 46), name="dive"),
+    S(None, table(60, 4.6, 26, 48, 52), table(214, 2.0, 13, 28, 46), name="dive"),
     L(120, 35),
     # A double over the ravine, up onto the next ridge.
     S(175, row(8, 1.6, 13, 22, 2, 36)),
     R(60, 75),
     # Down off the wall, to the earth.
     S(130, table(14, 1.3, 12, 18, 30)),
-    # In the valley, round the village: a triple, the longest table and
-    # another, before the wall again.
+    # In the valley, round the village: a triple, the greatest table
+    # and another, before the wall again.
     L(50, 140),
-    S(None, row(22, 1.6, 12, 18, 2, 30), table(94, 1.6, 12, 24, 36), table(190, 2.4, 15, 30, 40),
+    S(None, row(22, 1.6, 12, 18, 2, 30), table(132, 5.4, 28, 54, 52),
       table(304, 1.2, 12, 16, 32), name="south"),
     R(70, 60),
     # And up on it.

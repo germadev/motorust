@@ -278,7 +278,7 @@
             (from: 2498.1, to: 2568.1, factor: 1.37, grip: 1.2, steep: 2.4),
         ],
         jumps: [
-            (along: 80.0, height: 1.70, up: 14.0, top: 24.0, down: 34.0),
+            (along: 58.0, height: 4.60, up: 26.0, top: 48.0, down: 48.0),
             (along: 322.0, height: 0.40, up: 5.5, down: 5.5, count: 6, every: 11.0),
             (along: 422.0, height: 2.20, up: 15.0, top: 30.0, down: 34.0),
             (along: 618.0, height: 1.60, up: 13.0, top: 20.0, down: 26.0),
@@ -289,8 +289,7 @@
             (along: 1330.0, height: 1.80, up: 14.0, top: 12.0, down: 24.0, count: 2, every: 56.0),
             (along: 1450.0, height: 1.00, up: 12.0, top: 16.0, down: 24.0),
             (along: 1636.1, height: 1.40, up: 13.0, top: 20.0, down: 26.0),
-            (along: 1790.1, height: 1.80, up: 14.0, top: 26.0, down: 32.0),
-            (along: 1898.1, height: 1.80, up: 14.0, top: 26.0, down: 32.0),
+            (along: 1814.1, height: 5.40, up: 28.0, top: 54.0, down: 54.0),
             (along: 2096.1, height: 1.60, up: 13.0, top: 22.0, down: 28.0),
             (along: 2190.1, height: 0.40, up: 6.0, down: 6.0, count: 7, every: 12.0),
             (along: 2404.1, height: 1.50, up: 13.0, top: 22.0, down: 28.0),
@@ -449,12 +448,12 @@
             ),
             "motocross": (
                 props: [
-                    (model: Bleachers, spot: Road(along: 152.0, lateral: 11.5)),
-                    (model: Bleachers, spot: Road(along: 159.7, lateral: 11.5)),
-                    (model: Bleachers, spot: Road(along: 167.4, lateral: 11.5)),
-                    (model: Bleachers, spot: Road(along: 175.1, lateral: 11.5)),
+                    (model: Bleachers, spot: Road(along: 152.0, lateral: 15.0)),
+                    (model: Bleachers, spot: Road(along: 159.7, lateral: 15.0)),
+                    (model: Bleachers, spot: Road(along: 167.4, lateral: 15.0)),
+                    (model: Bleachers, spot: Road(along: 175.1, lateral: 15.0)),
                     // The marshals, at the jumps.
-                    (model: FlagStand, spot: Road(along: 86.0, lateral: 9.5)),
+                    (model: FlagStand, spot: Road(along: 52.0, lateral: 9.5)),
                     (model: FlagStand, spot: Road(along: 404.0, lateral: -10.4)),
                     (model: FlagStand, spot: Road(along: 600.0, lateral: 9.5)),
                     (model: FlagStand, spot: Road(along: 816.0, lateral: 9.5)),
@@ -470,8 +469,8 @@
                     (model: TyreWall, row: (span: Span(2022.0, 2072.0), side: Left, lateral: 7.5, every: 1.1)),
                 ],
                 crowds: [
-                    (span: Span(90.0, 146.0), side: Left, lateral: 9.4),
-                    (span: Span(82.0, 200.0), side: Right, lateral: 9.4),
+                    (span: Span(70.0, 146.0), side: Left, lateral: 12.6),
+                    (span: Span(70.0, 200.0), side: Right, lateral: 12.6),
                     (span: Span(1618.0, 1735.0), side: Left, lateral: 8.9, rows: 1),
                     (span: Span(1618.0, 1735.0), side: Right, lateral: 8.9, rows: 1),
                     (span: Span(1450.0, 1500.0), side: Right, lateral: 9.4),

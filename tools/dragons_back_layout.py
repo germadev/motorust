@@ -18,8 +18,8 @@ LAP = [
     # 0. The tournament: under the gate, off a table, under the dragon.
     S(169, table(60, 1.8, 14, 24, 32), name="tournament"),
     R(34, 105),
-    # 2. The needles: from one peak to the next, the last into the bend.
-    S(220, table(20, 2.0, 15, 24, 28), table(122, 2.2, 15, 34, 34), name="needles"),
+    # 2. The needles: from one peak to the next, over the gap.
+    S(220, table(56, 5.0, 26, 50, 48), name="needles"),
     L(30, 100),
     S(119, table(16, 1.6, 14, 24, 32), name="last needle"),
     R(38, 130),
@@ -31,7 +31,7 @@ LAP = [
     # 10. The desert of craters: two tables, a berm, and the great jump.
     S(174, table(18, 1.6, 12, 22, 24), table(100, 1.6, 12, 26, 28), name="craters"),
     R(24, 150),
-    S(198, table(56, 3.0, 18, 34, 42), name="great jump"),
+    S(198, table(40, 5.6, 28, 54, 54), name="great jump"),
     L(26, 135),
     # 14. The mountain, to its brink: the leap onto the dragon's back.
     S(None, brow(6, 12.0, 96, 22, 6.5), name="mountain"),
