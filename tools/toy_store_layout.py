@@ -120,11 +120,21 @@ LOOP_MOUTH_AT = (
 # other at about the same height.
 HELIX_RADIUS = 58.0
 SLIDE_RADIUS = HELIX_RADIUS - 6.0
+# The first bend, off the drag strip; the hairpin round the far end of the
+# first table, back to the diorama's line from as far north of it as the
+# first bend takes the lap; and the north-east corner (m): as wide as the
+# room they are in allows, with the straight the loop's join needs before the
+# corner. (32, 30 and 32 m round, as they were, they asked
+# for more turn than the bikes have flat out: riders ran wide in them,
+# however they steered.)
+FIRST_BEND = 46.0
+HAIRPIN = (FIRST_BEND + 174.0 - 142.0) / 2.0
+CORNER = 34.0
 # The slide's last quarter's radius (m): tighter, so that the bikes come
 # off it no faster than the way round the loop along the north wall, its
 # booster making up for the loop's length, is about as quick as the lap
 # beside it (off a wide one, flat out, the lap was 1.6 s quicker).
-SLIDE_LAST = 38.0
+SLIDE_LAST = 44.0
 SHELVES = HELIX_RADIUS + SLIDE_RADIUS + 27.0
 # The esses: a bend one way, twice as far round the other and back, wide
 # and gentle (their radius, m) so that their banking eases from side to
@@ -138,7 +148,7 @@ def esses_angle(radius, first_radius, first_angle):
     return math.degrees(math.asin(ahead / (4 * radius)))
 
 
-TABLE_ESSES = (80.0, esses_angle(80.0, 35.0, 40.0))
+TABLE_ESSES = (80.0, esses_angle(80.0, 35.0, 35.0))
 DIORAMA_ESSES = (90.0, esses_angle(90.0, 60.0, 20.0))
 EAST_ESSES = (70.0, esses_angle(70.0, 40.0, 35.0))
 # The bend on the train table, round from the ramp up onto it to along the
@@ -227,10 +237,10 @@ def lap():
     t.S(10).at(1.2)
     t.S(14).at(0.1)
     t.S(14).at(0.0)
-    t.S(57).at(0, "north")
-    t.R(32, 90)
+    t.S(61).at(0, "north")
+    t.R(FIRST_BEND, 90)
     # Up onto the chair and on onto the first table.
-    t.S(8).at(0, "ramp")
+    t.S(4).at(0, "ramp")
     t.S(10).at(0.4)
     t.S(50).at(CHAIR, "chair")
     t.S(20).at(CHAIR, "chair end")
@@ -247,9 +257,9 @@ def lap():
     t.L(radius, angle).at(T0, "T0 esses")
     t.R(radius, 2 * angle).at(T0)
     t.L(radius, angle).at(T0, "T0 esses end")
-    t.S(8).at(T0)
-    t.R(30, 180).at(T0, "hairpin")
-    t.S(40).at(T0, "T0 edge")
+    t.S(4).at(T0)
+    t.R(HAIRPIN, 180).at(T0, "hairpin")
+    t.S(t.p[0] - 284.0).at(T0, "T0 edge")
     # Across to the diorama; round its castle (a way through it, see
     # `castle_way`, while the lap swings out the other way, as far and as
     # gently) and over the start straight.
@@ -309,11 +319,11 @@ def lap():
     t.R(SWING_BEND, SWING_ANGLE).at(0)
     t.L(SWING_BEND, SWING_ANGLE).at(0, "loop join")
     t.keep("loop join")
-    t.S(40).at(0, "north wall end")
-    t.R(32, 90).at(0)
+    t.S(72.0 - CORNER).at(0, "north wall end")
+    t.R(CORNER, 90).at(0)
     # South under the first table, esses down the east side and up onto the
     # train table.
-    t.S(100 + north_of_old).at(0, "under T0")
+    t.S(132 - CORNER + north_of_old).at(0, "under T0")
     radius, angle = EAST_ESSES
     t.L(radius, angle).at(0, "east esses")
     t.R(radius, 2 * angle).at(0)

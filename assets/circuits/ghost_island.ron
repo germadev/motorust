@@ -648,6 +648,10 @@
             // down, and its lower slopes south of it.
             (center: (-170.0, -430.0), radius: 190.0, height: 46.0, climbed: true),
             (center: (-200.0, -230.0), radius: 150.0, height: 22.0, climbed: true),
+            // The island's own mountain, that the lap goes round, wooded and
+            // cut by ravines, and the lower one between it and the lake.
+            (center: (350.0, -130.0), radius: 270.0, height: 92.0, climbed: true),
+            (center: (480.0, 130.0), radius: 200.0, height: 56.0, climbed: true),
             // Crags on the red ridge, away from the road.
             (center: (520.0, -330.0), radius: 40.0, height: 22.0),
             (center: (800.0, -420.0), radius: 45.0, height: 24.0),
@@ -656,6 +660,8 @@
             (center: (300.0, -950.0), radius: 28.0, height: 16.0),
             (center: (497.0, -892.0), radius: 20.0, height: 10.0),
         ],
+        // Water has carved them all, sharp ridges between their ravines.
+        ravines: Some((depth: 22.0, apart: 120.0)),
         cuttings: [
             // The rock over the tunnel under the castle, from up the hill's
             // slope, and the rock the road is cut through out of its mouth by
@@ -769,15 +775,8 @@
                 accent: Some((4, (0.9, 0.4, 0.12))),
             ),
         ],
-        // Maples, ginkgos, cherries, black pines and cedars.
-        trees: [Momiji, Ginkgo, Sakura, BlackPine, Sugi],
-        // Dense forest of cedars and maples up the red ridge, which the
-        // corridor of torii climbs through, as on Mount Inari, and the
-        // bamboo, on both sides of the road down from the castle.
-        forests: [
-            (span: Span(3764.0, 4322.0), species: [Sugi, Momiji]),
-            (span: Span(4880.0, 5675.0), species: [Bamboo]),
-        ],
+        // Its trees are its own theme's (see `groves` below).
+        trees: [],
         // The castle town: white plaster under tiled roofs (the fishing
         // village on the coast is of thatched farmhouses, see the props).
         houses: (
@@ -805,15 +804,18 @@
             // white.
             (area: Round(center: (870.0, 270.0), inner: 138.0, outer: 175.0), kinds: [Phlox]),
             // A meadow of red spider lilies beside the castle street.
-            (area: Round(center: (110.0, -150.0), inner: 0.0, outer: 110.0), kinds: [SpiderLily]),
+            (area: Round(center: (92.0, -150.0), inner: 0.0, outer: 66.0), kinds: [SpiderLily]),
             // The susuki hills, golden with susuki either side of the
             // road, from its walls out.
             (area: Road(span: Span(1800.0, 2650.0), near: 11.5, far: 150.0), kinds: [Susuki]),
-            // Yellow rape blossom and white flowers up the slopes over
+            // White flowers in the clearings up the slopes over
             // the coast.
-            (area: Road(span: Span(700.0, 1400.0), near: 11.5, far: 120.0), kinds: [Yellow, White]),
-            // And everywhere else, in broad swathes.
-            (area: Everywhere, kinds: [Phlox, SpiderLily, Yellow, White, Iris]),
+            (area: Road(span: Span(700.0, 1400.0), near: 11.5, far: 120.0), kinds: [White, WoodFloor]),
+            // Leaves fallen thick along the red ridge.
+            (area: Road(span: Span(3764.0, 4322.0), near: 13.5, far: 30.0), kinds: [FallenLeaves]),
+            // And everywhere else, the floor of the woods, and clearings of
+            // susuki among them.
+            (area: Everywhere, kinds: [WoodFloor, WoodFloor, Susuki]),
         ],
         // Red maple leaves blowing down up the red ridge, through the
         // corridor of torii, and round the great maple; white cherry
@@ -954,6 +956,50 @@
                 // Under the great maple, beside the road round the foot of the
                 // lake.
                 maple_grounds: [(center: (875.4, 479.9), radius: 14.0)],
+                // Its woods, as those of the coasts of Tsushima in November:
+                // most of them dark evergreen oaks and wind-bent pines, with
+                // maples among them that have turned, or have begun to; and
+                // of each region, its own.
+                groves: [
+                    // The castle street: late cherries by the road, pines behind.
+                    (span: Span(5821.0, 340.0), plants: [Cherry, Cherry, Pine], near: 17.0, far: 34.0, every: 17.0),
+                    (span: Span(5821.0, 340.0), plants: [Oak, Pine, TurningMaple, Oak], near: 32.0, far: 85.0, every: 6.0),
+                    (span: Span(5821.0, 340.0), plants: [Grove, Grove, Grove, CedarGrove], near: 74.0, far: 300.0, every: 3.4),
+                    // The coast: pines leaning over it, oaks inland; the sea in
+                    // sight between them.
+                    (span: Span(640.0, 1422.0), plants: [Pine, Boulder], near: 15.5, far: 45.0, every: 36.0, side: Some(Left)),
+                    (span: Span(640.0, 1422.0), plants: [Pine, Oak, Pine, Oak, TurningMaple, Boulder], near: 16.0, far: 62.0, every: 4.4, side: Some(Right)),
+                    (span: Span(640.0, 1422.0), plants: [Grove, Grove, CedarGrove], near: 54.0, far: 230.0, every: 4.4, side: Some(Right)),
+                    // The susuki hills: grass, a lone pine here and there, rock.
+                    (span: Span(1660.0, 2660.0), plants: [Pine, Boulder, TurningMaple, Boulder, Shrub], near: 17.0, far: 90.0, every: 16.0),
+                    (span: Span(1660.0, 2660.0), plants: [Grove, Grove, CedarGrove], near: 84.0, far: 270.0, every: 7.0),
+                    // Round the lake: maples over the road on its outside; a few
+                    // pines by the water.
+                    (span: Span(2660.0, 3400.0), plants: [Maple, Oak, TurningMaple, Pine, Oak], near: 15.5, far: 52.0, every: 3.3, side: Some(Left)),
+                    (span: Span(2660.0, 3400.0), plants: [Grove, Grove, CedarGrove], near: 46.0, far: 210.0, every: 4.2, side: Some(Left)),
+                    (span: Span(2660.0, 3400.0), plants: [Pine, Shrub, Shrub], near: 14.5, far: 26.0, every: 24.0, side: Some(Right)),
+                    // The temple: its ginkgos, gold.
+                    (span: Span(3400.0, 3764.0), plants: [Ginkgo, Ginkgo, Maple, Pine], near: 16.0, far: 44.0, every: 6.0),
+                    (span: Span(3400.0, 3764.0), plants: [CedarGrove, Grove], near: 42.0, far: 260.0, every: 3.0),
+                    // The red ridge: cedars, tall and close, maples under them, as
+                    // on Mount Inari.
+                    (span: Span(3764.0, 4322.0), plants: [Cedar, Maple, Cedar, Maple, Maple], near: 14.5, far: 54.0, every: 2.4),
+                    (span: Span(3764.0, 4322.0), plants: [CedarGrove, CedarGrove, Grove], near: 48.0, far: 260.0, every: 3.2),
+                    // The castle ridge.
+                    (span: Span(4322.0, 4880.0), plants: [Pine, Oak, Maple, Oak, Boulder], near: 16.0, far: 56.0, every: 4.6),
+                    (span: Span(4322.0, 4880.0), plants: [Grove, CedarGrove], near: 50.0, far: 260.0, every: 3.4),
+                    // The bamboo, close on both sides.
+                    (span: Span(4880.0, 5675.0), plants: [Bamboo], near: 14.2, far: 44.0, every: 1.6),
+                    (span: Span(4880.0, 5675.0), plants: [CedarGrove, Grove], near: 44.0, far: 190.0, every: 4.4),
+                    // At their feet, all round.
+                    (span: Span(3400.0, 5675.0), plants: [Fern, Sasa, Shrub, Sasa], near: 13.2, far: 32.0, every: 2.4),
+                    (span: Span(5675.0, 1422.0), plants: [Shrub, Thicket, Sasa, Boulder], near: 13.4, far: 38.0, every: 5.0),
+                    (span: Span(1660.0, 2660.0), plants: [Shrub, Sasa, Boulder], near: 13.6, far: 40.0, every: 12.0),
+                    (span: Span(2660.0, 3400.0), plants: [Thicket, Shrub, Fern, Sasa], near: 13.4, far: 34.0, every: 3.2, side: Some(Left)),
+                ],
+                // Left open: the meadow of red lilies by the castle street, and
+                // the great maple's clearing.
+                open: [((92.0, -150.0), 50.0), ((875.4, 479.9), 30.0)],
             ),
         },
     ),

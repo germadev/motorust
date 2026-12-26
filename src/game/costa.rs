@@ -29,6 +29,7 @@ use bevy::{
 
 use motorust_engine::bike::model::imported::texture;
 use motorust_engine::geometry::{random01, smoothstep};
+use motorust_engine::sound::Watching;
 use motorust_engine::track::Track;
 use motorust_engine::world::Assets3d;
 use motorust_engine::world::mirror::MirrorPoint;
@@ -1240,6 +1241,20 @@ fn spawn_crowds(
             taken.push((Vec2::new(at.x, at.z), 1.5));
             cards.spawn(world, at, person, (k as u32) * 100_003 + n as u32);
         }
+        // They are heard, a few steps of them at a time.
+        let lap = track.lap_length();
+        let long = crowd.span.length(lap);
+        let lots = (long / 20.0).ceil().max(1.0);
+        for lot in 0..lots as u32 {
+            let along = (crowd.span.from + (lot as f32 + 0.5) * long / lots).rem_euclid(lap);
+            let lateral = crowd.side.sign() * crowd.lateral;
+            let point = track.offset_point(track.index_at(along), lateral);
+            let people = crowd.rows as f32 * long / lots / crowd.spacing;
+            world.spawn((
+                Transform::from_xyz(point.x, terrain.height(point) + 1.5, point.y),
+                Watching::new(3.0 * people),
+            ));
+        }
     }
     taken
 }
@@ -1604,6 +1619,10 @@ mod tests {
     #[test]
     fn a_sign_stands_before_each_bend_bending_its_way() {
         for (circuit, costa) in costas() {
+            // One may take no more than the theme's spectators.
+            if costa.bend_signs.is_empty() {
+                continue;
+            }
             let track = Track::new(&circuit.layout);
             let mut count = 0;
             for signs in costa.bend_signs {

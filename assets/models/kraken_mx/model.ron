@@ -1,0 +1,22 @@
+// The kraken_mx, made with Meshy and prepared by tools/import_models.py --motocross.
+(
+    geometry: (
+        front_axle: (0.0, 0.362, -0.7),
+        rear_axle: (0.0, 0.3502, 0.78),
+        front_radius: 0.3486,
+        rear_radius: 0.3559,
+        steering_head: (0.0, 1.214, -0.3324),
+        grip: (0.4139, 1.273, -0.1403),
+        peg: (0.16, 0.5761, 0.22),
+        seat: (0.0, 1.126, 0.15),
+    ),
+    steers: true,
+    tyres: Knobby,
+    running_gear: Some((
+        pivot: (0.0, 0.4545, 0.21),
+        rake: 26.5,
+        tubes: (x: 0.123, behind: -0.014, from: 0.332),
+        rim: (0.08, 0.09, 0.1),
+        hub: (0.49, 0.72, 0.0),
+    )),
+)

@@ -1,15 +1,31 @@
 // The circuits, by the names of their files in this folder, in the order of
-// the track select screen (the first is the default one). Each must be in
-// assets/pack.txt too, so that a release build has it.
+// the track select screen (the first is the default one) and of the
+// championship's rounds. Mixed: a road track, a motocross one, a road track,
+// one for the hover bikes, and so on, none beside another in a place, a
+// weather or an hour alike. Each must be in assets/pack.txt too, so that a
+// release build has it.
 [
     "bahia.ron",
+    "valle_mx.ron",
     "turbo_bay.ron",
-    "loop_island.ron",
+    "ciudad_nubes.ron",
     "gold_mine.ron",
-    "ghost_island.ron",
-    "moon_base.ron",
-    "fellowship_road.ron",
-    "toy_store.ron",
+    "gran_muralla.ron",
     "costa_bits.ron",
+    "caldera.ron",
+    "puerto_alpino.ron",
+    "arenas_giza.ron",
+    "tokio_noche.ron",
+    "atlantida.ron",
+    "ghost_island.ron",
+    "selva_jaguar.ron",
+    "siete_colinas.ron",
+    "canon_helado.ron",
+    "moon_base.ron",
+    "lomo_dragon.ron",
+    "fellowship_road.ron",
     "puerto_neon.ron",
+    "loop_island.ron",
+    "supercross.ron",
+    "toy_store.ron",
 ]

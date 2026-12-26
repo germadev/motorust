@@ -4,18 +4,38 @@
 //! its own, the engine's apart (step 4 of the engine's split,
 //! `ROADMAP.md`); a test keeps it so.
 
+pub mod alpine;
+pub mod atlantis;
+pub mod bay;
 pub mod bricks;
+pub mod caldera;
+pub mod canyon;
 #[cfg(test)]
 mod checks;
 pub mod circuits;
+pub mod cloud_city;
 pub mod costa;
 pub mod desert;
+pub mod dragon;
+pub mod forest;
+pub mod giza;
+pub mod great_wall;
+pub mod hill_city;
 pub mod japan;
+pub mod jungle;
+pub mod loop_island;
 pub mod middle_earth;
 pub mod mine;
+pub mod motocross;
 pub mod neon;
+pub mod old_port;
+pub mod people;
+pub mod shapes;
 pub mod shopfront;
 pub mod space;
+pub mod stands;
+pub mod supercross;
+pub mod tokyo;
 pub mod toys;
 
 use bevy::prelude::*;
@@ -62,13 +82,29 @@ pub fn register() {
         "ghost_island_volcano_relief",
         circuits::ghost_island::volcano_gullies,
     );
+    themes::register::<alpine::Alpine>("alpine");
+    themes::register::<atlantis::Atlantis>("atlantis");
+    themes::register::<bay::Bay>("bay");
+    themes::register::<caldera::Caldera>("caldera");
+    themes::register::<canyon::Canyon>("canyon");
+    themes::register::<cloud_city::CloudCity>("cloud_city");
     themes::register::<costa::Costa>("costa");
     themes::register::<desert::Desert>("desert");
+    themes::register::<dragon::Dragon>("dragon");
+    themes::register::<giza::Giza>("giza");
+    themes::register::<great_wall::GreatWall>("great_wall");
+    themes::register::<hill_city::HillCity>("hill_city");
     themes::register::<japan::Japan>("japan");
+    themes::register::<jungle::Jungle>("jungle");
+    themes::register::<loop_island::LoopIsland>("loop_island");
     themes::register::<middle_earth::MiddleEarth>("middle_earth");
     themes::register::<mine::Mine>("mine");
+    themes::register::<motocross::Motocross>("motocross");
     themes::register::<neon::Neon>("neon");
+    themes::register::<old_port::OldPort>("old_port");
     themes::register::<space::Space>("space");
+    themes::register::<supercross::Supercross>("supercross");
+    themes::register::<tokyo::Tokyo>("tokyo");
     themes::register::<toys::ToyStore>("toys");
 }
 
@@ -78,12 +114,29 @@ pub struct GamePlugin;
 impl Plugin for GamePlugin {
     fn build(&self, app: &mut App) {
         register();
+        // (No more than fifteen to a tuple.)
         app.add_plugins((
+            alpine::AlpinePlugin,
+            atlantis::AtlantisPlugin,
+            jungle::JunglePlugin,
+            old_port::OldPortPlugin,
+            tokyo::TokyoPlugin,
+        ))
+        .add_plugins((
+            caldera::CalderaPlugin,
+            canyon::CanyonPlugin,
+            cloud_city::CloudCityPlugin,
             costa::CostaPlugin,
             desert::DesertPlugin,
+            dragon::DragonPlugin,
+            hill_city::HillCityPlugin,
+            loop_island::LoopIslandPlugin,
             mine::MinePlugin,
             neon::NeonPlugin,
             space::SpacePlugin,
+            stands::StandsPlugin,
+            supercross::SupercrossPlugin,
+            people::PeoplePlugin,
             toys::ToysPlugin,
         ));
     }

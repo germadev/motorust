@@ -52,15 +52,6 @@ fn color(pick: f32) -> Color {
     COLORS[(pick * COLORS.len() as f32) as usize % COLORS.len()]
 }
 
-/// The plastic the bricks are made of: glossy.
-pub fn material() -> StandardMaterial {
-    StandardMaterial {
-        perceptual_roughness: 0.28,
-        reflectance: 0.5,
-        ..default()
-    }
-}
-
 /// What is built of bricks at `bricks`, into `mesh`.
 pub fn build(mesh: &mut MeshBuilder, bricks: &Bricks, seed: u32) {
     let at = Vec3::new(bricks.position.x, y(bricks.base), bricks.position.y);

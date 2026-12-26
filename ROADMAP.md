@@ -103,7 +103,7 @@ Done (`RECORD/2026-11-03.costa-del-sol-track.completed.md`, and the engine's `RE
   - the trees and palms as flat pixel art;
   - an arcade road with bands, striped curbs, banded walls and flat verges in bands of green;
   - `sky: Synthwave`, the retro sunset.
-- **A music player** in Options > Sound (the engine's `RECORD/2026-11-04.music-player.WIP.md`): every song, with the track it is played for, or the menus, chill, or "Loose" for the five that no track uses (`music.ron`'s `loose`), kept rather than removed.
+- **A music player** in Options > Sound (the engine's `RECORD/2026-11-04.music-player.WIP.md`): every song, with the track it is played for, or the menus, chill, or "Loose" for the four that no track uses (`music.ron`'s `loose`), kept rather than removed.
 - **A pixel filter**, tried first, was dropped (the engine's `RECORD/2026-11-03.pixel-art-look.completed.md`). Its pixels stood still on the screen, where they should move with the ground.
 
 Next:
@@ -127,6 +127,60 @@ Done (`RECORD/2026-11-04.new-website-and-updates.completed.md`, and the engine's
 Next:
 
 - **The first update taken end to end.** The release that brings this is the first with `version.txt` and the sums on the site, so the check is made from it to the release after it, on Linux, Windows and macOS (the `.app`). Until then, the updater has been tried only by its tests.
+
+## Alongside: the motocross circuits
+
+Content over what the engine has for them (`RECORD/2026-12-10.motocross-circuits.WIP.md`): roads of beaten earth, jumps, tape, and motocross bikes.
+
+- **Valle MX**, the first: made, to be ridden and corrected by what the ride logs and their marks say (see [docs/gameplay.md](docs/gameplay.md#options), "Performance log").
+- **La Gran Muralla**, the second: made, along the top of an ancient wall over steep ridges, to be ridden and corrected as Valle MX. Not made: the second list of its props (lanterns, cannons, a pagoda, a temple; see [docs/motocross-props.md](docs/motocross-props.md)).
+- **Arenas de Giza**, the third: made, over the dunes by the pyramids, to be ridden and corrected as Valle MX. The great sphinx, the temple's gate, the colonnades, the small sphinxes, the colossi, the obelisks, the blocks of stone, the feluccas, the Bedouin's tents, the two small pyramids, the village's houses, stalls, well and jars, the camels, the fallen columns, the statue's head, the shadufs, the trucks, the palms and the acacias are Meshy's; the great pyramids and the tombs are built in code. Of the models listed in [docs/egypt-props.md](docs/egypt-props.md) twenty-two are made and in place; only the ruined wall is still to make. Its track was narrowed from 15 m to 12, and six of its jumps land in bends.
+
+Arenas de Giza and Valle MX have people of their own, built in code (`src/game/people.rs`): the pixel art ones are Costa Bits' alone. The other circuits could have them too, by their stands: the grandstands' are still a picture.
+
+## Alongside: the frozen canyon
+
+The second circuit for the hover bikes, Cañón Helado ([docs/tracks.md](docs/tracks.md#cañón-helado)), is made, all twenty-six of its Meshy models in it. Left: to ride it and tune it (its bends on the lake, its jumps, how the leap lands), and how it runs on a Mac, which nobody has measured.
+
+## Alongside: the stadium supercross
+
+The fourth circuit for the motocross bikes, Supercross ([docs/tracks.md](docs/tracks.md#supercross)), is made, its stadium built in code and all nineteen of its Meshy models in it. Left: to ride it and tune it, its rhythm sections and its bends above all; to listen to its crowd, now heard from all round the bowl; and how it runs on a Mac, with some forty thousand people in the stands.
+
+## Alongside: the Caldera
+
+The third circuit for the hover bikes, La Caldera ([docs/tracks.md](docs/tracks.md#la-caldera)), is made, all twenty-eight of its Meshy models in it. Left: to ride it and tune it, as Cañón Helado; a song of its own (it has one that no other track used); and how it runs on a Mac.
+
+## Alongside: the city in the clouds
+
+The fourth circuit for the hover bikes, Ciudad de las Nubes ([docs/tracks.md](docs/tracks.md#ciudad-de-las-nubes)), is made, all twenty-eight of its Meshy models in it. Left: to ride it and tune it, as Cañón Helado; a song of its own (it has La Caldera's); and how it runs on a Mac, its sea of clouds and its storm above all.
+
+## Alongside: Siete Colinas, a hilly city by a bay
+
+A road circuit asked for by its author, in the spirit of the arcade taxi games of the nineties: a ring through a sunny city whose stepped streets throw the bikes into the air ([docs/tracks.md](docs/tracks.md#siete-colinas)). It is made and can be ridden, its song "Orange Asphalt", twenty-seven of its twenty-nine models in. Left: to ride it and tune it, and the other two ([docs/seven-hills-props.md](docs/seven-hills-props.md)).
+
+## Alongside: Lomo del Dragón, drawn as a cartoon
+
+A motocross circuit asked for by its author, in the spirit of Dragon Ball with nothing copied from it ([docs/tracks.md](docs/tracks.md#lomo-del-dragón)). It is made and can be ridden, drawn in ink as a cartoon, twenty-three of its twenty-eight models in. Left: to ride it and tune it; the city of domes across the water, its five models still to come ([docs/dragons-back-props.md](docs/dragons-back-props.md)); its own song; a name that stays; and how much the ink costs on a Mac.
+
+## Alongside: Atlántida, a city under the sea
+
+The fifth circuit for the hover bikes ([docs/tracks.md](docs/tracks.md#atlántida)), its author's idea: down a whirlpool to Atlantis and back out of the sea. It is made and can be ridden, what stands round it built in code. Left: its twenty-eight models ([docs/atlantis-props.md](docs/atlantis-props.md)); to ride it and tune it; its own song; and how much the water costs on a Mac.
+
+## Alongside: circuits to come
+
+Nine ideas, three for each kind of bike, and two of the author's. The Caldera, the stadium supercross, the city in the clouds, Lomo del Dragón, Atlantis, the Alpine pass, Tokyo at night and the Maya jungle are made.
+
+**Motocross**
+
+- **Maya jungle:** made and can be ridden, as Selva del Jaguar ([docs/tracks.md](docs/tracks.md#selva-del-jaguar)): a ball court, a causeway, roots over the track, a great pyramid ridden through and leapt off over a sacred well, a river, a market and a swamp. Left: to ride it and tune it; its own song; and how much its forest costs on a Mac.
+- **Quarry:** terraces of rock, giant trucks, and conveyor belts for ramps.
+
+**Road bikes**
+
+- **Alpine pass:** made and can be ridden, as Puerto Alpino ([docs/tracks.md](docs/tracks.md#puerto-alpino)): a village with its church and its red trains, a staircase of six hairpins up a steep mountain's face, a tunnel through its top, a lake and snow, and a very fast way down its other side, by a gallery and a viaduct. Left: its own song.
+- **Mediterranean city:** an invented one, of narrow streets, a tunnel, a harbour with yachts, and stairs.
+- **Tokyo at night** (the author's idea): made and can be ridden, as Tokio de Noche ([docs/tracks.md](docs/tracks.md#tokio-de-noche)): an avenue and its great crossing, the elevated motorway between the towers, a loop over itself, a bridge over the bay, a tunnel of lights and the narrow streets of the old quarter. Left: to ride it and tune it, and its own song.
+- **American desert road:** huge straights, red mesas, a neon filling station and a freight train running alongside.
 
 ## Alongside: Juguetería's toys
 

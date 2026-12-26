@@ -1,0 +1,22 @@
+// The ronin_mx, made with Meshy and prepared by tools/import_models.py --motocross.
+(
+    geometry: (
+        front_axle: (0.0, 0.365, -0.7),
+        rear_axle: (0.0, 0.3466, 0.78),
+        front_radius: 0.3293,
+        rear_radius: 0.3326,
+        steering_head: (0.0, 1.205, -0.3451),
+        grip: (0.3748, 1.274, -0.1656),
+        peg: (0.16, 0.5694, 0.245),
+        seat: (0.0, 1.119, 0.175),
+    ),
+    steers: true,
+    tyres: Knobby,
+    running_gear: Some((
+        pivot: (0.0, 0.4526, 0.21),
+        rake: 25.5,
+        tubes: (x: 0.103, behind: 0.010, from: 0.346),
+        rim: (0.24, 0.24, 0.25),
+        hub: (0.0, 0.16, 0.64),
+    )),
+)

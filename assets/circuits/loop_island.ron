@@ -315,42 +315,12 @@
         ],
         trees: [Broadleaf],
         houses: (max: 0, paints: [], style: Cottage),
-        palms: [
-            (span: Span(2382.4, 290.0), side: Left, lateral: 17.5, every: 22.0),
-            (span: Span(110.0, 200.0), side: Right, lateral: 17.5, every: 26.0),
-            (span: Span(300.0, 520.0), side: Left, lateral: 19.5, every: 30.0),
-            // Inside the first long corner, round the branch.
-            (span: Span(220.0, 520.0), side: Right, lateral: 19.5, every: 30.0),
-            (span: Span(1672.4, 1962.4), side: Right, lateral: 17.5, every: 34.0),
-            (span: Span(1982.4, 2282.4), side: Left, lateral: 18.5, every: 20.0),
-            // Further back, among the other trees.
-            (span: Span(2382.4, 290.0), side: Left, lateral: 33.5, every: 24.0),
-            (span: Span(520.0, 740.0), side: Left, lateral: 20.5, every: 28.0),
-            (span: Span(640.0, 740.0), side: Right, lateral: 20.5, every: 28.0),
-            (span: Span(1672.4, 1962.4), side: Left, lateral: 17.5, every: 30.0),
-            (span: Span(1982.4, 2282.4), side: Right, lateral: 31.5, every: 26.0),
-            (span: Span(2282.4, 2382.4), side: Left, lateral: 19.5, every: 22.0),
-        ],
-        boats: [(position: (150.0, 260.0), heading: 1.2, kind: Sailboat)],
         chevrons: [
             (along: 1952.4, side: Right, direction: Left),
             (along: 2257.4, side: Left, direction: Right),
         ],
         grandstands: [(along: 70.0, side: Right, lateral: 16.5, length: 32.0)],
         soil: Checkered,
-        sunflowers: [
-            (span: Span(20.0, 280.0), side: Left, lateral: 14.0, every: 12.0),
-            (span: Span(520.0, 740.0), side: Left, lateral: 14.0, every: 14.0),
-            (span: Span(640.0, 740.0), side: Right, lateral: 14.0, every: 14.0),
-            (span: Span(1982.4, 2282.4), side: Right, lateral: 14.0, every: 12.0),
-        ],
-        totems: [
-            (along: 40.0, side: Left),
-            (along: 690.0, side: Right),
-            (along: 1722.4, side: Left),
-            (along: 1882.4, side: Right),
-            (along: 2322.4, side: Left),
-        ],
         // The loop to ride is the branch's (see the layout).
         loops: [
             // Inland from the south shore.
@@ -366,5 +336,90 @@
         // Riding a wheelie, the rear wheel leaves a blue halo behind it, as
         // Sonic spinning.
         wheelie_halo: Some((0.2, 0.5, 1.0)),
+        // The game's own themes (see src/world/themes.rs).
+        themes: {
+            // The palms, sunflowers and totems, Meshy's models.
+            "loop_island": (
+                palms: [
+                    (span: Span(2382.4, 290.0), side: Left, lateral: 17.5, every: 22.0),
+                    (span: Span(110.0, 200.0), side: Right, lateral: 17.5, every: 26.0),
+                    (span: Span(300.0, 520.0), side: Left, lateral: 19.5, every: 30.0),
+                    // Inside the first long corner, round the branch.
+                    (span: Span(220.0, 520.0), side: Right, lateral: 19.5, every: 30.0),
+                    (span: Span(1672.4, 1962.4), side: Right, lateral: 17.5, every: 34.0),
+                    (span: Span(1982.4, 2282.4), side: Left, lateral: 18.5, every: 20.0),
+                    // Further back, among the other trees.
+                    (span: Span(2382.4, 290.0), side: Left, lateral: 33.5, every: 24.0),
+                    (span: Span(520.0, 740.0), side: Left, lateral: 20.5, every: 28.0),
+                    (span: Span(640.0, 740.0), side: Right, lateral: 20.5, every: 28.0),
+                    (span: Span(1672.4, 1962.4), side: Left, lateral: 17.5, every: 30.0),
+                    (span: Span(1982.4, 2282.4), side: Right, lateral: 31.5, every: 26.0),
+                    (span: Span(2282.4, 2382.4), side: Left, lateral: 19.5, every: 22.0),
+                ],
+                sunflowers: [
+                    (span: Span(20.0, 280.0), side: Left, lateral: 14.0, every: 12.0),
+                    (span: Span(520.0, 740.0), side: Left, lateral: 14.0, every: 14.0),
+                    (span: Span(640.0, 740.0), side: Right, lateral: 14.0, every: 14.0),
+                    (span: Span(1982.4, 2282.4), side: Right, lateral: 14.0, every: 12.0),
+                ],
+                // Bushes on the hills by the road, behind the palms.
+                bushes: [
+                    (span: Span(110.0, 280.0), side: Left, lateral: 26.0, every: 18.0),
+                    (span: Span(520.0, 740.0), side: Right, lateral: 30.0, every: 24.0),
+                    (span: Span(1250.0, 1650.0), side: Right, lateral: 24.0, every: 20.0),
+                    (span: Span(1700.0, 1950.0), side: Left, lateral: 26.0, every: 22.0),
+                ],
+                // Clumps of tulips on the grassy slopes.
+                flowers: [
+                    (span: Span(300.0, 520.0), side: Right, lateral: 26.0, every: 16.0),
+                    (span: Span(560.0, 740.0), side: Left, lateral: 27.0, every: 16.0),
+                    (span: Span(1250.0, 1650.0), side: Right, lateral: 32.0, every: 14.0),
+                    (span: Span(2290.0, 2380.0), side: Right, lateral: 22.0, every: 12.0),
+                ],
+                // Rock pillars on the hills inside the lap, and standing in the
+                // sea off the south shore.
+                pillars: [
+                    (along: 600.0, side: Left, lateral: 48.0),
+                    (along: 1100.0, side: Right, lateral: 62.0),
+                    (along: 1450.0, side: Right, lateral: 80.0),
+                    (along: 1380.0, side: Left, lateral: 60.0),
+                    (along: 1560.0, side: Left, lateral: 90.0),
+                    (along: 1800.0, side: Left, lateral: 85.0),
+                ],
+                // The arch in the open sea beside the bridge on the beach road.
+                arches: [(along: 2130.0, side: Left, lateral: 70.0)],
+                // Tiki torches along the start straight, just past its hedges.
+                torches: [
+                    (span: Span(2300.0, 40.0), side: Right, lateral: 13.5, every: 25.0),
+                    (span: Span(2300.0, 15.0), side: Left, lateral: 13.5, every: 25.0),
+                ],
+                // The lighthouse on the islet in the round bay.
+                lighthouses: [(300.0, 260.0)],
+                // Balloons drifting over the island, and floating islands
+                // beyond the waterfalls.
+                balloons: [
+                    (along: 300.0, side: Right, lateral: 120.0, above: 60.0),
+                    (along: 1500.0, side: Right, lateral: 150.0, above: 80.0),
+                    (along: 2100.0, side: Left, lateral: 200.0, above: 70.0),
+                ],
+                floating_islands: [
+                    (along: 945.0, side: Left, lateral: 110.0, above: 40.0),
+                    (along: 1175.0, side: Right, lateral: 110.0, above: 45.0),
+                    (along: 1060.0, side: Left, lateral: 160.0, above: 55.0),
+                ],
+                // A wooden footbridge across the lagoon, from the road to the
+                // far bank, just before the bridge on the beach road.
+                footbridges: [(along: 2010.0, side: Right, lateral: 30.0)],
+                // The sailboat at anchor in the round bay, as the engine's was.
+                sailboats: [(position: (150.0, 260.0), heading: 1.2)],
+                totems: [
+                    (along: 40.0, side: Left),
+                    (along: 690.0, side: Right),
+                    (along: 1722.4, side: Left),
+                    (along: 1882.4, side: Right),
+                    (along: 2322.4, side: Left),
+                ],
+            ),
+        },
     ),
 )

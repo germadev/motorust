@@ -32,24 +32,12 @@
     ],
     loose: [
         (
-            name: "Sunset Victory Lap",
-            song: (file: "sunset_victory_lap.mp3", length: 176.2, loudness: -14.4),
-        ),
-        (
             name: "Crown of the Track",
             song: (file: "crown_of_the_track.mp3", length: 172.9, loudness: -14.4),
         ),
         (
-            name: "Last Lap of the Quest",
-            song: (file: "last_lap_of_the_quest.mp3", length: 167.8, loudness: -15.8),
-        ),
-        (
-            name: "Orange Asphalt",
-            song: (file: "orange_asphalt.mp3", length: 168.7, loudness: -14.6),
-        ),
-        (
-            name: "Pursuit at the High Pass",
-            song: (file: "pursuit_at_the_high_pass.mp3", length: 166.7, loudness: -18.4),
+            name: "Trench Runner",
+            song: (file: "trench_runner.mp3", length: 177.0, loudness: -15.0),
         ),
     ],
 )

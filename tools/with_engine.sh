@@ -74,6 +74,14 @@ restore() {
 trap restore EXIT
 trap 'restore; exit 130' INT TERM
 
-cargo_command="$1"
+patch="patch.\"$URL\".motorust-engine.path=\"$folder\""
+cargo_command=("$1")
 shift
-"$cargo_command" --config "patch.\"$URL\".motorust-engine.path=\"$folder\"" "$@"
+# After the subcommand (`cargo clippy --config ...`): cargo does not hand
+# what comes before it on to one that is a program of its own, as clippy is,
+# which would then check the game with Cargo.toml's engine.
+if [[ "${1:-}" =~ ^[a-z] ]]; then
+  cargo_command+=("$1")
+  shift
+fi
+"${cargo_command[@]}" --config "$patch" "$@"

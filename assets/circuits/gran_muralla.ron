@@ -1,0 +1,330 @@
+// La Gran Muralla: motocross along the top of an ancient fortified wall over
+// steep mountain ridges, its deck of stone slabs between battlements,
+// through its watchtowers, down to the earth of the valley and back up on
+// it. An homage to the Great Wall of Moto Racer (1997), with a lap of its
+// own.
+//
+// On the wall there are no mounds: the deck itself rises and falls, in humps
+// with ramps of stone up and down. Every one can be cleared flat out, to land
+// on its way down or just past it, and none stands just before a tower.
+//
+// 1. The start straight: out of the fortress of the pass, down into its
+//    saddle and up again, over two humps.
+// 2. Up to the first watchtower (the first checkpoint), on a peak of the
+//    ridge, and off its crest over the third hump.
+// 3. The dragon's back: hump after hump, climbing, to the second tower.
+// 4. Round the shoulder of the mountain to the tower on the summit (the
+//    second checkpoint), 70 m over the valley, and the dive off it: the two
+//    longest flights.
+// 5. The double, over the ravine, and the tower on the last ridge (the
+//    third checkpoint); and down off the wall.
+// 6. In the valley, on the earth, round the village: the double and three
+//    tables, the biggest of the lap among them, between fences.
+// 7. Under the paifang (the fourth checkpoint), back up on the wall, round
+//    the hairpin, and through the fortress to the line.
+//
+// Its lap, its jumps, its berms and the hills under it are written by
+// tools/gran_muralla_layout.py (`--write`): change them there.
+//
+// How a circuit's file is written: see src/circuits/data.rs.
+(
+    name: "La Gran Muralla",
+    name_en: "The Great Wall",
+    description: "En desarrollo (WIP) · Motocross sobre la Gran Muralla, inspirada en\nMoto Racer: almenas, atalayas, jorobas de piedra y un tramo de tierra",
+    description_en: "Work in progress (WIP) · Motocross on top of the Great Wall, inspired by\nMoto Racer: battlements, watchtowers, humps of stone and a run on dirt",
+    ambience: (sea: 0.0, gulls: 0.0, birds: 0.45, cicadas: 0.2, wind: 0.7),
+    song: (file: "iron_horse_on_the_ramparts.mp3", length: 172.0, loudness: -14.7, title: Some("Iron Horse on the Ramparts")),
+    pace: 0.62,
+    motocross: true,
+    layout: (
+        control_points: [
+            (0.0, 0.0),
+            (0.0, -45.0),
+            (0.0, -90.0),
+            (0.0, -135.0),
+            (0.0, -180.0),
+            (0.0, -225.0),
+            (0.0, -270.0),
+            (3.4, -292.9),
+            (13.2, -314.0),
+            (28.6, -331.3),
+            (60.5, -358.1),
+            (92.4, -384.8),
+            (124.3, -411.6),
+            (156.3, -438.4),
+            (188.2, -465.2),
+            (220.1, -492.0),
+            (229.3, -502.4),
+            (235.2, -515.0),
+            (237.2, -528.8),
+            (235.2, -542.5),
+            (229.3, -555.1),
+            (220.1, -565.5),
+            (183.1, -596.6),
+            (146.0, -627.7),
+            (109.0, -658.7),
+            (72.0, -689.8),
+            (35.0, -720.9),
+            (-2.1, -751.9),
+            (-21.5, -773.1),
+            (-34.7, -798.6),
+            (-50.5, -841.8),
+            (-66.2, -885.0),
+            (-72.5, -896.4),
+            (-82.0, -905.4),
+            (-93.8, -910.9),
+            (-106.7, -912.6),
+            (-119.5, -910.3),
+            (-131.0, -904.1),
+            (-140.1, -894.7),
+            (-166.5, -857.0),
+            (-192.9, -819.3),
+            (-219.3, -781.6),
+            (-245.7, -743.9),
+            (-272.1, -706.2),
+            (-298.5, -668.5),
+            (-324.9, -630.8),
+            (-341.0, -598.1),
+            (-346.6, -562.0),
+            (-346.6, -518.3),
+            (-346.6, -474.5),
+            (-346.6, -430.8),
+            (-346.6, -387.0),
+            (-349.7, -367.7),
+            (-359.0, -350.5),
+            (-373.2, -337.1),
+            (-391.0, -329.1),
+            (-432.9, -317.8),
+            (-474.7, -306.6),
+            (-516.6, -295.4),
+            (-530.5, -289.3),
+            (-542.0, -279.2),
+            (-549.9, -266.2),
+            (-553.5, -251.5),
+            (-552.5, -236.3),
+            (-547.0, -222.1),
+            (-537.4, -210.2),
+            (-524.8, -201.8),
+            (-484.5, -183.0),
+            (-444.2, -164.2),
+            (-403.8, -145.4),
+            (-363.5, -126.6),
+            (-323.2, -107.8),
+            (-282.9, -89.0),
+            (-242.6, -70.2),
+            (-202.2, -51.4),
+            (-161.9, -32.6),
+            (-121.6, -13.8),
+            (-101.7, 0.2),
+            (-87.7, 20.1),
+            (-81.5, 43.6),
+            (-76.7, 98.3),
+            (-71.9, 153.1),
+            (-69.3, 163.8),
+            (-63.6, 173.1),
+            (-55.3, 180.4),
+            (-45.3, 184.8),
+            (-34.4, 186.0),
+            (-23.7, 183.8),
+            (-14.1, 178.6),
+            (-6.5, 170.6),
+            (-1.7, 160.8),
+            (-0.0, 150.0),
+            (-0.0, 100.0),
+            (-0.0, 50.0),
+        ],
+        elevation: [
+            (0.0, 24.00),
+            (135.0, 22.50),
+            (270.0, 27.50),
+            (340.0, 34.00),
+            (415.0, 40.00),
+            (465.0, 41.50),
+            (590.0, 34.00),
+            (674.0, 31.50),
+            (818.9, 42.00),
+            (963.9, 55.00),
+            (1021.9, 60.50),
+            (1067.9, 63.00),
+            (1113.9, 61.50),
+            (1203.9, 69.00),
+            (1255.4, 72.00),
+            (1397.1, 58.50),
+            (1525.9, 43.50),
+            (1599.9, 39.50),
+            (1687.9, 42.00),
+            (1775.9, 37.00),
+            (1853.9, 28.50),
+            (1983.9, 14.50),
+            (2069.3, 5.50),
+            (2105.9, 3.50),
+            (2327.8, 4.50),
+            (2549.8, 9.00),
+            (2623.8, 16.50),
+            (2733.8, 26.00),
+            (2843.8, 28.50),
+            (2933.8, 26.00),
+        ],
+        // Narrow, as the wall's deck is: some four and a half bikes long.
+        wall: 5.0,
+        // Its towers: the walls close in to their passages.
+        narrows: [
+            (from: 405.0, to: 419.0, wall: 4.05, ease: 14.0),
+            (from: 938.0, to: 952.0, wall: 4.05, ease: 13.0),
+            (from: 1240.0, to: 1254.0, wall: 4.05, ease: 14.0),
+            (from: 1738.0, to: 1752.0, wall: 4.05, ease: 13.0),
+            (from: 2500.0, to: 2510.0, wall: 4.65, ease: 12.0),
+            (from: 2908.0, to: 2930.0, wall: 4.05, ease: 12.0),
+        ],
+        // The bends on the wall are banked as those on the earth are.
+        banking: [
+            (from: 260.0, to: 350.0, factor: 1.94, grip: 1.12, steep: 2.4),
+            (from: 580.0, to: 684.0, factor: 2.19, grip: 1.2, steep: 2.4),
+            (from: 953.9, to: 1031.9, factor: 2.67, grip: 1.12, steep: 2.4),
+            (from: 1103.9, to: 1213.9, factor: 1.92, grip: 1.2, steep: 2.4),
+            (from: 1515.9, to: 1609.9, factor: 2.91, grip: 1.12, steep: 2.4),
+            (from: 1765.9, to: 1863.9, factor: 1.46, grip: 1.12, steep: 2.4),
+            (from: 1973.9, to: 2115.9, factor: 2.29, grip: 1.2, steep: 2.4),
+            (from: 2539.8, to: 2633.8, factor: 1.70, grip: 1.12, steep: 2.4),
+            (from: 2723.8, to: 2853.8, factor: 1.65, grip: 1.2, steep: 2.4),
+        ],
+        jumps: [
+            (along: 84.0, height: 1.90, up: 13.0, top: 24.0, down: 36.0),
+            (along: 178.0, height: 1.20, up: 12.0, top: 18.0, down: 34.0),
+            (along: 456.0, height: 2.00, up: 14.0, top: 30.0, down: 44.0),
+            (along: 692.0, height: 1.60, up: 14.0, top: 10.0, down: 34.0, count: 3, every: 82.0),
+            (along: 1027.9, height: 0.80, up: 11.0, top: 14.0, down: 34.0),
+            (along: 1263.9, height: 4.60, up: 26.0, top: 48.0, down: 52.0),
+            (along: 1417.9, height: 2.00, up: 13.0, top: 28.0, down: 46.0),
+            (along: 1607.9, height: 1.60, up: 13.0, down: 22.0, count: 2, every: 36.0),
+            (along: 1867.9, height: 1.30, up: 12.0, top: 18.0, down: 30.0),
+            (along: 2127.9, height: 1.60, up: 12.0, down: 18.0, count: 2, every: 30.0),
+            (along: 2237.9, height: 5.40, up: 28.0, top: 54.0, down: 52.0),
+            (along: 2409.9, height: 1.20, up: 12.0, top: 16.0, down: 32.0),
+            (along: 2639.8, height: 1.20, up: 12.0, top: 14.0, down: 34.0),
+            (along: 2849.8, height: 0.90, up: 10.0, top: 6.0, down: 20.0),
+        ],
+    ),
+    scenery: (
+        // A reservoir in the valley, inside the lap, as under the wall at
+        // Simatai.
+        coast: Inland(
+            lakes: [
+                (center: (-255.0, -232.0), radius: 64.0, wander: Some((amount: 11.0, scale: 48.0, octaves: 2))),
+            ],
+        ),
+        hills: 26.0,
+        // Dry grass and scrub, as the mountains north of Beijing in autumn.
+        greens: Mediterranean,
+        grass_shade: 0.5,
+        massifs: [
+            // The mountains round the valley, with the wall going on over
+            // them.
+            (center: (560.0, -120.0), radius: 230.0, height: 78.0, climbed: true),
+            (center: (640.0, -400.0), radius: 260.0, height: 112.0, climbed: true),
+            (center: (520.0, -720.0), radius: 230.0, height: 96.0, climbed: true),
+            (center: (260.0, -1080.0), radius: 220.0, height: 118.0, climbed: true),
+            (center: (-160.0, -1240.0), radius: 230.0, height: 104.0, climbed: true),
+            (center: (-640.0, -900.0), radius: 240.0, height: 110.0, climbed: true),
+            (center: (-800.0, -560.0), radius: 220.0, height: 84.0, climbed: true),
+        ],
+        mountains: [
+            Range(
+                center: (-150.0, -370.0),
+                near: 900.0,
+                far: 1900.0,
+                relief: (low: 110.0, high: 420.0, scale: 380.0, octaves: 4),
+            ),
+        ],
+        // Steep as they are, its slopes are grass.
+        turf: [
+            (center: (-100.0, -450.0), radius: 1100.0, steepest: 0.5),
+        ],
+        curbs: [(0.62, 0.09, 0.06), (0.93, 0.74, 0.3)],
+        paving: Dirt(Earth),
+        bridges: [
+            (span: Span(2518.0, 1962.0), style: Rampart),
+        ],
+        walls: [
+            (span: Lap, side: Left, style: Fence),
+            (span: Lap, side: Right, style: Fence),
+        ],
+        gantries: [
+            (along: 0.0, color: (0.55, 0.07, 0.05), text: Some("LA GRAN MURALLA"), drawn: false),
+            (along: 412.0, color: (0.55, 0.07, 0.05), text: Some("CHECKPOINT"), drawn: false),
+            (along: 1247.0, color: (0.55, 0.07, 0.05), text: Some("CHECKPOINT"), drawn: false),
+            (along: 1745.0, color: (0.55, 0.07, 0.05), text: Some("CHECKPOINT"), drawn: false),
+            (along: 2505.0, color: (0.55, 0.07, 0.05), text: Some("CHECKPOINT"), drawn: false),
+        ],
+        trees: [ChinesePine, ChinesePine, ChinesePine, AutumnOak],
+        forests: [
+            (span: Span(520.0, 700.0), species: [ChinesePine, ChinesePine, AutumnOak], every: 9.0),
+            (span: Span(1050.0, 1230.0), species: [ChinesePine], every: 9.0),
+            (span: Span(1520.0, 1720.0), species: [ChinesePine, AutumnOak], every: 9.0),
+            (span: Span(2560.0, 2850.0), species: [ChinesePine, ChinesePine, AutumnOak], every: 9.0),
+        ],
+        houses: (
+            max: 0,
+            paints: [],
+            style: Cottage,
+        ),
+        themes: {
+            "great_wall": (
+                props: [
+                    // The towers the road goes through.
+                    (model: Watchtower, spot: Over(along: 412.0)),
+                    (model: Watchtower, spot: Over(along: 945.0)),
+                    (model: Watchtower, spot: Over(along: 1247.0)),
+                    (model: Watchtower, spot: Over(along: 1745.0)),
+                    (model: Paifang, spot: Over(along: 2505.0)),
+                    (model: Fortress, spot: Over(along: 2919.0)),
+                    // Its lions, on the masonry before its gate, and the
+                    // drums behind it.
+                    (model: StoneLion, spot: Road(along: 2907.0, lateral: 4.8), scale: 0.75, turn: 1.57),
+                    (model: StoneLion, spot: Road(along: 2907.0, lateral: -4.8), scale: 0.75, turn: -1.57),
+                    // Beside the wall, on its ridges.
+                    (model: RuinedTower, spot: Road(along: 560.0, lateral: -38.0)),
+                    (model: BeaconTower, spot: Road(along: 640.0, lateral: -34.0)),
+                    (model: RuinedTower, spot: Road(along: 1600.0, lateral: 34.0)),
+                    (model: BeaconTower, spot: Road(along: 1160.0, lateral: -30.0)),
+                    (model: Pavilion, spot: Road(along: 300.0, lateral: 30.0)),
+                    (model: Pavilion, spot: Road(along: 1560.0, lateral: 32.0)),
+                    (model: Scaffold, spot: Road(along: 760.0, lateral: 9.8)),
+                    (model: Scaffold, spot: Road(along: 1840.0, lateral: 10.3)),
+                    // The village in the valley, and its fields.
+                    (model: VillageHouse, spot: Road(along: 2030.0, lateral: 22.0)),
+                    (model: VillageHouse, spot: Road(along: 2140.0, lateral: 21.0)),
+                    (model: VillageHouse, spot: Road(along: 2165.0, lateral: 21.0)),
+                    (model: VillageHouse, spot: Road(along: 2190.0, lateral: 22.0)),
+                    (model: VillageHouse, spot: Road(along: 2160.0, lateral: -21.0)),
+                    (model: VillageHouse, spot: Road(along: 2185.0, lateral: -22.0)),
+                    (model: VillageHouse, spot: Road(along: 2350.0, lateral: -22.0)),
+                    (model: VillageHouse, spot: Road(along: 2375.0, lateral: -21.0)),
+                    (model: SupplyCart, spot: Road(along: 2124.0, lateral: 9.5)),
+                    (model: SupplyCart, spot: Road(along: 2400.0, lateral: -9.5)),
+                    (model: SupplyCart, spot: Road(along: 2486.0, lateral: 9.5)),
+                    (model: TerraceSteps, spot: Road(along: 2240.0, lateral: 34.0)),
+                    (model: TerraceSteps, spot: Road(along: 2275.0, lateral: 36.0)),
+                    (model: TerraceSteps, spot: Road(along: 2310.0, lateral: 36.0)),
+                ],
+                banners: [
+                    (span: Span(2938.0, 60.0), side: Left, lateral: 5.3, every: 18.0),
+                    (span: Span(2938.0, 60.0), side: Right, lateral: 5.3, every: 18.0),
+                ],
+                far_walls: [
+                    (
+                        points: [(420.0, 60.0), (520.0, -60.0), (600.0, -200.0), (620.0, -330.0), (650.0, -470.0), (570.0, -620.0), (510.0, -760.0), (400.0, -900.0), (290.0, -1060.0)],
+                        towers_every: 230.0,
+                    ),
+                    (
+                        points: [(-140.0, -1230.0), (-330.0, -1120.0), (-520.0, -1000.0), (-640.0, -900.0), (-720.0, -740.0), (-800.0, -570.0), (-900.0, -430.0)],
+                        towers_every: 210.0,
+                    ),
+                ],
+            ),
+        },
+        soil: Rock,
+        sky: HighCountry,
+        water: River,
+    ),
+)

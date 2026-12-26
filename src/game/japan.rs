@@ -14,12 +14,15 @@
 //! the engine's ([`motorust_engine::world::prop_pack`], `models/props/`); its fields
 //! of flowers and its petals are the scenery's (the engine's).
 
+pub mod woods;
+
 use bevy::prelude::*;
 
 use std::f32::consts::TAU;
 
 use bevy::light::NotShadowReceiver;
 
+use super::forest::{Grove, planted};
 use motorust_engine::geometry::{forward, random01};
 use motorust_engine::track::{NARROW_EASE, Track, WALL_DISTANCE};
 use motorust_engine::world::Assets3d;
@@ -51,6 +54,12 @@ pub struct Japan {
     pub rows: &'static [PropRow],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub maple_grounds: &'static [MapleGround],
+    /// Its woods, and where they leave the view open: about each point, so
+    /// many metres.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub groves: &'static [Grove<woods::Plant>],
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub open: &'static [(Vec2, f32)],
 }
 
 /// A clearing carpeted with red maple leaves, ringed with low logs, as
@@ -422,6 +431,8 @@ fn spawn_japan(
         let (position, _) = spot(track, prop);
         taken.extend(in_view(track, position));
     }
+    taken.extend(japan.open);
+    planted(world, track, terrain, japan.groves, &mut taken, assets);
     taken
 }
 
