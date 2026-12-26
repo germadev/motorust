@@ -28,7 +28,7 @@ Motorust has twenty-three tracks, picked on the track select screen (see [gamepl
 | [Supercross](#supercross), *WIP* | 1.52 km | "En desarrollo (WIP) · Supercross de noche en un estadio lleno: ritmo, whoops, un triple y un puente sobre la propia pista" (supercross by night in a full stadium: rhythm, whoops, a triple and a bridge over the track itself) |
 | [Juguetería](#juguetería) ("Toy Store"), *WIP* | 3.25 km | "En desarrollo (WIP) · Una juguetería: Scalextric sobre una silla y las mesas, un castillo, un rizo, una espiral y un tobogán" (a toy store: slot cars over a chair and the tables, a castle, a loop, a spiral and a slide) |
 
-Juguetería, Puerto Neón, Valle MX, La Gran Muralla, Arenas de Giza, Cañón Helado, La Caldera, Supercross, Ciudad de las Nubes, Siete Colinas, Lomo del Dragón, Atlántida and Selva del Jaguar are still in development (WIP): playable, but changing. The game says so at the head of their descriptions on the track select screen, and the website marks the first two with a badge (the motocross ones, Cañón Helado, La Caldera, Ciudad de las Nubes, Siete Colinas, Lomo del Dragón, Atlántida and Selva del Jaguar are not on it yet).
+Juguetería, Puerto Neón, Valle MX, La Gran Muralla, Arenas de Giza, Cañón Helado, La Caldera, Supercross, Ciudad de las Nubes, Siete Colinas, Lomo del Dragón, Atlántida, Selva del Jaguar, Puerto Alpino and Tokio de Noche are still in development (WIP): playable, but changing. The game says so at the head of their descriptions on the track select screen, and the website marks them with a badge.
 
 Distances below are in metres from the finish line, as in the track data.
 
