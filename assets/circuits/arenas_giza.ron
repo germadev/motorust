@@ -1,0 +1,493 @@
+// Arenas de Giza: motocross over the dunes, by the pyramids: a wide track of
+// sand, the fastest of the motocross ones, ridden from crest to crest. Its
+// bikes are motocross ones (`motocross`).
+//
+// Every jump can be cleared flat out, and comes down on its way down, or on
+// that of the next one of its row.
+//
+// 1. The start straight: under the temple's gate, between the obelisks and
+//    down the avenue of columns, straight at the great pyramid, over two
+//    long tables.
+// 2. Round to the left at its foot, over the whoops, skimmed from top to
+//    top, and round behind them, the other pyramids on the right.
+// 3. Up the great dune, crest after crest, each jump landing on the next
+//    one's way down, and off its top: the longest flight of the lap.
+// 4. Down through the hollow, over the double, to the horseshoe.
+// 5. Over two rollers down to the river, and along it through the village,
+//    another long flight landing in its market, under the cloths hung over
+//    the street.
+// 6. Up between banks of sand, round the last bend, long and fast, and over
+//    two rollers and a table back to the temple.
+//
+// Its lap, its jumps, its berms and the hills under it are written by
+// tools/arenas_giza_layout.py (`--write`): change them there.
+//
+// How a circuit's file is written: see src/circuits/data.rs.
+(
+    name: "Arenas de Giza",
+    name_en: "Sands of Giza",
+    description: "En desarrollo (WIP) · Motocross rápido sobre las dunas, al pie de las\npirámides: puerta del templo, avenida de columnas y un pueblo con mercado junto al río",
+    description_en: "Work in progress (WIP) · Fast motocross over the dunes, at the foot of the\npyramids: a temple's gate, an avenue of columns and a village market by the river",
+    ambience: (sea: 0.0, gulls: 0.0, birds: 0.1, cicadas: 0.25, wind: 0.75),
+    song: (file: "iron_and_sand.mp3", length: 176.2, loudness: -13.4, title: Some("Iron and Sand")),
+    pace: 0.64,
+    motocross: true,
+    layout: (
+        control_points: [
+            (0.0, 0.0),
+            (0.0, -45.7),
+            (0.0, -91.4),
+            (0.0, -137.1),
+            (0.0, -182.9),
+            (0.0, -228.6),
+            (0.0, -274.3),
+            (0.0, -320.0),
+            (-4.2, -346.3),
+            (-16.2, -370.0),
+            (-35.0, -388.8),
+            (-58.7, -400.8),
+            (-85.0, -405.0),
+            (-131.7, -405.0),
+            (-178.3, -405.0),
+            (-225.0, -405.0),
+            (-242.3, -407.8),
+            (-257.8, -415.9),
+            (-270.1, -428.5),
+            (-293.0, -461.2),
+            (-315.9, -494.0),
+            (-338.9, -526.8),
+            (-357.1, -545.4),
+            (-380.4, -557.2),
+            (-406.2, -560.8),
+            (-431.8, -556.0),
+            (-454.5, -543.3),
+            (-471.9, -523.8),
+            (-482.1, -499.9),
+            (-484.1, -473.9),
+            (-479.8, -424.1),
+            (-475.4, -374.3),
+            (-471.0, -324.5),
+            (-466.7, -274.7),
+            (-468.3, -250.4),
+            (-477.1, -227.7),
+            (-492.3, -208.7),
+            (-512.6, -195.2),
+            (-551.1, -177.2),
+            (-589.6, -159.3),
+            (-628.1, -141.3),
+            (-666.6, -123.3),
+            (-677.5, -116.0),
+            (-685.6, -105.6),
+            (-690.1, -93.3),
+            (-690.6, -80.1),
+            (-687.0, -67.5),
+            (-669.0, -29.0),
+            (-651.0, 9.5),
+            (-633.1, 48.0),
+            (-615.1, 86.6),
+            (-608.2, 111.1),
+            (-609.3, 136.5),
+            (-618.3, 160.4),
+            (-638.3, 195.0),
+            (-658.3, 229.6),
+            (-678.3, 264.3),
+            (-684.2, 279.5),
+            (-685.0, 295.7),
+            (-680.8, 311.4),
+            (-671.9, 325.1),
+            (-659.3, 335.3),
+            (-644.1, 341.2),
+            (-627.9, 342.0),
+            (-612.1, 337.8),
+            (-598.5, 328.9),
+            (-588.3, 316.3),
+            (-564.7, 275.5),
+            (-541.2, 234.7),
+            (-517.6, 193.9),
+            (-493.1, 164.6),
+            (-460.0, 145.5),
+            (-417.2, 130.0),
+            (-374.4, 114.4),
+            (-331.7, 98.8),
+            (-288.9, 83.3),
+            (-267.4, 79.1),
+            (-245.7, 81.8),
+            (-225.8, 91.0),
+            (-209.8, 106.0),
+            (-199.2, 125.1),
+            (-183.2, 169.0),
+            (-167.3, 212.8),
+            (-151.3, 256.7),
+            (-139.7, 277.8),
+            (-122.1, 294.3),
+            (-100.4, 304.7),
+            (-76.5, 308.0),
+            (-52.7, 303.8),
+            (-31.4, 292.6),
+            (-14.5, 275.4),
+            (-3.7, 253.8),
+            (0.0, 230.0),
+            (0.0, 184.0),
+            (0.0, 138.0),
+            (0.0, 92.0),
+            (0.0, 46.0),
+        ],
+        elevation: [
+            (0.0, 9.00),
+            (96.0, 9.00),
+            (224.1, 12.00),
+            (320.1, 15.00),
+            (387.1, 18.00),
+            (454.1, 17.00),
+            (594.2, 15.00),
+            (620.2, 13.00),
+            (670.2, 11.50),
+            (766.2, 9.50),
+            (871.3, 11.50),
+            (976.3, 15.50),
+            (1076.3, 22.00),
+            (1176.4, 28.00),
+            (1234.0, 31.50),
+            (1297.9, 32.00),
+            (1374.4, 27.00),
+            (1442.5, 22.00),
+            (1508.5, 17.00),
+            (1585.0, 13.50),
+            (1678.5, 15.00),
+            (1756.6, 17.50),
+            (1828.6, 15.50),
+            (1876.6, 13.00),
+            (1957.6, 9.50),
+            (2038.6, 8.00),
+            (2138.1, 9.50),
+            (2218.7, 9.00),
+            (2274.9, 7.50),
+            (2384.1, 4.50),
+            (2438.8, 3.50),
+            (2548.8, 4.00),
+            (2618.8, 6.00),
+            (2688.8, 7.50),
+            (2819.7, 9.50),
+            (2929.9, 10.00),
+            (3045.0, 9.00),
+        ],
+        wall: 6.0,
+        banking: [
+            (from: 310.1, to: 464.1, factor: 2.06, grip: 1.12, steep: 2.4),
+            (from: 584.2, to: 656.2, factor: 2.51, grip: 1.2, steep: 2.4),
+            (from: 756.2, to: 986.3, factor: 1.94, grip: 1.12, steep: 2.4),
+            (from: 1166.4, to: 1282.4, factor: 1.94, grip: 1.12, steep: 2.4),
+            (from: 1432.5, to: 1518.5, factor: 1.92, grip: 1.2, steep: 2.4),
+            (from: 1668.5, to: 1766.6, factor: 1.94, grip: 1.12, steep: 2.4),
+            (from: 1866.6, to: 2048.6, factor: 2.38, grip: 1.2, steep: 2.4),
+            (from: 2170.7, to: 2266.7, factor: 2.67, grip: 1.12, steep: 2.4),
+            (from: 2428.8, to: 2558.8, factor: 1.70, grip: 1.12, steep: 2.4),
+            (from: 2678.8, to: 2916.9, factor: 1.89, grip: 1.12, steep: 2.4),
+        ],
+        jumps: [
+            (along: 66.0, height: 5.00, up: 26.0, top: 50.0, down: 50.0),
+            (along: 210.0, height: 1.20, up: 12.0, top: 18.0, down: 30.0),
+            (along: 282.0, height: 1.40, up: 12.0, top: 22.0, down: 40.0),
+            (along: 472.1, height: 0.42, up: 6.5, down: 6.5, count: 8, every: 13.0),
+            (along: 654.2, height: 1.20, up: 12.0, top: 14.0, down: 34.0),
+            (along: 722.2, height: 1.40, up: 12.0, top: 22.0, down: 40.0),
+            (along: 1000.3, height: 1.50, up: 12.0, down: 22.0, count: 2, every: 36.0),
+            (along: 1118.3, height: 1.50, up: 12.0, top: 24.0, down: 50.0),
+            (along: 1312.4, height: 2.60, up: 16.0, top: 36.0, down: 50.0),
+            (along: 1522.5, height: 1.40, up: 12.0, down: 16.0, count: 2, every: 28.0),
+            (along: 1638.5, height: 1.10, up: 11.0, top: 18.0, down: 34.0),
+            (along: 1790.6, height: 1.20, up: 12.0, top: 16.0, down: 36.0),
+            (along: 2054.6, height: 0.50, up: 7.0, down: 7.0, count: 2, every: 14.0),
+            (along: 2138.6, height: 1.10, up: 11.0, top: 18.0, down: 36.0),
+            (along: 2266.7, height: 4.80, up: 26.0, top: 52.0, down: 50.0),
+            (along: 2562.8, height: 1.00, up: 11.0, top: 14.0, down: 32.0),
+            (along: 2644.8, height: 1.40, up: 12.0, top: 22.0, down: 42.0),
+            (along: 2920.9, height: 0.50, up: 7.0, down: 7.0, count: 2, every: 14.0),
+            (along: 2966.9, height: 1.30, up: 12.0, top: 18.0, down: 36.0),
+        ],
+    ),
+    scenery: (
+        // Inland: the great river, south of the track, bending up to it.
+        coast: Inland(
+            rivers: [
+                (
+                    points: [
+                        ((-1500.0, 560.0), 60.0),
+                        ((-780.0, 480.0), 46.0),
+                        ((-585.0, 470.0), 40.0),
+                        ((-425.0, 278.0), 32.0),
+                        ((-338.0, 178.0), 30.0),
+                        ((-272.0, 228.0), 30.0),
+                        ((-215.0, 350.0), 34.0),
+                        ((30.0, 450.0), 42.0),
+                        ((700.0, 540.0), 60.0),
+                        ((1600.0, 560.0), 80.0),
+                    ],
+                    wander: Some((amount: 6.0, scale: 60.0, octaves: 2)),
+                ),
+            ],
+        ),
+        hills: 7.0,
+        dunes: Some((height: 19.0, length: 160.0, toward: (0.9, 0.45))),
+        greens: Mediterranean,
+        grass_shade: 0.42,
+        massifs: [
+        ],
+        terraces: [
+            // The plateau the pyramids stand on, one level for each.
+            (center: (70.0, -650.0), radius: 165.0, height: 15.0, skirt: 70.0),
+            (center: (-190.0, -790.0), radius: 165.0, height: 19.0, skirt: 70.0),
+            (center: (-430.0, -775.0), radius: 92.0, height: 17.0, skirt: 60.0),
+            // The great sphinx's.
+            (center: (14.0, -404.0), radius: 23.0, height: 15.5, skirt: 14.0),
+            // The two small ones, by the horseshoe.
+            (center: (-769.0, 87.0), radius: 40.0, height: 17.0, skirt: 45.0),
+            (center: (-789.0, 185.0), radius: 36.0, height: 16.0, skirt: 45.0),
+            // The Bedouin's camp, inside the horseshoe.
+            (center: (-633.3, 290.3), radius: 29.0, height: 11.5, skirt: 14.0),
+            // The fallen statue's head, past the end of the straight.
+            (center: (-579.0, 157.0), radius: 20.0, height: 21.0, skirt: 15.0),
+            // The temple's court, with the paddock.
+            (center: (-42.0, 34.0), radius: 40.0, height: 9.0, skirt: 22.0),
+        ],
+        // The edge of the desert's plateau, far off.
+        mountains: [
+            Range(
+                center: (-330.0, -150.0),
+                near: 1050.0,
+                far: 1900.0,
+                relief: (low: 25.0, high: 120.0, scale: 420.0, octaves: 4),
+            ),
+        ],
+        // The tape's two colours.
+        curbs: [(0.8, 0.3, 0.12), (0.95, 0.9, 0.78)],
+        // Trenches between banks of sand: over the whoops, up the great dune
+        // and before the last bend. Elsewhere tape, and the desert open.
+        walls: [
+            (span: Span(456.0, 600.0), side: Right, style: Bank),
+            (span: Span(478.0, 580.0), side: Left, style: Bank),
+            (span: Span(984.5, 1146.6), side: Left, style: Bank),
+            (span: Span(1011.6, 1146.6), side: Right, style: Bank),
+            (span: Span(1446.8, 1596.9), side: Right, style: Bank),
+            (span: Span(2571.4, 2914.0), side: Right, style: Bank),
+            (span: Span(2571.4, 2681.5), side: Left, style: Bank),
+            (span: Lap, side: Left, style: Tape),
+            (span: Lap, side: Right, style: Tape),
+        ],
+        gantries: [
+            (along: 0.0, color: (0.62, 0.36, 0.12), text: Some("ARENAS DE GIZA"), drawn: false),
+            (along: 648.0, color: (0.62, 0.36, 0.12), text: Some("CHECKPOINT")),
+            (along: 1498.8, color: (0.62, 0.36, 0.12), text: Some("CHECKPOINT")),
+            (along: 2241.6, color: (0.62, 0.36, 0.12), text: Some("CHECKPOINT")),
+        ],
+        trees: [],
+        // None: the engine's have tiled roofs.
+        houses: (max: 0, paints: [], style: Cottage),
+        themes: {
+            "giza": (
+                pyramids: [
+                    (center: (70.0, -650.0), base: 200.0, height: 127.0),
+                    (center: (-190.0, -790.0), base: 178.0, height: 119.0, cased: 0.24),
+                    (center: (-430.0, -775.0), base: 100.0, height: 62.0),
+                    (center: (-769.0, 87.0), base: 52.0, height: 33.0, model: true),
+                    (center: (-789.0, 185.0), base: 44.0, height: 27.0, model: true),
+                ],
+                props: [
+                    (model: Gate, spot: Over(along: 0.0)),
+                    (model: Obelisk, spot: Road(along: 20.0, lateral: 11.5)),
+                    (model: Obelisk, spot: Road(along: 20.0, lateral: -11.5)),
+                    // At the avenue's end, either side of it.
+                    (model: Colossus, spot: Road(along: 306.0, lateral: 16.5), facing_riders: true),
+                    (model: Colossus, spot: Road(along: 306.0, lateral: -16.5), facing_riders: true),
+                    // Outside the first bend, looking down the avenue at the
+                    // riders, the great pyramid behind it.
+                    (model: Sphinx, spot: At(position: (14.0, -404.0), heading: 3.05)),
+                    // Before the dive off the great dune.
+                    (model: Obelisk, spot: Road(along: 1298.7, lateral: 12.5)),
+                    (model: Obelisk, spot: Road(along: 1298.7, lateral: -13.5)),
+                    // Fallen on the sand past the end of the straight by the
+                    // ruins, looking up it at the riders.
+                    (model: Head, spot: At(position: (-583.0, 159.0), heading: 0.44), scale: 1.6),
+                    // And the expedition that has found it, whose other truck
+                    // is in the paddock.
+                    (model: Truck, spot: At(position: (-565.5, 151.0), heading: 0.8)),
+                    (model: Truck, spot: At(position: (-63.0, 28.0), heading: 1.5)),
+                    // The village's well, in its square, and the shadufs that
+                    // lift the river's water, on its bank.
+                    (model: Well, spot: Road(along: 2344.0, lateral: 11.5), turn: 0.3),
+                    (model: Shaduf, spot: At(position: (-366.7, 157.3), heading: 2.33)),
+                    (model: Shaduf, spot: At(position: (-345.2, 144.0), heading: 1.7)),
+                    // The camels, at the village's ends and in its square, by
+                    // the river, under the long flight.
+                    (model: Camel, spot: Road(along: 2163.5, lateral: -10.0), turn: 0.5),
+                    (model: Camel, spot: Road(along: 2156.8, lateral: 10.5), turn: -0.7),
+                    (model: Camel, spot: Road(along: 2271.2, lateral: -9.5), turn: 1.2),
+                    (model: Camel, spot: Road(along: 2278.2, lateral: -10.7), turn: 0.4),
+                    (model: Camel, spot: Road(along: 2303.2, lateral: -9.5), turn: -0.9),
+                    (model: Camel, spot: Road(along: 2325.2, lateral: -10.1), turn: 0.8),
+                    (model: Camel, spot: Road(along: 2438.4, lateral: -9.7), turn: -0.5),
+                    (model: Camel, spot: Road(along: 2445.3, lateral: -10.9), turn: 0.9),
+                    (model: Camel, spot: Road(along: 2455.3, lateral: -9.7), turn: 0.2),
+                    // The feluccas, sailing up and down the river.
+                    (model: Felucca, spot: At(position: (-404.0, 246.0), heading: -2.17), scale: 1.4),
+                    (model: Felucca, spot: At(position: (-346.0, 182.0), heading: 0.71), scale: 1.4),
+                    (model: Felucca, spot: At(position: (-288.0, 204.0), heading: 2.53), scale: 1.4),
+                    (model: Felucca, spot: At(position: (-232.0, 316.0), heading: -1.01), scale: 1.4),
+                    // The Bedouin's camp, in the middle of the horseshoe, its
+                    // tents open to the track round it.
+                    (model: Tent, spot: At(position: (-623.8, 273.8), heading: -0.52)),
+                    (model: Tent, spot: At(position: (-644.8, 273.9), heading: 0.61)),
+                    (model: Tent, spot: At(position: (-651.7, 295.2), heading: 1.83)),
+                    (model: Tent, spot: At(position: (-626.5, 309.1), heading: -2.79)),
+                    (model: Camel, spot: At(position: (-634.1, 266.3), heading: 1.33)),
+                    (model: Camel, spot: At(position: (-656.5, 280.9), heading: -0.01)),
+                    (model: Camel, spot: At(position: (-653.5, 284.5), heading: 1.89)),
+                    (model: Camel, spot: At(position: (-644.3, 309.4), heading: -2.16)),
+                    (model: Camel, spot: At(position: (-612.3, 290.3), heading: -2.37)),
+                    // The tombs at the foot of the great pyramid.
+                    (model: Mastaba, spot: At(position: (-50.0, -522.0), heading: 0.0)),
+                    (model: Mastaba, spot: At(position: (-22.0, -522.0), heading: 0.0)),
+                    (model: Mastaba, spot: At(position: (6.0, -522.0), heading: 0.0)),
+                    (model: Mastaba, spot: At(position: (34.0, -522.0), heading: 0.0)),
+                    (model: Mastaba, spot: At(position: (90.0, -520.0), heading: 0.0), scale: 1.25),
+                    (model: Mastaba, spot: At(position: (-52.0, -560.0), heading: 0.0)),
+                    (model: Mastaba, spot: At(position: (-56.0, -590.0), heading: 0.0)),
+                ],
+                // The avenue, from the obelisks to the first bend.
+                columns: [
+                    (span: Span(38.0, 290.0), side: Left, lateral: 15.0, every: 21.0),
+                    (span: Span(38.0, 290.0), side: Right, lateral: 15.0, every: 21.0),
+                    // What is left of other temples, by the track.
+                    (span: Span(664.4, 742.4), side: Right, lateral: 13.5, every: 26.0),
+                    // The hall of one of them, the track through the middle of
+                    // it: two rows either side, the near ones close by.
+                    (span: Span(1567.0, 1662.0), side: Left, lateral: 11.6, every: 19.0),
+                    (span: Span(1567.0, 1662.0), side: Right, lateral: 11.6, every: 19.0),
+                    (span: Span(1576.5, 1652.5), side: Left, lateral: 21.5, every: 19.0),
+                    (span: Span(1576.5, 1652.5), side: Right, lateral: 21.5, every: 19.0),
+                ],
+                // Between them and the track.
+                sphinxes: [
+                    (span: Span(42.0, 290.0), side: Left, lateral: 9.4, every: 8.0),
+                    (span: Span(42.0, 290.0), side: Right, lateral: 9.4, every: 8.0),
+                ],
+                // The village by the river, either side of the long flight:
+                // the track is its street, and the market is where it lands.
+                houses: [
+                    (span: Span(2176.8, 2263.2), side: Left, lateral: 13.0, every: 10.5),
+                    (span: Span(2183.1, 2255.2), side: Right, lateral: 13.0, every: 10.5),
+                    (span: Span(2353.7, 2481.4), side: Left, lateral: 14.0, every: 10.5),
+                    (span: Span(2364.0, 2436.0), side: Right, lateral: 14.0, every: 10.5),
+                ],
+                stalls: [
+                    (span: Span(2358.2, 2430.2), side: Right, lateral: 8.9, every: 6.6),
+                    (span: Span(2361.0, 2430.2), side: Left, lateral: 8.9, every: 13.2),
+                ],
+                shades: [
+                    (span: Span(2208.0, 2232.0), side: Left, lateral: 0.0, every: 10.0),
+                    (span: Span(2397.0, 2442.0), side: Left, lateral: 0.0, every: 9.0),
+                ],
+                // Along the river, as an oasis.
+                palms: [
+                    (span: Span(2159.0, 2461.3), side: Right, lateral: 25.5, every: 10.0),
+                    (span: Span(2257.2, 2341.2), side: Right, lateral: 13.0, every: 12.0),
+                    (span: Span(2190.9, 2441.3), side: Left, lateral: 26.5, every: 17.0),
+                    (span: Span(2546.4, 2692.3), side: Right, lateral: 19.5, every: 14.0),
+                    // And a few by the temple.
+                    (span: Span(3068.5, 3116.4), side: Right, lateral: 15.5, every: 11.0),
+                ],
+                // Left lying round the outside of the bends.
+                blocks: [
+                    (span: Span(398.0, 446.0), side: Right, lateral: 10.4, every: 8.0),
+                    (span: Span(822.0, 959.0), side: Right, lateral: 10.4, every: 9.0),
+                    (span: Span(1226.0, 1266.0), side: Left, lateral: 10.4, every: 8.0),
+                    (span: Span(1885.0, 2032.0), side: Right, lateral: 10.4, every: 9.0),
+                    (span: Span(2487.0, 2541.0), side: Left, lateral: 10.4, every: 9.0),
+                ],
+                // In the sand by what is left of the temples, before and past
+                // their columns.
+                // Here and there on the open dunes.
+                acacias: [
+                    (span: Span(470.0, 590.0), side: Left, lateral: 34.0, every: 40.0),
+                    (span: Span(830.0, 960.0), side: Left, lateral: 32.0, every: 43.0),
+                    (span: Span(985.0, 1165.0), side: Right, lateral: 32.0, every: 45.0),
+                    (span: Span(990.0, 1150.0), side: Left, lateral: 40.0, every: 53.0),
+                    (span: Span(1330.0, 1450.0), side: Right, lateral: 32.0, every: 40.0),
+                    (span: Span(1760.0, 1880.0), side: Right, lateral: 32.0, every: 40.0),
+                    (span: Span(2030.0, 2130.0), side: Right, lateral: 34.0, every: 50.0),
+                    (span: Span(2860.0, 2980.0), side: Left, lateral: 34.0, every: 40.0),
+                ],
+                fallen: [
+                    (span: Span(640.0, 654.0), side: Right, lateral: 14.0, every: 14.0),
+                    (span: Span(676.0, 732.0), side: Right, lateral: 26.0, every: 19.0),
+                    (span: Span(1522.0, 1554.0), side: Left, lateral: 14.0, every: 16.0),
+                    (span: Span(1676.0, 1740.0), side: Right, lateral: 15.0, every: 16.0),
+                    (span: Span(1670.0, 1686.0), side: Left, lateral: 15.0, every: 16.0),
+                ],
+            ),
+            "motocross": (
+                props: [
+                    (model: FinishTower, spot: Road(along: 3118.6, lateral: -11.0)),
+                    (model: Bleachers, spot: Road(along: 3069.6, lateral: 11.5)),
+                    (model: Bleachers, spot: Road(along: 3077.2, lateral: 11.5)),
+                    (model: Bleachers, spot: Road(along: 3084.9, lateral: 11.5)),
+                    (model: Bleachers, spot: Road(along: 3092.6, lateral: 11.5)),
+                    (model: Bleachers, spot: Road(along: 3100.2, lateral: 11.5)),
+                    // The paddock, in the temple's court.
+                    (model: PaddockTent, spot: At(position: (-30.0, 34.0), heading: 1.57)),
+                    (model: PaddockTent, spot: At(position: (-30.0, 40.0), heading: 1.57)),
+                    (model: PaddockTent, spot: At(position: (-30.0, 46.0), heading: 1.57)),
+                    (model: PaddockTent, spot: At(position: (-30.0, 52.0), heading: 1.57)),
+                    (model: Motorhome, spot: At(position: (-48.0, 24.0), heading: 1.5)),
+                    (model: Motorhome, spot: At(position: (-48.0, 38.0), heading: 1.62)),
+                    (model: TeamVan, spot: At(position: (-46.0, 54.0), heading: 1.2)),
+                    (model: TeamVan, spot: At(position: (-60.0, 46.0), heading: 1.8)),
+                    (model: LightTower, spot: At(position: (-38.0, 10.0), heading: 0.8)),
+                    // The machine that keeps the sand, by the whoops.
+                    (model: Bulldozer, spot: Road(along: 612.0, lateral: 17.5), turn: 0.6),
+                    (model: WaterTruck, spot: Road(along: 2481.4, lateral: -17.5)),
+                    // The marshals, at the jumps.
+                    (model: FlagStand, spot: Road(along: 60.0, lateral: 9.0)),
+                    (model: FlagStand, spot: Road(along: 200.0, lateral: -9.0)),
+                    (model: FlagStand, spot: Road(along: 712.0, lateral: 9.0)),
+                    (model: FlagStand, spot: Road(along: 1292.7, lateral: 9.0)),
+                    (model: FlagStand, spot: Road(along: 1667.0, lateral: 9.0)),
+                    (model: FlagStand, spot: Road(along: 1773.0, lateral: -9.0)),
+                    (model: FlagStand, spot: Road(along: 2122.0, lateral: 9.0)),
+                    (model: FlagStand, spot: Road(along: 2253.2, lateral: 9.0)),
+                    (model: FlagStand, spot: Road(along: 2952.4, lateral: 9.0)),
+                    (model: Windsock, spot: Road(along: 1260.4, lateral: -12.5)),
+                ],
+                rows: [
+                    (model: PlasticBarrier, row: (span: Span(3052.5, 3125.0), side: Left, lateral: 7.1, every: 2.1)),
+                    (model: HayBales, row: (span: Span(1444.8, 1506.8), side: Left, lateral: 7.5, every: 1.7)),
+                ],
+                dress: Desert,
+                // By the stands, at the jumps, and all through the village.
+                crowds: [
+                    (span: Span(3012.0, 3052.0), side: Left, lateral: 9.2),
+                    (span: Span(3104.0, 3126.0), side: Left, lateral: 9.2),
+                    (span: Span(3060.0, 3112.0), side: Right, lateral: 9.4, rows: 1),
+                    (span: Span(296.0, 330.0), side: Left, lateral: 9.4, rows: 1),
+                    (span: Span(398.0, 446.0), side: Right, lateral: 9.6),
+                    (span: Span(690.0, 745.0), side: Left, lateral: 9.2),
+                    (span: Span(1232.0, 1290.0), side: Left, lateral: 9.2),
+                    (span: Span(1676.0, 1722.0), side: Left, lateral: 9.4),
+                    (span: Span(1900.0, 1985.0), side: Left, lateral: 9.4, rows: 1),
+                    (span: Span(2110.0, 2160.0), side: Left, lateral: 9.2, rows: 1),
+                    (span: Span(2178.0, 2262.0), side: Left, lateral: 8.7, rows: 1),
+                    (span: Span(2184.0, 2256.0), side: Right, lateral: 8.7, rows: 1),
+                    (span: Span(2262.0, 2350.0), side: Right, lateral: 9.2),
+                    (span: Span(2268.0, 2346.0), side: Left, lateral: 9.2),
+                    (span: Span(2352.0, 2480.0), side: Left, lateral: 8.7, rows: 1),
+                    (span: Span(2362.0, 2436.0), side: Right, lateral: 8.7, rows: 1),
+                    (span: Span(2920.0, 2985.0), side: Left, lateral: 9.4),
+                ],
+            ),
+        },
+        soil: Dunes,
+        sky: Day,
+        paving: Dirt(Sand),
+        water: River,
+    ),
+)

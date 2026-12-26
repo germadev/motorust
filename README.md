@@ -7,7 +7,7 @@ Arcade motorcycle racing inspired by *Moto Racer* (1997), written in Rust with
 
 **Play it in the browser:** <https://motorust.germade.dev>
 
-- **Ten tracks** with steep slopes, crests and banked curves (see
+- **Eleven tracks** with steep slopes, crests and banked curves (see
   [below](#tracks)).
 - **Eight bikes and riders.** You race seven AI rivals that overtake, brake
   for corners and dodge you.
@@ -105,14 +105,83 @@ in a row between rows of palms and a bridge across the bay's outlet, and
 through a fork before the line, in homage to the 8- and 16-bit arcade racers.
 
 **Puerto Neón** ("Neon Harbor") is an anti-gravity circuit through a harbour
-city by night, in homage to the anti-gravity racers: its bikes hover, far
-faster than those on wheels and whining as turbines (the wheelie's button
-drifts in the bends instead, charging a boost), all of it in the air between
-buildings with their windows lit, on a skyway of plates that change design
+city at the blue hour, in homage to the anti-gravity racers: its bikes hover, far
+faster than those on wheels and whining as turbines (they drift in the bends,
+charging a boost), over jumps some 200 m long and between buildings with their
+windows lit: 1.8 km of it on the sea itself, throwing up spray between rows of
+buoys, and the rest in the air, on a skyway of plates that change design
 stretch after stretch, round a chain of three loops that crosses itself
 twice, the way back through a tube of glass a kilometre long the bikes can
 ride all the way round, upside down, among towers, cranes and airships
 modelled with Meshy.
+
+**Valle MX** ("Valley MX") is a motocross track cut into a green valley, on
+motocross bikes: beaten earth between tapes on stakes, berms, and over twenty
+jumps a lap: a table at the finish and a bigger one, a double, nine waves, a
+step-up, three in a row along the ridge at the head of the valley and a triple,
+past a paddock of tents and vans, bleachers, hay bales and diggers modelled
+with Meshy.
+
+**La Gran Muralla** ("The Great Wall") is the second motocross track, in homage
+to *Moto Racer*'s: along the top of an ancient wall over the mountains at
+sunset, between its battlements, through its watchtowers and its fortress,
+over humps of stone between war banners, up to a summit 70 m over the valley
+and in a dive off it, with a run on earth round the village below and other
+stretches of the wall winding over the ridges round about.
+
+**Arenas de Giza** ("Sands of Giza") is the third motocross track, the fastest:
+over the dunes at the foot of the pyramids, with jumps into its bends, out of a temple's
+gate and down an avenue of columns, over whoops between banks of sand, up a
+great dune jumping from crest to crest and off its top, and along the river
+through a village, a long flight landing in its market.
+
+**Cañón Helado** ("Frozen Canyon") is the second track for the hover bikes, and
+the first of theirs with jumps, under an aurora: out of a polar base, down a
+gorge of ice, drifting over a frozen lake, through a glacier's blue cave and
+off its frozen falls in a leap of over 300 m down to a sea of icebergs, and up
+a spiral back to the base.
+
+**La Caldera** ("The Caldera") is the third for the hover bikes, inside a
+volcano by night: off a foundry on the crater's wall and down round its inside
+past falls of lava, over a lava lake, through a gorge of basalt columns and up
+a lava tube, off its mouth in a leap of over 300 m across the lake, and back
+round the slopes of ash.
+
+**Ciudad de las Nubes** ("Cloud City") is the fourth for the hover bikes, over
+a sea of clouds at dawn: off three terraces of a white city, one landing in a
+bend, round its outside on a balcony, flat out over the clouds, through a
+thunderstorm and off its edge into the sun, and up a spiral between floating
+islands.
+
+**Siete Colinas** ("Seven Hills") is a road circuit through a sunny, hilly
+city by a bay, in the spirit of the arcade taxi games of the nineties: off the
+crossings of its steep streets in the air, along its piers, over its red
+suspension bridge and an elevated motorway, round the square corners of its
+centre, up between painted houses with bay windows and down a winding street of
+flowers.
+
+**Lomo del Dragón** ("Dragon's Back") is a motocross circuit drawn as an
+adventure cartoon of the eighties: from a martial arts tournament between
+needles of rock, along a beach, over a desert's great jump, up a mountain and
+off its brink, under the eyes of a green dragon that rears up beside it, down
+onto its coiled back.
+
+**Atlántida** ("Atlantis") is the fifth for the hover bikes, down to a city
+under the sea: from its harbour round the wall of a whirlpool, out through the
+water into a tube of glass past a reef, between the city's towers and domes and
+through bubbles of air, along a trench, and up round its palace to leap out of
+the sea.
+
+**Selva del Jaguar** ("Jaguar Jungle") is a motocross circuit through a
+rainforest and the stone city it has swallowed: a ball court, a white causeway,
+under the roots of a fig, up through the cleft of a great pyramid and off its
+top over a sacred well, along a river, between twin temples and flat out
+through a swamp.
+
+**Supercross** is the fourth for motocross bikes, by night on the floor of a
+stadium with its two stands full: a short lap folded over itself, off the
+finish jump through the flames and under the bridge, two rhythm sections, a row
+of whoops, the bridge over the start and a triple down into a tall berm.
 
 More about each one in [docs/tracks.md](docs/tracks.md).
 

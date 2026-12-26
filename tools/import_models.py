@@ -24,8 +24,22 @@ están centradas en un eje y caben en su rueda giran con ella; las que rodean el
 tijas, pinzas, guardabarros y semimanillares) giran con la dirección; el resto
 va con el chasis.
 
-Uso: python3 tools/import_models.py NOMBRE MOTO.glb PILOTO.glb [CARPETA]
-Necesita numpy y Pillow. Al acabar imprime las medidas de la moto (ejes,
+Uso: python3 tools/import_models.py [--motocross] NOMBRE MOTO.glb (PILOTO.glb | --rider CARPETA) [CARPETA]
+Necesita numpy y Pillow.
+
+With `--motocross`, a motocross bike (`NAME_mx`, worn where the circuit's
+bikes are motocross ones): scaled to a length first, whatever size Meshy
+gave it, to a longer wheelbase (`MX_WHEELBASE`); its tyres found with more
+room for their knobs; its handlebar straightened if Meshy turned it (the
+pieces over the steering head turned back round the steering axis, until
+its two ends are level); its grips looked for higher, on its risers; its
+running gear taken apart (`motocross_gear.py`: no wheels, chain nor brakes,
+which the game makes, and its swingarm and its fork's legs as parts of their
+own, `swingarm` and `fork_legs`); and in its `model.ron`, `tyres: Knobby`
+and `running_gear`.
+Where Meshy gave no metal-roughness or normal texture, flat ones are
+written. With `--rider CARPETA` it has no rider of its own: it carries
+the one of the bike in that folder (`rider` in its `model.ron`). Al acabar imprime las medidas de la moto (ejes,
 ruedas, dirección, puños, asiento y estriberas), as it writes them in
 `model.ron`, read by `motorust-engine/src/bike/model/imported.rs`.
 
@@ -46,6 +60,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import motocross_gear
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "models"
 
@@ -53,6 +69,36 @@ OUT = ROOT / "assets" / "models"
 # batalla sea esta y se coloca con la rueda delantera en este Z.
 WHEELBASE = 1.38
 FRONT_AXLE_Z = -0.70
+# A motocross bike: longer between its axles (a 450's 1.48 m against the
+# road bikes' 1.38, scaled as they are), measured once it is scaled to
+# this length in Meshy's units (the road bikes' size there); its tyres the
+# large pieces this close to the ground (their knobs reach down unevenly);
+# its handlebar's pieces those over this much under the steering head,
+# straightened if its ends are turned more than this (degrees); its bars
+# looked for this far round the head.
+MX_WHEELBASE = 1.48
+MX_LENGTH = 1.9
+MX_TYRE_GROUND = 0.05
+MX_BARS_BELOW_HEAD = 0.06
+MX_TURNED = 2.0
+MX_BARS_REACH = (0.25, 0.35)
+# A fork tube may be this short (its lower leg, on its own, where Meshy
+# welded the stanchion to the clamps).
+MX_FORK_TUBE = 0.35
+# Degrees between the bar's own turn and its ends' beyond which the ends'
+# are taken.
+MX_BAR_DISAGREES = 6.0
+# A motocross bike's silencer opens high behind: outlets found lower or
+# further forward (m, in the game's axes) are something else.
+MX_OUTLET_ABOVE = 0.6
+MX_OUTLET_BEHIND = 0.5
+# Flat textures where Meshy gave none: metal-roughness (glTF's: green the
+# roughness, blue the metal) and a normal map with no relief.
+FLAT_METAL_ROUGHNESS = (0, 150, 0)
+FLAT_NORMAL = (128, 128, 255)
+# The rider's bones that the game does not take: Meshy's newer rigs add an
+# end bone over the head, which nothing is weighted to.
+DROPPED_BONES = ("HeadTop_End",)
 # El piloto de Meshy mide 1,64 m: se agranda hasta 1,75 m.
 PILOT_SCALE = 1.07
 # Lanzamiento de la horquilla (grados desde la vertical) y distancia del eje
@@ -67,6 +113,10 @@ AXLE_TO_HEAD = 0.66
 HIPS_ABOVE_SEAT = 0.125
 ANKLE_FROM_HIPS = (0.16, -0.55, 0.07)
 HAND_INSET = 0.035
+# On a motocross bike the hand's middle goes this far in from the bar's end
+# (m), on the grip's own axis: its bar is wide and straight, with nothing
+# past the grip, and with less the hand hung half off it.
+MX_HAND_FROM_END = 0.065
 
 # Silenciadores: piezas del chasis alargadas hacia atrás (largo en m), más o
 # menos redondas (radio en m) y a un lado, con una tapa al final de al menos
@@ -192,6 +242,45 @@ def components(positions, triangles):
         parent[find(b)] = ra
         parent[find(c)] = ra
     return np.array([find(weld[t[0]]) for t in triangles])
+
+
+def grip_of(pos, triangles, head):
+    """Where the right hand goes on a motocross bike's handlebar (`pos`,
+    `triangles`), its steering head at `head`: on the axis of its grip, the
+    thickest piece (not a lever) of those that reach the bar's end,
+    `MX_HAND_FROM_END` in from it."""
+    over = pos[triangles][:, :, 1].min(1) > head[1] - 0.15
+    pieces = components(pos, triangles)
+    ends = {}
+    for piece in np.unique(pieces[over]):
+        points = pos[triangles[(pieces == piece) & over]].reshape(-1, 3)
+        end = points[:, 0].max()
+        if end < 0.25:
+            continue
+        # How thick it is, over its last 12 cm: its section, square to
+        # the way it runs.
+        last = points[points[:, 0] > end - 0.12]
+        middle = last.mean(0)
+        _, _, axes = np.linalg.svd(last - middle, full_matrices=False)
+        along = axes[0] * np.sign(axes[0][0])
+        across = (last - middle) - np.outer((last - middle) @ along, along)
+        ends[piece] = (end, np.sqrt((across**2).sum(1)).max(), points)
+    far = max(end for end, _, _ in ends.values())
+    end, _, points = max(
+        (found for found in ends.values() if found[0] > far - 0.06), key=lambda found: found[1]
+    )
+    # Its axis, by the middles of its section near its end and further in.
+    def middle_at(x):
+        near = points[np.abs(points[:, 0] - x) < 0.02]
+        return (near.min(0) + near.max(0)) / 2 if len(near) else None
+
+    outer = middle_at(end - 0.01)
+    inner = next(
+        (m for m in (middle_at(end - x) for x in (0.13, 0.12, 0.11, 0.1, 0.09)) if m is not None),
+        outer - [0.1, 0, 0],
+    )
+    along = (inner - outer) / np.linalg.norm(inner - outer)
+    return outer + along * (MX_HAND_FROM_END - 0.01)
 
 
 def top_profile(pos, triangles, zs):
@@ -421,10 +510,58 @@ def exhaust_part(outlets):
     return {"name": "exhaust", "pos": pos, "nor": nor, "uv": np.concatenate(uvs), "idx": np.array(idx)}
 
 
-def import_bike(path, out):
+def straighten_bars(pos, nor, pieces, vertices, centre, direction, head):
+    """Turns a motocross bike's handlebar straight, in place (`pos`, `nor`,
+    in Meshy's axes, scaled): its pieces, those all over `MX_BARS_BELOW_HEAD`
+    under the steering `head`, turned round the upright through the head
+    until the bar runs straight across the bike. Meshy sometimes turns the
+    bar and not the wheel, and round the upright, not the steering axis:
+    the ends of a turned bar are level, and turned back round the steering
+    axis, one would drop. (`centre` and `direction`, the steering axis, are
+    not used.)"""
+    axis = np.array([0.0, 1.0, 0.0])
+    origin = np.array([head[0], head[1], 0.0])
+    bars = [p for p in pieces if pos[vertices[p], 1].min() > head[1] - MX_BARS_BELOW_HEAD]
+    if not bars:
+        return
+    def yaw(across):
+        across = across - axis * (across @ axis)
+        return np.arctan2(np.cross([0.0, 0.0, 1.0], across) @ axis, across[2])
+
+    # Whether it is turned: the ends of all of them, left and right.
+    points = pos[np.concatenate([vertices[p] for p in bars])]
+    ends = yaw(points[np.argmax(points[:, 2])] - points[np.argmin(points[:, 2])])
+    if abs(np.degrees(ends)) < MX_TURNED:
+        return
+    # How much: by the bar itself, the widest of them (its ends may be a
+    # lever's), along its length; unless that is far from what the ends
+    # say (the widest piece was not the bar).
+    bar = max(bars, key=lambda p: np.ptp(pos[vertices[p], 2]))
+    points = pos[vertices[bar]] - pos[vertices[bar]].mean(0)
+    points -= np.outer(points @ axis, axis)
+    across = np.linalg.svd(points, full_matrices=False)[2][0]
+    angle = yaw(across if across[2] > 0 else -across)
+    if abs(np.degrees(angle - ends)) > MX_BAR_DISAGREES:
+        angle = ends
+    # Rodrigues: turned back by the angle round the axis.
+    k = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+    turn = np.eye(3) + np.sin(-angle) * k + (1 - np.cos(-angle)) * k @ k
+    moved = np.unique(np.concatenate([vertices[p] for p in bars]))
+    pos[moved] = (pos[moved] - origin) @ turn.T + origin
+    nor[moved] = nor[moved] @ turn.T
+    print(f"  manillar girado {np.degrees(angle):.1f}°: enderezado ({len(bars)} piezas)")
+
+
+def import_bike(path, out, motocross=False):
     glb = Glb(path)
     attributes, triangles, _ = glb.primitive()
     pos, nor, uv = attributes["POSITION"], attributes["NORMAL"], attributes["TEXCOORD_0"]
+    wheelbase = MX_WHEELBASE if motocross else WHEELBASE
+    if motocross:
+        # Meshy gives them at any size: to the road bikes' length first, so
+        # that the measures below (in its units) hold.
+        pos = pos * (MX_LENGTH / np.ptp(pos[:, 0]))
+        nor = nor.copy()
     piece = components(pos, triangles)
     pieces = np.unique(piece)
     vertices = {p: np.unique(triangles[piece == p].ravel()) for p in pieces}
@@ -437,8 +574,9 @@ def import_bike(path, out):
     # son las piezas grandes que tocan el suelo; su huella está aplastada, así
     # que el radio es la mayor de sus dos medidas.
     ground = pos[:, 1].min()
+    tyre_ground = MX_TYRE_GROUND if motocross else 0.02
     tires = sorted(
-        (p for p in pieces if bbox(p)[0][1] < ground + 0.02 and bbox(p)[1][0] - bbox(p)[0][0] > 0.45),
+        (p for p in pieces if bbox(p)[0][1] < ground + tyre_ground and bbox(p)[1][0] - bbox(p)[0][0] > 0.45),
         key=lambda p: bbox(p)[0][0],
     )
 
@@ -452,9 +590,10 @@ def import_bike(path, out):
     def is_fork_tube(p):
         lo, hi = bbox(p)
         size = hi - lo
-        return size[1] > 0.5 and size[2] < 0.12 and lo[0] < front[0] + 0.1 and hi[0] < front[0] + 0.45 and abs(lo[2] + hi[2]) > 0.1
+        tall = MX_FORK_TUBE if motocross else 0.5
+        return size[1] > tall and size[2] < 0.12 and lo[0] < front[0] + 0.1 and hi[0] < front[0] + 0.45 and abs(lo[2] + hi[2]) > 0.1
 
-    scale = WHEELBASE / (rear[0] - front[0])
+    scale = wheelbase / (rear[0] - front[0])
     fork_tubes = [p for p in pieces if is_fork_tube(p)]
     # Si la horquilla viene soldada al carenado, no se puede separar sin
     # cortar triángulos: se estima su eje y la dirección no gira en el juego.
@@ -472,6 +611,9 @@ def import_bike(path, out):
         direction = np.array([np.sin(rake), np.cos(rake)])
         head = front + direction * AXLE_TO_HEAD / scale
         print("  horquilla soldada al carenado: la dirección no gira")
+
+    if motocross and steers:
+        straighten_bars(pos, nor, pieces, vertices, centre, direction, head)
 
     def axis_distance(points):
         d = points[:, :2] - centre
@@ -494,7 +636,12 @@ def import_bike(path, out):
         along = (v[:, :2] - centre) @ direction
         fork = axis_distance(v).max() < 0.17 and np.abs(v[:, 2]).max() < 0.21 and along.max() < (head - centre) @ direction + 0.06
         fender = from_front.min() > front_radius - 0.03 and from_front.max() < front_radius + 0.08 and np.abs(v[:, 2]).max() < 0.15
-        bars = lo[0] > head[0] - 0.16 and hi[0] < head[0] + 0.16 and lo[1] > head[1] - 0.2 and hi[1] < head[1] + 0.09
+        if motocross:
+            # On risers, over the head and swept back.
+            reach, up = MX_BARS_REACH
+            bars = lo[0] > head[0] - reach and hi[0] < head[0] + reach and lo[1] > head[1] - 0.2 and hi[1] < head[1] + up
+        else:
+            bars = lo[0] > head[0] - 0.16 and hi[0] < head[0] + 0.16 and lo[1] > head[1] - 0.2 and hi[1] < head[1] + 0.09
         return "steering" if fork or fender or bars else "chassis"
 
     kind = {p: classify(p) for p in pieces}
@@ -519,6 +666,8 @@ def import_bike(path, out):
         parts.append({"name": name, "pos": to_game(pos[used]), "nor": normals, "uv": uv[used], "idx": remap.reshape(-1, 3)})
         print(f"  {name}: {len(tris)} triángulos")
     outlets = silencer_outlets(parts[0], flat(rear))
+    if motocross:
+        outlets = [o for o in outlets if o["point"][1] > MX_OUTLET_ABOVE and o["point"][2] > MX_OUTLET_BEHIND]
     for outlet in outlets:
         print(f"  boca de escape en {np.round(outlet['point'], 3).tolist()} hacia {np.round(outlet['normal'], 2).tolist()}")
     exhaust = exhaust_part(outlets)
@@ -526,13 +675,19 @@ def import_bike(path, out):
         print("  sin silenciadores reconocibles: no se abren bocas de escape")
     else:
         parts.append(exhaust)
-    write_mesh_pack(out / "bike.bin", parts)
 
     material = glb.json["materials"][0]
     pbr = material["pbrMetallicRoughness"]
     save_texture(glb.image(pbr["baseColorTexture"]["index"]), out / "base_color.jpg", 2048)
-    save_texture(glb.image(pbr["metallicRoughnessTexture"]["index"]), out / "metallic_roughness.jpg", 1024)
-    save_texture(glb.image(material["normalTexture"]["index"]), out / "normal.jpg", 1024)
+    for key, holder, name, plain in (
+        ("metallicRoughnessTexture", pbr, "metallic_roughness.jpg", FLAT_METAL_ROUGHNESS),
+        ("normalTexture", material, "normal.jpg", FLAT_NORMAL),
+    ):
+        if key in holder:
+            save_texture(glb.image(holder[key]["index"]), out / name, 1024)
+        else:
+            print(f"  sin {key}: se escribe una plana")
+            save_texture(Image.new("RGB", (64, 64), plain), out / name, 1024)
 
     # Puños: el extremo de fuera de los semimanillares, a la derecha. Si la
     # dirección no gira, pueden estar soldados al carenado: se buscan cerca
@@ -546,7 +701,12 @@ def import_bike(path, out):
         near = (np.abs(handlebar[:, 1] - top[1] + 0.03) < 0.12) & (np.abs(handlebar[:, 2] - top[2]) < 0.2)
         bars = handlebar[near & (handlebar[:, 0] > 0.15)]
     end = bars[:, 0].max()
-    grip = bars[(bars[:, 0] > end - 0.1) & (bars[:, 0] < end - 0.02)].mean(0) - [HAND_INSET, 0, 0]
+    # The grip's middle: where the hand goes, short of the bar's end (its
+    # weight, its lever), or, if nothing is there, its end itself.
+    near_end = bars[(bars[:, 0] > end - 0.1) & (bars[:, 0] < end - 0.02)]
+    grip = (near_end if len(near_end) else bars[bars[:, 0] > end - 0.1]).mean(0) - [HAND_INSET, 0, 0]
+    if motocross and steers:
+        grip = grip_of(parts[1]["pos"], parts[1]["idx"].reshape(-1, 3), top)
 
     # Asiento: el punto más bajo de la parte de arriba del chasis entre el
     # depósito y el colín (el primero, si es plano).
@@ -571,6 +731,14 @@ def import_bike(path, out):
     }
     for name, value in measures.items():
         print(f"  {name}: {np.round(value, 4).tolist() if not isinstance(value, bool) else value}")
+    if motocross:
+        # Its wheels left out, for the game to make them, and its swingarm
+        # and its fork's legs on their own.
+        color = np.asarray(Image.open(out / "base_color.jpg").convert("RGB"))
+        parts, gear, dropped = motocross_gear.take_apart(parts, measures, color)
+        print("  " + ", ".join(f"{part['name']}: {len(part['idx'])}" for part in parts) + f" ({len(dropped)} left out)")
+        measures["running_gear"] = gear
+    write_mesh_pack(out / "bike.bin", parts)
     return measures
 
 
@@ -612,6 +780,17 @@ def import_pilot(path, out):
     weights /= weights.sum(1, keepdims=True)
     joints = attributes["JOINTS_0"].astype(np.uint16)
 
+    # The bones the game does not take, nothing weighted to them, out; the
+    # others' indices closed up.
+    names = [nodes[node]["name"].replace("mixamorig:", "") for node in skin["joints"]]
+    kept = [i for i, name in enumerate(names) if name not in DROPPED_BONES]
+    for i in set(range(len(names))) - set(kept):
+        assert weights[joints == i].sum() == 0, f"{names[i]} has weights"
+    remap = np.zeros(len(names), dtype=np.uint16)
+    remap[kept] = np.arange(len(kept))
+    joints = remap[joints]
+    inverse_binds = inverse_binds[kept]
+    skin = dict(skin, joints=[skin["joints"][i] for i in kept])
     index_of = {node: i for i, node in enumerate(skin["joints"])}
     parent_node = {child: i for i, node in enumerate(nodes) for child in node.get("children", [])}
     skeleton = []
@@ -640,39 +819,58 @@ def import_pilot(path, out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (4, 5):
+    args = sys.argv[1:]
+    motocross = "--motocross" in args
+    args = [a for a in args if a != "--motocross"]
+    rider = None
+    if "--rider" in args:
+        at = args.index("--rider")
+        rider = args[at + 1]
+        args = args[:at] + ["-"] + args[at + 2 :]
+    if len(args) not in (3, 4):
         sys.exit(__doc__)
-    out = Path(sys.argv[4]) if len(sys.argv) > 4 else OUT / sys.argv[1]
+    out = Path(args[3]) if len(args) > 3 else OUT / args[0]
     out.mkdir(parents=True, exist_ok=True)
     print("Moto:")
-    measures = import_bike(sys.argv[2], out)
-    print("Piloto:")
-    import_pilot(sys.argv[3], out)
+    measures = import_bike(args[1], out, motocross)
+    if rider is None:
+        print("Piloto:")
+        import_pilot(args[2], out)
+    else:
+        print(f"Piloto: el de {rider}")
+        for own in ("pilot.bin", "pilot_color.jpg"):
+            (out / own).unlink(missing_ok=True)
 
     def vector(v):
         return "({:.4}, {:.4}, {:.4})".format(*(0.0 if abs(x) < 5e-5 else x for x in v))
 
-    # What it wore before, if it was imported already.
+    # What it wore before, if it was imported already; a motocross bike,
+    # knobbly tyres.
     previous = out / "model.ron"
-    tyres = "Medium"
-    if previous.exists():
+    tyres = "Knobby" if motocross else "Medium"
+    if previous.exists() and not motocross:
         for line in previous.read_text().splitlines():
             if line.strip().startswith("tyres:"):
                 tyres = line.split(":")[1].strip().rstrip(",")
     lines = [
-        f"// The {sys.argv[1]}, made with Meshy and prepared by tools/import_models.py.",
+        f"// The {args[0]}, made with Meshy and prepared by tools/import_models.py"
+        + (" --motocross." if motocross else "."),
         "(",
         "    geometry: (",
     ]
     for name, value in measures.items():
-        if name != "steers":
+        if name not in ("steers", "running_gear"):
             lines.append(f"        {name}: " + (vector(value) if np.ndim(value) else f"{value:.4f}") + ",")
     lines += [
         "    ),",
         f"    steers: {str(measures['steers']).lower()},",
         f"    tyres: {tyres},",
-        ")",
     ]
+    if rider is not None:
+        lines.append(f'    rider: Some("{rider}"),')
+    if motocross:
+        lines += motocross_gear.described(measures["running_gear"])
+    lines.append(")")
     previous.write_text("\n".join(lines) + "\n")
     print(f"\nMedidas, en {previous}:\n")
     print("\n".join(lines))

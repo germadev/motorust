@@ -19,6 +19,15 @@ music/beyond_the_final_turn.mp3
 music/plastic_velocity_rush.mp3
 music/victory_in_the_rearview.mp3
 music/apex_velocity.mp3
+music/redline_velocity.mp3
+music/chasing_the_solar_rim.mp3
+music/redline_in_the_arena.mp3
+music/iron_horse_on_the_ramparts.mp3
+music/iron_and_sand.mp3
+music/orange_asphalt.mp3
+music/pinned_at_the_hairpin.mp3
+music/currents_of_the_sunken_city.mp3
+music/midnight_apex.mp3
 
 # The menus' song and free ride's chill songs, and their list.
 music/music.ron
@@ -30,8 +39,8 @@ music/menu_asphalt_shift.mp3
 # The loose songs, which only the music player plays.
 music/sunset_victory_lap.mp3
 music/crown_of_the_track.mp3
+music/trench_runner.mp3
 music/last_lap_of_the_quest.mp3
-music/orange_asphalt.mp3
 music/pursuit_at_the_high_pass.mp3
 
 # The circuits: their list, in the menu's order, and their files.
@@ -46,6 +55,25 @@ circuits/fellowship_road.ron
 circuits/toy_store.ron
 circuits/costa_bits.ron
 circuits/puerto_neon.ron
+circuits/valle_mx.ron
+circuits/gran_muralla.ron
+circuits/arenas_giza.ron
+circuits/canon_helado.ron
+circuits/caldera.ron
+circuits/supercross.ron
+circuits/ciudad_nubes.ron
+circuits/siete_colinas.ron
+circuits/puerto_alpino.ron
+circuits/tokio_noche.ron
+circuits/lomo_dragon.ron
+circuits/atlantida.ron
+circuits/selva_jaguar.ron
+
+# The letters of Tokio de Noche's signs (tools/tokyo_signs.py).
+textures/tokyo_signs.png
+
+# Juguetería's boxes and signs (tools/shop_pictures.py).
+textures/shop_prints.jpg
 
 # The bikes' roster.
 bikes/roster.ron
@@ -129,8 +157,69 @@ models/falcon_hover/metallic_roughness.jpg
 models/falcon_hover/normal.jpg
 models/falcon_hover/emissive.jpg
 
+
+# The motocross bikes (tools/import_models.py --motocross), each with its
+# rider in motocross gear.
+models/shogun_mx/model.ron
+models/shogun_mx/bike.bin
+models/shogun_mx/base_color.jpg
+models/shogun_mx/metallic_roughness.jpg
+models/shogun_mx/normal.jpg
+models/shogun_mx/pilot.bin
+models/shogun_mx/pilot_color.jpg
+models/azura_mx/model.ron
+models/azura_mx/bike.bin
+models/azura_mx/base_color.jpg
+models/azura_mx/metallic_roughness.jpg
+models/azura_mx/normal.jpg
+models/azura_mx/pilot.bin
+models/azura_mx/pilot_color.jpg
+models/falcon_mx/model.ron
+models/falcon_mx/bike.bin
+models/falcon_mx/base_color.jpg
+models/falcon_mx/metallic_roughness.jpg
+models/falcon_mx/normal.jpg
+models/falcon_mx/pilot.bin
+models/falcon_mx/pilot_color.jpg
+models/ronin_mx/model.ron
+models/ronin_mx/bike.bin
+models/ronin_mx/base_color.jpg
+models/ronin_mx/metallic_roughness.jpg
+models/ronin_mx/normal.jpg
+models/ronin_mx/pilot.bin
+models/ronin_mx/pilot_color.jpg
+models/kraken_mx/model.ron
+models/kraken_mx/bike.bin
+models/kraken_mx/base_color.jpg
+models/kraken_mx/metallic_roughness.jpg
+models/kraken_mx/normal.jpg
+models/kraken_mx/pilot.bin
+models/kraken_mx/pilot_color.jpg
+models/cobra_mx/model.ron
+models/cobra_mx/bike.bin
+models/cobra_mx/base_color.jpg
+models/cobra_mx/metallic_roughness.jpg
+models/cobra_mx/normal.jpg
+models/cobra_mx/pilot.bin
+models/cobra_mx/pilot_color.jpg
+models/legend_mx/model.ron
+models/legend_mx/bike.bin
+models/legend_mx/base_color.jpg
+models/legend_mx/metallic_roughness.jpg
+models/legend_mx/normal.jpg
+models/legend_mx/pilot.bin
+models/legend_mx/pilot_color.jpg
+models/stiletto_mx/model.ron
+models/stiletto_mx/bike.bin
+models/stiletto_mx/base_color.jpg
+models/stiletto_mx/metallic_roughness.jpg
+models/stiletto_mx/normal.jpg
+models/stiletto_mx/pilot.bin
+models/stiletto_mx/pilot_color.jpg
+
 # The scenery's models: the trees, the props of feudal Japan and of
-# Middle-earth, the toys of the toy store and Costa Bits' props.
+# Middle-earth, the toys of the toy store, Costa Bits' props, the
+# motocross circuit's, the Great Wall's and Space Station's.
 models/trees/trees.bin
 models/trees/color.jpg
 models/props/props.bin
@@ -153,6 +242,33 @@ models/costa/billboard.jpg
 models/costa/arch_banner.jpg
 models/costa/checkpoint_banner.jpg
 models/costa/crowd.png
+models/motocross/props.bin
+models/motocross/color.jpg
+models/egypt/props.bin
+models/egypt/color.jpg
+models/canyon/props.bin
+models/canyon/color.jpg
+models/caldera/props.bin
+models/caldera/color.jpg
+models/caldera/glow.jpg
+models/clouds/props.bin
+models/clouds/color.jpg
+models/supercross/props.bin
+models/supercross/color.jpg
+models/supercross/fans.png
+models/supercross/screens.jpg
+models/hill_city/props.bin
+models/hill_city/color.jpg
+models/dragon/props.bin
+models/dragon/color.jpg
+models/great_wall/props.bin
+models/great_wall/color.jpg
+models/gold_mine/props.bin
+models/gold_mine/color.jpg
+models/bay/props.bin
+models/bay/color.jpg
+models/loop_island/props.bin
+models/loop_island/color.jpg
 
 # The game's identity (src/game_info.rs).
 game.ron

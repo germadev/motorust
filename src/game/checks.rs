@@ -101,7 +101,18 @@ mod bike_ai {
     #[test]
     fn jumps_on_the_track_are_short() {
         crate::game::register();
-        motorust_engine::bike::ai::tests::jumps_on_the_track_are_short_on(&CIRCUITS);
+        motorust_engine::bike::ai::tests::jumps_are_short_but_down_stepped_streets_on(
+            &CIRCUITS,
+            &["Siete Colinas", "Puerto Alpino", "Tokio de Noche"],
+        );
+    }
+
+    /// Prints, with `--nocapture`, how each track is ridden (see
+    /// [`motorust_engine::ride_log`]).
+    #[test]
+    fn every_track_is_ridden_fast() {
+        crate::game::register();
+        motorust_engine::ride_log::tests::every_track_is_ridden_fast_on(&CIRCUITS);
     }
 
     #[test]
@@ -183,6 +194,14 @@ mod bike_crash {
     fn a_fallen_bike_slides_further_down_a_hill_than_up_it() {
         crate::game::register();
         motorust_engine::bike::crash::tests::a_fallen_bike_slides_further_down_a_hill_than_up_it_on(
+            &CIRCUITS,
+        );
+    }
+
+    #[test]
+    fn a_bike_that_falls_over_the_water_sinks_and_its_rider_too() {
+        crate::game::register();
+        motorust_engine::bike::crash::tests::a_bike_that_falls_over_the_water_sinks_and_its_rider_too_on(
             &CIRCUITS,
         );
     }
@@ -503,6 +522,12 @@ mod bike_model_pilot {
     }
 
     #[test]
+    fn motocross_riders_ride_as_in_a_race() {
+        crate::game::register();
+        motorust_engine::bike::model::pilot::tests::motocross_riders_ride_as_in_a_race_on(&ROSTER);
+    }
+
+    #[test]
     fn inner_knee_goes_out_in_a_corner() {
         crate::game::register();
         motorust_engine::bike::model::pilot::tests::inner_knee_goes_out_in_a_corner_on(&ROSTER);
@@ -526,6 +551,18 @@ mod world_realm {
         motorust_engine::world::realm::tests::only_a_lunar_circuit_with_portals_is_split_on(
             &CIRCUITS,
         );
+    }
+
+    #[test]
+    fn each_realm_has_its_own_air() {
+        crate::game::register();
+        motorust_engine::world::realm::tests::each_realm_has_its_own_air_on(&CIRCUITS);
+    }
+
+    #[test]
+    fn the_day_goes_by_on_the_earth_of_a_split_circuit() {
+        crate::game::register();
+        motorust_engine::world::hours::tests::the_day_goes_by_out_on_the_moon_on(&CIRCUITS);
     }
 }
 
@@ -644,32 +681,69 @@ mod circuits {
         crate::game::register();
         // As the engine's check (`circuits_have_checkpoints_on`), which has
         // the game's circuits' checkpoints written in it, but for
-        // Juguetería's, moved with its wider helix and slide.
+        // Juguetería's, moved with its wider helix and slide, and again with
+        // its wider bends.
         let circuits = &*CIRCUITS;
-        assert_eq!(circuits[0].checkpoints(), vec![780.0]);
-        assert_eq!(circuits[1].checkpoints(), vec![960.0, 1980.0, 2980.0]);
-        assert_eq!(circuits[2].checkpoints(), vec![700.0, 1560.0]);
         assert_eq!(
-            circuits[3].checkpoints(),
+            circuits[0].checkpoints(),
+            vec![780.0, 1745.0, 2750.0, 3935.0]
+        );
+        assert_eq!(
+            circuits.named("Turbo Bay").checkpoints(),
+            vec![960.0, 1980.0, 2980.0]
+        );
+        assert_eq!(
+            circuits.named("Loop Island").checkpoints(),
+            vec![700.0, 1560.0]
+        );
+        assert_eq!(
+            circuits.named("Mina Dorada").checkpoints(),
             vec![1200.0, 2640.0, 3540.0, 4440.0, 5250.0]
         );
         assert_eq!(
-            circuits[4].checkpoints(),
+            circuits.named("Ghost Island").checkpoints(),
             vec![1000.0, 2200.0, 3150.0, 4230.0, 5100.0]
         );
-        assert_eq!(circuits[5].checkpoints(), vec![1090.0, 2240.0, 3450.0]);
         assert_eq!(
-            circuits[6].checkpoints(),
+            circuits.named("Space Station").checkpoints(),
+            vec![1090.0, 2240.0, 3450.0]
+        );
+        assert_eq!(
+            circuits.named("Fellowship Road").checkpoints(),
             vec![868.0, 1905.1, 2955.1, 3585.1, 4565.1]
         );
-        assert_eq!(circuits[7].checkpoints(), vec![1045.0, 1630.0, 2564.0]);
         assert_eq!(
-            circuits[8].checkpoints(),
+            circuits.named("Juguetería").checkpoints(),
+            vec![1077.0, 1662.0, 2603.0]
+        );
+        assert_eq!(
+            circuits.named("Costa Bits").checkpoints(),
             vec![800.0, 1700.0, 2700.0, 3700.0]
         );
         assert_eq!(
-            circuits[9].checkpoints(),
-            vec![1757.8, 3807.6, 4907.5, 6457.3]
+            circuits.named("Puerto Neón").checkpoints(),
+            vec![1500.0, 3950.0, 5700.0]
+        );
+        assert_eq!(
+            circuits.named("Valle MX").checkpoints(),
+            vec![660.0, 1334.0, 2208.0]
+        );
+        assert_eq!(
+            circuits.named("Cañón Helado").checkpoints(),
+            vec![1830.0, 3570.0, 5420.0]
+        );
+        assert_eq!(
+            circuits.named("La Caldera").checkpoints(),
+            vec![1945.0, 3650.0, 5610.0]
+        );
+        assert_eq!(
+            circuits.named("Ciudad de las Nubes").checkpoints(),
+            vec![1900.0, 3520.0, 5480.0]
+        );
+        assert_eq!(circuits.named("Supercross").checkpoints(), vec![718.0]);
+        assert_eq!(
+            circuits.named("Siete Colinas").checkpoints(),
+            vec![1150.0, 2150.0, 2990.0, 3980.0]
         );
     }
 }
@@ -808,6 +882,12 @@ mod track {
     }
 
     #[test]
+    fn jumps_can_be_ridden_up_and_stand_apart() {
+        crate::game::register();
+        motorust_engine::track::tests::jumps_can_be_ridden_up_and_stand_apart_on(&CIRCUITS);
+    }
+
+    #[test]
     fn banked_spans_bank_more() {
         crate::game::register();
         motorust_engine::track::tests::banked_spans_bank_more_on(&CIRCUITS);
@@ -892,6 +972,12 @@ mod track {
     fn bikes_on_a_branch_find_its_road() {
         crate::game::register();
         motorust_engine::track::tests::bikes_on_a_branch_find_its_road_on(&CIRCUITS);
+    }
+
+    #[test]
+    fn a_fork_bends_as_itself_and_not_as_the_lap() {
+        crate::game::register();
+        motorust_engine::track::tests::a_fork_bends_as_itself_and_not_as_the_lap_on(&CIRCUITS);
     }
 
     #[test]
@@ -980,62 +1066,37 @@ mod world {
         motorust_engine::world::tests::no_piece_of_a_circuit_is_left_empty_on(&CIRCUITS);
     }
 
+    /// Not a check: a table of what each circuit costs to load (`cargo test
+    /// --release how_long_each_circuit_takes -- --ignored --nocapture`).
+    #[test]
+    #[ignore = "it measures, and takes minutes"]
+    fn how_long_each_circuit_takes() {
+        crate::game::register();
+        motorust_engine::world::tests::how_long_each_circuit_takes_on(&CIRCUITS);
+    }
+
     #[test]
     fn circuits_are_prepared_in_the_menus_and_let_go_for_a_race() {
         crate::game::register();
-        motorust_engine::world::tests::circuits_are_prepared_in_the_menus_and_let_go_for_a_race_on(
-            &CIRCUITS,
-        );
+        motorust_engine::world::loading::tests::circuits_are_prepared_in_the_menus_and_let_go_for_a_race_on(&CIRCUITS);
     }
 
     #[test]
-    fn a_circuit_chosen_before_it_is_ready_comes_without_stopping_the_menu() {
+    fn a_circuit_chosen_before_it_is_ready_comes_whole_without_stopping_the_menu() {
         crate::game::register();
-        motorust_engine::world::tests::a_circuit_chosen_before_it_is_ready_comes_without_stopping_the_menu_on(
-            &CIRCUITS,
-        );
+        motorust_engine::world::loading::tests::a_circuit_chosen_before_it_is_ready_comes_whole_without_stopping_the_menu_on(&CIRCUITS, "Fellowship Road");
     }
 
     #[test]
-    fn a_circuit_is_shown_before_its_rest_comes_and_raced_on_whole() {
+    fn circuits_gone_past_are_not_worked_on() {
         crate::game::register();
-        motorust_engine::world::tests::a_circuit_is_shown_before_its_rest_comes_and_raced_on_whole_on(
-            &CIRCUITS, "Fellowship Road",
-        );
+        motorust_engine::world::loading::tests::circuits_gone_past_are_not_worked_on_on(&CIRCUITS);
     }
 
     #[test]
-    fn seen_from_the_road_a_circuit_shows_its_start_first() {
+    fn circuits_far_from_the_one_chosen_are_let_go() {
         crate::game::register();
-        motorust_engine::world::tests::seen_from_the_road_a_circuit_shows_its_start_first_on(
-            &CIRCUITS,
-        );
-    }
-
-    #[test]
-    fn the_looks_at_the_starts_stay_through_a_race() {
-        crate::game::register();
-        motorust_engine::world::tests::the_looks_at_the_starts_stay_through_a_race_on(&CIRCUITS);
-    }
-
-    #[test]
-    fn seen_from_above_no_circuit_is_looked_at_by_its_start() {
-        crate::game::register();
-        motorust_engine::world::tests::seen_from_above_no_circuit_is_looked_at_by_its_start_on(
-            &CIRCUITS,
-        );
-    }
-
-    #[test]
-    fn the_circuits_nearest_in_the_menu_come_first() {
-        crate::game::register();
-        motorust_engine::world::tests::the_circuits_nearest_in_the_menu_come_first_on(&CIRCUITS);
-    }
-
-    #[test]
-    fn seen_from_above_the_looks_at_the_starts_go_with_a_race() {
-        crate::game::register();
-        motorust_engine::world::tests::seen_from_above_the_looks_at_the_starts_go_with_a_race_on(
+        motorust_engine::world::loading::tests::circuits_far_from_the_one_chosen_are_let_go_on(
             &CIRCUITS,
         );
     }
@@ -1049,18 +1110,6 @@ mod world_petals {
         crate::game::register();
         motorust_engine::world::petals::tests::petals_drift_over_their_areas_red_and_white_on(
             &CIRCUITS,
-        );
-    }
-}
-
-mod world_preview {
-    use super::*;
-
-    #[test]
-    fn a_look_at_the_start_is_quicker_to_work_out_than_the_whole() {
-        crate::game::register();
-        motorust_engine::world::preview::tests::a_look_at_the_start_is_quicker_to_work_out_than_the_whole_on(
-            &CIRCUITS, "Fellowship Road",
         );
     }
 }
@@ -1091,6 +1140,14 @@ mod world_road {
     }
 
     #[test]
+    fn where_two_roads_meet_their_walls_close_and_their_asphalt_is_one() {
+        crate::game::register();
+        motorust_engine::world::road::tests::where_two_roads_meet_their_walls_close_and_their_asphalt_is_one_on(
+            &CIRCUITS,
+        );
+    }
+
+    #[test]
     fn no_railing_stands_across_another_road() {
         crate::game::register();
         motorust_engine::world::road::tests::no_railing_stands_across_another_road_on(
@@ -1115,7 +1172,14 @@ mod world_sea {
     fn the_sea_is_blue_the_water_of_a_mine_red_and_a_river_green_grey() {
         crate::game::register();
         motorust_engine::world::sea::tests::the_sea_is_blue_the_water_of_a_mine_red_and_a_river_green_grey_on(
-            &CIRCUITS, "Fellowship Road",
+            &CIRCUITS, &[
+                "Fellowship Road",
+                "Valle MX",
+                "La Gran Muralla",
+                "Arenas de Giza",
+                "Puerto Alpino",
+                "Selva del Jaguar",
+            ],
         );
     }
 
@@ -1142,6 +1206,18 @@ mod world_sea {
     }
 }
 
+mod camera_speed_blur {
+    use super::*;
+
+    #[test]
+    fn only_the_road_blurs_from_edge_to_edge() {
+        crate::game::register();
+        motorust_engine::camera::speed_blur::tests::only_the_road_blurs_from_edge_to_edge_on(
+            &CIRCUITS,
+        );
+    }
+}
+
 mod world_shoulders {
     use super::*;
 
@@ -1157,6 +1233,14 @@ mod world_shoulders {
     fn tunnels_and_bridges_are_paved_beside_the_road() {
         crate::game::register();
         motorust_engine::world::shoulders::tests::tunnels_and_bridges_are_paved_beside_the_road_on(
+            &CIRCUITS,
+        );
+    }
+
+    #[test]
+    fn a_road_laid_to_its_walls_never_slows_a_bike() {
+        crate::game::register();
+        motorust_engine::world::shoulders::tests::a_road_laid_to_its_walls_never_slows_a_bike_on(
             &CIRCUITS,
         );
     }
@@ -1235,8 +1319,11 @@ mod world_terrain {
     #[test]
     fn the_road_dives_to_the_foot_of_a_lighthouse_in_full_view() {
         crate::game::register();
+        // Turbo Bay's lighthouse on its northern cape is its theme's (`bay`),
+        // not the engine's.
         motorust_engine::world::terrain::tests::the_road_dives_to_the_foot_of_a_lighthouse_in_full_view_on(
             &CIRCUITS,
+            bevy::math::Vec2::new(480.0, -1046.0),
         );
     }
 
