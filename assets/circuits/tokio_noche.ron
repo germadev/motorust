@@ -274,10 +274,11 @@
             (span: Span(400.0, 2210.0), style: Viaduct),
             // (Over the avenue, whose ground is the avenue's.)
             (span: Span(940.0, 1010.0), style: Aloft),
-            // (And over its own way out of the spiral.)
-            (span: Span(3200.0, 3280.0), style: Aloft),
             (span: Span(2210.0, 2820.0), style: Deck),
             (span: Span(2820.0, 3700.0), style: Viaduct),
+            // (And over its own way out of the spiral. After the viaduct's, whose walls
+            // it keeps.)
+            (span: Span(3200.0, 3280.0), style: Aloft),
         ],
         gantries: [
             (along: 0.0, color: (0.12, 0.1, 0.2), text: Some("TOKIO DE NOCHE")),
