@@ -13,9 +13,10 @@ use motorust_engine::bike::Player;
 use motorust_engine::geometry::smoothstep;
 
 /// How far it turns its head from where it looks at rest, to each side, and
-/// how far down and up (rad).
+/// how far down and up (rad). (No further down: whoever jumps off the peak
+/// flies past under its chin.)
 pub const TURN: f32 = 1.25;
-pub const NOD: (f32, f32) = (-0.55, 0.3);
+pub const NOD: (f32, f32) = (-0.28, 0.3);
 /// How far off it sees a rider (m), and from what way round behind it, off
 /// the one it looks at rest, it has lost them (rad).
 const SEES: f32 = 330.0;
@@ -73,7 +74,8 @@ impl Rest {
             // (And of a nod, more of it: its throat would come down over who
             // jumps past under it.)
             let nods = 0.15 * smoothstep(0.7, 0.92, share) + 0.85 * smoothstep(0.86, 1.0, share);
-            let free = smoothstep(0.02, 1.0, share);
+            // (Nor does it sway where it leaves the riders' side.)
+            let free = smoothstep(0.35, 1.0, share);
             let round = SWAYS.0 * pose.now - 2.4 * share;
             let over = SWAYS.1 * pose.now - 3.1 * share;
             let yaw = bent * pose.yaw + SWAY.0 * free * round.sin();
@@ -96,7 +98,7 @@ impl Rest {
             };
             // (Its breath goes up it.)
             let late = (BREATH.1 * pose.now - 3.0 * share).sin();
-            let wide = 1.0 + BREATH.0 * late * smoothstep(0.0, 0.12, share);
+            let wide = 1.0 + BREATH.0 * late * smoothstep(0.35, 0.5, share);
             neck.push(Transform {
                 translation,
                 rotation: turn * rest.rotation,

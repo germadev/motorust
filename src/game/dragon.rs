@@ -1301,8 +1301,16 @@ mod tests {
             let body = Body::new(track, dragon);
             let rest = body.rest();
             let bones = &body.bones[body.ridden - 1..];
-            let (low, high) = bounds(&piece(HEAD_PIECE));
+            let skull = piece(HEAD_PIECE);
+            let (low, high) = bounds(&skull);
+            // (One corner in sixteen: it has thousands.)
+            let skull: Vec<Vec3> = positions(&skull).into_iter().step_by(16).collect();
             let stands = body.head.to_matrix().inverse() * body.head_stands(low, high).to_matrix();
+            // The brink of the peak: the highest jump's.
+            let on_top = |index: &usize| (track.jump_at(*index) * 1e3) as i32;
+            let lip = (0..track.sample_count()).max_by_key(on_top).unwrap();
+            let brink = track.surface_point(lip, 0.0).y;
+            let lip = lip as f32 * track.step_length();
             for k in 0..24 {
                 let [yaw, pitch] = [k % 3, k / 3 % 2].map(|k| k as f32);
                 let posed = rest.posed(Pose {
@@ -1317,10 +1325,7 @@ mod tests {
                     .map(|j| j.translation)
                     .collect();
                 let head = posed.head.to_matrix() * stands;
-                all.extend((0..8).map(|k| {
-                    let far = BVec3::new(k & 1 > 0, k & 2 > 0, k & 4 > 0);
-                    head.transform_point3(Vec3::select(far, high, low))
-                }));
+                all.extend(skull.iter().map(|&point| head.transform_point3(point)));
                 for point in &all {
                     let ground = terrain.height(point.xz());
                     assert!(point.y > ground + 6.0, "{point}, the ground at {ground}");
@@ -1332,12 +1337,18 @@ mod tests {
                         [1.0, -1.0].map(|side| moved.transform_point3(bones[k].place(side, ring)))
                     }));
                 }
-                for point in all {
+                for (n, point) in all.into_iter().enumerate() {
                     let on = track.nearest_at(point.xz(), point.y);
                     let over = point.y - track.height_beside(&on);
+                    // Clear over the heads of those who jump off the peak
+                    // flat out (at some 47 m/s, 5 m up off its lip), too.
+                    let past = (track.along(&on) - lip - 25.0) / 47.0;
+                    let pull = if past > 0.0 { 10.8 } else { 7.4 };
+                    let wheels = brink + 5.3 - pull * past * past;
+                    let clear = 2.0 + (wheels - track.height_beside(&on)).max(5.0);
                     assert!(
-                        on.distance > track.wall() + 0.1 || !(0.1..9.0).contains(&over),
-                        "{k}: {point}: {} m from the middle at {}, {over} m over it",
+                        on.distance > track.wall() + 0.1 || !(0.1..clear).contains(&over),
+                        "{k}: {point}, number {n}: {} m from the middle at {}, {over} m over it",
                         on.distance,
                         track.along(&on)
                     );
