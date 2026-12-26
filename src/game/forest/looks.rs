@@ -242,7 +242,7 @@ fn leaf(at: Vec2, from: Vec2, way: Vec2, long: f32, wide: f32) -> Option<(f32, f
     // Widest a third of the way, pointed at its end.
     let half = 0.5 * wide * (4.0 * along * (1.0 - along)).powf(0.8) * (1.25 - 0.5 * along);
     let across = off.dot(way.perp()).abs();
-    (across < half).then(|| (1.0 - across / half, along))
+    (across < half).then_some((1.0 - across / half, along))
 }
 
 /// The shade of a leaf: its rib light, one half of it darker, darker where
