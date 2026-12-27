@@ -4,7 +4,7 @@
 // front of glass, its floors lit here and there; a block of flats', with its
 // balconies; concrete; a shop's sign, its letters from the picture of them; a
 // tube or a panel of light; a shop's window; a wooden house's front; tiles;
-// paint; what lamps light up; blossom; moving pictures; corrugated steel; or
+// paint; what lamps light up; blossom; moving pictures; or
 // panes with light behind them. What is lit shines by itself, whatever the
 // light of the night.
 
@@ -121,16 +121,6 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         color = own * mix(0.5, 0.2, frame);
         glow = own * vec3(1.0, 0.93, 0.8) * cloud * mix(0.52, 0.05, frame);
         rough = 0.4;
-    } else if kind > 13.5 {
-        // Corrugated steel, rusted and streaked, lit a little from the ground.
-        let near = told(vec2(on.x / 0.3, on.x / 0.3));
-        let rib = mix(0.5, 0.5 + 0.5 * sin(on.x / 0.3 * 6.2832), near);
-        let streak = noise2(vec2(on.x * 1.6, on.y * 0.22) + floor(at.xz * 0.08) * 7.0);
-        let rust = smoothstep(0.62, 0.85, noise2(on * 0.9 + 11.0) * 0.6 + streak * 0.5);
-        color *= (0.55 + 0.5 * rib) * (0.7 + 0.45 * streak);
-        color = mix(color, vec3(0.2, 0.09, 0.045), 0.7 * rust);
-        glow = color * 0.16;
-        rough = 0.6;
     } else if kind > 12.5 {
         // Moving pictures, on a wall of lights 14 cm apart: a few of them,
         // each a while, one dissolving into the next. (Slow: nothing on it
@@ -310,17 +300,30 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         color *= 0.62 + 0.5 * stain;
     } else if kind > 6.5 {
         // A sign: its letters lit, on a panel that glows a little.
-        let letter = textureSample(letters, letters_sampler, on).r;
+        // Or the panel itself lit and its letters white on it, or white and
+        // its letters dark (`Look`), told by which picture's width it is in.
+        let look = floor(on.x);
+        let letter = textureSample(letters, letters_sampler, on - vec2(look, 0.0)).r;
         color = own * 0.08;
-        glow = own * (0.3 + 2.4 * letter) + vec3(0.9) * letter;
+        if look > 1.5 {
+            glow = mix(vec3(0.98, 0.94, 0.86), own * own * 0.3, letter) * 0.95;
+        } else if look > 0.5 {
+            glow = mix(own * own * 0.95 + own * 0.12, vec3(1.7, 1.62, 1.5), letter);
+        } else {
+            glow = own * (0.3 + 2.4 * letter) + vec3(0.9) * letter;
+        }
     } else if kind > 5.5 {
         // Light.
         color = own;
         glow = own * 1.9 + 0.04;
     } else if kind > 4.5 {
-        // A shop's window, 3.2 m high: lit from inside, its shelves full.
+        // A shop's window, 3.2 m high: a front every four bays or so, each of
+        // its own kind, told by where it is.
         let bay = on.x / 1.9;
         let near = told(vec2(bay, on.y));
+        let shop = floor(bay / 3.0 + 0.5 * hash2(floor(at.xz * 0.04)));
+        let what = hash2(vec2(shop, 19.0) + floor(at.xz * 0.04));
+        let hue = hash2(vec2(shop, 5.0) + floor(at.xz * 0.04));
         let frame = 1.0 - between(bay, 0.03, 0.97) * between(on.y / 3.2, 0.12, 0.93);
         let shelf = between(on.y / 0.55, 0.0, 0.1);
         // On its shelves, things of all colours and heights against a lit
@@ -329,12 +332,35 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         let which = floor(slot);
         let tall = 0.2 + 0.7 * hash2(which + 13.0);
         let there = step(fract(slot.y), tall) * step(0.12, fract(slot.x)) * told(slot);
-        let thing = vec3(hash2(which), hash2(which + 41.0), hash2(which + 83.0));
-        let goods = mix(vec3(mix(0.62, 1.0, told(slot))), 0.12 + 0.6 * thing * thing, there);
-        let hue = hash2(vec2(floor(bay), 5.0));
-        let inside = mix(vec3(1.0, 0.86, 0.62), vec3(0.85, 0.95, 1.0), step(0.5, hue) * near);
+        // (Most of them alike, a shelf at a time.)
+        let row = vec2(floor(on.x / 1.1), which.y);
+        let of_it = mix(vec3(hash2(row), hash2(row + 41.0), hash2(row + 83.0)),
+            vec3(hash2(which), hash2(which + 41.0), hash2(which + 83.0)), 0.3);
+        let goods = mix(vec3(mix(0.62, 0.9, told(slot))) * (1.0 - 0.5 * shelf), 0.06 + 0.5 * of_it * of_it, there);
+        let white = mix(vec3(1.0, 0.86, 0.62), vec3(0.85, 0.95, 1.0), step(0.5, hue));
+        // A place to eat: warm, lamps in a row, who sits there against it.
+        let lamp = length((vec2(fract(on.x / 1.3), on.y / 1.3) - vec2(0.5, 1.75)) * vec2(1.0, 1.0));
+        let head = length(vec2(fract(on.x / 0.95 + hash2(vec2(floor(on.x / 0.95), 3.0)) * 0.3) - 0.5, (on.y - 1.25) / 0.95) * vec2(1.0, 0.8));
+        let sat = max(1.0 - smoothstep(0.13, 0.17, head), step(on.y, 1.05) * step(abs(fract(on.x / 0.95) - 0.5), 0.3));
+        let table = vec3(1.0, 0.56, 0.24) * (0.32 + 0.3 * noise2(on * vec2(0.8, 1.4) + 9.0 * hue))
+            * (1.0 - 0.75 * sat * near * step(0.35, hash2(vec2(floor(on.x / 0.95), 8.0))))
+            + vec3(1.0, 0.8, 0.5) * (1.0 - smoothstep(0.05, 0.22, lamp)) * near;
+        // Curtains short of the door's top, and slats lit through.
+        let cloth = step(2.05, on.y) * step(on.y, 2.85) * step(0.06, fract(on.x / 0.62));
+        let door = mix(vec3(1.0, 0.72, 0.38) * (0.35 + 0.4 * between(on.x / 0.2, 0.0, 0.55)), own * own * 0.4, cloth);
+        // Shut for the night: its shutter, lit by the street.
+        let ribs = 0.6 + 0.4 * between(on.y / 0.11, 0.0, 0.6);
+        let shut = vec3(0.17, 0.18, 0.2) * ribs * (0.7 + 0.5 * noise2(on * 0.9 + 30.0 * hue));
+        var inside = goods * white * mix(own, vec3(1.0), 0.55) * 1.25;
+        if what > 0.86 {
+            inside = shut;
+        } else if what > 0.66 {
+            inside = door;
+        } else if what > 0.36 {
+            inside = table;
+        }
         color = mix(vec3(0.03), own * 0.3, frame);
-        glow = inside * mix(own, vec3(1.0), 0.55) * goods * (1.0 - 0.6 * shelf) * (1.0 - frame) * 1.5;
+        glow = inside * (1.0 - frame);
         rough = 0.3;
     } else if kind > 3.5 {
         // A wooden house: dark slats, and paper windows lit from behind.

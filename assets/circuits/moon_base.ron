@@ -327,8 +327,8 @@
             (span: Span(1960.0, 2240.0), side: Left, height: 22.0),
             // Mountain rock cuttings along the Earth northern descent and
             // final corner.
-            (span: Span(3220.0, 3480.0), side: Left, height: 20.0),
-            (span: Span(4320.0, 4480.0), side: Left, height: 18.0),
+            (span: Span(3220.0, 3480.0), side: Left, height: 20.0, ledge: 4.0),
+            (span: Span(4320.0, 4480.0), side: Left, height: 18.0, ledge: 4.0),
         ],
         terraces: [
             // Level pads right beside the Earth start straight for the first
@@ -435,25 +435,9 @@
             (span: Span(1360.0, 1900.0), side: Left, lateral: 12.3, every: 32.0),
             (span: Span(3860.0, 4340.0), side: Right, lateral: 12.3, every: 32.0),
         ],
-        // Trees, forests and cottages populate the Earth stretch
-        // (2895..4600..1120 m), where `is_earth_realm` is true and
-        // `Terrain::ground` is `Ground::Grass`. Each stretch has woods of its
-        // own: the coast's pines by the pads; firs, black pines and the first
-        // autumn oaks up the Observatory Peak; mountain pines and apricots in
-        // blossom on the summit; cedars, maples and bamboo down in the deep
-        // valley; and oaks, ginkgos and poplars turning along the western
-        // ridge.
-        trees: [Broadleaf, MaritimePine, UmbrellaPine, AutumnOak, ChinesePine, Tall],
-        forests: [
-            (span: Span(4480.0, 310.0), species: [UmbrellaPine, MaritimePine, BlackPine], every: 9.0),
-            (span: Span(320.0, 560.0), species: [Tall, BlackPine, AutumnOak]),
-            (span: Span(560.0, 800.0), species: [ChinesePine, Tall, Sugi]),
-            (span: Span(2900.0, 3180.0), species: [ChinesePine, WildApricot, BlackPine], every: 6.0),
-            (span: Span(3180.0, 3520.0), species: [Sugi, Momiji, Broadleaf]),
-            (span: Span(3520.0, 3860.0), species: [Bamboo, Broadleaf, Momiji, Sugi]),
-            (span: Span(3860.0, 4180.0), species: [AutumnOak, Ginkgo, Tall]),
-            (span: Span(4180.0, 4480.0), species: [Poplar, AutumnOak, Sakura, MaritimePine]),
-        ],
+        // Its trees, on the Earth's stretch (2895..4600..1120 m), are the woods'
+        // theme's (see `"woods"` below).
+        trees: [],
         // The ground under them: worn bare round the works, susuki along the
         // coast, leaves fallen under the oaks and the maples, moss phlox on
         // the summit and irises down in the valley.
@@ -495,6 +479,42 @@
         ],
         // The game's own themes (see src/world/themes.rs).
         themes: {
+            // The Earth's woods, those of each stretch its own.
+            "woods": (
+                crags: [
+                    // Up the Observatory Peak, between its shoulders.
+                    (span: Span(430.0, 790.0), side: Left, stone: (0.45, 0.41, 0.35), hard: (0.58, 0.53, 0.46), bed: 2.4),
+                    (span: Span(430.0, 790.0), side: Right, stone: (0.45, 0.41, 0.35), hard: (0.58, 0.53, 0.46), bed: 2.4),
+                    // The mountain's cutting, down into the valley, and that before the start.
+                    (span: Span(3215.0, 3490.0), side: Left, stone: (0.45, 0.41, 0.35), hard: (0.58, 0.53, 0.46), bed: 2.6),
+                    (span: Span(4315.0, 4490.0), side: Left, stone: (0.45, 0.41, 0.35), hard: (0.58, 0.53, 0.46), bed: 2.2),
+                ],
+                groves: [
+                    // The coast, by the pads: umbrella and Aleppo pines, scrub.
+                    (span: Span(4440.0, 310.0), plants: [StonePine, AleppoPine, StonePine, HolmOak], near: 16.0, far: 80.0, every: 9.0, wild: 0.85),
+                    (span: Span(4440.0, 310.0), plants: [Garrigue, Broom, DryGrass, Garrigue, Limestone], near: 13.4, far: 46.0, every: 3.4, wild: 0.85),
+                    (span: Span(4440.0, 310.0), plants: [PineWood], near: 80.0, far: 230.0, every: 5.0, wild: 0.85),
+                    // Up the Observatory Peak: spruces and oaks, some turned.
+                    (span: Span(310.0, 820.0), plants: [Spruce, Oak, Spruce, Beech, CopperBeech], near: 15.5, far: 60.0, every: 4.6, wild: 0.85),
+                    (span: Span(310.0, 820.0), plants: [Bracken, Hawthorn, Granite, Bracken], near: 13.4, far: 40.0, every: 2.8, wild: 0.85),
+                    (span: Span(310.0, 1000.0), plants: [SpruceWood, Woodland], near: 58.0, far: 230.0, every: 4.4, wild: 0.85),
+                    // Down to the portal: birches, heather between rocks.
+                    (span: Span(820.0, 1090.0), plants: [Birch, Spruce, Granite, Birch], near: 15.5, far: 60.0, every: 7.0, wild: 0.85),
+                    (span: Span(820.0, 1090.0), plants: [Heather, DryGrass, Heather, Bracken], near: 13.4, far: 44.0, every: 2.2, wild: 0.85),
+                    // The summit: heather and gorse in flower, few trees, for the
+                    // bases and the sky to be seen.
+                    (span: Span(2910.0, 3180.0), plants: [Heather, Gorse, Heather, DryGrass], near: 13.4, far: 60.0, every: 1.6, wild: 0.85),
+                    (span: Span(2910.0, 3180.0), plants: [Granite, Birch, Spruce, Snag], near: 16.0, far: 90.0, every: 8.0, wild: 0.85),
+                    // The deep valley: tall old trees, and big leaves under them.
+                    (span: Span(3180.0, 3860.0), plants: [Giant, Beech, Spruce, Oak, Beech], near: 15.2, far: 58.0, every: 4.0, wild: 0.85),
+                    (span: Span(3180.0, 3860.0), plants: [Bracken, Broadleaves, Hawthorn, Bracken], near: 13.4, far: 38.0, every: 2.4, wild: 0.85),
+                    (span: Span(3180.0, 3860.0), plants: [Woodland, SpruceWood], near: 56.0, far: 220.0, every: 4.0, wild: 0.85),
+                    // The western ridge, turning: copper, red and gold.
+                    (span: Span(3860.0, 4440.0), plants: [CopperBeech, Oak, RedMaple, Birch, Poplar], near: 15.5, far: 60.0, every: 5.2, wild: 0.85),
+                    (span: Span(3860.0, 4440.0), plants: [Bracken, Hawthorn, DryGrass], near: 13.4, far: 40.0, every: 3.0, wild: 0.85),
+                    (span: Span(3860.0, 4440.0), plants: [TurnedWood, Woodland], near: 60.0, far: 220.0, every: 4.8, wild: 0.85),
+                ],
+            ),
             "space": (
                 // Pressurized geodesic space-station biodomes & command towers
                 // right beside the road (11.5 m + their radius + 2.5 m).

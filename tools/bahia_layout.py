@@ -63,13 +63,13 @@ LAP = [
     R(170, 62),
     S(170, name="grid"),
 ]
-# (The way along the walls, pieces 8 to 16, lies at the height of the city's
-# roofs, 12 to 13 m over its streets: any higher and all a rider saw of it was
-# a strip of tiles over the parapet.)
+# (The way along the walls, pieces 8 to 16, lies some 5 m over the city's
+# streets, half as high as the houses by it: with it at the height of their
+# roofs all a rider saw of the city was a strip of tiles over the parapet.)
 HILLS = [
     (0, 0.5, 11.0), (1, 0.6, 13.0), (3, 0.2, 22.0), (3, 0.9, 32.0), (5, 0.5, 36.5), (6, 0.15, 37.5),
-    (6, 0.55, 35.0), (7, 0.05, 28.0), (8, 0.0, 22.5), (8, 0.95, 19.0), (9, 0.6, 17.5), (11, 0.5, 18.5), (14, 0.5, 17.0),
-    (16, 0.4, 18.5), (17, 0.25, 15.0), (17, 0.8, 6.5), (18, 0.08, 5.0), (18, 0.9, 5.0), (20, 0.5, 5.0),
+    (6, 0.55, 35.0), (7, 0.05, 28.0), (8, 0.0, 20.5), (8, 0.95, 12.6), (9, 0.6, 9.8), (11, 0.5, 9.6), (14, 0.5, 9.2),
+    (16, 0.04, 17.2), (16, 0.4, 17.9), (16, 0.72, 17.2), (17, 0.25, 12.0), (17, 0.8, 6.0), (18, 0.08, 5.0), (18, 0.9, 5.0), (20, 0.5, 5.0),
     (21, 0.5, 8.0), (22, 0.5, 14.0), (23, 0.3, 8.0), (24, 0.2, 2.5),
 ]
 

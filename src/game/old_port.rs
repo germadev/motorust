@@ -224,7 +224,7 @@ impl Lot {
 fn clear_of_the_lap(track: &Track, point: Vec2, level: f32) -> bool {
     let close = |near: &motorust_engine::track::Nearest| {
         let over = track.height_beside(near) - level;
-        let from = if over > 6.0 {
+        let from = if over > 3.5 {
             FROM_THE_WALLS
         } else {
             FROM_A_STREET
@@ -920,8 +920,9 @@ mod tests {
                     assert!(near > 2.0, "{corner}: {near} m");
                     let floor = quarter.level;
                     let ground = terrain.height(corner);
+                    // (Paved, and closed to the sea by the walls.)
                     assert!(
-                        (floor - 2.8..floor + 0.3).contains(&ground),
+                        (floor - 4.0..floor + 0.3).contains(&ground),
                         "{corner}: {ground}"
                     );
                 }
@@ -970,13 +971,15 @@ mod tests {
     fn the_city_is_seen_from_its_walls() {
         /// How high over the road the camera is, at least (m).
         const EYE: f32 = 2.4;
+        /// How high the walls are only by where they cross over it (m).
+        const OVER_THE_STREET: f32 = 13.0;
         each(|city, _, track, _| {
             let ride = city.rides[0].span;
             let long = ride.length(track.lap_length());
             let on_the_walls: Vec<Vec3> = (0..(long / 6.0) as usize)
                 .map(|k| track.surface_point(track.index_at(ride.from + 6.0 * k as f32), 0.0))
                 .collect();
-            let (mut by_them, mut over_them) = (0, 0);
+            let (mut by_them, mut over_them, mut down_on) = (0, 0, 0);
             let quarters = city.quarters.iter().zip(city.lots(track));
             for (low, lot) in
                 quarters.flat_map(|(q, lots)| lots.into_iter().map(|lot| (q.rises == 0.0, lot)))
@@ -988,13 +991,28 @@ mod tests {
                 let eaves = at.y + lot.house.eaves();
                 if low && road.xz().distance(at.xz()) < 60.0 {
                     by_them += 1;
-                    assert!(eaves < road.y + EYE, "{at}: hides the city from {road}");
-                    assert!(eaves > road.y - 11.0, "{at}: out of sight under {road}");
+                    // (Their upper floors beside who rides, not only their
+                    // roofs; but no street of them to be shut in by.)
+                    assert!(
+                        eaves < road.y + EYE + 4.5,
+                        "{at}: hides the city from {road}"
+                    );
+                    // (But where the walls climb, to pass over the high
+                    // street: there they look down on it.)
+                    assert!(
+                        eaves > road.y - 5.0 || road.y > OVER_THE_STREET,
+                        "{at}: out of sight under {road}"
+                    );
+                    down_on += (eaves <= road.y - 5.0) as usize;
                 } else {
                     over_them += (eaves > road.y + EYE + 1.0) as usize;
                 }
             }
             assert!(by_them > 60, "{by_them} by the walls");
+            assert!(
+                4 * down_on < by_them,
+                "{down_on} of {by_them} looked down on"
+            );
             assert!(over_them > 60, "{over_them} rise over them");
         });
     }

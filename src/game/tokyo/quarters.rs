@@ -1,8 +1,7 @@
 //! What makes each part of Tokio de Noche's lap its own: the tower its
-//! motorway goes through, and the great screens beside it; the walls of
-//! containers at the docks; the covered street of shops and the lit cherry
-//! trees of the old quarter, with its poles and their wires; and the other
-//! motorway, on its columns over the street back to the avenue.
+//! flyover goes through, and the great screens beside it; the covered street
+//! of shops and the lit cherry trees, the poles and their wires; and the
+//! motorway on its columns over the street out to the boulevard.
 
 use std::f32::consts::TAU;
 
@@ -233,99 +232,6 @@ pub fn billboard(city: &mut City, track: &Track, terrain: &Terrain, along: f32, 
         let lamp = at * Transform::from_xyz((k as f32 - 2.0) * 3.4, 4.75, 0.9);
         slab(mesh, lamp, Vec3::new(0.7, 0.16, 0.3), LAMP);
     }
-}
-
-/// What containers are painted: as in any port, most of them once were
-/// brighter.
-const PAINTS: [(f32, f32, f32); 8] = [
-    (0.42, 0.13, 0.09),
-    (0.1, 0.2, 0.36),
-    (0.13, 0.3, 0.24),
-    (0.5, 0.27, 0.1),
-    (0.45, 0.45, 0.43),
-    (0.29, 0.14, 0.11),
-    (0.13, 0.27, 0.36),
-    (0.5, 0.42, 0.18),
-];
-/// A container's size (m): long, high and wide.
-const BOX: Vec3 = Vec3::new(12.2, 2.6, 2.44);
-
-/// Walls of containers either side of the road along `span`, two rows deep
-/// and up to five high, with ways through between them.
-pub fn containers(
-    city: &mut City,
-    track: &Track,
-    terrain: &Terrain,
-    span: Span,
-    free: impl Fn(Vec2, f32) -> bool,
-) {
-    let road = Along {
-        track,
-        from: span.from,
-    };
-    let long = span.length(track.lap_length());
-    let count = (long / (BOX.x + 0.7)) as u32;
-    for k in 0..count {
-        for side in [-1.0f32, 1.0] {
-            let key = k * 34 + if side > 0.0 { 5000 } else { 0 };
-            // (A way through every so often, for a lorry.)
-            if (k + if side > 0.0 { 3 } else { 0 }) % 7 == 6 {
-                continue;
-            }
-            for row in 0..2 {
-                let random = |n: u32| random01(key + row * 977 + n * 101);
-                let into = (k as f32 + 0.5) * (BOX.x + 0.7);
-                let lateral = side * (track.wall() + 3.6 + row as f32 * (BOX.z + 0.35));
-                let on = road.at(into, lateral, 0.0).xz();
-                if !free(on, 7.0) {
-                    continue;
-                }
-                let ground = terrain.height(on);
-                let high = 2 + (random(0) * 2.4) as u32 + row;
-                for up in 0..high {
-                    let random = |n: u32| random01(key + row * 977 + up * 53 + n * 101 + 7);
-                    let mut at = road.stood(into, lateral, 0.0);
-                    at.translation.y = ground + 0.1 + BOX.y * (up as f32 + 0.5);
-                    at.translation += at.rotation * Vec3::Z * 0.3 * (random(3) - 0.5);
-                    // Its long side along the road.
-                    at.rotation *= Quat::from_rotation_y(TAU / 4.0);
-                    container(city.at(on), at, (random(1) * 7.99) as usize);
-                }
-            }
-        }
-    }
-}
-
-fn container(mesh: &mut MeshBuilder, at: Transform, paint: usize) {
-    let (r, g, b) = PAINTS[paint % 8];
-    let half = BOX / 2.0;
-    let mut part = MeshBuilder::default();
-    let ribbed = of(r, g, b, RIBBED);
-    super::blocks::walls(
-        &mut part,
-        Vec3::new(-half.x, -half.y, -half.z),
-        half,
-        ribbed,
-        ribbed,
-    );
-    // Its frame, its doors' bars at one end, and a pale mark on its side.
-    let frame = of(0.7 * r, 0.7 * g, 0.7 * b, PAINTED);
-    for (y, z) in [(-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)] {
-        let middle = Transform::from_xyz(0.0, y * (half.y - 0.08), z * half.z);
-        slab(&mut part, middle, Vec3::new(BOX.x, 0.17, 0.08), frame);
-        let post = Transform::from_xyz(y * (half.x - 0.09), 0.0, z * half.z);
-        slab(&mut part, post, Vec3::new(0.18, BOX.y - 0.1, 0.08), frame);
-    }
-    for z in [-0.75, -0.3, 0.3, 0.75] {
-        let bar = Transform::from_xyz(half.x + 0.05, 0.0, z);
-        slab(&mut part, bar, Vec3::new(0.07, BOX.y - 0.2, 0.07), STEEL);
-    }
-    for side in [-1.0, 1.0] {
-        let mark = Transform::from_xyz(-3.4 * side, 0.5, side * (half.z + 0.045));
-        let size = Vec3::new(2.2 + 0.3 * paint as f32, 0.5, 0.02);
-        slab(&mut part, mark, size, of(0.62, 0.62, 0.58, PAINTED));
-    }
-    mesh.join(part, at);
 }
 
 /// How high the covered street's roof starts, at its sides, and how high it

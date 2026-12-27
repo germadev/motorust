@@ -1,315 +1,18 @@
-//! What Tokio de Noche's road goes on and through: the bay's bridge, its
-//! towers and cables all lit; the tunnel, with its strips of light; the
-//! motorway's lamps and signs; the great crossing's stripes; and the lanterns
-//! hung over the old quarter's streets.
+//! What Tokio de Noche's road goes over and under: its lamps and signs; the
+//! great crossing's stripes, and the streets that cross it; and the lanterns
+//! hung over the narrow ones.
 
 use bevy::prelude::*;
 
+use motorust_engine::geometry::random01;
 use motorust_engine::track::Track;
 use motorust_engine::world::quads::MeshBuilder;
 use motorust_engine::world::scenery::Span;
-use motorust_engine::world::terrain::{SEA_LEVEL, Terrain};
+use motorust_engine::world::terrain::Terrain;
 
+use super::Across;
 use super::blocks::lantern;
 use super::kit::*;
-
-/// A bridge hung from its towers by cables straight to its deck, for one
-/// that bends as it goes: over what stretch of the lap it is lit, where its
-/// towers stand (m along the lap), how far to either side of each its cables
-/// go, and how high they are over the road (m).
-#[derive(Clone, Copy, serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Stayed {
-    pub span: Span,
-    pub towers: (f32, f32),
-    pub reach: f32,
-    pub high: f32,
-}
-
-/// How far past the road's walls its cables come down, and how far apart
-/// they are (m); how far from a tower's foot the first is.
-const CABLE_OUT: f32 = 2.4;
-const CABLES: f32 = 11.0;
-const FIRST_CABLE: f32 = 20.0;
-/// From how much of a tower's height on its two legs are one.
-const JOINED: f32 = 0.6;
-
-impl Stayed {
-    /// Its cables on each side of a tower: how far along the road from it
-    /// each comes down, and how high up the tower it starts, over the road
-    /// (m).
-    pub fn cables(&self) -> Vec<(f32, f32)> {
-        let count = ((self.reach - FIRST_CABLE) / CABLES).round() as u32;
-        (0..=count)
-            .map(|k| {
-                let t = k as f32 / count as f32;
-                let up = (JOINED + 0.05).lerp(0.97, t) * self.high;
-                (FIRST_CABLE.lerp(self.reach, t), up)
-            })
-            .collect()
-    }
-
-    pub fn build(&self, city: &mut City, track: &Track, terrain: &Terrain) {
-        let long = self.span.length(track.lap_length());
-        let out = track.wall() + CABLE_OUT;
-        let at = |into: f32, lateral: f32, up: f32| {
-            let index = track.index_at(self.span.from + into);
-            let point = track.offset_point(index, lateral);
-            let road = track.surface_point(index, 0.0).y;
-            Vec3::new(point.x, road + up, point.y)
-        };
-        // The truss under the edges of its deck, lit along it.
-        let count = (long / 13.0).round() as u32;
-        let into = |k: u32| long * k as f32 / count as f32;
-        for side in [-1.0, 1.0] {
-            for k in 0..count {
-                let (a, b) = (into(k), into(k + 1));
-                let mesh = city.at(at(a, 0.0, 0.0).xz());
-                let (top, low) = (-0.9, -4.4);
-                let middle = (a + b) / 2.0;
-                for (p, q, thick) in [
-                    ((a, top), (b, top), 0.7),
-                    ((a, low), (b, low), 0.7),
-                    ((a, low), (middle, top), 0.4),
-                    ((middle, top), (b, low), 0.4),
-                ] {
-                    let ends = [p, q].map(|(into, up)| at(into, side * out, up));
-                    bar(mesh, ends[0], ends[1], thick, WHITE);
-                }
-                let glow = [a, b].map(|into| at(into, side * (out + 0.42), top));
-                bar(mesh, glow[0], glow[1], 0.16, DECK_LIGHT);
-                if k % 2 == 0 {
-                    // What carries it across, under the road.
-                    let ends = [-1.0, 1.0].map(|side| at(a, side * out, low));
-                    bar(mesh, ends[0], ends[1], 0.6, WHITE);
-                }
-            }
-        }
-        for along in [self.towers.0, self.towers.1] {
-            let index = track.index_at(along);
-            let road = track.surface_point(index, 0.0);
-            let foot = terrain.height(road.xz()).min(SEA_LEVEL) - 4.0 - road.y;
-            let into = along - self.span.from;
-            let ahead = (at(into + 2.0, 0.0, 0.0) - at(into - 2.0, 0.0, 0.0))
-                .with_y(0.0)
-                .normalize_or(Vec3::Z);
-            for side in [-1.0, 1.0] {
-                for (far, up) in self.cables() {
-                    for way in [-1.0, 1.0] {
-                        let ends = [at(into, 0.0, up), at(into + way * far, side * out, -0.6)];
-                        let mesh = city.at(ends[0].lerp(ends[1], 0.5).xz());
-                        bar(mesh, ends[0], ends[1], 0.2, CABLE);
-                        let low = ends[1] + Vec3::Y * 0.7;
-                        boxed(mesh, low - 0.22, low + 0.22, COOL);
-                    }
-                }
-            }
-            let mesh = city.at(road.xz());
-            // Its legs, from outside the road in to one another over it, and
-            // on up as one: in stages, lit from the deck, bluer up to its top.
-            const STAGES: u32 = 10;
-            let leg = |t: f32| {
-                let lateral = (out + 2.6) * (1.0 - t / JOINED).max(0.0);
-                (lateral, t * self.high)
-            };
-            for stage in 0..STAGES {
-                let (a, b) = (stage as f32, stage as f32 + 1.0);
-                let [a, b] = [a, b].map(|k| k / STAGES as f32);
-                let t = (a + b) / 2.0;
-                let glow = of(0.2, 0.3 + 0.14 * t, 0.5 + 0.4 * t, LIGHT);
-                let one = a > JOINED - 0.05;
-                for side in [-1.0, 1.0] {
-                    if one && side > 0.0 {
-                        continue;
-                    }
-                    let [low, high] = [a, b].map(|t| {
-                        let (lateral, up) = leg(t);
-                        at(into, side * lateral, up - 2.0)
-                    });
-                    let along = (high - low).normalize();
-                    let turned = Transform::from_translation((low + high) / 2.0).with_rotation(
-                        Quat::from_mat3(&Mat3::from_cols(
-                            along.cross(-ahead).normalize(),
-                            along,
-                            -ahead,
-                        )),
-                    );
-                    let tall = low.distance(high) + 0.4;
-                    let wide = if one { 4.2 } else { 2.7 };
-                    let deep = 4.6 - 1.4 * t;
-                    slab(mesh, turned, Vec3::new(wide, tall, deep), TOWER_LIT);
-                    // The strips of light up its faces.
-                    let strip = Vec3::new(0.5, tall - 0.8, deep + 0.14);
-                    slab(mesh, turned, strip, glow);
-                }
-            }
-            for side in [-1.0, 1.0] {
-                let (lateral, _) = leg(0.0);
-                let pier = at(into, side * lateral, (foot - 1.0) / 2.0);
-                let turned = Transform::from_translation(pier).looking_to(ahead, Vec3::Y);
-                slab(mesh, turned, Vec3::new(5.0, -1.0 - foot, 8.0), CONCRETE);
-            }
-            let ends = [-1.0, 1.0].map(|side| at(into, side * leg(0.0).0, -3.6));
-            mesh.beam(ends[0], ends[1], 3.0, 2.8, TOWER_LIT);
-            let light = at(into, 0.0, self.high - 1.0);
-            boxed(mesh, light - 0.8, light + 0.8, BEACON);
-        }
-    }
-}
-
-/// Its towers, lit from the deck, and its cables, by the lights along it.
-const TOWER_LIT: Color = of(0.42, 0.44, 0.5, LIT_UP);
-const CABLE: Color = of(0.2, 0.25, 0.34, LIGHT);
-/// The lights at its cables' feet, and those along its deck.
-const COOL: Color = of(0.6, 0.8, 1.0, LIGHT);
-const DECK_LIGHT: Color = of(0.22, 0.5, 1.0, LIGHT);
-
-/// How high the tunnel is inside, and how far past the road's walls its own
-/// stand (m).
-pub const INSIDE: f32 = 7.4;
-const PAST: f32 = 0.6;
-
-/// The tunnel over `span`: a long bend of lights.
-pub fn tunnel(city: &mut City, pools: &mut Pools, track: &Track, span: Span) {
-    let step = track.step_length();
-    let from = track.index_at(span.from);
-    let count = (span.length(track.lap_length()) / step) as usize;
-    let wall = track.wall() + PAST;
-    let on = |k: usize, out: f32, up: f32| {
-        let index = (from + k) % track.sample_count();
-        let point = track.offset_point(index, out);
-        let road = track.surface_point(index, 0.0).y;
-        Vec3::new(point.x, road + up, point.y)
-    };
-    let across = |k: usize| {
-        (on(k, 1.0, 0.0) - on(k, 0.0, 0.0))
-            .with_y(0.0)
-            .normalize_or(Vec3::X)
-    };
-    // Its section, from inside: pale panels to the height of a bus, dark
-    // over them, and its outside.
-    let panel = of(0.5, 0.46, 0.4, LIT_UP);
-    let dark = of(0.12, 0.11, 0.13, LIT_UP);
-    let outside = INSIDE + 1.6;
-    let strips = |side: f32| {
-        [
-            ((side * wall, -1.0), (side * wall, 4.2), -side, 0.0, panel),
-            ((side * wall, 4.2), (side * wall, INSIDE), -side, 0.0, dark),
-            ((side * wall, INSIDE), (0.0, INSIDE), 0.0, -1.0, dark),
-            (
-                (side * (wall + 1.2), -3.0),
-                (side * (wall + 1.2), outside),
-                side,
-                0.0,
-                CONCRETE,
-            ),
-            (
-                (side * (wall + 1.2), outside),
-                (0.0, outside),
-                0.0,
-                1.0,
-                ROOF,
-            ),
-            // Its lights: two lines along its roof, and one at the foot of
-            // each wall.
-            (
-                (side * 5.2, INSIDE - 0.1),
-                (side * 4.5, INSIDE - 0.1),
-                0.0,
-                -1.0,
-                TUNNEL_LIGHT,
-            ),
-            (
-                (side * (wall - 0.05), 4.1),
-                (side * (wall - 0.05), 4.3),
-                -side,
-                0.0,
-                WALL_LIGHT,
-            ),
-        ]
-    };
-    // By lengths of it, for only those near to be drawn.
-    const PIECE: usize = 24;
-    for start in (0..count).step_by(PIECE) {
-        let long = PIECE.min(count - start);
-        let mesh = city.at(on(start, 0.0, 0.0).xz());
-        for side in [-1.0, 1.0] {
-            for (a, b, aside, up, color) in strips(side) {
-                let (a, b) = (Vec2::from(a), Vec2::from(b));
-                mesh.sheet((long, 1), |k, end| {
-                    let place = a.lerp(b, end as f32);
-                    let k = start + k;
-                    let told = Vec2::new(k as f32 * step, end as f32 * a.distance(b));
-                    let facing = across(k) * aside + Vec3::Y * up;
-                    (on(k, place.x, place.y), facing, told, color)
-                });
-            }
-        }
-    }
-    // A ring of light every forty metres, now of one colour and now of
-    // another, and its two mouths.
-    let every = (40.0 / step) as usize;
-    for (ring, k) in (every / 2..count).step_by(every).enumerate() {
-        let color = [RING_BLUE, RING_ROSE, RING_AMBER][ring % 3];
-        let mesh = city.at(on(k, 0.0, 0.0).xz());
-        let points = [
-            (-wall + 0.12, 0.0),
-            (-wall + 0.12, INSIDE - 0.15),
-            (wall - 0.12, INSIDE - 0.15),
-            (wall - 0.12, 0.0),
-        ];
-        for ends in points.windows(2) {
-            let [a, b] = [ends[0], ends[1]].map(|(out, up)| on(k, out, up));
-            bar(mesh, a, b, 0.3, color);
-        }
-        let light = color.to_linear().to_vec3();
-        let along = span.from + k as f32 * step;
-        on_road(
-            pools,
-            track,
-            (along, 0.0),
-            Vec2::new(9.0, 13.0),
-            light * 0.03,
-        );
-    }
-    for (k, out) in [(0, -1.0), (count, 1.0)] {
-        let ahead = across(k).cross(Vec3::Y) * -out;
-        let ahead = if k == 0 { ahead } else { -ahead };
-        let forward = (on((k + 2).min(count), 0.0, 0.0) - on(k.saturating_sub(2), 0.0, 0.0)) * out;
-        let facing = if ahead.dot(forward) > 0.0 {
-            ahead
-        } else {
-            -ahead
-        };
-        let mesh = city.at(on(k, 0.0, 0.0).xz());
-        let mut face = |low: (f32, f32), high: (f32, f32), color: Color, off: f32| {
-            let corner = |x: f32, y: f32| (on(k, x, y) + facing * off, Vec2::new(x, y));
-            let corners = [
-                corner(low.0, low.1),
-                corner(high.0, low.1),
-                corner(high.0, high.1),
-                corner(low.0, high.1),
-            ];
-            mesh.quad(corners, facing, color);
-        };
-        let far = wall + 1.2;
-        face((-far, -3.0), (-wall, outside + 0.8), CONCRETE, 0.2);
-        face((wall, -3.0), (far, outside + 0.8), CONCRETE, 0.2);
-        face((-wall, INSIDE), (wall, outside + 0.8), CONCRETE, 0.2);
-        face(
-            (-wall, INSIDE + 0.1),
-            (wall, INSIDE + 0.35),
-            TUNNEL_LIGHT,
-            0.25,
-        );
-    }
-}
-
-const TUNNEL_LIGHT: Color = of(1.0, 0.78, 0.5, LIGHT);
-const WALL_LIGHT: Color = of(0.35, 0.6, 1.0, LIGHT);
-const RING_BLUE: Color = of(0.2, 0.5, 1.0, LIGHT);
-const RING_ROSE: Color = of(1.0, 0.25, 0.6, LIGHT);
-const RING_AMBER: Color = of(1.0, 0.55, 0.15, LIGHT);
 
 /// Lamps over the road along `span`, on both sides by turns, `every` metres
 /// one from the next.
@@ -446,6 +149,129 @@ pub fn crossing(city: &mut City, track: &Track, along: f32) {
 }
 
 const STRIPE: Color = of(0.72, 0.72, 0.69, PAINTED);
+
+/// What is on a street across the road, on either side of it: the crossing
+/// before it, its lamps, and what waits there for the race to go by.
+pub fn side_street(
+    city: &mut City,
+    pools: &mut Pools,
+    track: &Track,
+    terrain: &Terrain,
+    across: &Across,
+    seed: u32,
+    great: bool,
+) {
+    let on = |along: f32, left: f32, up: f32| {
+        let at = across.place(along, left);
+        Vec3::new(at.x, terrain.height(at) + up, at.y)
+    };
+    let wall = track.wall();
+    for side in [-1.0, 1.0] {
+        let dry = |out: f32| {
+            let at = across.place(0.0, side * out);
+            terrain.height(at) > terrain.water_level(at) + 0.8
+                && track.distance_to_centerline(at) > wall + 2.0
+        };
+        let near = wall + 2.6;
+        let mesh = city.at(on(0.0, side * near, 0.0).xz());
+        let wide = Across::HALF - 2.6;
+        let count = wide as i32;
+        for k in -count..=count {
+            let x = k as f32;
+            let ends = [near, near + if great { 5.0 } else { 3.4 }];
+            let corners = [
+                (x - 0.25, ends[0]),
+                (x + 0.25, ends[0]),
+                (x + 0.25, ends[1]),
+                (x - 0.25, ends[1]),
+            ]
+            .map(|(x, out)| (on(x, side * out, 0.05), Vec2::new(x, out)));
+            mesh.quad(corners, Vec3::Y, STRIPE);
+        }
+        // Those that wait, and further off those that have gone.
+        let toward = across.left.extend(0.0).xzy() * -side;
+        for k in 0..11 {
+            let random = |n: u32| random01(seed * 131 + k * 7 + n + (side > 0.0) as u32 * 900);
+            let lane = if k % 2 == 0 { -2.1 } else { 2.1 };
+            let row = (k / 2) as f32;
+            let out = near + 8.5 + 6.6 * row + 1.2 * random(0);
+            if !dry(out) || random(1) < 0.12 {
+                continue;
+            }
+            // (Kept to the left, as they drive there.)
+            let comes = (lane > 0.0) == (toward.xz().perp().dot(across.ahead) < 0.0);
+            let way = if comes { toward } else { -toward };
+            let at =
+                Transform::from_translation(on(lane, side * out, 0.0)).looking_to(way, Vec3::Y);
+            let mesh = city.at(at.translation.xz());
+            car(mesh, at, random(2));
+            let light = if comes {
+                Vec3::new(0.16, 0.14, 0.1)
+            } else {
+                Vec3::new(0.12, 0.012, 0.008)
+            };
+            let before = out + if comes { -4.6 } else { -3.4 };
+            pools.throw(Vec2::new(1.8, 2.6), light, |p| {
+                on(lane + p.x, side * (before + p.y), 0.0)
+            });
+        }
+        // Its lamps, by turns.
+        for k in 0..6 {
+            let out = wall + 14.0 + 21.0 * k as f32;
+            if !dry(out) {
+                continue;
+            }
+            let x = (Across::HALF - 1.4) * if k % 2 == 0 { 1.0 } else { -1.0 };
+            let (foot, head) = (on(x, side * out, 0.0), on(x, side * out, 6.4));
+            let arm = on(0.6 * x, side * out, 6.7);
+            let mesh = city.at(foot.xz());
+            bar(mesh, foot, head, 0.16, STEEL);
+            bar(mesh, head, arm, 0.12, STEEL);
+            boxed(
+                mesh,
+                arm - Vec3::new(0.35, 0.1, 0.35),
+                arm + Vec3::new(0.35, 0.06, 0.35),
+                LAMP,
+            );
+            let size = Vec2::new(8.0, 9.0);
+            pools.throw(size, Vec3::new(0.13, 0.11, 0.08), |p| {
+                on(p.x, side * (out + p.y), 0.0)
+            });
+        }
+    }
+}
+
+/// A car, its foot at `at`, the way it goes its -Z: a taxi, or another's.
+fn car(mesh: &mut MeshBuilder, at: Transform, random: f32) {
+    let taxi = random < 0.55;
+    let paint = match (random * 40.0) as u32 {
+        k if k < 9 => of(0.62, 0.42, 0.03, LIT_UP),
+        k if k < 16 => of(0.05, 0.07, 0.16, LIT_UP),
+        k if k < 22 => of(0.08, 0.3, 0.16, LIT_UP),
+        k if k % 3 == 0 => of(0.5, 0.5, 0.52, LIT_UP),
+        k if k % 3 == 1 => of(0.06, 0.06, 0.07, LIT_UP),
+        _ => of(0.4, 0.05, 0.04, LIT_UP),
+    };
+    let mut put = |x: f32, y: f32, z: f32, size: Vec3, color: Color| {
+        slab(mesh, at * Transform::from_xyz(x, y, z), size, color);
+    };
+    put(0.0, 0.62, 0.0, Vec3::new(1.72, 0.62, 4.5), paint);
+    put(0.0, 0.26, 0.0, Vec3::new(1.6, 0.16, 4.1), DARK);
+    put(0.0, 1.13, 0.25, Vec3::new(1.5, 0.5, 2.3), DARK);
+    put(0.0, 1.42, 0.3, Vec3::new(1.42, 0.1, 1.9), paint);
+    for side in [-1.0, 1.0] {
+        for z in [-1.4, 1.4] {
+            put(0.76 * side, 0.32, z, Vec3::new(0.24, 0.64, 0.64), DARK);
+        }
+        let size = Vec3::new(0.34, 0.18, 0.06);
+        put(0.62 * side, 0.68, -2.26, size, of(1.0, 0.94, 0.8, LIGHT));
+        put(0.62 * side, 0.74, 2.26, size, of(1.0, 0.05, 0.03, LIGHT));
+    }
+    if taxi {
+        let lamp = of(1.0, 0.86, 0.5, LIGHT);
+        put(0.0, 1.56, 0.1, Vec3::new(0.5, 0.18, 0.2), lamp);
+    }
+}
 
 /// Lanterns hung over the road along `span`, on a string from side to side
 /// every `every` metres.

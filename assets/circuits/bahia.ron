@@ -171,14 +171,16 @@
             (1840.7, 37.50),
             (1916.7, 35.00),
             (2005.3, 28.00),
-            (2064.2, 22.50),
-            (2130.8, 19.00),
-            (2196.7, 17.50),
-            (2433.3, 18.50),
-            (2708.3, 17.00),
-            (2870.3, 18.50),
-            (3013.9, 15.00),
-            (3184.4, 6.50),
+            (2064.2, 20.50),
+            (2130.8, 12.60),
+            (2196.7, 9.80),
+            (2433.3, 9.60),
+            (2708.3, 9.20),
+            (2830.7, 17.20),
+            (2870.3, 17.90),
+            (2905.6, 17.20),
+            (3013.9, 12.00),
+            (3184.4, 6.00),
             (3284.8, 5.00),
             (3678.4, 5.00),
             (3903.5, 5.00),
@@ -189,7 +191,12 @@
         ],
         wall: 11.5,
         // The walls of the city, and its streets, are narrower.
-        narrows: [(from: 2060.0, to: 3890.0, wall: 8.5, ease: 50.0)],
+        // (And the way along the top of the walls narrower still: the city shows
+        // over its edge from nearer.)
+        narrows: [
+            (from: 2060.0, to: 3890.0, wall: 8.5, ease: 50.0),
+            (from: 2350.0, to: 3080.0, wall: 5.6, ease: 130.0),
+        ],
     ),
     scenery: (
         // The sea to the west and to the south, and the bay in between.
@@ -491,11 +498,13 @@
                     // Beside the lap, low; and behind the city, over its last houses.
                     (points: [(-15.0, 752.0), (-9.0, 690.0)], wide: 3.6, high: 14.0, sea: Left),
                     (
-                        points: [(-9.0, 690.0), (150.0, 697.0), (300.0, 698.0), (430.0, 693.0), (520.0, 712.0), (578.0, 742.0)],
+                        points: [(-9.0, 690.0), (150.0, 697.0), (300.0, 698.0), (430.0, 693.0), (520.0, 712.0)],
                         wide: 3.6,
                         high: 28.0,
                         sea: Left,
                     ),
+                    // (Lower where the lap comes down onto it.)
+                    (points: [(520.0, 712.0), (578.0, 742.0)], wide: 3.6, high: 24.0, sea: Left),
                 ],
                 towers: [
                     (shape: Round, at: (579.7, 912.7), out: 7.0, high: 25.0, heading: 0.0),
@@ -516,13 +525,14 @@
                 gates: [2034.0, 2650.0, 3214.0],
                 streets: [Span(3221.0, 3885.0)],
                 quarters: [
-                    // Between the high street and the sea, its roofs under the way
-                    // along the walls; and behind it, up the hillside opposite.
-                    (from: (-6.0, 826.4), to: (384.0, 904.0), level: 4.7, street: -1.0, most: 2),
+                    // Between the high street and the sea, right up to the way along
+                    // the walls, its upper floors beside who rides there; and
+                    // behind it, up the hillside opposite.
+                    (from: (-6.0, 826.4), to: (384.0, 926.0), level: 4.7, street: -1.0, most: 2),
                     (from: (-6.0, 708.0), to: (426.0, 801.6), level: 4.7, street: 1.0, rises: 16.0),
                     (from: (478.0, 722.0), to: (570.0, 836.0), level: 4.7, street: 1.0, rises: 4.0, most: 2),
                 ],
-                squares: [((384.0, 760.0), (478.0, 904.0), 4.72), ((478.0, 836.0), (570.0, 904.0), 4.72), ((-15.0, 801.6), (-6.0, 904.0), 4.72)],
+                squares: [((384.0, 760.0), (478.0, 904.0), 4.72), ((478.0, 836.0), (577.0, 908.0), 4.72), ((-15.0, 801.6), (-6.0, 904.0), 4.72)],
                 buildings: [
                     (kind: Church, at: (424.0, 872.0), heading: 3.1416),
                     (kind: Cathedral, at: (522.0, 872.0), heading: 3.1416),
@@ -533,6 +543,7 @@
                     (kind: Campanile, at: (396.0, 744.0)),
                     (kind: Standard, at: (447.0, 846.0), heading: 3.1416),
                     (kind: Fountain, at: (8.0, 836.0)),
+                    (kind: Fountain, at: (560.0, 858.0)),
                     (kind: Fort, at: (-92.0, 748.0)),
                 ],
                 bridges: [Span(4120.0, 4440.0)],

@@ -135,7 +135,15 @@ pub fn plots(row: &Row, track: &Track, terrain: &Terrain, taken: &[Footprint]) -
             along += (wide + gap) * lap_share(track, index, side * (row.lateral + back + 4.0));
             let near = |other: &Plot| {
                 let apart = other.middle().distance(plot.middle());
-                line > 0 && apart < 0.5 * (other.wide + plot.wide) + 4.0
+                let both = other.wide + plot.wide;
+                // (Side by side in a row, but not into one another where it
+                // bends.)
+                let least = if line == 0 {
+                    0.43 * both
+                } else {
+                    0.5 * both + 4.0
+                };
+                apart < least
             };
             if !plot.stands(track, terrain, taken) || plots.iter().any(near) {
                 continue;

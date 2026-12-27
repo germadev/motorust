@@ -1135,8 +1135,8 @@
             (along: 2773.1, side: Right, width: 8.0),
             (along: 2811.1, side: Right, width: 12.0),
         ],
-        // A summer sunset in high country, its long shadows over the hills,
-        // graded as a film; the rivers and lakes green-grey.
+        // A clear summer's day, in its plain colours, the snow of the
+        // mountains far off; the rivers and lakes green-grey.
         sky: Temperate,
         water: River,
         // The halls of Moria, through the Doors of Durin: the way in, of the
@@ -1223,14 +1223,15 @@
                 area: Road(span: Span(5206.5, 5616.5), near: 14.0, far: 100.0),
                 kinds: [FallenLeaves, BareEarth],
             ),
-            // The shoulders of the roads, between the asphalt and the walls: not
-            // all grass, but in patches leaves fallen under the trees of the wood
-            // at the start, Rivendell's and Lothlórien's, and earth worn bare
-            // everywhere else, with as much grass between them.
+            // The shoulders of the roads, between the asphalt and the walls: grass,
+            // and under the trees of the wood at the start, Rivendell's and
+            // Lothlórien's, fallen leaves and bare earth in patches.
             (area: Shoulders(span: Span(5616.5, 140.0)), kinds: [FallenLeaves, BareEarth]),
             (area: Shoulders(span: Span(2360.1, 2819.1)), kinds: [FallenLeaves, BareEarth]),
             (area: Shoulders(span: Span(4133.1, 4587.1)), kinds: [FallenLeaves]),
-            (area: Shoulders(span: Lap), kinds: [BareEarth]),
+            // Earth worn bare on the moor up Weathertop, and on Caradhras.
+            (area: Shoulders(span: Span(1329.1, 2300.1)), kinds: [BareEarth]),
+            (area: Shoulders(span: Span(2819.1, 3760.1)), kinds: [BareEarth]),
         ],
         // Leaves blowing down through Rivendell, red and gold, and
         // through Lothlórien, the mallorns' gold.

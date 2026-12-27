@@ -1,8 +1,8 @@
 //! What stands round Tokio de Noche ([`Tokyo`]), the road circuit through a
-//! great city at night: the towers and the flats over their shops along its
-//! avenue and its motorway, all lit; the old quarter's wooden houses, under
-//! its strings of lanterns; the docks' sheds; the bridge over the bay, the
-//! tunnel, and what the city is known by from afar.
+//! great city at night: the towers and the flats over their shops, the bars and
+//! the great stores along its streets, all lit; the old quarter's wooden houses, under
+//! its strings of lanterns; the streets across it, and what the city is known
+//! by from afar.
 //!
 //! All of it is made in code, with one material of its own ([`kit`],
 //! `tokyo.wgsl`) that draws lit windows, signs and light. The signs' letters
@@ -14,6 +14,7 @@
 
 mod blocks;
 mod forms;
+mod fronts;
 mod kit;
 mod landmarks;
 mod quarters;
@@ -38,7 +39,6 @@ use crate::game::people::{self, Crowd, Dress};
 use blocks::{Block, Style};
 use kit::{City, Pools};
 use trains::{Railway, Rolling};
-use works::Stayed;
 
 /// A great city at night (see [`crate::game::tokyo`]).
 #[derive(serde::Deserialize)]
@@ -53,14 +53,16 @@ pub struct Tokyo {
     pub districts: &'static [District],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub landmarks: &'static [Landmark],
-    /// Where people cross the road.
+    /// Where the great crossings are: another street across the road, people
+    /// going over from every corner to every other, and screens on the four of
+    /// them.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub crossings: &'static [f32],
-    pub bridge: Option<Stayed>,
+    /// Where other streets cross it, with no such crossing, or come to it.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub side_streets: &'static [f32],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub railways: &'static [Railway],
-    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
-    pub tunnels: &'static [Span],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub lamps: &'static [Span],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
@@ -74,11 +76,9 @@ pub struct Tokyo {
     pub pierced: &'static [f32],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub screens: &'static [(f32, Side)],
-    /// Where it goes between walls of containers, under a street's glass
+    /// Where it goes under a street's glass
     /// roof, between cherry trees, by poles and their wires, and under
     /// another motorway.
-    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
-    pub containers: &'static [Span],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub arcades: &'static [Span],
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
@@ -109,8 +109,12 @@ pub enum Part {
     Towers,
     /// Wooden houses, close to the road.
     OldQuarter,
-    /// Warehouses.
-    Docks,
+    /// Narrow buildings of bars, close to the road and all signs.
+    Bars,
+    /// Halls of electronics.
+    Electric,
+    /// Department stores.
+    Stores,
 }
 
 #[derive(Clone, Copy, serde::Deserialize)]
@@ -138,10 +142,6 @@ pub enum Landmark {
         at: Vec2,
         heading: f32,
     },
-    Crane {
-        at: Vec2,
-        heading: f32,
-    },
     /// A red gate over the road, so far along the lap.
     Gate {
         along: f32,
@@ -155,7 +155,6 @@ impl Landmark {
             Landmark::Tower { at, heading } => Some((at, heading, 46.0)),
             Landmark::Pagoda { at, heading } => Some((at, heading, 13.0)),
             Landmark::Wheel { at, heading } => Some((at, heading, 34.0)),
-            Landmark::Crane { at, heading } => Some((at, heading, 18.0)),
             Landmark::Gate { .. } => None,
         }
     }
@@ -167,6 +166,44 @@ const PLOT: f32 = 34.0;
 /// How near the road's middle a building of a plot may come (m), over its
 /// walls, where nothing says what stands along it.
 const CLEAR: f32 = 7.0;
+
+/// Another street across the road: where its middle crosses the road's, and
+/// the ways the road goes there and it does (to the road's left).
+#[derive(Clone, Copy, Debug)]
+struct Across {
+    at: Vec2,
+    ahead: Vec2,
+    left: Vec2,
+}
+
+impl Across {
+    /// How wide it is, half of it, fronts to fronts, and how far it goes on
+    /// either side of the road (m).
+    const HALF: f32 = 9.0;
+    const LONG: f32 = 150.0;
+
+    fn of(track: &Track, along: f32) -> Self {
+        let index = track.index_at(along);
+        let at = track.offset_point(index, 0.0);
+        let ahead = works::ahead(track, index).xz();
+        let left = (track.offset_point(index, 1.0) - at).normalize_or(Vec2::X);
+        Self { at, ahead, left }
+    }
+
+    /// So far along the road from its middle, and to the road's left.
+    fn place(&self, along: f32, left: f32) -> Vec2 {
+        self.at + self.ahead * along + self.left * left
+    }
+
+    /// Whether `at` is on it.
+    fn takes(&self, at: Vec2) -> bool {
+        let from = at - self.at;
+        from.dot(self.ahead).abs() < Self::HALF && from.dot(self.left).abs() < Self::LONG
+    }
+}
+
+/// How big the corners of a great crossing are, but for their height (m).
+const CORNER: f32 = 21.0;
 
 /// A building's place on the ground: turned about its middle, so far out
 /// each way.
@@ -264,11 +301,97 @@ impl Tokyo {
         {
             return false;
         }
+        let across = |at: Vec2| self.across(track).any(|street| street.takes(at));
+        if lot.edges().any(across) {
+            return false;
+        }
         let near = track.distance_to_centerline(middle) < reach + track.wall() + clear;
         lot.edges().all(|at| {
             terrain.height(at) > terrain.water_level(at) + 1.2
                 && (!near || track.distance_to_centerline(at) > track.wall() + clear)
         })
+    }
+
+    /// The streets across the road.
+    fn across(&self, track: &Track) -> impl Iterator<Item = Across> {
+        (self.crossings.iter().chain(self.side_streets)).map(|along| Across::of(track, *along))
+    }
+
+    /// The four corners of the great crossing at `along`.
+    fn corners(&self, along: f32, seed: u32, plan: &mut Plan, track: &Track, terrain: &Terrain) {
+        let across = Across::of(track, along);
+        let out = track.wall() + 6.4 + CORNER / 2.0;
+        let off = Across::HALF + 1.2 + CORNER / 2.0;
+        for (k, (before, side)) in [(-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)]
+            .into_iter()
+            .enumerate()
+        {
+            let at = across.place(before * off, side * out);
+            let to_road = -side * across.left;
+            let turn = Quat::from_rotation_y(to_road.x.atan2(to_road.y));
+            let right = (turn * Vec3::X).xz().dot(-before * across.ahead) > 0.0;
+            let key = seed * 1013 + k as u32 * 19;
+            let lot = Lot {
+                at: Transform::from_xyz(at.x, terrain.height(at), at.y).with_rotation(turn),
+                half: Vec2::splat(CORNER / 2.0),
+            };
+            if self.may_stand(&lot, 4.0, track, terrain) && plan.free(&lot) {
+                let block = Block {
+                    style: Style::Corner { right },
+                    size: Vec3::new(CORNER, 33.0 + 15.0 * random01(key), CORNER),
+                    on_street: true,
+                    close: true,
+                    seed: key,
+                };
+                plan.take(lot, block);
+            }
+        }
+    }
+
+    /// What stands along the street across the road at `along`, for what is
+    /// seen down it to be a street.
+    fn off(&self, along: f32, seed: u32, plan: &mut Plan, track: &Track, terrain: &Terrain) {
+        let across = Across::of(track, along);
+        for (row, (way, side)) in [(-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)]
+            .into_iter()
+            .enumerate()
+        {
+            let mut out = track.wall() + 6.0;
+            let mut k = 0;
+            while out < Across::LONG - 12.0 {
+                k += 1;
+                let key = seed * 1021 + 211 * row as u32 + k * 17;
+                let random = |n: u32| random01(key + n * 101);
+                let size = Vec3::new(7.0 + 6.0 * random(1), 14.0 + 20.0 * random(4), 13.0);
+                let half = size.xz() / 2.0;
+                let off = Across::HALF + 0.6 + 0.6 * random(5) + half.y;
+                let at = across.place(way * off, side * (out + half.x));
+                let to_it = -way * across.ahead;
+                let lot = Lot {
+                    at: Transform::from_xyz(at.x, terrain.height(at), at.y)
+                        .with_rotation(Quat::from_rotation_y(to_it.x.atan2(to_it.y))),
+                    half,
+                };
+                if self.may_stand(&lot, 3.4, track, terrain) && plan.free(&lot) {
+                    let style = if random(6) < 0.6 {
+                        Style::Bars
+                    } else {
+                        Style::Flats
+                    };
+                    let block = Block {
+                        style,
+                        size,
+                        on_street: true,
+                        close: out < 60.0,
+                        seed: key,
+                    };
+                    plan.take(lot, block);
+                    out += size.x + 0.4;
+                } else {
+                    out += 2.0;
+                }
+            }
+        }
     }
 
     /// What the city is like at `at`, its towers apart: none, but for what
@@ -283,8 +406,14 @@ impl Tokyo {
     /// Every building of the city, where it stands.
     fn plan(&self, track: &Track, terrain: &Terrain) -> Plan {
         let mut plan = Plan::default();
+        for (k, &along) in self.crossings.iter().enumerate() {
+            self.corners(along, k as u32 + 1, &mut plan, track, terrain);
+        }
         for (k, street) in self.streets.iter().enumerate() {
             self.line(street, k as u32 + 1, &mut plan, track, terrain);
+        }
+        for (k, &along) in self.crossings.iter().chain(self.side_streets).enumerate() {
+            self.off(along, k as u32 + 1, &mut plan, track, terrain);
         }
         self.fill(&mut plan, track, terrain);
         plan
@@ -327,13 +456,20 @@ impl Tokyo {
                     let size = Vec3::new(5.5 + 3.5 * random(1), 8.0, 7.5 + 2.5 * random(2));
                     (Style::House, size, 3.4 + 0.9 * random(5), 1.6)
                 }
-                Part::Docks => {
-                    let size = Vec3::new(22.0 + 16.0 * random(1), 8.0 + 4.0 * random(4), 18.0);
-                    (Style::Shed, size, 9.0 + 5.0 * random(5), 9.0)
+                Part::Bars => {
+                    let size = Vec3::new(6.4 + 4.6 * random(1), 15.0 + 17.0 * random(4), 13.0);
+                    (Style::Bars, size, 4.6 + 0.4 * random(5), 0.35)
+                }
+                Part::Electric => {
+                    let size = Vec3::new(12.5 + 8.0 * random(1), 25.0 + 19.0 * random(4), 17.0);
+                    (Style::Electric, size, 5.6 + 0.4 * random(5), 0.6)
+                }
+                Part::Stores => {
+                    let size = Vec3::new(16.0 + 11.0 * random(1), 30.0 + 7.0 * random(4), 20.0);
+                    (Style::Store, size, 7.0, 0.8)
                 }
             };
             let index = track.index_at(street.span.from + into + size.x / 2.0);
-            into += size.x + gap;
             let half = size.xz() / 2.0;
             let sign = street.side.sign();
             // A little further out in bends, for its corners to clear them.
@@ -349,16 +485,20 @@ impl Tokyo {
                 let stands = self.may_stand(&lot, clear - 0.8, track, terrain);
                 (stands && plan.free(&lot)).then_some(lot)
             });
-            if let Some(lot) = place {
-                let block = Block {
-                    style,
-                    size,
-                    on_street: street.kind != Part::Towers,
-                    close: true,
-                    seed: key,
-                };
-                plan.take(lot, block);
-            }
+            let Some(lot) = place else {
+                // (Another, a little further on.)
+                into += 2.5;
+                continue;
+            };
+            into += size.x + gap;
+            let block = Block {
+                style,
+                size,
+                on_street: street.kind != Part::Towers,
+                close: true,
+                seed: key,
+            };
+            plan.take(lot, block);
         }
     }
 
@@ -374,7 +514,7 @@ impl Tokyo {
                 let middle = (Vec2::new(x as f32, z as f32) + 0.5) * PLOT;
                 let far = track.distance_to_centerline(middle);
                 // (From far off the front rows hide most of the others.)
-                if far > SEEN || (far > 260.0 && random(0) < 0.35) {
+                if far > SEEN || (far > 240.0 && random(0) < 0.58) {
                     continue;
                 }
                 let kind = self.district(middle);
@@ -384,10 +524,6 @@ impl Tokyo {
                     Some(Part::OldQuarter) => (
                         Style::House,
                         Vec3::new(9.0 + 6.0 * random(1), 8.0, 9.0 + 3.0 * random(2)),
-                    ),
-                    Some(Part::Docks) => (
-                        Style::Shed,
-                        Vec3::new(20.0 + 9.0 * random(1), 8.0 + 5.0 * random(3), 20.0),
                     ),
                     _ => {
                         let tall = random(3) < 0.25 + 0.6 * crowded;
@@ -402,6 +538,10 @@ impl Tokyo {
                         )
                     }
                 };
+                // (Nor is what is low, but from close by or from the flyover.)
+                if far > 120.0 && size.y < 24.0 && random(7) < 0.45 {
+                    continue;
+                }
                 let turn = (4.0 * random(6)).floor() * TAU / 4.0;
                 let lot = Lot {
                     at: Transform::from_xyz(middle.x, terrain.height(middle), middle.y)
@@ -413,7 +553,8 @@ impl Tokyo {
                         style,
                         size,
                         on_street: false,
-                        close: far < 60.0,
+                        // (Behind the first row, but for the nearest.)
+                        close: far < 34.0,
                         seed: key,
                     };
                     plan.take(lot, block);
@@ -441,14 +582,8 @@ impl Tokyo {
             let (mesh, at) = landmark.built(track, terrain);
             city.stand(mesh, at);
         }
-        if let Some(bridge) = self.bridge {
-            bridge.build(&mut city, track, terrain);
-        }
         for railway in self.railways {
             railway.build(&mut city, track, terrain);
-        }
-        for &tunnel in self.tunnels {
-            works::tunnel(&mut city, &mut pools, track, tunnel);
         }
         for &span in self.lamps {
             works::lamps(&mut city, &mut pools, track, span, 34.0);
@@ -473,9 +608,6 @@ impl Tokyo {
                 && terrain.height(at) > terrain.water_level(at) + 0.6
                 && track.distance_to_centerline(at) > track.wall() + 0.6
         };
-        for &span in self.containers {
-            quarters::containers(&mut city, track, terrain, span, free);
-        }
         for &span in self.arcades {
             quarters::arcade(&mut city, &mut pools, track, terrain, span);
         }
@@ -491,6 +623,12 @@ impl Tokyo {
         for &along in self.crossings {
             works::crossing(&mut city, track, along);
         }
+        for (k, across) in self.across(track).enumerate() {
+            let great = k < self.crossings.len();
+            works::side_street(
+                &mut city, &mut pools, track, terrain, &across, k as u32, great,
+            );
+        }
         for &(along, (left, right)) in self.road_signs {
             works::road_sign(&mut city, track, along, [left, right]);
         }
@@ -505,7 +643,6 @@ impl Landmark {
             Landmark::Tower { .. } => landmarks::tower(),
             Landmark::Pagoda { .. } => landmarks::pagoda(),
             Landmark::Wheel { .. } => landmarks::wheel_stand(),
-            Landmark::Crane { .. } => landmarks::crane(),
             Landmark::Gate { .. } => landmarks::gate(track.wall()),
         };
         let at = match (self, self.place()) {
@@ -678,8 +815,12 @@ mod tests {
                 let built: f32 = plan.lots.iter().map(|(lot, _)| 2.0 * lot.half.x).sum();
                 let share = built / street.span.length(lap);
                 let least = match street.kind {
-                    Part::Avenue | Part::OldQuarter => 0.55,
-                    Part::Towers | Part::Docks => 0.35,
+                    Part::Avenue
+                    | Part::OldQuarter
+                    | Part::Bars
+                    | Part::Electric
+                    | Part::Stores => 0.55,
+                    Part::Towers => 0.35,
                 };
                 assert!(share > least, "street {k}: {share}");
             }
@@ -710,9 +851,6 @@ mod tests {
             for &span in tokyo.lanterns {
                 works::lanterns(&mut city, &mut pools, track, span, 21.0);
             }
-            for &tunnel in tokyo.tunnels {
-                works::tunnel(&mut city, &mut pools, track, tunnel);
-            }
             for &(along, (left, right)) in tokyo.road_signs {
                 works::road_sign(&mut city, track, along, [left, right]);
             }
@@ -721,9 +859,6 @@ mod tests {
                     let (mesh, at) = landmark.built(track, terrain);
                     city.stand(mesh, at);
                 }
-            }
-            if let Some(bridge) = tokyo.bridge {
-                bridge.build(&mut city, track, terrain);
             }
             for railway in tokyo.railways {
                 railway.build(&mut city, track, terrain);
@@ -734,9 +869,6 @@ mod tests {
             }
             for &(along, side) in tokyo.screens {
                 quarters::billboard(&mut city, track, terrain, along, side);
-            }
-            for &span in tokyo.containers {
-                quarters::containers(&mut city, track, terrain, span, free);
             }
             for &span in tokyo.arcades {
                 quarters::arcade(&mut city, &mut pools, track, terrain, span);
@@ -767,50 +899,54 @@ mod tests {
     }
 
     #[test]
-    fn its_motorway_goes_over_the_city_and_not_over_a_hill() {
+    fn a_great_crossing_has_its_four_corners_and_open_streets_across() {
         each(|tokyo, track, terrain| {
-            let motorway = tokyo.streets.iter().filter(|s| s.kind == Part::Towers);
-            for along in motorway.flat_map(|s| [s.span.from + 250.0, s.span.to - 60.0]) {
-                let index = track.index_at(along);
-                for side in [-30.0, 30.0] {
-                    let ground = terrain.height(track.offset_point(index, side));
-                    let road = track.surface_point(index, 0.0).y;
-                    assert!(ground < road - 9.0, "at {along} m: {ground} by {road}");
+            let plan = tokyo.plan(track, terrain);
+            assert!(!tokyo.crossings.is_empty());
+            let corners = (plan.lots.iter())
+                .filter(|(_, block)| matches!(block.style, Style::Corner { .. }))
+                .count();
+            assert_eq!(corners, 4 * tokyo.crossings.len());
+            for across in tokyo.across(track) {
+                for (lot, block) in &plan.lots {
+                    let taken = lot.edges().any(|at| across.takes(at));
+                    assert!(!taken, "{:?} on {across:?}", block.style);
+                }
+            }
+            // The other front of each is on the street across.
+            for &along in tokyo.crossings {
+                let middle = track.offset_point(track.index_at(along), 0.0);
+                for (lot, block) in &plan.lots {
+                    let Style::Corner { right } = block.style else {
+                        continue;
+                    };
+                    let at = lot.at.translation.xz();
+                    if at.distance(middle) > 60.0 {
+                        continue;
+                    }
+                    let way = lot.at.rotation * Vec3::X * if right { 1.0 } else { -1.0 };
+                    let across = Across::of(track, along);
+                    let off = (at - across.at).dot(across.ahead);
+                    let nearer = off + 10.0 * way.xz().dot(across.ahead);
+                    assert!(nearer.abs() < off.abs());
                 }
             }
         });
     }
 
     #[test]
-    fn the_bridge_s_cables_come_down_clear_of_the_road() {
-        each(|tokyo, track, _| {
-            let bridge = tokyo.bridge.expect("a bridge");
-            let out = track.wall() + 2.0;
-            let place = |along: f32, lateral: f32, up: f32| {
-                let index = track.index_at(along);
-                let point = track.offset_point(index, lateral);
-                Vec3::new(point.x, track.surface_point(index, 0.0).y + up, point.y)
-            };
-            for tower in [bridge.towers.0, bridge.towers.1] {
-                for (far, up) in bridge.cables() {
-                    assert!(up < bridge.high && far <= bridge.reach + 0.1);
-                    for (way, side) in [(-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)] {
-                        let (top, low) = (
-                            place(tower, 0.0, up),
-                            place(tower + way * far, side * out, 0.0),
-                        );
-                        for k in 0..60 {
-                            let at = low.lerp(top, k as f32 / 60.0);
-                            let nearest = track.nearest_at(at.xz(), at.y);
-                            let over = at.y - track.height_beside(&nearest);
-                            assert!(
-                                nearest.distance > track.wall() - 0.3 || over > 4.5,
-                                "{far} m from its tower: {over} m over the road"
-                            );
-                        }
-                    }
-                }
-            }
+    fn it_is_the_city_s_streets_with_only_a_short_flyover() {
+        each(|_, track, terrain| {
+            let lap = track.lap_length();
+            let steps = (lap / 10.0) as u32;
+            let over = (0..steps)
+                .filter(|k| {
+                    let index = track.index_at(*k as f32 * 10.0);
+                    let ground = terrain.height(track.offset_point(index, 30.0));
+                    ground < track.surface_point(index, 0.0).y - 4.0
+                })
+                .count() as f32;
+            assert!(over / (steps as f32) < 0.16, "{over} of {steps}");
         });
     }
 
