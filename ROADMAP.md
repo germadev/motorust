@@ -2,6 +2,45 @@
 
 Where Motorust is going next, in order. Each step is worked on in a branch of its own and recorded in `RECORD/` as it goes; this file says what is planned and why, and is updated as steps are done or change.
 
+## On the Mac: what still fails
+
+Reported by the author on 2026-12-27, playing on macOS. To be worked on **with Claude Code's CLI on the M4 Pro**, where the game can be seen and the controller felt: none of it could be tried where the changes so far were written (Linux, no graphics card, no controller). Work on both repositories side by side, with `tools/with_engine.sh ../motorust-engine cargo run --release`, and write down in `RECORD/` what each try showed. In this order:
+
+### 1. The DualSense's adaptive triggers
+
+"They still do not work well; they used to work very well: see how they were before Puerto Neón was added."
+
+What is wanted, as settled on 2026-10-12 (`RECORD/2026-10-12.dualsense-*`): both triggers alike, free for the first 35 % of their travel and then a gentle slope up to 0.16 at the end; no step, no vibration but in a crash; free in the air.
+
+- **What is known.** From the engine's v0.0.25 (the last before Puerto Neón) to v0.0.34, `src/gamepads/apple.rs`, `src/gamepads.rs`, the effects themselves, and the versions of Bevy, gilrs and objc2 are the same. What did change with Puerto Neón (engine v0.0.26): A and X stopped being throttle and brake too, so the triggers are the only ones. Later came motocross and circuits with far more jumps, where `grounded` changes often, and the effect with it.
+- **v0.0.35** sends an effect when it changes, as before, and again only to a trigger that had said it had it and no longer does. (Sent again to a trigger held down, an effect is felt as a step.)
+- **First, find when it broke.** Same Mac, same controller, same macOS, on Bahía GP: the game at `43e62ee` (engine v0.0.25, the last before Puerto Neón), at `e579330` (Puerto Neón, engine v0.0.26), at v0.0.25 (engine v0.0.34), then this one. If the old one fails too, it is not the code: look at the controller's firmware, at macOS, at USB against Bluetooth, and at Steam or another program holding the controller. If the old one is good, the first of them that is not says where to look; `git bisect` the engine between its two tags.
+- **Read the log:** "DualSense detectado con gatillos adaptativos", or "Without adaptive triggers: macOS calls it …"; and whether it says a trigger had lost its effect. Add for the test a line at each effect sent, with the mode the trigger says it is in a moment later: nobody has seen yet whether macOS says `SlopeFeedback` for a slope.
+- **What to suspect,** likeliest first: the effect going off and on as `grounded` flickers over crests and bumps (hold it for some 0.15 s off the ground before freeing it); the crash rumble, which goes to the same controller through gilrs while GameController has it, and may wipe the triggers' effect (send it through GameController's haptics, or not at all on a DualSense); `ActiveController` going to the keyboard, which frees the triggers.
+- **Done when** the author says they feel as they did, on a road circuit, on a motocross one and with two controllers.
+
+### 2. The shadows
+
+"The shadows still give trouble." It has been reported as a flicker in several circuits, and as a strip of shade ahead of the bike on Space Station's Moon.
+
+- **What was done, not seen on a Mac:** the maps keep their width as the view opens (`steady_shadows.rs`), medium and low reach further and fade in over half their reach (`shadow_fade.rs`, `detail.rs`), and the automatic level does not go up in the middle of a race. See the engine's `RECORD/2026-12-25.steady-shadows` and `2026-12-27.shadows-that-stay`.
+- **First, see it:** ask the author for a circuit and a place (`MOTORUST_FROM` starts the lap at that metre), record the screen, and go through it frame by frame. Tell apart: edges that crawl; whole shadows that come and go; a front that goes along with the bike; specks on lit ground (acne).
+- **Then change one thing at a time,** in that same place: Options > shadows at high instead of automatic (if it goes away, it is the changes of level: the log's "Shadows: …" lines say when); one player against two (split, they end at 90 m, in maps of 1024); the render scale fixed at 100 % with automatic performance off; antialiasing at FXAA, SMAA and MSAA; the shader's patch out (`ShadowFadePlugin`); `SteadyShadowsPlugin` out; and with Bevy's `ShadowFilteringMethod` at each of its values.
+- **If it is only on Metal,** take a frame with Xcode's GPU capture and look at the cascades' maps in two frames that differ.
+- **Not to do** again without having seen it: another change by reasoning alone.
+- **Done when** a lap of Space Station, one of Ghost Island and one of Siete Colinas are recorded with no shadow that comes, goes or crawls, with one player and with two.
+
+### 3. Two players: laps and tricks
+
+"With two players the laps are not counted well, and the tricks' bonuses are not given well."
+
+- **Found and fixed in v0.0.35:** the second player's half of the screen could show a rival's lap, place, times and tricks: any bike with no player was taken for player 2's (the engine's `RECORD/2026-12-27.second-player-not-a-rival`). Underneath, laps and boosts were counted right for each bike.
+- **To be tried on the Mac:** a race of three laps on Bahía GP and one on Supercross with two players: each half's lap goes up as its own bike crosses the line, its tricks are told in its own half, and the boost is felt by who did them; an elimination too. If a count is still wrong, note circuit, lap and metre (Options shows the coordinates): then it is the counting itself (`Progress::pass`, `src/race/mod.rs`), its gates at a third and two thirds of the lap above all, which a fall that puts the bike back further on could jump.
+
+### 4. And, once there
+
+Not measured on a graphics card since they were changed, and asked about more than once: how smoothly Ghost Island (its woods), Juguetería, Bahía GP (its long new stretch) and Atlántida's whirlpool run. `make bench` goes round every circuit with each setting; `make bench.push` leaves the results in the branch.
+
 ## 1. Measure first
 
 The benchmark has not been run since 2026-10-16, before the relief of the textures, Fellowship Road, Base Lunar, Juguetería and the new web, and before the M4 mini's world was drawn at its panel's own pixels.
@@ -160,7 +199,7 @@ A road circuit asked for by its author, in the spirit of the arcade taxi games o
 
 ## Alongside: Lomo del Dragón, drawn as a cartoon
 
-A motocross circuit asked for by its author, in the spirit of Dragon Ball with nothing copied from it ([docs/tracks.md](docs/tracks.md#lomo-del-dragón)). It is made and can be ridden, drawn in ink as a cartoon, twenty-three of its twenty-eight models in. Left: to ride it and tune it; the city of domes across the water, its five models still to come ([docs/dragons-back-props.md](docs/dragons-back-props.md)); its own song; a name that stays; and how much the ink costs on a Mac.
+A motocross circuit asked for by its author, in the spirit of Dragon Ball with nothing copied from it ([docs/tracks.md](docs/tracks.md#lomo-del-dragón)). It is made and can be ridden, drawn in ink as a cartoon, twenty-three of its twenty-eight models in. Left: to ride it and tune it; the city of domes across the water, its five models still to come ([docs/dragons-back-props.md](docs/dragons-back-props.md)); a name that stays; and how much the ink costs on a Mac.
 
 ## Alongside: Atlántida, a city under the sea
 

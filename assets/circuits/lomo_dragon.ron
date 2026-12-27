@@ -26,7 +26,7 @@
     description_en: "Work in progress (WIP) · Motocross from a martial arts tournament to a\ndragon's back: needles of rock, a beach, a desert of craters and the sky",
     ambience: (sea: 0.35, gulls: 0.2, birds: 0.35, cicadas: 0.15, wind: 0.45),
     pace: 0.62,
-    song: (file: "last_lap_of_the_quest.mp3", length: 167.8, loudness: -15.8, title: Some("Last Lap of the Quest")),
+    song: (file: "redline_horizon.mp3", length: 177.7, loudness: -13.2, title: Some("Redline Horizon")),
     motocross: true,
     layout: (
         control_points: [

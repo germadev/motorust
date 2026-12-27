@@ -53,6 +53,7 @@ The flowers, the lawn in flower and the snow are painted in code.
 
 - The hover bikes (`assets/models/*_hover/`): made with Meshy by the author, prepared by `tools/import_hoverbike.py`.
 - "Apex Velocity" (`assets/music/apex_velocity.mp3`), Puerto Neón's song: provided by the author.
+- "Redline Horizon" (`assets/music/redline_horizon.mp3`), Lomo del Dragón's song: provided by the author.
 - The motocross bikes and their riders (`assets/models/*_mx/`): made with Meshy by the author, prepared by `tools/import_models.py --motocross`.
 - The motocross circuit's props (`assets/models/motocross/`): made with Meshy by the author, prepared by `tools/import_motocross.py`.
 - The Great Wall circuit's props (`assets/models/great_wall/`): made with Meshy by the author, prepared by `tools/import_wall.py`.

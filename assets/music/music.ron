@@ -39,5 +39,9 @@
             name: "Trench Runner",
             song: (file: "trench_runner.mp3", length: 177.0, loudness: -15.0),
         ),
+        (
+            name: "Last Lap of the Quest",
+            song: (file: "last_lap_of_the_quest.mp3", length: 167.8, loudness: -15.8),
+        ),
     ],
 )

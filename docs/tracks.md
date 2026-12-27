@@ -390,7 +390,7 @@ Lomo del Dragón ("Dragon's Back", a name for now) is a motocross track in the s
 - **1588 m, the mountain:** up a crag of rock 22 m high to its brink (1690 m), where the dragon rears up to the left, its face to whoever comes, its head 27 m over the lip; and off it, some 90 m of flight, 10 m down onto its back.
 - **1712 m, the dragon:** its body lies level some 25 m over the land, coiled round peaks of rock: six bends one after the other between the plates of its crest, its scales for whoops twice, over the start straight, and down its tail to the tournament.
 
-Checkpoints at 690, 1340 and 1950 m. The crag and the dragon are the lap itself: `bridges` has it `Aloft` from 1606 to 2478 m, and its theme (`themes: {"dragon": …}`, `src/game/dragon.rs`) draws them along it. What stands round it is of Meshy's models ([dragons-back-props.md](dragons-back-props.md)), but for the town, built in code. Its data is in `assets/circuits/lomo_dragon.ron`, its lap and heights written there by `tools/dragons_back_layout.py`; its song, "Last Lap of the Quest", is one it has until its own comes.
+Checkpoints at 690, 1340 and 1950 m. The crag and the dragon are the lap itself: `bridges` has it `Aloft` from 1606 to 2478 m, and its theme (`themes: {"dragon": …}`, `src/game/dragon.rs`) draws them along it. What stands round it is of Meshy's models ([dragons-back-props.md](dragons-back-props.md)), but for the town, built in code. Its data is in `assets/circuits/lomo_dragon.ron`, its lap and heights written there by `tools/dragons_back_layout.py`; its song is "Redline Horizon".
 
 ## Atlántida
 
