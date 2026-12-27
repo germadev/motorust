@@ -295,8 +295,8 @@
         ]),
         hills: 28.0,
         soil: Lunar,
-        greens: Lush,
-        grass_shade: 0.72,
+        greens: Countryside,
+        grass_shade: 0.55,
         massifs: [
             // The central Earth massif that the Launch Complex Tunnel runs under and
             // the high return road climbs 45 m over.
@@ -354,6 +354,11 @@
                 crater: 90.0,
                 rim: 0.14,
             ),
+        ],
+        // The Earth's slopes are grass, the rock out between where they are
+        // steepest.
+        turf: [
+            (center: (100.0, -300.0), radius: 520.0, steepest: 0.6),
         ],
         // Cyan and white.
         curbs: [(0.12, 0.68, 0.96), (0.92, 0.95, 0.98)],
@@ -439,18 +444,18 @@
         // theme's (see `"woods"` below).
         trees: [],
         // The ground under them: worn bare round the works, susuki along the
-        // coast, leaves fallen under the oaks and the maples, moss phlox on
-        // the summit and irises down in the valley.
+        // coast, leaves fallen under the oaks and the maples of the western
+        // ridge, moss phlox on the summit and irises down in the valley.
         flowers: [
             (area: Round(center: (28.0, -215.0), inner: 0.0, outer: 34.0), kinds: [BareEarth]),
             (area: Round(center: (125.0, -150.0), inner: 0.0, outer: 80.0), kinds: [BareEarth]),
             (area: Round(center: (320.0, -368.0), inner: 0.0, outer: 34.0), kinds: [BareEarth]),
             (area: Round(center: (-135.0, -295.0), inner: 0.0, outer: 34.0), kinds: [BareEarth]),
             (area: Road(span: Span(4440.0, 330.0), near: 12.5, far: 60.0), kinds: [Susuki, White]),
-            (area: Road(span: Span(330.0, 790.0), near: 12.5, far: 70.0), kinds: [FallenLeaves, Susuki, White]),
+            (area: Road(span: Span(330.0, 790.0), near: 12.5, far: 70.0), kinds: [Susuki, White]),
             (area: Road(span: Span(2900.0, 3180.0), near: 12.5, far: 80.0), kinds: [Phlox, White]),
-            (area: Road(span: Span(3180.0, 3520.0), near: 12.5, far: 60.0), kinds: [FallenLeaves, Iris]),
-            (area: Road(span: Span(3520.0, 3860.0), near: 12.5, far: 50.0), kinds: [Iris, FallenLeaves]),
+            (area: Road(span: Span(3180.0, 3520.0), near: 12.5, far: 60.0), kinds: [Iris, White]),
+            (area: Road(span: Span(3520.0, 3860.0), near: 12.5, far: 50.0), kinds: [Iris, White]),
             (area: Road(span: Span(3860.0, 4440.0), near: 12.5, far: 70.0), kinds: [FallenLeaves, Susuki]),
         ],
         houses: (
@@ -482,9 +487,6 @@
             // The Earth's woods, those of each stretch its own.
             "woods": (
                 crags: [
-                    // Up the Observatory Peak, between its shoulders.
-                    (span: Span(430.0, 790.0), side: Left, stone: (0.45, 0.41, 0.35), hard: (0.58, 0.53, 0.46), bed: 2.4),
-                    (span: Span(430.0, 790.0), side: Right, stone: (0.45, 0.41, 0.35), hard: (0.58, 0.53, 0.46), bed: 2.4),
                     // The mountain's cutting, down into the valley, and that before the start.
                     (span: Span(3215.0, 3490.0), side: Left, stone: (0.45, 0.41, 0.35), hard: (0.58, 0.53, 0.46), bed: 2.6),
                     (span: Span(4315.0, 4490.0), side: Left, stone: (0.45, 0.41, 0.35), hard: (0.58, 0.53, 0.46), bed: 2.2),
