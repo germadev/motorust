@@ -1094,6 +1094,12 @@ mod world {
     }
 
     #[test]
+    fn a_circuit_chosen_as_it_is_put_there_gets_its_own_track() {
+        crate::game::register();
+        motorust_engine::world::loading::tests::a_circuit_chosen_as_it_is_put_there_gets_its_own_track_on(&CIRCUITS);
+    }
+
+    #[test]
     fn circuits_far_from_the_one_chosen_are_let_go() {
         crate::game::register();
         motorust_engine::world::loading::tests::circuits_far_from_the_one_chosen_are_let_go_on(

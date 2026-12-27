@@ -3613,8 +3613,8 @@ dependencies = [
 
 [[package]]
 name = "motorust-engine"
-version = "0.0.35"
-source = "git+https://github.com/jgermade/motorust-engine?tag=v0.0.35#bb3209ea4c21b5ba94e2a536e39053c22898a85d"
+version = "0.0.36"
+source = "git+https://github.com/jgermade/motorust-engine?tag=v0.0.36#bd1f720f18015d9b190028c006c45c1784bac166"
 dependencies = [
  "bevy",
  "erased-serde",
@@ -3624,7 +3624,10 @@ dependencies = [
  "js-sys",
  "libc",
  "objc2 0.6.5",
+ "objc2-core-foundation",
  "objc2-game-controller",
+ "objc2-io-kit",
+ "objc2-metal 0.3.2",
  "resvg",
  "rodio",
  "ron",
@@ -3635,6 +3638,7 @@ dependencies = [
  "tar",
  "ureq",
  "web-sys",
+ "wgpu",
  "winit",
  "zip",
 ]
@@ -4088,7 +4092,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "33fafba39597d6dc1fb709123dfa8289d39406734be322956a69f0931c73bb15"
 dependencies = [
  "bitflags 2.13.2",
+ "block2 0.6.2",
+ "dispatch2",
  "libc",
+ "objc2 0.6.5",
  "objc2-core-foundation",
 ]
 
@@ -4135,7 +4142,9 @@ checksum = "a0125f776a10d00af4152d74616409f0d4a2053a6f57fa5b7d6aa2854ac04794"
 dependencies = [
  "bitflags 2.13.2",
  "block2 0.6.2",
+ "dispatch2",
  "objc2 0.6.5",
+ "objc2-core-foundation",
  "objc2-foundation 0.3.2",
 ]
 
