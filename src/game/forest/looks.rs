@@ -6,7 +6,7 @@
 //! at each pixel, as the city's stones are (`jungle/jungle.wgsl`), a wood of
 //! leaves over leaves was the dearest thing in the game.
 
-use std::f32::consts::TAU;
+use std::f32::consts::{PI, TAU};
 
 use bevy::asset::{Asset, RenderAssetUsages, embedded_asset};
 use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
@@ -128,8 +128,9 @@ const SIZE: u32 = 256;
 type Dab = (Vec3, bool);
 
 /// The pictures, in the order the shaders know them by. Those of the first
-/// three, and the last two along their length, repeat.
-const PICTURES: [fn(Vec2) -> Dab; 9] = [
+/// three, and of the last two, repeat, and those of a frond and a blade along
+/// their length.
+const PICTURES: [fn(Vec2) -> Dab; 11] = [
     mass,
     bark,
     cane,
@@ -139,6 +140,8 @@ const PICTURES: [fn(Vec2) -> Dab; 9] = [
     lances,
     frond,
     blade,
+    ribs,
+    stone,
 ];
 
 /// All of them, with their mipmaps, one after another.
@@ -446,6 +449,51 @@ fn blade(on: Vec2) -> Dab {
     (Vec3::splat(shade * (1.0 + 0.7 * light)), true)
 }
 
+/// The skin of a cactus: its ribs, eight to a tile, with their tufts of
+/// spines along them.
+fn ribs(on: Vec2) -> Dab {
+    let across = (on.x * 8.0).rem_euclid(1.0);
+    let ridge = (PI * across).sin();
+    let own = (on.x * 8.0).rem_euclid(8.0).floor();
+    let along = (on.y * 14.0 + 0.5 * (own % 2.0)).rem_euclid(1.0);
+    let spine = Vec2::new((across - 0.5) * 2.2, along - 0.5).length();
+    let tone = 0.12 * wavy(on * 6.0, IVec2::splat(6), 91);
+    let shade = 0.5 + 0.55 * ridge.powf(0.7) + tone;
+    let spines = 1.0 - smoothstep(0.1, 0.24, spine);
+    (
+        Vec3::splat(shade).lerp(Vec3::new(1.9, 1.6, 1.5), 0.55 * spines),
+        true,
+    )
+}
+
+/// Bare rock: its grain, coarse and fine, worn a little into lying beds, and
+/// cracks that wander through it.
+fn stone(on: Vec2) -> Dab {
+    let noise = |every: i32, seed: u32| wavy(on * every as f32, IVec2::splat(every), seed);
+    let bent =
+        Vec2::new(noise(4, 211), noise(4, 223)) + 0.4 * Vec2::new(noise(9, 227), noise(9, 229));
+    let beds = wavy(
+        Vec2::new(on.x * 3.0, on.y * 17.0) + Vec2::new(0.0, 1.6 * bent.x),
+        IVec2::new(3, 17),
+        241,
+    );
+    let grain = 0.45 * noise(7, 251) + 0.33 * noise(19, 257) + 0.22 * noise(47, 263);
+    let fine = noise(90, 269);
+    // (Where a slow noise crosses its middle, thin, and not everywhere.)
+    let crack = |every: IVec2, seed: u32, thin: f32| {
+        let at = on * every.as_vec2() + 1.3 * bent;
+        let line = (wavy(at, every, seed) - 0.5).abs();
+        (1.0 - smoothstep(0.0, thin, line)) * smoothstep(0.4, 0.62, noise(5, seed + 9))
+    };
+    let cracks = crack(IVec2::new(6, 4), 271, 0.035).max(0.7 * crack(IVec2::new(13, 8), 277, 0.05));
+    let shade = (0.08 + 0.62 * beds + 1.02 * grain + 0.22 * fine).max(0.12) * (1.0 - 0.6 * cracks);
+    let warm = noise(6, 307) - 0.5;
+    (
+        Vec3::new(1.0 + 0.2 * warm, 1.0, 1.0 - 0.18 * warm) * shade * 1.02,
+        true,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -459,7 +507,7 @@ mod tests {
             let there = points.clone().filter(|&on| picture(on).1).count();
             let share = there as f32 / (count * count) as f32;
             match layer {
-                0..=2 | 8 => assert_eq!(share, 1.0, "{layer}"),
+                0..=2 | 8..=10 => assert_eq!(share, 1.0, "{layer}"),
                 _ => assert!((0.25..0.8).contains(&share), "{layer}: {share}"),
             }
             // As light as the plant's colour says, more or less.
@@ -474,7 +522,8 @@ mod tests {
 
     #[test]
     fn what_repeats_has_no_seams() {
-        for (layer, picture) in PICTURES[..2].iter().enumerate() {
+        let repeating = PICTURES[..2].iter().chain(&PICTURES[9..]);
+        for (layer, picture) in repeating.enumerate() {
             for k in 0..200 {
                 let on = k as f32 / 200.0;
                 for (a, b) in [

@@ -291,10 +291,8 @@
             (along: 1334.0, color: (0.1, 0.35, 0.8), text: Some("CHECKPOINT")),
             (along: 2208.0, color: (0.1, 0.35, 0.8), text: Some("CHECKPOINT")),
         ],
-        trees: [Broadleaf, Poplar, MaritimePine],
-        forests: [
-            (span: Span(1898.0, 2249.0), species: [Broadleaf, MaritimePine], every: 9.0),
-        ],
+        // (See the theme "woods".)
+        trees: [],
         houses: (
             max: 6,
             paints: [
@@ -407,6 +405,18 @@
                     (span: Span(2452.0, 2525.0), side: Left, lateral: 9.2),
                     (span: Span(2650.0, 2705.0), side: Left, lateral: 9.2, rows: 1),
                     (span: Span(2848.0, 2932.0), side: Right, lateral: 10.2),
+                ],
+            ),
+            // What grows (see src/game/woods.rs).
+            "woods": (
+                // The valley's: oaks and poplars in clumps, hawthorn and broom at
+                // their feet, pines up the hills, the grass gone to straw.
+                groves: [
+                    (span: Lap, plants: [Oak, HolmOak, Poplar, Oak], near: 13.0, far: 72.0, every: 5.0, wild: 0.8),
+                    (span: Lap, plants: [Hawthorn, Broom, Bracken, DryGrass, Granite], near: 8.8, far: 40.0, every: 2.2, wild: 0.8),
+                    (span: Lap, plants: [DryGrass, DryGrass, Heather, Bracken], near: 8.4, far: 26.0, every: 1.6, wild: 0.8),
+                    (span: Span(1870.0, 2260.0), plants: [AleppoPine, Oak, AleppoPine, Spruce], near: 11.0, far: 60.0, every: 2.6, wild: 0.8),
+                    (span: Lap, plants: [Woodland, PineWood, Woodland], near: 62.0, far: 260.0, every: 4.0, wild: 0.8),
                 ],
             ),
         },

@@ -134,6 +134,14 @@ pub struct Quarter {
     /// steps in the lanes (m).
     #[serde(default)]
     pub rises: f32,
+    /// How many storeys its houses have at most over the one on the ground,
+    /// but for those on its street: low ones let what is behind be seen.
+    #[serde(default = "three")]
+    pub most: u32,
+}
+
+fn three() -> u32 {
+    3
 }
 
 /// Something of the city's, at `at` (x, z), its front turned so (rad, from
@@ -428,7 +436,8 @@ impl Quarter {
                             deep: DEEP,
                             storeys: match row {
                                 0 => 2 + (random < 0.45) as u32,
-                                _ => 1 + (random < 0.7) as u32 + (random < 0.15) as u32,
+                                _ => (1 + (random < 0.7) as u32 + (random < 0.15) as u32)
+                                    .min(self.most),
                             },
                             shops: row == 0,
                             fine: false,
@@ -952,6 +961,41 @@ mod tests {
                 assert!((highest - quarter.rises).abs() < 1e-3);
             }
             assert!(rising > 0);
+        });
+    }
+
+    /// Whoever rides along the walls has the city before them: over the roofs
+    /// of its low quarter, by them, the fronts of the houses up the hillside.
+    #[test]
+    fn the_city_is_seen_from_its_walls() {
+        /// How high over the road the camera is, at least (m).
+        const EYE: f32 = 2.4;
+        each(|city, _, track, _| {
+            let ride = city.rides[0].span;
+            let long = ride.length(track.lap_length());
+            let on_the_walls: Vec<Vec3> = (0..(long / 6.0) as usize)
+                .map(|k| track.surface_point(track.index_at(ride.from + 6.0 * k as f32), 0.0))
+                .collect();
+            let (mut by_them, mut over_them) = (0, 0);
+            let quarters = city.quarters.iter().zip(city.lots(track));
+            for (low, lot) in
+                quarters.flat_map(|(q, lots)| lots.into_iter().map(|lot| (q.rises == 0.0, lot)))
+            {
+                let at = lot.at.translation;
+                let road = (on_the_walls.iter())
+                    .min_by(|a, b| a.distance(at).total_cmp(&b.distance(at)))
+                    .expect("the walls are ridden along");
+                let eaves = at.y + lot.house.eaves();
+                if low && road.xz().distance(at.xz()) < 60.0 {
+                    by_them += 1;
+                    assert!(eaves < road.y + EYE, "{at}: hides the city from {road}");
+                    assert!(eaves > road.y - 11.0, "{at}: out of sight under {road}");
+                } else {
+                    over_them += (eaves > road.y + EYE + 1.0) as usize;
+                }
+            }
+            assert!(by_them > 60, "{by_them} by the walls");
+            assert!(over_them > 60, "{over_them} rise over them");
         });
     }
 

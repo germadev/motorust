@@ -256,13 +256,8 @@
             (along: 1745.0, color: (0.55, 0.07, 0.05), text: Some("CHECKPOINT"), drawn: false),
             (along: 2505.0, color: (0.55, 0.07, 0.05), text: Some("CHECKPOINT"), drawn: false),
         ],
-        trees: [ChinesePine, ChinesePine, ChinesePine, AutumnOak],
-        forests: [
-            (span: Span(520.0, 700.0), species: [ChinesePine, ChinesePine, AutumnOak], every: 9.0),
-            (span: Span(1050.0, 1230.0), species: [ChinesePine], every: 9.0),
-            (span: Span(1520.0, 1720.0), species: [ChinesePine, AutumnOak], every: 9.0),
-            (span: Span(2560.0, 2850.0), species: [ChinesePine, ChinesePine, AutumnOak], every: 9.0),
-        ],
+        // (See the theme "woods".)
+        trees: [],
         houses: (
             max: 0,
             paints: [],
@@ -320,6 +315,18 @@
                         points: [(-140.0, -1230.0), (-330.0, -1120.0), (-520.0, -1000.0), (-640.0, -900.0), (-720.0, -740.0), (-800.0, -570.0), (-900.0, -430.0)],
                         towers_every: 210.0,
                     ),
+                ],
+            ),
+            // What grows (see src/game/woods.rs).
+            "woods": (
+                // The mountain's: pines and oaks turning in the ravines, scrub and
+                // straw on the ridge, where the wall is seen from afar.
+                groves: [
+                    (span: Lap, plants: [AleppoPine, RedMaple, AleppoPine, Oak], near: 12.0, far: 80.0, every: 4.4, wild: 0.8),
+                    (span: Lap, plants: [Juniper, DryGrass, Granite, Broom, DryGrass], near: 8.5, far: 46.0, every: 1.8, wild: 0.8),
+                    (span: Span(1500.0, 1960.0), plants: [AleppoPine, RedMaple, CopperBeech, AleppoPine], near: 9.0, far: 60.0, every: 2.6, wild: 0.8),
+                    (span: Span(2500.0, 2860.0), plants: [AleppoPine, RedMaple, CopperBeech, AleppoPine], near: 9.0, far: 60.0, every: 2.6, wild: 0.8),
+                    (span: Lap, plants: [PineWood, TurnedWood, PineWood, PineWood], near: 60.0, far: 300.0, every: 3.0, wild: 0.8),
                 ],
             ),
         },

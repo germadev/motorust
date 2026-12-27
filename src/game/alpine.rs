@@ -12,7 +12,7 @@
 //! circuit's file writes it in its `themes` as `"alpine": (...)`.
 
 mod gallery;
-mod kit;
+pub mod kit;
 mod railway;
 mod village;
 

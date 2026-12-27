@@ -604,15 +604,8 @@
             (along: 4180.0, color: (0.1, 0.25, 0.42), text: Some("CHECKPOINT")),
             (along: 4886.0, color: (0.1, 0.25, 0.42), text: Some("CHECKPOINT")),
         ],
-        trees: [Fir, Fir, Fir, Poplar],
-        forests: [
-            (span: Span(330.0, 1240.0), species: [Fir, Fir, Fir, Poplar], every: 9.0),
-            (span: Span(1240.0, 2300.0), species: [Fir], every: 9.0),
-            (span: Span(2640.0, 3320.0), species: [Fir], every: 11.0),
-            (span: Span(3320.0, 4020.0), species: [Fir], every: 12.0),
-            (span: Span(4320.0, 4820.0), species: [Fir, AutumnOak, Poplar]),
-            (span: Span(5250.0, 5520.0), species: [Broadleaf, Poplar]),
-        ],
+        // (See the theme "woods".)
+        trees: [],
         flowers: [
             (area: Road(span: Span(2580.0, 3300.0), near: 10.0, far: 90.0), kinds: [White, Yellow]),
             (area: Road(span: Span(3300.0, 4030.0), near: 10.0, far: 80.0), kinds: [Yellow, White]),
@@ -725,6 +718,24 @@
                     (along: 5330.0, side: Right, lateral: 44.0, radius: 22.0, count: 8),
                 ],
                 snow_poles: [Span(2150.0, 2370.0), Span(2580.0, 3060.0)],
+            ),
+            // What grows (see src/game/woods.rs).
+            "woods": (
+                // Birches and beeches down in the valley, spruces up the mountain,
+                // laden with snow from the snow line on, fewer and fewer.
+                groves: [
+                    (span: Span(5250.0, 330.0), plants: [Birch, Beech, Spruce, Oak], near: 13.0, far: 90.0, every: 6.0, wild: 0.7),
+                    (span: Span(4800.0, 330.0), plants: [Hawthorn, Bracken, DryGrass, Granite], near: 11.0, far: 50.0, every: 3.4, wild: 0.8),
+                    (span: Span(330.0, 1240.0), plants: [Spruce, Spruce, Birch, Spruce], near: 12.0, far: 90.0, every: 2.6, wild: 0.8),
+                    (span: Span(330.0, 1100.0), plants: [Bracken, Granite, Heather, Bracken], near: 10.6, far: 40.0, every: 2.4, wild: 0.8),
+                    (span: Span(1240.0, 2300.0), plants: [Spruce], near: 12.0, far: 90.0, every: 2.6, wild: 0.8),
+                    (span: Span(1100.0, 3500.0), plants: [Granite], near: 11.0, far: 60.0, every: 16.0, wild: 0.6),
+                    (span: Span(2640.0, 4020.0), plants: [Spruce], near: 12.0, far: 110.0, every: 3.6, wild: 0.9),
+                    (span: Span(3300.0, 4040.0), plants: [Heather, Granite, Juniper, Heather], near: 10.6, far: 44.0, every: 2.8, wild: 0.8),
+                    (span: Span(4300.0, 4820.0), plants: [CopperBeech, Spruce, Birch, RedMaple], near: 12.5, far: 100.0, every: 3.0, wild: 0.8),
+                    (span: Span(4300.0, 4820.0), plants: [Bracken, Hawthorn, Granite, DryGrass], near: 10.6, far: 44.0, every: 2.6, wild: 0.8),
+                    (span: Lap, plants: [SpruceWood], near: 60.0, far: 320.0, every: 2.6, wild: 0.7),
+                ],
             ),
         },
         soil: Granite,

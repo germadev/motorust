@@ -20,6 +20,8 @@
 //! pack of the engine's (`models/fellowship/`); its flowers, petals, turf,
 //! tinted rock and Moria's halls are the scenery's (the engine's).
 
+mod bree;
+
 use bevy::{
     asset::RenderAssetUsages,
     mesh::{Indices, VertexAttributeValues},
@@ -27,6 +29,7 @@ use bevy::{
     render::render_resource::PrimitiveTopology,
 };
 
+use crate::game::alpine;
 use motorust_engine::geometry::{fbm, random01, smoothstep};
 use motorust_engine::track::Track;
 use motorust_engine::world::Assets3d;
@@ -53,6 +56,9 @@ const PACK: &str = "fellowship";
 pub struct MiddleEarth {
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
     pub props: &'static [Prop<MiddleEarthModel>],
+    /// Rows of timbered houses along the road, as Bree's (see [`bree`]).
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub houses: &'static [bree::Row],
     /// Footpaths of bare earth, as between the hobbit holes: each a line of
     /// points (x, z) over the ground.
     #[serde(deserialize_with = "motorust_engine::circuits::data::paths", default)]
@@ -469,6 +475,18 @@ fn landmark(model: MiddleEarthModel) -> bool {
     )
 }
 
+impl MiddleEarth {
+    /// Where no tree stands, for the landmarks to be seen from where the road
+    /// comes at them (what is low grows there as anywhere: see
+    /// [`crate::game::woods`]).
+    pub fn views(&self, track: &Track) -> Vec<Footprint> {
+        (self.props.iter())
+            .filter(|prop| landmark(prop.model))
+            .flat_map(|prop| in_view(track, spot(track, prop).0))
+            .collect()
+    }
+}
+
 impl Theme for MiddleEarth {
     fn spawn(
         &self,
@@ -518,6 +536,17 @@ fn spawn_middle_earth(
         .iter()
         .map(|prop| spawn_prop(world, track, terrain, prop, props, &gate, &mut banks))
         .collect();
+    for row in middle_earth.houses {
+        // (Its own neighbours stand wall to wall: what they take counts for
+        // the rows after it.)
+        let plots = bree::plots(row, track, terrain, &taken);
+        for plot in &plots {
+            alpine::kit::put(world, assets, bree::house(plot), plot.at);
+        }
+        taken.extend(plots.iter().map(bree::Plot::takes));
+        let paving = bree::paving(row, track, terrain);
+        alpine::kit::put(world, assets, paving, Transform::default());
+    }
     if !middle_earth.arches.is_empty() {
         // The rock of the cliffs they come out of.
         let (texture, roughness, reflectance) =
@@ -630,12 +659,6 @@ fn spawn_middle_earth(
     if let Some(flowers) = assets.flowers.take() {
         let meadows = spawn_flowers(world, terrain, scenery.flowers, flowers, &taken, assets);
         taken.extend(meadows);
-    }
-    // No tree in the way of the landmarks, from where the road comes at
-    // them.
-    for prop in middle_earth.props.iter().filter(|p| landmark(p.model)) {
-        let (position, _) = spot(track, prop);
-        taken.extend(in_view(track, position));
     }
     taken
 }

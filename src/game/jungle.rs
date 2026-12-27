@@ -268,7 +268,14 @@ impl Theme for Jungle {
                 .with_rotation(Quat::from_rotation_y(heading));
             kit::put(world, assets, city::canoe(), afloat);
         }
-        planted(world, track, terrain, self.groves, &mut taken, assets);
+        planted(
+            world,
+            track,
+            (terrain, None),
+            self.groves,
+            (&mut taken, &[]),
+            assets,
+        );
         taken
     }
 }

@@ -1273,17 +1273,17 @@ mod world_structures {
     }
 
     #[test]
-    fn concrete_bridges_have_a_deck_out_to_the_walls() {
+    fn the_land_goes_on_over_a_tunnel_with_no_step() {
         crate::game::register();
-        motorust_engine::world::structures::tests::concrete_bridges_have_a_deck_out_to_the_walls_on(
+        motorust_engine::world::structures::tests::the_land_goes_on_over_a_tunnel_with_no_step_on(
             &CIRCUITS,
         );
     }
 
     #[test]
-    fn a_wooden_bridge_s_boards_show_their_ends_at_each_gap() {
+    fn concrete_bridges_have_a_deck_out_to_the_walls() {
         crate::game::register();
-        motorust_engine::world::structures::tests::a_wooden_bridge_s_boards_show_their_ends_at_each_gap_on(
+        motorust_engine::world::structures::tests::concrete_bridges_have_a_deck_out_to_the_walls_on(
             &CIRCUITS,
         );
     }

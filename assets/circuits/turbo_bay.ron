@@ -173,10 +173,10 @@
             (540.0, 6.5),
             (600.0, 8.5),
             (700.0, 9.5),
-            (760.0, 13.5),
-            (820.0, 16.0),
+            (760.0, 12.8),
+            (820.0, 14.6),
             // Through the rock pass, in a bend, rising steadily with no crest.
-            (880.0, 12.5),
+            (880.0, 13.4),
             (940.0, 13.0),
             (1000.0, 14.5),
             (1060.0, 17.5),
@@ -390,19 +390,19 @@
             (span: Span(480.0, 650.0), side: Left, height: 11.0),
             (span: Span(480.0, 650.0), side: Right, height: 11.0),
             // The pass between rocks.
-            (span: Span(870.0, 990.0), side: Left, height: 12.0),
-            (span: Span(870.0, 990.0), side: Right, height: 9.0),
+            (span: Span(870.0, 990.0), side: Left, height: 12.0, ledge: 4.0),
+            (span: Span(870.0, 990.0), side: Right, height: 9.0, ledge: 4.0),
             // Rock walls on the inside of the mountain road, on the way up
             // and on the way down.
-            (span: Span(1290.0, 1400.0), side: Left, height: 14.0),
-            (span: Span(1520.0, 1640.0), side: Left, height: 16.0),
-            (span: Span(1800.0, 1880.0), side: Left, height: 12.0),
+            (span: Span(1290.0, 1400.0), side: Left, height: 14.0, ledge: 4.0),
+            (span: Span(1520.0, 1640.0), side: Left, height: 16.0, ledge: 4.0),
+            (span: Span(1800.0, 1880.0), side: Left, height: 12.0, ledge: 4.0),
             // The ridge on the right, coming down from the forest.
-            (span: Span(2210.0, 2310.0), side: Left, height: 12.0),
+            (span: Span(2210.0, 2310.0), side: Left, height: 12.0, ledge: 4.0),
             // A rock wall on the inside of the bay shore, and the gorge's
             // wall on the left, across the road from the river.
-            (span: Span(2590.0, 2690.0), side: Right, height: 12.0),
-            (span: Span(2850.0, 3090.0), side: Left, height: 30.0),
+            (span: Span(2590.0, 2690.0), side: Right, height: 12.0, ledge: 4.0),
+            (span: Span(2850.0, 3090.0), side: Left, height: 30.0, ledge: 4.0),
         ],
         terraces: [
             // The grand hotel, on its headland above the bay.
@@ -508,8 +508,8 @@
             (along: 930.0, side: Right, text: "RACING", color: (0.1, 0.2, 0.7)),
             (along: 4084.0, side: Right, text: "BEVY", color: (0.1, 0.1, 0.1)),
         ],
-        trees: [Broadleaf, Cypress, UmbrellaPine, MaritimePine, Poplar, Almond],
-        forests: [(span: Span(1660.0, 2160.0), species: [Tall])],
+        // Its trees are the woods' theme's (see `"woods"` below).
+        trees: [],
         houses: (
             max: 9,
             paints: [(0.95, 0.86, 0.66), (0.97, 0.95, 0.9), (0.93, 0.75, 0.52)],
@@ -550,6 +550,70 @@
         ],
         // The game's own themes (see src/world/themes.rs).
         themes: {
+            // What grows on it, and its rock faces, made in code.
+            "woods": (
+                crags: [
+                    // The pass.
+                    (span: Span(850.0, 1010.0), side: Left, stone: (0.5, 0.43, 0.34), hard: (0.64, 0.57, 0.46), bed: 1.9),
+                    (span: Span(850.0, 1010.0), side: Right, stone: (0.5, 0.43, 0.34), hard: (0.64, 0.57, 0.46), bed: 1.6),
+                    // The mountain road's, up and down.
+                    (span: Span(1265.0, 1425.0), side: Left, stone: (0.5, 0.43, 0.34), hard: (0.64, 0.57, 0.46), bed: 2.1),
+                    (span: Span(1495.0, 1665.0), side: Left, stone: (0.5, 0.43, 0.34), hard: (0.64, 0.57, 0.46), bed: 2.1),
+                    (span: Span(1775.0, 1905.0), side: Left, stone: (0.5, 0.43, 0.34), hard: (0.64, 0.57, 0.46), bed: 1.8),
+                    // The ridge, the bay's shore and the gorge's wall.
+                    (span: Span(2185.0, 2335.0), side: Left, stone: (0.5, 0.43, 0.34), hard: (0.64, 0.57, 0.46), bed: 1.8),
+                    (span: Span(2565.0, 2715.0), side: Right, stone: (0.5, 0.43, 0.34), hard: (0.64, 0.57, 0.46), bed: 1.7),
+                    (span: Span(2825.0, 3115.0), side: Left, stone: (0.5, 0.43, 0.34), hard: (0.64, 0.57, 0.46), bed: 2.4),
+                ],
+                groves: [
+                    // The seafront: oleanders and dwarf palms by the road,
+                    // stone pines and date palms behind the hotels.
+                    (span: Span(4304.0, 250.0), plants: [Oleander, FanPalm, Agave, Oleander], near: 13.6, far: 24.0, every: 9.0, wild: 0.35),
+                    (span: Span(4304.0, 250.0), plants: [StonePine, DatePalm, Cypress, StonePine], near: 26.0, far: 90.0, every: 8.0, side: Some(Right), wild: 0.35),
+                    // Round the water's edge and up to the tunnel: stone pines
+                    // over the road, as on the Riviera.
+                    (span: Span(250.0, 500.0), plants: [StonePine, StonePine, AleppoPine, Cypress], near: 15.5, far: 50.0, every: 8.0, wild: 0.7),
+                    (span: Span(250.0, 640.0), plants: [Broom, Garrigue, Oleander, Garrigue, Limestone], near: 13.4, far: 40.0, every: 3.4, wild: 0.7),
+                    // Below the grand hotel: cypresses and palms, agaves on the
+                    // headland.
+                    (span: Span(640.0, 860.0), plants: [Cypress, StonePine, DatePalm, Olive], near: 15.5, far: 60.0, every: 8.0, wild: 0.35),
+                    (span: Span(640.0, 860.0), plants: [Agave, PricklyPear, Lavender, Broom, FanPalm], near: 13.4, far: 34.0, every: 3.6, wild: 0.35),
+                    // The pass, and the east coast: pines bent by the wind,
+                    // scrub in flower, the sea in sight.
+                    (span: Span(860.0, 1290.0), plants: [AleppoPine, HolmOak, AleppoPine, Limestone], near: 16.0, far: 70.0, every: 6.5, side: Some(Left), wild: 0.7),
+                    (span: Span(990.0, 1290.0), plants: [AleppoPine, PricklyPear, Limestone, Agave], near: 14.5, far: 32.0, every: 17.0, side: Some(Right), wild: 0.7),
+                    (span: Span(860.0, 1290.0), plants: [Garrigue, Broom, Lavender, Garrigue, DryGrass], near: 13.4, far: 40.0, every: 2.4, wild: 0.7),
+                    // Up the mountain: olives and almonds in blossom on the
+                    // terraces, holm oaks over them.
+                    (span: Span(1290.0, 1560.0), plants: [Olive, Olive, Almond, Cypress], near: 15.5, far: 60.0, every: 5.0, side: Some(Right), wild: 0.7),
+                    (span: Span(1290.0, 1680.0), plants: [HolmOak, AleppoPine, Limestone, Olive], near: 20.0, far: 80.0, every: 5.0, side: Some(Left), wild: 0.7),
+                    (span: Span(1290.0, 1680.0), plants: [Lavender, Garrigue, Broom, DryGrass], near: 13.4, far: 40.0, every: 2.4, wild: 0.7),
+                    // The forest: pines close on both sides, their trunks bare,
+                    // bracken and scrub under them.
+                    (span: Span(1660.0, 2170.0), plants: [AleppoPine, StonePine, HolmOak, AleppoPine], near: 14.6, far: 52.0, every: 2.2, wild: 0.7),
+                    (span: Span(1660.0, 2170.0), plants: [Bracken, Garrigue, Bracken, Limestone, Garrigue], near: 13.3, far: 36.0, every: 1.9, wild: 0.7),
+                    (span: Span(1640.0, 2220.0), plants: [PineWood], near: 48.0, far: 170.0, every: 4.0, wild: 0.7),
+                    // Down the ridge to the bay.
+                    (span: Span(2170.0, 2560.0), plants: [StonePine, Cypress, HolmOak, Olive, Almond], near: 15.5, far: 70.0, every: 5.0, wild: 0.7),
+                    (span: Span(2170.0, 2720.0), plants: [Garrigue, Broom, Lavender, Oleander, Limestone, DryGrass], near: 13.4, far: 38.0, every: 2.2, wild: 0.7),
+                    (span: Span(2560.0, 2830.0), plants: [AleppoPine, DatePalm, FanPalm, StonePine], near: 15.5, far: 60.0, every: 7.0, wild: 0.35),
+                    // The gorge: poplars and oleanders by the river, scrub on
+                    // its rock.
+                    (span: Span(2830.0, 3130.0), plants: [Poplar, Poplar, Oleander, HolmOak], near: 14.6, far: 44.0, every: 4.0, side: Some(Right), wild: 0.7),
+                    (span: Span(2800.0, 3130.0), plants: [Oleander, Bracken, Garrigue, Limestone], near: 13.4, far: 34.0, every: 2.6, wild: 0.7),
+                    // Up the hillside to the hairpin, and back down it: olive
+                    // groves, with cypresses between.
+                    (span: Span(3130.0, 3706.0), plants: [Olive, Olive, Olive, Almond, Cypress], near: 15.5, far: 64.0, every: 3.4, wild: 0.35),
+                    (span: Span(3130.0, 3706.0), plants: [DryGrass, Lavender, Garrigue, DryGrass, PricklyPear], near: 13.4, far: 40.0, every: 1.9, wild: 0.7),
+                    // The far shore of the lake, and the town.
+                    (span: Span(3706.0, 4304.0), plants: [HolmOak, StonePine, Cypress, Poplar], near: 16.0, far: 70.0, every: 6.0, wild: 0.7),
+                    (span: Span(3870.0, 4304.0), plants: [Oleander, Agave, Oleander, Lavender], near: 13.5, far: 30.0, every: 4.4, wild: 0.7),
+                    // And the hills, all round.
+                    (span: Lap, plants: [PineWood, PineWood, HolmOak, AleppoPine], near: 72.0, far: 300.0, every: 4.6, wild: 0.7),
+                ],
+                // The lighthouse's cape, bare, and the grand hotel in sight.
+                open: [((480.0, -1046.0), 34.0), ((410.0, -237.0), 34.0), ((76.0, 462.0), 18.0)],
+            ),
             // The bay's lamps, lighthouse and boats, and the houses built where
             // the engine places them (`houses` above), Meshy's models.
             "bay": (

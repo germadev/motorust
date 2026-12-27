@@ -165,20 +165,20 @@
             (1024.0, 15.00),
             (1143.1, 11.00),
             (1255.4, 13.00),
-            (1451.4, 24.00),
-            (1595.6, 37.00),
-            (1744.2, 43.00),
-            (1840.7, 44.50),
-            (1916.7, 42.00),
-            (2005.3, 35.60),
-            (2064.2, 30.00),
-            (2130.8, 26.60),
-            (2196.7, 26.00),
-            (2433.3, 28.00),
-            (2708.3, 26.00),
-            (2881.3, 24.00),
-            (3013.9, 19.00),
-            (3184.4, 7.00),
+            (1451.4, 22.00),
+            (1595.6, 32.00),
+            (1744.2, 36.50),
+            (1840.7, 37.50),
+            (1916.7, 35.00),
+            (2005.3, 28.00),
+            (2064.2, 22.50),
+            (2130.8, 19.00),
+            (2196.7, 17.50),
+            (2433.3, 18.50),
+            (2708.3, 17.00),
+            (2870.3, 18.50),
+            (3013.9, 15.00),
+            (3184.4, 6.50),
             (3284.8, 5.00),
             (3678.4, 5.00),
             (3903.5, 5.00),
@@ -400,7 +400,8 @@
             (along: 620.0, side: Left, text: "SUPERBIKE", color: (0.75, 0.1, 0.08)),
             (along: 1700.0, side: Left, text: "GRAND PRIX", color: (0.1, 0.5, 0.2)),
         ],
-        trees: [UmbrellaPine, Cypress, Olive, MaritimePine],
+        // (See the theme "woods".)
+        trees: [],
         houses: (
             max: 26,
             paints: [
@@ -488,7 +489,7 @@
                 ],
                 walls: [
                     // Beside the lap, low; and behind the city, over its last houses.
-                    (points: [(-15.0, 752.0), (-9.0, 690.0)], wide: 3.6, high: 21.0, sea: Left),
+                    (points: [(-15.0, 752.0), (-9.0, 690.0)], wide: 3.6, high: 14.0, sea: Left),
                     (
                         points: [(-9.0, 690.0), (150.0, 697.0), (300.0, 698.0), (430.0, 693.0), (520.0, 712.0), (578.0, 742.0)],
                         wide: 3.6,
@@ -497,13 +498,13 @@
                     ),
                 ],
                 towers: [
-                    (shape: Round, at: (579.7, 912.7), out: 7.0, high: 33.0, heading: 0.0),
-                    (shape: Square, at: (602.1, 789.6), out: 6.0, high: 35.0, heading: 0.0),
-                    (shape: Square, at: (428.5, 935.5), out: 5.5, high: 34.5, heading: 0.0),
-                    (shape: Round, at: (220.9, 963.1), out: 6.5, high: 35.0, heading: 0.0),
-                    (shape: Square, at: (64.3, 935.3), out: 5.5, high: 31.5, heading: 0.0),
-                    (shape: Round, at: (-19.9, 915.3), out: 7.5, high: 32.5, heading: 0.0),
-                    (shape: Square, at: (-41.3, 783.5), out: 5.5, high: 30.0, heading: 0.0),
+                    (shape: Round, at: (579.7, 912.7), out: 7.0, high: 25.0, heading: 0.0),
+                    (shape: Square, at: (602.1, 789.6), out: 6.0, high: 28.5, heading: 0.0),
+                    (shape: Square, at: (428.5, 935.5), out: 5.5, high: 26.0, heading: 0.0),
+                    (shape: Round, at: (220.9, 963.1), out: 6.5, high: 26.5, heading: 0.0),
+                    (shape: Square, at: (64.3, 935.3), out: 5.5, high: 24.5, heading: 0.0),
+                    (shape: Round, at: (-19.9, 915.3), out: 7.5, high: 25.5, heading: 0.0),
+                    (shape: Square, at: (-41.3, 783.5), out: 5.5, high: 25.5, heading: 0.0),
                     (shape: Keep, at: (-8.0, 690.0), out: 13.5, high: 48.0),
                     (shape: Square, at: (150.0, 697.0), out: 5.0, high: 33.0),
                     (shape: Square, at: (300.0, 698.0), out: 5.0, high: 33.0),
@@ -517,9 +518,9 @@
                 quarters: [
                     // Between the high street and the sea, its roofs under the way
                     // along the walls; and behind it, up the hillside opposite.
-                    (from: (-6.0, 826.4), to: (384.0, 904.0), level: 4.7, street: -1.0, rises: 4.5),
+                    (from: (-6.0, 826.4), to: (384.0, 904.0), level: 4.7, street: -1.0, most: 2),
                     (from: (-6.0, 708.0), to: (426.0, 801.6), level: 4.7, street: 1.0, rises: 16.0),
-                    (from: (478.0, 722.0), to: (570.0, 836.0), level: 4.7, street: 1.0, rises: 5.0),
+                    (from: (478.0, 722.0), to: (570.0, 836.0), level: 4.7, street: 1.0, rises: 4.0, most: 2),
                 ],
                 squares: [((384.0, 760.0), (478.0, 904.0), 4.72), ((478.0, 836.0), (570.0, 904.0), 4.72), ((-15.0, 801.6), (-6.0, 904.0), 4.72)],
                 buildings: [
@@ -536,6 +537,20 @@
                 ],
                 bridges: [Span(4120.0, 4440.0)],
                 moles: [[(-46.0, 922.0), (-80.0, 938.0), (-126.0, 934.0)]],
+            ),
+            // What grows (see src/game/woods.rs).
+            "woods": (
+                // The coast's: pines bent by the wind and scrub in flower over the
+                // sea, olives and cypresses inland, pine woods on the hills.
+                groves: [
+                    (span: Span(4440.0, 700.0), plants: [StonePine, Olive, Cypress, AleppoPine], near: 15.5, far: 70.0, every: 6.0, wild: 0.7),
+                    (span: Span(4440.0, 1100.0), plants: [Oleander, Lavender, Agave, Garrigue, Broom], near: 13.4, far: 36.0, every: 2.8, wild: 0.7),
+                    (span: Span(700.0, 2030.0), plants: [AleppoPine, HolmOak, StonePine, Limestone], near: 15.5, far: 70.0, every: 4.6, wild: 0.7),
+                    (span: Span(1100.0, 2030.0), plants: [Garrigue, Broom, Lavender, PricklyPear, DryGrass, Limestone], near: 13.4, far: 40.0, every: 2.0, wild: 0.7),
+                    (span: Span(3890.0, 4120.0), plants: [Cypress, Olive, Cypress, Almond], near: 15.5, far: 60.0, every: 4.0, wild: 0.7),
+                    (span: Span(3890.0, 4120.0), plants: [Lavender, Oleander, Garrigue], near: 13.4, far: 36.0, every: 2.6, wild: 0.7),
+                    (span: Span(4120.0, 2030.0), plants: [PineWood, HolmOak, PineWood, Olive], near: 72.0, far: 280.0, every: 4.4, wild: 0.7),
+                ],
             ),
         },
         soil: Karst,

@@ -17,13 +17,13 @@ use bevy::prelude::*;
 use super::jungle::kit::{self, FROND, LIANA, sheet};
 use super::shapes::{Paint, curve, rope};
 use looks::Look;
-use motorust_engine::geometry::{fbm, random01};
+use motorust_engine::geometry::{fbm, random01, smoothstep};
 use motorust_engine::track::Track;
 use motorust_engine::world::Assets3d;
 use motorust_engine::world::detail::{fading_out, taking_over};
 use motorust_engine::world::props::Footprint;
 use motorust_engine::world::quads::MeshBuilder;
-use motorust_engine::world::scenery::{Side, Span};
+use motorust_engine::world::scenery::{Side, SnowLine, Span, Species};
 use motorust_engine::world::terrain::{Ground, Terrain};
 
 pub mod looks;
@@ -52,6 +52,12 @@ pub trait Flora: Copy + std::fmt::Debug + PartialEq + Send + Sync + 'static {
     /// Whether it is no plant but a stone, drawn as the city's are.
     fn stone(self) -> bool {
         false
+    }
+
+    /// What it is laden with snow, if it bears it: the others grow no further
+    /// up than the snow line.
+    fn laden(self) -> Option<Self> {
+        None
     }
 
     /// Grows one, `seed` telling it from the others of its kind.
@@ -342,7 +348,18 @@ pub struct Grove<P: 'static> {
     pub every: f32,
     #[serde(default)]
     pub side: Option<Side>,
+    /// How much they keep together, as they do where nobody planted them (0
+    /// to 1): in stands of one kind and then another, big ones and small
+    /// ones, with clearings between, instead of as evenly mixed as in a
+    /// garden.
+    #[serde(default)]
+    pub wild: f32,
 }
+
+/// How big the stands and the clearings of a wild grove are, for each metre
+/// between its plants, and at least and at most (m).
+const STANDS: f32 = 6.0;
+const STAND: (f32, f32) = (9.0, 34.0);
 
 /// A plant of a grove's: which, in which of its shapes, and where.
 pub struct Grown<P> {
@@ -351,8 +368,24 @@ pub struct Grown<P> {
     pub at: Transform,
 }
 
+/// Whether the water is a step away from `at`: on a steep bank, some of it
+/// lies within the water's own edge.
+fn on_the_brink(terrain: &Terrain, at: Vec2) -> bool {
+    [Vec2::X, Vec2::NEG_X, Vec2::Y, Vec2::NEG_Y]
+        .map(|way| at + 2.5 * way)
+        .iter()
+        .any(|&by| terrain.height(by) < terrain.water_level(by))
+}
+
 /// How steep the ground may be under what grows (its normal's height).
 const LEVEL: f32 = 0.72;
+/// The same for what clings to it.
+const STEEP: f32 = 0.56;
+
+/// Noise that gathers about a half, spread out evenly from 0 to 1.
+fn spread(noise: f32) -> f32 {
+    smoothstep(0.26, 0.74, noise).min(0.999)
+}
 
 impl<P: Flora> Grove<P> {
     pub fn grown(
@@ -376,18 +409,32 @@ impl<P: Flora> Grove<P> {
                 let index = track.index_at(self.span.from + (k as f32 + random(0)) * self.every);
                 let out = self.near.lerp(self.far, random(1).powf(1.3));
                 let at = track.offset_point(index, side.sign() * out);
-                let plant = self.plants
-                    [(random(2) * self.plants.len() as f32) as usize % self.plants.len()];
+                // (Each kind of grove its own stands: `on` is where in them.)
+                let stand = (STANDS * self.every).clamp(STAND.0, STAND.1);
+                let on = at / stand + 5.3 * self.near + self.plants.len() as f32;
+                let of = random(2).lerp(spread(fbm(on * 0.7 + 40.0, 2)), 0.8 * self.wild);
+                let plant =
+                    self.plants[(of * self.plants.len() as f32) as usize % self.plants.len()];
+                let thick = spread(fbm(on, 2));
+                if self.wild * (1.0 - smoothstep(0.25, 0.6, thick)) > random(5) {
+                    continue;
+                }
                 let clear = track.nearest(at).distance;
+                // (What is low and wild clings to steep ground, and to rock.)
+                let clings = self.wild > 0.0 && plant.room() < TALL;
+                let ground = terrain.ground(at);
                 if clear < (self.near - 0.5).min(out - 0.5)
-                    || terrain.ground(at) != Ground::Grass
+                    || !(ground == Ground::Grass || clings && ground == Ground::Rock)
                     || terrain.height(at) < terrain.water_level(at) + 0.5
-                    || terrain.normal(at).y < LEVEL
+                    || on_the_brink(terrain, at)
+                    || terrain.normal(at).y < if clings { STEEP } else { LEVEL }
                     || !free(at, plant.room())
                 {
                     continue;
                 }
-                let size = 0.8 + 0.45 * random(3);
+                // (The tallest in the thick of them, and saplings round them.)
+                let grown = random(3).lerp(random(3) * random(6) + 0.7 * (thick - 0.4), self.wild);
+                let size = (0.8 + 0.45 * grown).clamp(0.55, 1.45);
                 all.push(Grown {
                     plant,
                     shape: (random(4) * SHAPES as f32) as u32 % SHAPES,
@@ -401,18 +448,59 @@ impl<P: Flora> Grove<P> {
     }
 }
 
+impl<P: Flora> Grown<P> {
+    /// It, as it is on a mountain with `snow`: laden with it, fewer and fewer
+    /// of them, from the snow line up. (Stones lie anywhere.)
+    pub fn under(mut self, snow: Option<SnowLine>) -> Option<Self> {
+        let Some(snow) = snow.filter(|_| !self.plant.stone()) else {
+            return Some(self);
+        };
+        let at = self.at.translation;
+        match self.plant.laden() {
+            Some(laden) => {
+                let chance = random01((at.x * 31.0) as i32 as u32 ^ (at.z * 17.0) as i32 as u32);
+                let kind = snow.tree(Species::Fir, at, chance)?;
+                if kind == Species::SnowyFir {
+                    self.plant = laden;
+                }
+                Some(self)
+            }
+            None => (snow.over(at) < 0.0).then_some(self),
+        }
+    }
+}
+
+/// What takes this much room (m) stands in the way of a view; what takes less
+/// is seen over.
+const TALL: f32 = 1.0;
+
 /// Plants `groves`, each plant clear of what is `taken`, which gets those that
-/// take room too.
+/// take room too, and the tall ones of the `views` of what is to be seen from
+/// afar; as they are under `snow` where it lies.
 pub fn planted<P: Flora>(
     world: &mut ChildSpawnerCommands,
     track: &Track,
-    terrain: &Terrain,
+    (terrain, snow): (&Terrain, Option<SnowLine>),
     groves: &[Grove<P>],
-    taken: &mut Vec<Footprint>,
+    (taken, views): (&mut Vec<Footprint>, &[Footprint]),
     assets: &mut Assets3d,
 ) {
+    // (Only those that grow somewhere here: of a wood shared by several
+    // circuits, each has a few.)
+    let mut used: Vec<P> = Vec::new();
+    for &plant in groves.iter().flat_map(|grove| grove.plants) {
+        if !used.contains(&plant) {
+            used.push(plant);
+        }
+        if let Some(laden) = plant
+            .laden()
+            .filter(|one| snow.is_some() && !used.contains(one))
+        {
+            used.push(laden);
+        }
+    }
     let mut shapes = |far: bool| -> Vec<Vec<Shape>> {
-        let every = (P::ALL.iter()).filter(|plant| !far || plant.lightens());
+        let every = (used.iter()).filter(|plant| !far || plant.lightens());
         every
             .map(|plant| {
                 (0..SHAPES)
@@ -429,7 +517,7 @@ pub fn planted<P: Flora>(
     };
     let (close, lighter) = (shapes(false), shapes(true));
     let place = |plant: P, far: bool| {
-        (P::ALL.iter())
+        (used.iter())
             .filter(|one| !far || one.lightens())
             .position(|one| *one == plant)
             .expect("one of them")
@@ -437,8 +525,9 @@ pub fn planted<P: Flora>(
     for grove in groves {
         let grown = grove.grown(track, terrain, |at, room| {
             let clear = |&(other, radius): &Footprint| other.distance(at) > radius + room;
-            taken.iter().all(clear)
+            taken.iter().all(clear) && (room < TALL || views.iter().all(clear))
         });
+        let grown = grown.into_iter().filter_map(|one| one.under(snow));
         for Grown { plant, shape, at } in grown {
             if plant.room() > 2.0 {
                 taken.push((at.translation.xz(), plant.room()));
