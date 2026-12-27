@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Motorust · Carreras de motos arcade</title>
-  <meta name="description" content="Carreras de motos arcade hechas en Rust con Bevy: diez circuitos, ocho motos, pantalla dividida y música propia. Juega en el navegador o descárgalo para Windows, Linux y macOS.">
+  <meta name="description" content="Carreras de motos arcade hechas en Rust con Bevy: veintitrés circuitos, ocho motos, pantalla dividida y música propia. Juega en el navegador o descárgalo para Windows, Linux y macOS.">
   <meta property="og:title" content="Motorust · Carreras de motos arcade">
-  <meta property="og:description" content="Diez circuitos, ocho motos y pantalla dividida. Juega en el navegador o descárgalo gratis.">
+  <meta property="og:description" content="Veintitrés circuitos, ocho motos y pantalla dividida. Juega en el navegador o descárgalo gratis.">
   <meta property="og:image" content="images/track-costa-bits.jpg">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -209,7 +209,11 @@
     h2 { margin: 0 0 14px; font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: clamp(32px, 5vw, 52px); line-height: 1.05; }
     .lead { margin: 0 0 36px; color: var(--soft); max-width: 60ch; }
 
-    /* Tracks */
+    /* Tracks, a grid for each class of bike */
+    .group { margin: 44px 0 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+    .lead + .group { margin-top: 0; }
+    .group h3 { margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.1; }
+    .group p { margin: 0; color: var(--soft); }
     .tracks {
       list-style: none;
       margin: 0;
@@ -226,10 +230,10 @@
       transition: transform 0.25s, border-color 0.25s;
     }
     .track:hover { transform: translateY(-4px); border-color: rgba(255, 106, 31, 0.45); }
-    .track:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
-    .track:first-child .track-text { align-self: center; padding: 28px; }
-    .track:first-child h3 { font-size: 30px; }
-    @media (max-width: 760px) { .track:first-child { grid-template-columns: 1fr; } .track:first-child .track-text { padding: 18px 20px 22px; } }
+    .track.featured { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+    .track.featured .track-text { align-self: center; padding: 28px; }
+    .track.featured h4 { font-size: 30px; }
+    @media (max-width: 760px) { .track.featured { grid-template-columns: 1fr; } .track.featured .track-text { padding: 18px 20px 22px; } }
     .shot {
       position: relative;
       display: block;
@@ -255,25 +259,8 @@
       color: #fff;
     }
     .badge.wip { background: #ffb020; color: #1a1206; }
-    .shot.neon {
-      cursor: default;
-      background:
-        radial-gradient(ellipse at 30% 110%, rgba(255, 46, 196, 0.55), transparent 60%),
-        radial-gradient(ellipse at 80% 0%, rgba(0, 220, 255, 0.45), transparent 55%),
-        linear-gradient(160deg, #120a2e, #05030f);
-      display: grid;
-      place-items: center;
-    }
-    .shot.neon .neon-title {
-      font: italic 800 clamp(26px, 4vw, 38px)/1 var(--font-display);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #fff;
-      text-shadow: 0 0 8px #ff2ec4, 0 0 22px #ff2ec4, 0 0 40px #00dcff;
-    }
-    .wip-note { margin-top: 8px !important; font-size: 14px !important; color: #ffb020 !important; font-weight: 600; }
     .track-text { padding: 16px 20px 22px; }
-    .track h3 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 700; font-size: 22px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .track h4 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 700; font-size: 22px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
     .length { font-family: var(--font-body); font-size: 14px; font-weight: 600; color: var(--muted); }
     .track p { margin: 0; color: var(--soft); font-size: 15.5px; }
 
@@ -380,7 +367,7 @@
         <div class="hero-inner">
           <div class="version" id="game-version">v0.0.1</div>
           <h1 class="main-title">MOTO<span>RUST</span></h1>
-          <p class="tagline">Carreras de motos arcade: diez circuitos, siete rivales y el gas a fondo. Gratis, en el navegador o en tu ordenador.</p>
+          <p class="tagline">Carreras de motos arcade: veintitrés circuitos, siete rivales y el gas a fondo. Gratis, en el navegador o en tu ordenador.</p>
           <div class="play">
             <div class="play-row">
               <button id="start-btn" type="button">JUGAR</button>
@@ -396,7 +383,7 @@
     <main class="after-hero">
       <div class="wrap">
         <div class="numbers">
-          <div><strong>10</strong><span>circuitos</span></div>
+          <div><strong>23</strong><span>circuitos</span></div>
           <div><strong>8</strong><span>motos y pilotos</span></div>
           <div><strong>5</strong><span>modos de juego</span></div>
           <div><strong>2</strong><span>jugadores en pantalla dividida</span></div>
@@ -406,109 +393,246 @@
       <section class="block" id="circuitos">
         <div class="wrap">
           <p class="eyebrow">Circuitos</p>
-          <h2>Diez carreteras, diez mundos</h2>
-          <p class="lead">Cuestas, cambios de rasante donde la moto vuela, curvas peraltadas, túneles, puentes y bifurcaciones. De la costa al espacio, pasando por una juguetería y una ciudad de neón.</p>
+          <h2>Veintitrés circuitos, veintitrés mundos</h2>
+          <p class="lead">Cuestas, cambios de rasante donde la moto vuela, curvas peraltadas, túneles, puentes y bifurcaciones, en tres clases de moto. Los marcados <b>WIP</b> siguen en desarrollo: se pueden jugar, pero aún están cambiando.</p>
+          <div class="group">
+            <h3>Asfalto</h3>
+            <p>Motos de Gran Premio. 12 circuitos.</p>
+          </div>
           <ul class="tracks">
-          <li class="track">
-            <button class="shot" type="button" data-full="images/track-costa-bits.jpg" aria-label="Ver Costa Bits en grande">
-              <img src="images/track-costa-bits.jpg" alt="Captura del circuito Costa Bits" loading="lazy" width="1280" height="720">
-              <span class="badge">Nuevo</span>
-            </button>
-            <div class="track-text">
-              <h3>Costa Bits <span class="length">4,39 km</span></h3>
-              <p>Al atardecer: acantilados en bloques, un túnel, una carretera de montaña sobre el mar, una autopista de la costa entre palmeras y una bifurcación antes de la meta.</p>
-            </div>
-          </li>
-          <li class="track">
+          <li class="track featured">
             <button class="shot" type="button" data-full="images/track-bahia.jpg" aria-label="Ver Bahía GP en grande">
               <img src="images/track-bahia.jpg" alt="Captura del circuito Bahía GP" loading="lazy" width="1280" height="720">
-              
+              <span class="badge">Renovado</span>
             </button>
             <div class="track-text">
-              <h3>Bahía GP <span class="length">1,6 km</span></h3>
-              <p>Una carretera junto al mar, con cuestas, peraltes y un salto en la recta de meta.</p>
+              <h4>Bahía GP <span class="length">4,8 km</span></h4>
+              <p>Un pueblo junto al mar, un cabo y una ciudad antigua: se corre por encima de sus murallas, se baja en espiral hasta el puerto y se vuelve por la calle mayor.</p>
             </div>
           </li>
           <li class="track">
             <button class="shot" type="button" data-full="images/track-turbo-bay.jpg" aria-label="Ver Turbo Bay en grande">
               <img src="images/track-turbo-bay.jpg" alt="Captura del circuito Turbo Bay" loading="lazy" width="1280" height="720">
-              
             </button>
             <div class="track-text">
-              <h3>Turbo Bay <span class="length">4,3 km</span></h3>
+              <h4>Turbo Bay <span class="length">4,3 km</span></h4>
               <p>Paseo marítimo, un túnel bajo la propia pista, un puerto de montaña, un faro y un puente rojo.</p>
-            </div>
-          </li>
-          <li class="track">
-            <button class="shot" type="button" data-full="images/track-loop-island.jpg" aria-label="Ver Loop Island en grande">
-              <img src="images/track-loop-island.jpg" alt="Captura del circuito Loop Island" loading="lazy" width="1280" height="720">
-              
-            </button>
-            <div class="track-text">
-              <h3>Loop Island <span class="length">2,4 km</span></h3>
-              <p>Un desvío con un rizo que se recorre boca abajo, colinas a cuadros y cascadas.</p>
             </div>
           </li>
           <li class="track">
             <button class="shot" type="button" data-full="images/track-gold-mine.jpg" aria-label="Ver Mina Dorada en grande">
               <img src="images/track-gold-mine.jpg" alt="Captura del circuito Mina Dorada" loading="lazy" width="1280" height="720">
-              
             </button>
             <div class="track-text">
-              <h3>Mina Dorada <span class="length">5,95 km</span></h3>
+              <h4>Mina Dorada <span class="length">5,95 km</span></h4>
               <p>Vagonetas, una montaña cruzada por dentro y por encima y una corta inundada.</p>
+            </div>
+          </li>
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-costa-bits.jpg" aria-label="Ver Costa Bits en grande">
+              <img src="images/track-costa-bits.jpg" alt="Captura del circuito Costa Bits" loading="lazy" width="1280" height="720">
+            </button>
+            <div class="track-text">
+              <h4>Costa Bits <span class="length">4,39 km</span></h4>
+              <p>Al atardecer: acantilados en bloques, un túnel, una carretera de montaña sobre el mar, una autopista de la costa entre palmeras y una bifurcación antes de la meta.</p>
+            </div>
+          </li>
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-puerto-alpino.jpg" aria-label="Ver Puerto Alpino en grande">
+              <img src="images/track-puerto-alpino.jpg" alt="Captura del circuito Puerto Alpino" loading="lazy" width="1280" height="720">
+              <span class="badge wip">WIP</span>
+            </button>
+            <div class="track-text">
+              <h4>Puerto Alpino <span class="length">5,72 km</span></h4>
+              <p>Una pared de seis horquillas, 250 m de subida, un túnel en la cumbre y una bajada a fondo, volando en cada rasante.</p>
+            </div>
+          </li>
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-tokio-noche.jpg" aria-label="Ver Tokio de Noche en grande">
+              <img src="images/track-tokio-noche.jpg" alt="Captura del circuito Tokio de Noche" loading="lazy" width="1280" height="720">
+              <span class="badge wip">WIP</span>
+            </button>
+            <div class="track-text">
+              <h4>Tokio de Noche <span class="length">4,65 km</span></h4>
+              <p>Las calles de la gran ciudad de noche: el gran cruce, la calle de los bares, la avenida de la electrónica y las callejuelas.</p>
             </div>
           </li>
           <li class="track">
             <button class="shot" type="button" data-full="images/track-ghost-island.jpg" aria-label="Ver Ghost Island en grande">
               <img src="images/track-ghost-island.jpg" alt="Captura del circuito Ghost Island" loading="lazy" width="1280" height="720">
-              
             </button>
             <div class="track-text">
-              <h3>Ghost Island <span class="length">5,97 km</span></h3>
+              <h4>Ghost Island <span class="length">5,97 km</span></h4>
               <p>Una isla del Japón feudal: un castillo cruzado por debajo y por encima, un lago entre flores y dos bifurcaciones.</p>
+            </div>
+          </li>
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-siete-colinas.jpg" aria-label="Ver Siete Colinas en grande">
+              <img src="images/track-siete-colinas.jpg" alt="Captura del circuito Siete Colinas" loading="lazy" width="1280" height="720">
+              <span class="badge wip">WIP</span>
+            </button>
+            <div class="track-text">
+              <h4>Siete Colinas <span class="length">4,83 km</span></h4>
+              <p>Una ciudad de cuestas junto a la bahía: calles que te lanzan por el aire, el puente rojo, la autopista y la calle de las flores.</p>
             </div>
           </li>
           <li class="track">
             <button class="shot" type="button" data-full="images/track-moon-base.jpg" aria-label="Ver Space Station en grande">
               <img src="images/track-moon-base.jpg" alt="Captura del circuito Space Station" loading="lazy" width="1280" height="720">
-              
             </button>
             <div class="track-text">
-              <h3>Space Station <span class="length">4,6 km</span></h3>
-              <p>Un centro espacial con antenas gigantes y cúpulas de telescopio, y un portal a una base en la Luna.</p>
+              <h4>Space Station <span class="length">4,6 km</span></h4>
+              <p>Un centro espacial con antenas gigantes y un portal a una base en la Luna. En la Tierra va pasando el día, y la última vuelta es de noche.</p>
             </div>
           </li>
           <li class="track">
             <button class="shot" type="button" data-full="images/track-fellowship-road.jpg" aria-label="Ver Fellowship Road en grande">
               <img src="images/track-fellowship-road.jpg" alt="Captura del circuito Fellowship Road" loading="lazy" width="1280" height="720">
-              
             </button>
             <div class="track-text">
-              <h3>Fellowship Road <span class="length">5,75 km</span></h3>
+              <h4>Fellowship Road <span class="length">5,75 km</span></h4>
               <p>Un viaje épico de los prados a las montañas: un ocho por encima y por debajo de las cumbres y dos bifurcaciones.</p>
+            </div>
+          </li>
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-loop-island.jpg" aria-label="Ver Loop Island en grande">
+              <img src="images/track-loop-island.jpg" alt="Captura del circuito Loop Island" loading="lazy" width="1280" height="720">
+            </button>
+            <div class="track-text">
+              <h4>Loop Island <span class="length">2,4 km</span></h4>
+              <p>Un desvío con un rizo que se recorre boca abajo, colinas a cuadros y cascadas.</p>
             </div>
           </li>
           <li class="track">
             <button class="shot" type="button" data-full="images/track-toy-store.jpg" aria-label="Ver Juguetería en grande">
               <img src="images/track-toy-store.jpg" alt="Captura del circuito Juguetería" loading="lazy" width="1280" height="720">
-              <span class="badge wip">En desarrollo · WIP</span>
+              <span class="badge wip">WIP</span>
             </button>
             <div class="track-text">
-              <h3>Juguetería <span class="length">3,20 km</span></h3>
+              <h4>Juguetería <span class="length">3,25 km</span></h4>
               <p>Del tamaño de un juguete: pistas de coches sobre una silla y las mesas, un castillo, un rizo, una espiral y un tobogán.</p>
-              <p class="wip-note">En desarrollo: se puede jugar, pero aún está cambiando.</p>
+            </div>
+          </li>
+          </ul>
+          <div class="group">
+            <h3>Motocross</h3>
+            <p>Tierra, saltos y piruetas en el aire. 6 circuitos.</p>
+          </div>
+          <ul class="tracks">
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-valle-mx.jpg" aria-label="Ver Valle MX en grande">
+              <img src="images/track-valle-mx.jpg" alt="Captura del circuito Valle MX" loading="lazy" width="1280" height="720">
+              <span class="badge wip">WIP</span>
+            </button>
+            <div class="track-text">
+              <h4>Valle MX <span class="length">3,06 km</span></h4>
+              <p>Un valle verde: tierra, peraltes, mesetas, un doble, un triple y una cresta que se cruza volando.</p>
             </div>
           </li>
           <li class="track">
-            <div class="shot neon" role="img" aria-label="Puerto Neón, circuito en desarrollo">
-              <span class="neon-title">Puerto Neón</span>
-              <span class="badge wip">En desarrollo · WIP</span>
-            </div>
+            <button class="shot" type="button" data-full="images/track-gran-muralla.jpg" aria-label="Ver La Gran Muralla en grande">
+              <img src="images/track-gran-muralla.jpg" alt="Captura del circuito La Gran Muralla" loading="lazy" width="1280" height="720">
+              <span class="badge wip">WIP</span>
+            </button>
             <div class="track-text">
-              <h3>Puerto Neón <span class="length">7,73 km</span></h3>
-              <p>Antigravedad de noche, en motos que flotan: el muelle, una ciudad de torres, una autopista elevada, un tubo de cristal y un tramo sobre el mar.</p>
-              <p class="wip-note">En desarrollo: se puede jugar, pero aún está cambiando.</p>
+              <h4>La Gran Muralla <span class="length">2,99 km</span></h4>
+              <p>Por lo alto de la muralla, entre almenas y atalayas, con jorobas de piedra y un tramo de tierra.</p>
+            </div>
+          </li>
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-arenas-giza.jpg" aria-label="Ver Arenas de Giza en grande">
+              <img src="images/track-arenas-giza.jpg" alt="Captura del circuito Arenas de Giza" loading="lazy" width="1280" height="720">
+              <span class="badge wip">WIP</span>
+            </button>
+            <div class="track-text">
+              <h4>Arenas de Giza <span class="length">3,03 km</span></h4>
+              <p>A fondo sobre las dunas, al pie de las pirámides: la puerta del templo, una avenida de columnas y un pueblo junto al río.</p>
+            </div>
+          </li>
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-selva-jaguar.jpg" aria-label="Ver Selva del Jaguar en grande">
+              <img src="images/track-selva-jaguar.jpg" alt="Captura del circuito Selva del Jaguar" loading="lazy" width="1280" height="720">
+              <span class="badge wip">WIP</span>
+            </button>
+            <div class="track-text">
+              <h4>Selva del Jaguar <span class="length">2,68 km</span></h4>
+              <p>Una ciudad de piedra que se ha tragado la selva: juego de pelota, raíces, un pantano y el salto desde la gran pirámide.</p>
+            </div>
+          </li>
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-lomo-dragon.jpg" aria-label="Ver Lomo del Dragón en grande">
+              <img src="images/track-lomo-dragon.jpg" alt="Captura del circuito Lomo del Dragón" loading="lazy" width="1280" height="720">
+              <span class="badge wip">WIP</span>
+            </button>
+            <div class="track-text">
+              <h4>Lomo del Dragón <span class="length">2,62 km</span></h4>
+              <p>De un torneo de artes marciales al lomo de un dragón: agujas de roca, una playa, un desierto de cráteres y el cielo.</p>
+            </div>
+          </li>
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-supercross.jpg" aria-label="Ver Supercross en grande">
+              <img src="images/track-supercross.jpg" alt="Captura del circuito Supercross" loading="lazy" width="1280" height="720">
+              <span class="badge wip">WIP</span>
+            </button>
+            <div class="track-text">
+              <h4>Supercross <span class="length">1,52 km</span></h4>
+              <p>De noche, en un estadio lleno: secciones de ritmo, whoops, un triple y un puente sobre la propia pista.</p>
+            </div>
+          </li>
+          </ul>
+          <div class="group">
+            <h3>Antigravedad</h3>
+            <p>Motos que flotan: derrape, nitro y ni una rueda. 5 circuitos.</p>
+          </div>
+          <ul class="tracks">
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-ciudad-nubes.jpg" aria-label="Ver Ciudad de las Nubes en grande">
+              <img src="images/track-ciudad-nubes.jpg" alt="Captura del circuito Ciudad de las Nubes" loading="lazy" width="1280" height="720">
+              <span class="badge wip">WIP</span>
+            </button>
+            <div class="track-text">
+              <h4>Ciudad de las Nubes <span class="length">7,47 km</span></h4>
+              <p>Sobre un mar de nubes: la gran terraza, los escalones de la ciudad, la tormenta, la gran caída y las islas.</p>
+            </div>
+          </li>
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-caldera.jpg" aria-label="Ver La Caldera en grande">
+              <img src="images/track-caldera.jpg" alt="Captura del circuito La Caldera" loading="lazy" width="1280" height="720">
+              <span class="badge wip">WIP</span>
+            </button>
+            <div class="track-text">
+              <h4>La Caldera <span class="length">7,26 km</span></h4>
+              <p>Dentro del volcán: la fundición, el lago de lava, el desfiladero de basalto y el salto sobre el cráter.</p>
+            </div>
+          </li>
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-atlantida.jpg" aria-label="Ver Atlántida en grande">
+              <img src="images/track-atlantida.jpg" alt="Captura del circuito Atlántida" loading="lazy" width="1280" height="720">
+              <span class="badge wip">WIP</span>
+            </button>
+            <div class="track-text">
+              <h4>Atlántida <span class="length">7,35 km</span></h4>
+              <p>Hasta el fondo del mar: el remolino, el arrecife de cristal, la ciudad sumergida, la fosa y el salto fuera del agua.</p>
+            </div>
+          </li>
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-canon-helado.jpg" aria-label="Ver Cañón Helado en grande">
+              <img src="images/track-canon-helado.jpg" alt="Captura del circuito Cañón Helado" loading="lazy" width="1280" height="720">
+              <span class="badge wip">WIP</span>
+            </button>
+            <div class="track-text">
+              <h4>Cañón Helado <span class="length">7,30 km</span></h4>
+              <p>Sobre el hielo: el desfiladero, el lago helado, la cueva azul, el gran salto al mar y los icebergs.</p>
+            </div>
+          </li>
+          <li class="track">
+            <button class="shot" type="button" data-full="images/track-puerto-neon.jpg" aria-label="Ver Puerto Neón en grande">
+              <img src="images/track-puerto-neon.jpg" alt="Captura del circuito Puerto Neón" loading="lazy" width="1280" height="720">
+              <span class="badge wip">WIP</span>
+            </button>
+            <div class="track-text">
+              <h4>Puerto Neón <span class="length">7,73 km</span></h4>
+              <p>De noche: el muelle, una ciudad de torres, una autopista elevada, un tubo de cristal y un tramo sobre el mar.</p>
             </div>
           </li>
           </ul>
@@ -543,7 +667,7 @@
             </article>
           </div>
           <ul class="modes" aria-label="Modos de juego">
-            <li>Arcade: los diez circuitos seguidos</li>
+            <li>Arcade: los veintitrés circuitos seguidos</li>
             <li>Carrera de 1 a 9 vueltas</li>
             <li>Eliminación</li>
             <li>Contrarreloj por puntos de control</li>

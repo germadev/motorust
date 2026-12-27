@@ -38,7 +38,7 @@ const FOOTING: f32 = 3.0;
 /// that, for each metre of its half.
 const PAST: f32 = 1.4;
 const SPRINGS: f32 = 5.6;
-const RISES: f32 = 0.72;
+const RISES: f32 = 0.5;
 /// Another road is under a wall, not beside it, this far under its top (m).
 const UNDER: f32 = 9.0;
 /// How far apart what is worked out along a wall is (m).

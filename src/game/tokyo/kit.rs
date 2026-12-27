@@ -21,10 +21,9 @@ pub use crate::game::space::kit::{boxed, drum, slab};
 pub const fn of(red: f32, green: f32, blue: f32, stuff: f32) -> Color {
     Color::srgba(red, green, blue, stuff)
 }
-/// Panes with light behind them, corrugated steel, moving pictures, and
+/// Panes with light behind them, moving pictures, and
 /// blossom: its sprays, and the mass of it.
 pub const PANES: f32 = 1.5;
-pub const RIBBED: f32 = 1.4;
 pub const SCREEN: f32 = 1.3;
 pub const PETALS: f32 = 1.2;
 pub const BLOOM: f32 = 1.1;
@@ -130,7 +129,7 @@ impl Pools {
     /// of it, along and across: `on` says where on the ground a place so far
     /// from its middle is.
     pub fn throw(&mut self, size: Vec2, color: Vec3, on: impl Fn(Vec2) -> Vec3) {
-        const PARTS: (usize, usize) = (10, 6);
+        const PARTS: (usize, usize) = (8, 6);
         let square = (on(Vec2::ZERO).xz() / SQUARE).floor().as_ivec2();
         let mesh = self.squares.entry(square).or_default();
         mesh.sheet(PARTS, |x, y| {
@@ -171,6 +170,31 @@ pub fn bar(mesh: &mut MeshBuilder, a: Vec3, b: Vec3, thick: f32, color: Color) {
     mesh.beam(a, b, thick, thick, color);
 }
 
+/// A box of `size` in the middle of `at` with only the sides of it that are
+/// seen of what stands against a wall, or is too thin for the rest to be: its
+/// front, to +Z, its top, and its two ends if `ends`.
+pub fn shown(mesh: &mut MeshBuilder, at: Transform, size: Vec3, color: Color, ends: bool) {
+    let half = size / 2.0;
+    let mut side = |out: Vec3, along: Vec3| {
+        let up = out.cross(along);
+        let on = |x: f32, y: f32| {
+            let place = (out + along * x + up * y) * half;
+            (
+                at.transform_point(place),
+                Vec2::new((place * along).element_sum(), (place * up).element_sum()),
+            )
+        };
+        let corners = [on(-1.0, -1.0), on(1.0, -1.0), on(1.0, 1.0), on(-1.0, 1.0)];
+        mesh.quad(corners, at.rotation * out, color);
+    };
+    side(Vec3::Z, Vec3::X);
+    side(Vec3::Y, Vec3::X);
+    if ends {
+        side(Vec3::X, Vec3::NEG_Z);
+        side(Vec3::NEG_X, Vec3::Z);
+    }
+}
+
 /// How many signs of each kind the picture of them has.
 pub const SIGNS: u32 = 16;
 
@@ -197,16 +221,48 @@ impl Said {
     }
 }
 
+/// How a sign is lit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Look {
+    /// Its letters and its rim, on a dark panel.
+    Neon,
+    /// All of its panel, its letters white on it.
+    Filled,
+    /// A white panel, its letters dark on it in its colour.
+    White,
+}
+
+impl Look {
+    /// The boards of a street, as `random` has them: more of them lit panels
+    /// than letters of light.
+    pub fn of(random: f32) -> Self {
+        match random {
+            r if r < 0.3 => Self::Neon,
+            r if r < 0.76 => Self::Filled,
+            _ => Self::White,
+        }
+    }
+}
+
 /// A sign lit in `color` in the middle of `at`, facing its +Z, `size` metres
 /// wide and high.
-pub fn sign(
+pub fn sign(mesh: &mut MeshBuilder, at: Transform, size: Vec2, said: Said, color: (f32, f32, f32)) {
+    board(mesh, at, size, said, color, Look::Neon);
+}
+
+/// The same, lit as `look` says.
+pub fn board(
     mesh: &mut MeshBuilder,
     at: Transform,
     size: Vec2,
     said: Said,
     (red, green, blue): (f32, f32, f32),
+    look: Look,
 ) {
     let (corner, part) = said.place();
+    // (Told by which picture's width along it is, as if there were three side
+    // by side: `tokyo.wgsl`.)
+    let corner = corner + Vec2::X * look as u32 as f32;
     let on = |x: f32, y: f32| {
         let place = at.transform_point(Vec3::new(x * size.x, y * size.y, 0.0));
         (place, corner + part * Vec2::new(0.5 + x, 0.5 - y))
@@ -223,14 +279,26 @@ pub fn sign_box(
     said: Said,
     color: (f32, f32, f32),
 ) {
+    board_box(mesh, at, size, said, color, Look::Neon);
+}
+
+/// The same, lit as `look` says.
+pub fn board_box(
+    mesh: &mut MeshBuilder,
+    at: Transform,
+    size: Vec2,
+    said: Said,
+    color: (f32, f32, f32),
+    look: Look,
+) {
     const DEEP: f32 = 0.34;
     slab(mesh, at, size.extend(DEEP), DARK);
     let front = at * Transform::from_xyz(0.0, 0.0, DEEP / 2.0 + 0.02);
     let back = at
         * Transform::from_xyz(0.0, 0.0, -DEEP / 2.0 - 0.02)
             .with_rotation(Quat::from_rotation_y(std::f32::consts::PI));
-    sign(mesh, front, size, said, color);
-    sign(mesh, back, size, said, color);
+    board(mesh, front, size, said, color, look);
+    board(mesh, back, size, said, color, look);
 }
 
 pub type Built = ExtendedMaterial<StandardMaterial, Lit>;

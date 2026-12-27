@@ -316,7 +316,8 @@
             (along: 2990.0, color: (0.1, 0.25, 0.42), text: Some("CHECKPOINT")),
             (along: 3980.0, color: (0.1, 0.25, 0.42), text: Some("CHECKPOINT")),
         ],
-        trees: [UmbrellaPine, Cypress, Broadleaf],
+        // (See the theme "woods".)
+        trees: [],
         houses: (max: 0, paints: [(0.95, 0.9, 0.8)], style: Cottage),
         chevrons: [
             (along: 775.0, side: Left, direction: Right),
@@ -481,6 +482,18 @@
                     (kind: Ballpark, position: (1130.0, 150.0), heading: 2.2),
                     (kind: Pyramid, position: (1000.0, 548.0), heading: 0.0),
                     (kind: Rotunda, position: (108.0, 186.0), heading: 2.9),
+                ],
+            ),
+            // What grows (see src/game/woods.rs).
+            "woods": (
+                // The city's squares and park, and the bare headlands by the red
+                // bridge: cypresses as the wind leaves them, pines, scrub.
+                groves: [
+                    (span: Span(4440.0, 60.0), plants: [Cypress, StonePine, HolmOak, Oak], near: 13.5, far: 70.0, every: 4.0, wild: 0.5),
+                    (span: Span(4440.0, 60.0), plants: [Hibiscus, Oleander, Hawthorn, Bougainvillea], near: 11.5, far: 30.0, every: 3.0, wild: 0.5),
+                    (span: Span(1600.0, 2700.0), plants: [Cypress, AleppoPine, StonePine, HolmOak], near: 14.0, far: 160.0, every: 3.4, wild: 0.5),
+                    (span: Span(1600.0, 2700.0), plants: [Garrigue, Gorse, DryGrass, Broom, Granite], near: 11.5, far: 90.0, every: 1.6, wild: 0.5),
+                    (span: Lap, plants: [StonePine, HolmOak, Cypress, PineWood], near: 60.0, far: 320.0, every: 3.2, wild: 0.5),
                 ],
             ),
         },

@@ -432,7 +432,14 @@ fn spawn_japan(
         taken.extend(in_view(track, position));
     }
     taken.extend(japan.open);
-    planted(world, track, terrain, japan.groves, &mut taken, assets);
+    planted(
+        world,
+        track,
+        (terrain, None),
+        japan.groves,
+        (&mut taken, &[]),
+        assets,
+    );
     taken
 }
 

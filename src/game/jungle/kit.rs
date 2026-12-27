@@ -17,6 +17,8 @@ pub use crate::game::space::kit::{boxed, drum, sheet, slab};
 const fn of(red: f32, green: f32, blue: f32, stuff: f32) -> Color {
     Color::srgba(red, green, blue, stuff)
 }
+const STONY: f32 = 1.7;
+const RIBBED: f32 = 1.6;
 const LANCES: f32 = 1.5;
 const ROCKY: f32 = 1.4;
 const CANES: f32 = 1.3;
@@ -87,6 +89,23 @@ pub const fn crown_of(red: f32, green: f32, blue: f32) -> Color {
 }
 pub const fn cane_of(red: f32, green: f32, blue: f32) -> Color {
     of(red, green, blue, CANES)
+}
+/// A broad leaf, a frond, a bark, the ribbed skin of a cactus and bare stone
+/// (with no moss on it), of any colour.
+pub const fn blade_of(red: f32, green: f32, blue: f32) -> Color {
+    of(red, green, blue, BLADES)
+}
+pub const fn frond_of(red: f32, green: f32, blue: f32) -> Color {
+    of(red, green, blue, FRONDS)
+}
+pub const fn bark_of(red: f32, green: f32, blue: f32) -> Color {
+    of(red, green, blue, BARKED)
+}
+pub const fn ribbed_of(red: f32, green: f32, blue: f32) -> Color {
+    of(red, green, blue, RIBBED)
+}
+pub const fn stone_of(red: f32, green: f32, blue: f32) -> Color {
+    of(red, green, blue, STONY)
 }
 pub const ROCK: Color = of(0.42, 0.4, 0.36, ROCKY);
 pub const RED_BARK: Color = of(0.42, 0.25, 0.17, BARKED);

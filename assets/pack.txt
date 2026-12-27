@@ -28,6 +28,7 @@ music/orange_asphalt.mp3
 music/pinned_at_the_hairpin.mp3
 music/currents_of_the_sunken_city.mp3
 music/midnight_apex.mp3
+music/redline_horizon.mp3
 
 # The menus' song and free ride's chill songs, and their list.
 music/music.ron

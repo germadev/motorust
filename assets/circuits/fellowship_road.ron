@@ -31,9 +31,10 @@
 // 10. Lothlórien: where the road splits three ways, the lap snaking
 //     between a way to the left over a hump and one to the right through a
 //     dip, all of them up and down, high over the land.
-// 11. The Anduin: down to the river, along its gorge in esses, and west
-//     down its middle on a causeway, narrower than the road, in a sweep to
-//     the right and the left between the two kings of the Argonath.
+// 11. The Anduin: down to the river in one long, easy sweep to the right,
+//     the two kings of the Argonath in sight ahead all the way down it, and
+//     between them, west down the river's middle, on a causeway narrower
+//     than the road.
 // 12. Amon Hen: past the lake, round to the right over the shoulder of the
 //     hill, and down onto the start straight, back in the Shire.
 //
@@ -44,7 +45,7 @@
 //   The wood the race starts in, by Hobbiton; Hobbiton, down to the Water
 //   and over it on an old wooden bridge, and round the pool past Bag End's
 //   hill.
-// - wood: Span(5645.1, 140.0)
+// - wood: Span(5616.5, 140.0)
 // - hobbiton: Span(140.0, 867.0)
 // - hobbiton_bridge: Span(375.0, 455.0)
 // - shire: Span(867.0, 1085.1)
@@ -59,16 +60,16 @@
 // - pass: Span(3155.1, 3219.1)
 // - moria: Span(3790.1, 4133.1)
 // - lothlorien: Span(4133.1, 4587.1)
-// - gorge: Span(4587.1, 4900.1)
+// - gorge: Span(4587.1, 4880.5)
 //   Down the middle of the Anduin, between the kings of the Argonath: a
 //   causeway narrower than the road, its walls this far from the middle
 //   (m).
-// - causeway: Span(4900.1, 5235.1)
+// - causeway: Span(4880.5, 5206.5)
 // - causeway_wall: 6.5
 //   How far from the middle the walls stand through the Doors of Durin (m),
 //   just inside their leaves.
 // - durin_wall: 5.5
-// - amon_hen: Span(5235.1, 5645.1)
+// - amon_hen: Span(5206.5, 5616.5)
 //   How far apart along the road the trees of the woods from Amon Hen to
 //   Hobbiton are, in each row (m): more open than a forest's, so that they
 //   are not dark.
@@ -334,23 +335,25 @@
             (969.1, 407.2),
             (927.9, 398.1),
             (877.9, 398.1),
-            // 11. Down to the Anduin, along its gorge in esses, and west down its
-            // middle in a sweep to the right and the left, between the two kings of
-            // the Argonath.
-            (847.9, 398.1),
-            (820.0, 408.6),
-            (796.7, 427.4),
-            (773.3, 446.2),
-            (745.4, 456.8),
-            (715.9, 453.1),
-            (690.5, 437.4),
-            (667.9, 417.5),
-            (642.5, 401.8),
-            (613.0, 398.1),
-            (583.0, 398.1),
-            (551.6, 397.0),
-            (520.3, 393.7),
-            (489.4, 388.3),
+            // 11. Down to the Anduin in one long, easy sweep, a little to the left
+            // and then all the way round to the right, that opens on the two kings
+            // of the Argonath and comes to point between them; and west down the
+            // river's middle.
+            (852.9, 398.3),
+            (827.9, 399.6),
+            (803.1, 402.6),
+            (778.5, 407.0),
+            (754.1, 412.2),
+            (729.5, 417.1),
+            (704.9, 421.1),
+            (680.0, 423.8),
+            (655.1, 424.9),
+            (630.1, 424.2),
+            (605.2, 421.6),
+            (580.6, 417.2),
+            (556.3, 411.3),
+            (532.3, 404.3),
+            (508.5, 396.7),
             (458.9, 380.7),
             (429.1, 371.0),
             (399.2, 361.3),
@@ -457,43 +460,46 @@
             (2714.1, 13.1),
             // Up Caradhras at up to 12 %, to the pass right over the mines.
             (2899.1, 21.0),
-            (2999.1, 30.0),
-            (3099.1, 39.0),
-            (3159.1, 45.5),
-            (3199.1, 47.5),
+            (2999.1, 29.0),
+            (3099.1, 40.0),
+            (3139.1, 43.4),
+            (3179.1, 45.7),
+            (3219.1, 46.4),
             // Down round the mountain to the Doors of Durin; through Moria, down
             // into it and up again.
             (3259.1, 45.5),
+            (3309.1, 43.2),
             (3419.1, 36.0),
             (3579.1, 24.0),
             (3761.1, 15.0),
             (3821.1, 12.0),
             (3881.1, 9.0),
             (4053.1, 20.0),
-            (4133.1, 24.0),
+            (4093.1, 22.0),
+            (4133.1, 23.2),
             // Up through Lothlórien's split, high over the land, to its top 5 m
             // over where it came out of Moria, and down again: gently (at most
             // 4.5 %), its top over the dip of the way to the right, so that the
             // ways' humps and dips do not add up into a climb too steep or a crest
             // that throws the bikes in the bends. Then down the Anduin's gorge to
             // the water, and the causeway, low over it.
-            (4187.1, 23.5),
+            (4187.1, 23.7),
             (4280.0, 24.5),
             (4400.0, 28.5),
             (4480.0, 26.5),
             (4560.0, 22.5),
-            (4640.0, 14.0),
-            (4760.0, 5.4),
-            (4887.1, 1.5),
-            (4957.1, -1.4),
-            (5211.1, -1.4),
+            (4636.7, 14.0),
+            (4749.2, 5.4),
+            (4868.3, 1.5),
+            (4933.9, -1.4),
+            (5182.5, -1.4),
             // Up over the shoulder of Amon Hen, and on up into the wood, to the
             // line.
-            (5271.1, 1.0),
-            (5371.1, 6.5),
-            (5461.1, 10.5),
-            (5531.1, 11.3),
-            (5689.1, 13.0),
+            (5242.5, 1.0),
+            (5342.5, 6.5),
+            (5432.5, 10.5),
+            (5502.5, 11.3),
+            (5660.5, 13.0),
         ],
         // Hardly banked where the road splits, as at Ghost Island.
         wall: 11.5,
@@ -510,7 +516,7 @@
             (from: 375.0, to: 455.0, wall: 6.5),
             (from: 885.1, to: 945.1, wall: 6.5),
             (from: 3778.1, to: 3810.1, wall: 5.5),
-            (from: 4900.1, to: 5235.1, wall: 6.5),
+            (from: 4880.5, to: 5206.5, wall: 6.5),
         ],
         // In Bree a way to the left of the lap, through the Prancing Pony's
         // archway, its walls closing in through it, and on, a short cut,
@@ -883,11 +889,11 @@
                 (
                     points: [
                         ((680.0, 800.0), 18.0),
-                        ((630.0, 600.0), 18.0),
-                        ((598.0, 470.0), 14.0),
-                        ((578.0, 398.0), 12.0),
-                        ((545.0, 396.5), 45.0),
-                        ((495.0, 389.5), 55.0),
+                        ((620.0, 600.0), 18.0),
+                        ((588.0, 500.0), 14.0),
+                        ((570.0, 424.0), 12.0),
+                        ((538.0, 406.0), 42.0),
+                        ((495.0, 392.0), 55.0),
                         // Between the kings, where the cliffs close in on it, and past them
                         // through the gorge in the rock.
                         ((434.0, 372.5), 35.0),
@@ -905,8 +911,8 @@
         hills: 26.0,
         // A lush green land's greens, deep: lighter, the low sun made them
         // pale and vivid.
-        greens: Lush,
-        grass_shade: 0.55,
+        greens: Countryside,
+        grass_shade: 0.5,
         massifs: [
             (center: (1225.0, -665.0), radius: 280.0, height: 68.0, climbed: true),
             (center: (1595.0, 385.0), radius: 280.0, height: 44.0, climbed: true),
@@ -960,15 +966,18 @@
         cuttings: [
             // The cliffs on the right of Rivendell's valley, down which its
             // waterfalls pour.
-            (span: Span(2360.1, 2835.1), side: Right, height: 32.0),
+            (span: Span(2360.1, 2455.0), side: Right, height: 32.0),
+            (span: Span(2425.0, 2770.0), side: Right, height: 32.0, ledge: 4.0),
+            (span: Span(2740.0, 2835.1), side: Right, height: 32.0),
             // The Walls of Moria, sheer and higher than the doors in them, closing
             // in on the way to them; and the rock round its east gate.
             (span: Span(3760.1, 3880.1), side: Left, height: 54.0),
             (span: Span(3760.1, 3880.1), side: Right, height: 54.0),
-            (span: Span(4063.1, 4163.1), side: Left, height: 16.0),
-            (span: Span(4063.1, 4163.1), side: Right, height: 16.0),
-            // The gorge's cliffs on the right, away from the river.
-            (span: Span(4587.1, 4890.1), side: Right, height: 24.0),
+            (span: Span(4063.1, 4163.1), side: Left, height: 16.0, ledge: 4.0),
+            (span: Span(4063.1, 4163.1), side: Right, height: 16.0, ledge: 4.0),
+            // The gorge's cliffs on the right, as far as they leave the kings in
+            // sight.
+            (span: Span(4587.1, 4735.0), side: Right, height: 20.0, ledge: 4.0),
         ],
         // The level ground the buildings stand on: knolls under the buildings by
         // the road, raised 1.3 m over the ground there, so that the walls do not
@@ -1044,11 +1053,11 @@
         // Wooden fences through the wood the race starts in, along the lanes
         // of Hobbiton and the street of Bree, and where the small props stand
         // by the road, so that they show whole (a wall would hide them);
-        // hedgerows through the Shire, pale walls where the road splits in
+        // hedgerows through the Shire, fences where the road splits in
         // Lothlórien, and stone walls everywhere else.
         walls: [
-            (span: Span(5645.1, 867.0), side: Left, style: Fence),
-            (span: Span(5645.1, 867.0), side: Right, style: Fence),
+            (span: Span(5616.5, 867.0), side: Left, style: Fence),
+            (span: Span(5616.5, 867.0), side: Right, style: Fence),
             (span: Span(968.0, 982.0), side: Left, style: Fence),
             (span: Span(1013.0, 1027.0), side: Right, style: Fence),
             (span: Span(867.0, 1085.1), side: Left, style: Hedge),
@@ -1063,11 +1072,10 @@
             (span: Span(2788.1, 2802.1), side: Right, style: Fence),
             (span: Span(4143.1, 4157.1), side: Left, style: Fence),
             (span: Span(4143.1, 4157.1), side: Right, style: Fence),
-            // Where the road splits three ways in Lothlórien, pale walls, as
-            // of the elves' white stone, standing out against the gold of
-            // its woods, so that each way is seen.
-            (span: Span(4187.1, 4537.1), side: Left, style: Concrete),
-            (span: Span(4187.1, 4537.1), side: Right, style: Concrete),
+            // Where the road splits three ways in Lothlórien, low fences, so
+            // that each way is seen through the wood between them.
+            (span: Span(4187.1, 4537.1), side: Left, style: Fence),
+            (span: Span(4187.1, 4537.1), side: Right, style: Fence),
             (span: Lap, side: Left, style: Stone),
             (span: Lap, side: Right, style: Stone),
         ],
@@ -1079,7 +1087,7 @@
         bridges: [
             (span: Span(885.1, 945.1), style: OldWooden, fence: 1.2),
             (span: Span(2300.1, 2360.1), style: OldWooden, fence: 0.75),
-            (span: Span(4900.1, 5235.1), style: OldWooden, fence: 0.75),
+            (span: Span(4880.5, 5206.5), style: OldWooden, fence: 0.75),
             (span: Span(375.0, 455.0), style: OldWooden, fence: 1.2),
         ],
         gantries: [
@@ -1104,27 +1112,18 @@
             ),
         ],
         // Oaks and birches, as in the Shire.
-        trees: [Broadleaf, Poplar],
-        // The wood the race starts in, of oaks and a few dark trees, on from
-        // Amon Hen's of broadleaves, as the beech forests where the film was
-        // made, both open, the low sun reaching in between their trees;
-        // dark conifers through the Trollshaws and up Caradhras' foothills;
-        // Rivendell's woods in autumn, red and gold, as the film has them;
-        // and Lothlórien's in gold.
-        forests: [
-            (span: Span(5645.1, 140.0), species: [Broadleaf, Broadleaf, Poplar, Tall], every: 9.0),
-            (span: Span(1959.1, 2300.1), species: [Sugi]),
-            (span: Span(2360.1, 2819.1), species: [Ginkgo, Momiji]),
-            (span: Span(2819.1, 3155.1), species: [Sugi]),
-            (span: Span(4133.1, 4587.1), species: [Ginkgo]),
-            (span: Span(5425.1, 5645.1), species: [Broadleaf, Poplar], every: 9.0),
-        ],
+        // Its trees are the woods' theme's (see `"woods"` below): the wood the
+        // race starts in, of oaks and beeches, on from Amon Hen's; dark
+        // conifers through the Trollshaws and up Caradhras' foothills;
+        // Rivendell's woods in autumn, red and gold, as the film has them; and
+        // Lothlórien's in gold.
+        trees: [],
         // No houses of the other tracks: Hobbiton has its hobbit holes and
         // Bree its own houses (see the props).
         houses: (
             max: 0,
             paints: [(0.93, 0.86, 0.66), (0.86, 0.74, 0.52), (0.95, 0.93, 0.86)],
-            spans: [Span(5685.1, 300.0), Span(1085.1, 1299.1)],
+            spans: [Span(5656.5, 300.0), Span(1085.1, 1299.1)],
             style: Cottage,
         ),
         grandstands: [(along: 60.0, side: Left, lateral: 16.5, length: 30.0)],
@@ -1136,9 +1135,9 @@
             (along: 2773.1, side: Right, width: 8.0),
             (along: 2811.1, side: Right, width: 12.0),
         ],
-        // A summer sunset in high country, its long shadows over the hills,
-        // graded as a film; the rivers and lakes green-grey.
-        sky: HighCountry,
+        // A clear summer's day, in its plain colours, the snow of the
+        // mountains far off; the rivers and lakes green-grey.
+        sky: Temperate,
         water: River,
         // The halls of Moria, through the Doors of Durin: the way in, of the
         // dwarves' masonry, as high as the doors; a natural cave under the pass; the
@@ -1166,7 +1165,7 @@
                 kinds: [White, Yellow],
             ),
             (area: Road(span: Span(1329.1, 2360.1), near: 14.0, far: 120.0), kinds: [Susuki]),
-            (area: Road(span: Span(4587.1, 4900.1), near: 14.0, far: 60.0), kinds: [Susuki]),
+            (area: Road(span: Span(4587.1, 4880.5), near: 14.0, far: 60.0), kinds: [Susuki]),
             // A hobbit hole's garden.
             (
                 area: Round(center: (261.4, -443.5), inner: 0.0, outer: 4.0),
@@ -1208,7 +1207,7 @@
                 kinds: [Phlox, White],
             ),
             (
-                area: Road(span: Span(5645.1, 140.0), near: 14.0, far: 90.0),
+                area: Road(span: Span(5616.5, 140.0), near: 14.0, far: 90.0),
                 kinds: [FallenLeaves],
             ),
             (area: Road(span: Span(1085.1, 1299.1), near: 12.0, far: 70.0), kinds: [BareEarth]),
@@ -1221,17 +1220,18 @@
                 kinds: [FallenLeaves],
             ),
             (
-                area: Road(span: Span(5235.1, 5645.1), near: 14.0, far: 100.0),
+                area: Road(span: Span(5206.5, 5616.5), near: 14.0, far: 100.0),
                 kinds: [FallenLeaves, BareEarth],
             ),
-            // The shoulders of the roads, between the asphalt and the walls: not
-            // all grass, but in patches leaves fallen under the trees of the wood
-            // at the start, Rivendell's and Lothlórien's, and earth worn bare
-            // everywhere else, with as much grass between them.
-            (area: Shoulders(span: Span(5645.1, 140.0)), kinds: [FallenLeaves, BareEarth]),
+            // The shoulders of the roads, between the asphalt and the walls: grass,
+            // and under the trees of the wood at the start, Rivendell's and
+            // Lothlórien's, fallen leaves and bare earth in patches.
+            (area: Shoulders(span: Span(5616.5, 140.0)), kinds: [FallenLeaves, BareEarth]),
             (area: Shoulders(span: Span(2360.1, 2819.1)), kinds: [FallenLeaves, BareEarth]),
             (area: Shoulders(span: Span(4133.1, 4587.1)), kinds: [FallenLeaves]),
-            (area: Shoulders(span: Lap), kinds: [BareEarth]),
+            // Earth worn bare on the moor up Weathertop, and on Caradhras.
+            (area: Shoulders(span: Span(1329.1, 2300.1)), kinds: [BareEarth]),
+            (area: Shoulders(span: Span(2819.1, 3760.1)), kinds: [BareEarth]),
         ],
         // Leaves blowing down through Rivendell, red and gold, and
         // through Lothlórien, the mallorns' gold.
@@ -1257,23 +1257,80 @@
             (center: (1550.0, -20.0), radius: 100.0, steepest: 0.6),
         ],
         // The rock on the right of the road down the Anduin's gorge,
-        // from 4590 to 4882 m: a browner stone.
+        // from 4590 to 4735 m: a browner stone.
         rock_tints: [
-            (center: (867.9, 355.7), radius: 55.0, color: (0.62, 0.53, 0.44)),
-            (center: (800.9, 371.2), radius: 55.0, color: (0.62, 0.53, 0.44)),
-            (center: (759.6, 403.9), radius: 55.0, color: (0.62, 0.53, 0.44)),
-            (center: (741.4, 414.9), radius: 55.0, color: (0.62, 0.53, 0.44)),
-            (center: (727.6, 412.3), radius: 55.0, color: (0.62, 0.53, 0.44)),
-            (center: (694.9, 385.3), radius: 55.0, color: (0.62, 0.53, 0.44)),
-            (center: (635.1, 357.5), radius: 55.0, color: (0.62, 0.53, 0.44)),
+            (center: (870.0, 370.0), radius: 55.0, color: (0.62, 0.53, 0.44)),
+            (center: (820.0, 372.0), radius: 55.0, color: (0.62, 0.53, 0.44)),
+            (center: (770.0, 380.0), radius: 55.0, color: (0.62, 0.53, 0.44)),
+            (center: (725.0, 390.0), radius: 55.0, color: (0.62, 0.53, 0.44)),
         ],
         // The game's own themes (see src/world/themes.rs).
         themes: {
+            // What grows by the road, and its rock faces, made in code.
+            "woods": (
+                crags: [
+                    // Rivendell's cliffs, between its waterfalls.
+                    (span: Span(2440.0, 2755.0), side: Right, stone: (0.4, 0.41, 0.38), hard: (0.53, 0.53, 0.49), bed: 2.8),
+                    // Moria's east gate, and the Anduin's gorge.
+                    (span: Span(4085.0, 4185.0), side: Left, stone: (0.4, 0.41, 0.38), hard: (0.53, 0.53, 0.49), bed: 2.2),
+                    (span: Span(4085.0, 4185.0), side: Right, stone: (0.4, 0.41, 0.38), hard: (0.53, 0.53, 0.49), bed: 2.2),
+                    (span: Span(4570.0, 4765.0), side: Right, stone: (0.5, 0.43, 0.35), hard: (0.62, 0.55, 0.45), bed: 2.4),
+                ],
+                groves: [
+                    // The wood the race starts in: old oaks and beeches, the low sun
+                    // between them.
+                    (span: Span(5616.5, 140.0), plants: [Oak, Beech, Oak, Beech, Spruce], near: 14.8, far: 56.0, every: 4.6, wild: 0.85),
+                    (span: Span(5616.5, 140.0), plants: [Bracken, Bracken, Hawthorn, Bracken, Granite], near: 13.4, far: 40.0, every: 2.2, wild: 0.85),
+                    (span: Span(5531.4, 240.0), plants: [Woodland], near: 56.0, far: 190.0, every: 4.4, wild: 0.85),
+                    // Hobbiton: hedges and a few great trees on its lawns.
+                    (span: Span(140.0, 867.0), plants: [Oak, Hawthorn, Beech, Hawthorn, Oak], near: 17.0, far: 90.0, every: 11.0, wild: 0.85),
+                    // The Shire's fields: rows of poplars, hawthorns between.
+                    (span: Span(867.0, 1085.1), plants: [Poplar, Oak, Hawthorn, Poplar], near: 15.5, far: 70.0, every: 7.0, wild: 0.35),
+                    // Round Bree.
+                    (span: Span(1085.1, 1329.1), plants: [Birch, Oak, Hawthorn, Birch], near: 16.0, far: 70.0, every: 9.0, wild: 0.85),
+                    // Weathertop: a moor, heather and gorse in flower between its rock,
+                    // a birch here and there out of the wind.
+                    (span: Span(1300.0, 2000.0), plants: [Heather, Heather, Gorse, Heather, DryGrass], near: 13.4, far: 70.0, every: 1.0, wild: 0.85),
+                    (span: Span(1300.0, 2000.0), plants: [Granite, Hawthorn, Birch, Granite, Snag], near: 16.0, far: 110.0, every: 7.5, wild: 0.85),
+                    // The Trollshaws: a dark old forest, giants in it.
+                    (span: Span(1959.1, 2330.0), plants: [Spruce, Giant, Spruce, Spruce, Birch], near: 15.2, far: 56.0, every: 2.6, wild: 0.85),
+                    (span: Span(1959.1, 2330.0), plants: [Bracken, Granite, Bracken, Bracken], near: 13.4, far: 38.0, every: 1.9, wild: 0.85),
+                    (span: Span(1940.0, 2360.0), plants: [SpruceWood], near: 50.0, far: 190.0, every: 3.4, wild: 0.85),
+                    // Rivendell in autumn: copper, gold and red.
+                    (span: Span(2360.1, 2819.1), plants: [CopperBeech, RedMaple, CopperBeech, Birch], near: 14.8, far: 52.0, every: 3.2, wild: 0.85),
+                    (span: Span(2360.1, 2819.1), plants: [Bracken, Hawthorn, Bracken, Granite], near: 13.4, far: 34.0, every: 2.6, wild: 0.85),
+                    (span: Span(2340.0, 2840.0), plants: [TurnedWood, TurnedWood, SpruceWood], near: 50.0, far: 220.0, every: 3.6, wild: 0.85),
+                    // Up Caradhras: spruces to begin with, then nothing but heather,
+                    // rock and what trees the snow has killed.
+                    (span: Span(2819.1, 3200.0), plants: [Spruce, Spruce, Spruce, Granite], near: 14.8, far: 60.0, every: 2.6, wild: 0.85),
+                    (span: Span(2819.1, 3200.0), plants: [SpruceWood], near: 52.0, far: 200.0, every: 3.6, wild: 0.85),
+                    (span: Span(3150.0, 3740.0), plants: [Granite, Snag, Spruce, Granite], near: 15.5, far: 90.0, every: 7.0, wild: 0.85),
+                    (span: Span(3150.0, 3740.0), plants: [Heather, DryGrass, Heather, Bracken], near: 13.4, far: 56.0, every: 1.5, wild: 0.85),
+                    // Lothlórien: silver trunks under gold.
+                    (span: Span(4163.1, 4587.1), plants: [Mallorn, Mallorn, Mallorn, CopperBeech], near: 16.0, far: 64.0, every: 3.8, wild: 0.85),
+                    (span: Span(4163.1, 4587.1), plants: [Bracken, Broadleaves, Bracken, Hawthorn], near: 13.4, far: 34.0, every: 3.4, wild: 0.85),
+                    (span: Span(4163.1, 4599.2), plants: [TurnedWood], near: 60.0, far: 200.0, every: 4.6, wild: 0.85),
+                    // The Anduin: birches and spruces on its banks.
+                    (span: Span(4587.1, 5396.4), plants: [Birch, Spruce, Birch, Granite, Spruce], near: 15.5, far: 80.0, every: 5.4, wild: 0.85),
+                    (span: Span(4587.1, 5396.4), plants: [Heather, Bracken, Gorse, DryGrass], near: 13.4, far: 46.0, every: 3.0, wild: 0.85),
+                    (span: Span(4599.2, 5401.4), plants: [SpruceWood, SpruceWood, Woodland], near: 74.0, far: 240.0, every: 4.4, wild: 0.85),
+                    // Amon Hen, its beeches beginning to turn.
+                    (span: Span(5396.5, 5616.5), plants: [Beech, CopperBeech, Oak, Beech], near: 14.8, far: 56.0, every: 4.4, wild: 0.85),
+                    (span: Span(5396.5, 5616.5), plants: [Bracken, Hawthorn, Bracken], near: 13.4, far: 36.0, every: 3.0, wild: 0.85),
+                    // And the hills, all round.
+                    (span: Lap, plants: [Woodland, Woodland, Oak, SpruceWood, Oak], near: 96.0, far: 280.0, every: 6.5, wild: 0.85),
+                ],
+            ),
             "middle_earth": (
                 // The props of Middle-earth, made with Meshy, in the order of the lap:
                 // where the road comes at them, and those with a front turned to face the
                 // riders coming, towards the road 60 m before them (by at most 45°), so
                 // that they see it from afar (see `docs/tracks.md`).
+                // Bree, down both sides of its street, and behind them.
+                houses: [
+                    (span: Span(1099.0, 1322.0), side: Right, lateral: 14.6, behind: true),
+                    (span: Span(1099.0, 1322.0), side: Left, lateral: 14.6, behind: true),
+                ],
                 props: [
                     // The wood the race starts in: Gandalf's cart, loaded with fireworks,
                     // by the road among the trees, and a pile of logs.
@@ -1346,32 +1403,19 @@
                     // Bree: its gate over the road; past it, ahead on the outside of the
                     // first bend, the Prancing Pony, 1.4 times as big, a way of the road
                     // forking off to the left through its archway (its middle on the way,
-                    // the inn facing the riders coming down it); and its houses either side
-                    // of the street, tall and narrow ones and wide ones.
+                    // the inn facing the riders coming down it). Its houses are the `houses`.
                     (model: BreeGate, spot: Over(along: 1091.1)),
                     (
                         model: PrancingPony,
                         spot: At(position: (846.1, -528.82), heading: 1.2614),
                         scale: 1.4,
                     ),
-                    (model: BreeHouseB, spot: Road(along: 1105.1, lateral: -16.0), turn: 0.79),
-                    (model: BreeHouseB, spot: Road(along: 1117.1, lateral: -16.0), turn: 0.79),
-                    (model: BreeHouseB, spot: Road(along: 1160.1, lateral: -16.0), turn: 0.79),
-                    (model: BreeHouseB, spot: Road(along: 1172.1, lateral: -16.0), turn: 0.79),
-                    (model: BreeHouseA, spot: Road(along: 1203.1, lateral: -22.0), turn: 0.79),
-                    (model: BreeHouseB, spot: Road(along: 1243.1, lateral: 16.0), turn: -0.79),
-                    (model: BreeHouseB, spot: Road(along: 1255.1, lateral: 16.0), turn: -0.79),
-                    (model: BreeHouseA, spot: Road(along: 1275.1, lateral: -22.0), turn: 0.79),
-                    (model: BreeHouseB, spot: Road(along: 1221.1, lateral: -16.0), turn: 0.79),
-                    (model: BreeHouseB, spot: Road(along: 1233.1, lateral: -16.0), turn: 0.79),
-                    (model: BreeHouseA, spot: Road(along: 1247.1, lateral: -24.0), turn: 0.79),
-                    (model: BreeHouseB, spot: Road(along: 1305.1, lateral: -16.0), turn: 0.79),
                     // Weathertop: the ring of ruins of Amon Sûl up on the summit, over the
                     // bank beside the top straight (on its own level ground, see
                     // the terraces), and broken arches either side of the road.
                     (model: WeathertopRuin, spot: Road(along: 1813.1, lateral: -62.0), turn: 0.79),
-                    (model: RuinArch, spot: Road(along: 1765.1, lateral: 16.0), turn: -0.79),
-                    (model: RuinArch, spot: Road(along: 1805.1, lateral: -16.0), turn: 0.79),
+                    (model: RuinArch, spot: Road(along: 1765.1, lateral: 17.0), turn: -0.35, lean: 0.05),
+                    (model: RuinArch, spot: Road(along: 1805.1, lateral: -16.5), scale: 0.85, turn: 1.25, lean: -0.06),
                     // The Trollshaws: the trolls turned to stone on the outside of the
                     // esses.
                     (model: StoneTrolls, spot: Road(along: 2095.1, lateral: 21.0), turn: -0.79),
@@ -1380,10 +1424,10 @@
                     // another up the rock: the domed pavilion on the left, to one side of
                     // the others as the riders see them, the Last Homely House on a ledge
                     // over the road, and a tower on a crag over it.
-                    (model: ElvenLamp, spot: Road(along: 2375.1, lateral: 13.5)),
-                    (model: ElvenLamp, spot: Road(along: 2375.1, lateral: -13.5)),
-                    (model: ElvenLamp, spot: Road(along: 2795.1, lateral: 13.5)),
-                    (model: ElvenLamp, spot: Road(along: 2795.1, lateral: -13.5)),
+                    (model: ElvenLamp, spot: Road(along: 2370.5, lateral: 13.5)),
+                    (model: ElvenLamp, spot: Road(along: 2380.0, lateral: -14.4)),
+                    (model: ElvenLamp, spot: Road(along: 2800.0, lateral: 14.6)),
+                    (model: ElvenLamp, spot: Road(along: 2790.5, lateral: -13.5)),
                     (model: Gazebo, spot: Road(along: 2815.0, lateral: 48.0), facing_riders: true),
                     (
                         model: LastHomelyHouse,
@@ -1402,18 +1446,18 @@
                     (model: DurinDoors, spot: Over(along: 3790.1), turn: 3.1415927),
                     // Lothlórien, out of Moria's east gate: elven lamps and a mallorn with
                     // its flet.
-                    (model: ElvenLamp, spot: Road(along: 4150.1, lateral: 13.5)),
-                    (model: ElvenLamp, spot: Road(along: 4150.1, lateral: -13.5)),
+                    (model: ElvenLamp, spot: Road(along: 4145.0, lateral: 14.2)),
+                    (model: ElvenLamp, spot: Road(along: 4155.0, lateral: -13.5)),
                     (model: MallornFlet, spot: Road(along: 4157.1, lateral: 40.0)),
                     // The Anduin: Galadriel's swan ship going down the river beside the
                     // causeway, ahead out of the gorge; the two kings of the Argonath in the
                     // river either side of the causeway, facing the riders coming down it,
                     // and past them, in the gorge, the sailing ship of the elves going down
                     // the river beside it.
-                    (model: SwanShip, spot: At(position: (515.0, 425.0), heading: 1.5707964)),
+                    (model: SwanShip, spot: At(position: (520.0, 434.0), heading: 1.45)),
                     (model: ArgonathA, spot: At(position: (426.5, 394.4), heading: -1.89)),
                     (model: ArgonathB, spot: At(position: (441.0, 350.7), heading: -1.89)),
-                    (model: ElvenShip, spot: Road(along: 5150.1, lateral: 24.0), turn: 3.1415927),
+                    (model: ElvenShip, spot: Road(along: 5121.5, lateral: 24.0), turn: 3.1415927),
                     // Amon Hen: the elven boats drawn up on the shore of Parth Galen, and
                     // the seat of seeing up the hill on the outside of the last bend, by the
                     // road, its lions looking out over it (its throne along the road, the
@@ -1422,7 +1466,7 @@
                     (model: ElvenBoat, spot: At(position: (226.0, 404.0), heading: 2.0)),
                     (
                         model: AmonHenSeat,
-                        spot: Road(along: 5405.1, lateral: 21.0),
+                        spot: Road(along: 5376.5, lateral: 21.0),
                         scale: 1.3,
                         turn: 1.5707964,
                     ),

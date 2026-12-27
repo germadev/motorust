@@ -1,6 +1,6 @@
 // What of a forest's plants has no gaps (see src/game/forest/looks.rs): the
-// mass of a tree's leaves, bark, and a cane of bamboo, in the colour of each
-// vertex, times the shade of a texture painted as the game starts. Nothing is
+// mass of a tree's leaves, bark, a cane of bamboo, the ribs of a cactus and bare
+// stone, in the colour of each vertex, times the shade of a texture painted as the game starts. Nothing is
 // cut out of it, so what is behind it is not drawn at all.
 
 #import bevy_pbr::{
@@ -25,7 +25,13 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     // How big a tile of it is (m), and which it is (`Painted`).
     var on = in.uv / 2.6;
     var layer = 0;
-    if kind < 2.5 {
+    if kind > 16.5 {
+        on = in.uv / 4.5;
+        layer = 10;
+    } else if kind > 15.5 {
+        on = in.uv;
+        layer = 9;
+    } else if kind < 2.5 {
         on = in.uv / 1.2;
         layer = 1;
     } else if kind > 3.5 {
@@ -33,8 +39,9 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         layer = 2;
     }
     let shade = textureSample(painted, painted_sampler, on, layer).rgb * 2.0;
-    // Dark under a mass of leaves, and in it.
-    let under = mix(0.6, 1.06, clamp(0.62 + 0.55 * pbr_input.N.y, 0.0, 1.0));
+    // Dark under a mass of leaves, and in it; not under what is no leaves.
+    var under = mix(0.6, 1.06, clamp(0.62 + 0.55 * pbr_input.N.y, 0.0, 1.0));
+    under = select(under, 1.0, kind > 15.5);
     pbr_input.material.base_color = vec4(in.color.rgb * shade * under, 1.0);
     pbr_input.material.perceptual_roughness = 0.85;
     let lit = apply_pbr_lighting(pbr_input);

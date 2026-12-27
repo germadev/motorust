@@ -1,6 +1,6 @@
 //! What Tokio de Noche is known by from afar: its lattice tower, red and
 //! white and lit from below; the old quarter's pagoda and its red gate over
-//! the road; the great wheel by the bay; and the docks' cranes.
+//! the road; and the great wheel.
 
 use std::f32::consts::{FRAC_PI_2, TAU};
 
@@ -360,59 +360,5 @@ pub fn cabin() -> MeshBuilder {
         }
     });
     bar(&mut mesh, Vec3::Y * -0.4, Vec3::ZERO, 0.2, STEEL);
-    mesh
-}
-
-/// A crane of the docks', its boom out over the water, along +Z.
-pub fn crane() -> MeshBuilder {
-    let mut mesh = MeshBuilder::default();
-    let paint = of(0.62, 0.16, 0.08, PAINTED);
-    for x in [-9.0, 9.0] {
-        for z in [-11.0, 7.0] {
-            let foot = Vec3::new(x, -3.0, z);
-            bar(&mut mesh, foot, foot.with_y(38.0), 1.3, paint);
-        }
-        bar(
-            &mut mesh,
-            Vec3::new(x, 14.0, -11.0),
-            Vec3::new(x, 14.0, 7.0),
-            1.2,
-            paint,
-        );
-        bar(
-            &mut mesh,
-            Vec3::new(x, 14.0, -11.0),
-            Vec3::new(x, 38.0, 7.0),
-            0.7,
-            paint,
-        );
-        let mast = Vec3::new(x * 0.4, 62.0, 4.0);
-        bar(&mut mesh, Vec3::new(x, 38.0, 7.0), mast, 1.0, paint);
-        bar(&mut mesh, mast, Vec3::new(x * 0.4, 39.0, 46.0), 0.35, STEEL);
-        bar(
-            &mut mesh,
-            mast,
-            Vec3::new(x * 0.4, 39.0, -26.0),
-            0.35,
-            STEEL,
-        );
-    }
-    for x in [-3.0, 3.0] {
-        let (back, front) = (Vec3::new(x, 38.5, -28.0), Vec3::new(x, 38.5, 50.0));
-        mesh.beam(back, front, 1.0, 2.0, WHITE);
-    }
-    for z in [-11.0, 7.0] {
-        let end = Vec3::new(9.0, 38.0, z);
-        bar(&mut mesh, end.with_x(-9.0), end, 1.3, paint);
-    }
-    let cab = Vec3::new(0.0, 35.5, 16.0);
-    boxed(&mut mesh, cab - 1.6, cab + 1.6, of(0.9, 0.95, 1.0, SHOP));
-    for z in [-28.0, 10.0, 30.0, 50.0] {
-        let light = Vec3::new(0.0, 37.2, z);
-        boxed(&mut mesh, light - 0.4, light + 0.4, LAMP);
-    }
-    for light in [Vec3::new(0.0, 63.0, 4.0), Vec3::new(0.0, 40.3, 50.0)] {
-        boxed(&mut mesh, light - 0.6, light + 0.6, BEACON);
-    }
     mesh
 }

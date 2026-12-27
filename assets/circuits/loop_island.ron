@@ -144,8 +144,8 @@
             (1620.0, 0.4),
             (1680.0, 3.6),
             // A long, gentle rise over the S-bends: no crest to fly off in them.
-            (1742.4, 8.0),
-            (1802.4, 6.6),
+            (1742.4, 7.0),
+            (1802.4, 7.0),
             (1862.4, 4.0),
             (1922.4, 3.0),
             // The shore road rolls gently: its bends come too close together to
@@ -243,7 +243,7 @@
         ]),
         hills: 20.0,
         greens: Lawn,
-        grass_shade: 1.0,
+        grass_shade: 0.7,
         massifs: [
             // The ridge the tunnel goes through.
             (center: (430.0, -505.0), radius: 80.0, height: 32.0),
@@ -313,7 +313,8 @@
             (along: 620.0, side: Left, text: "GO FAST!", color: (0.08, 0.28, 0.85)),
             (along: 2252.4, side: Right, text: "ZONE 1", color: (0.1, 0.5, 0.2)),
         ],
-        trees: [Broadleaf],
+        // Its trees are the woods' theme's (see `"woods"` below).
+        trees: [],
         houses: (max: 0, paints: [], style: Cottage),
         chevrons: [
             (along: 1952.4, side: Right, direction: Left),
@@ -338,6 +339,28 @@
         wheelie_halo: Some((0.2, 0.5, 1.0)),
         // The game's own themes (see src/world/themes.rs).
         themes: {
+            // What grows by the road, made in code.
+            "woods": (
+                groves: [
+                    // The start straight: flowers between the palms, flame trees behind.
+                    (span: Span(2282.4, 290.0), plants: [Hibiscus, Bougainvillea, Hibiscus, Broadleaves], near: 15.5, far: 34.0, every: 4.6, wild: 0.5),
+                    (span: Span(2282.4, 290.0), plants: [FlameTree, Jacaranda, Banyan, FlameTree], near: 24.0, far: 80.0, every: 9.0, wild: 0.5),
+                    // Round the loop.
+                    (span: Span(290.0, 760.0), plants: [Banyan, FlameTree, Jacaranda, Banyan], near: 19.0, far: 80.0, every: 7.0, wild: 0.5),
+                    (span: Span(290.0, 760.0), plants: [Hibiscus, Broadleaves, Bougainvillea, Broadleaves, Banana], near: 13.6, far: 40.0, every: 3.0, wild: 0.5),
+                    // Either side of the tunnel and by the waterfalls: jungle, close by.
+                    (span: Span(740.0, 1240.0), plants: [Banyan, Banana, Banyan, Jacaranda, Banana], near: 15.5, far: 56.0, every: 4.0, wild: 0.5),
+                    (span: Span(740.0, 1240.0), plants: [Broadleaves, Bracken, Broadleaves, Hibiscus], near: 13.4, far: 34.0, every: 2.2, wild: 0.5),
+                    // Round the bay: palms and bougainvilleas, the sea in sight.
+                    (span: Span(1240.0, 1700.0), plants: [DatePalm, Bougainvillea, FlameTree, Agave], near: 16.0, far: 60.0, every: 6.5, wild: 0.35),
+                    (span: Span(1240.0, 1700.0), plants: [Hibiscus, Agave, Broadleaves, FanPalm], near: 13.6, far: 36.0, every: 3.4, wild: 0.35),
+                    // Down to the south shore.
+                    (span: Span(1700.0, 2282.4), plants: [Jacaranda, Banana, FlameTree, Bougainvillea, Banyan], near: 17.0, far: 64.0, every: 5.4, wild: 0.5),
+                    (span: Span(1700.0, 2282.4), plants: [Hibiscus, Broadleaves, FanPalm, Broadleaves], near: 13.6, far: 36.0, every: 2.8, wild: 0.35),
+                    // And the hills, all round.
+                    (span: Lap, plants: [TropicalWood, TropicalWood, TropicalWood, FlameTree, Jacaranda], near: 72.0, far: 260.0, every: 4.0, wild: 0.5),
+                ],
+            ),
             // The palms, sunflowers and totems, Meshy's models.
             "loop_island": (
                 palms: [

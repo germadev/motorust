@@ -231,13 +231,15 @@ pub fn loft(
 
 /// A tower's walls over its foot, from `low` to `high`, within `half` metres
 /// each way: what its roof is like, for what stands on it (its middle, how
-/// far it goes each way and how high it is).
+/// far it goes each way and how high it is). What is round or turns is so in
+/// fewer steps unless it is seen from `close` by.
 pub fn tower(
     mesh: &mut MeshBuilder,
     form: Form,
     half: Vec2,
     (low, high): (f32, f32),
     (color, facing): (Color, Facing),
+    close: bool,
     random: impl Fn(u32) -> f32,
 ) -> (Vec2, Vec2, f32) {
     let tall = high - low;
@@ -369,9 +371,10 @@ pub fn tower(
             )
         }
         Form::Cocoon => {
-            let rings: Vec<Ring> = (0..=9)
+            let (rings, sides) = if close { (9, 18) } else { (7, 12) };
+            let rings: Vec<Ring> = (0..=rings)
                 .map(|k| {
-                    let up = k as f32 / 9.0;
+                    let up = k as f32 / rings as f32;
                     let wide = 1.0 - 1.25 * (up - 0.34).powi(2) - 0.55 * up.powi(8);
                     Ring {
                         up: low + tall * up,
@@ -380,17 +383,24 @@ pub fn tower(
                     }
                 })
                 .collect();
-            loft(mesh, Vec2::ZERO, &rings, Outline::Round(18), (color, from));
-            (Vec2::ZERO, 0.6 * rings[9].out, high)
+            loft(
+                mesh,
+                Vec2::ZERO,
+                &rings,
+                Outline::Round(sides),
+                (color, from),
+            );
+            (Vec2::ZERO, 0.6 * rings[rings.len() - 1].out, high)
         }
         Form::Twist => {
             let turned = if random(3) < 0.5 { -1.0 } else { 1.0 } * (0.24 + 0.2 * random(4)) * PI;
             // (Its corners stay on its lot as it turns.)
             let least = half.min_element();
             let out = Vec2::splat(0.86 * least).lerp(half * 0.8, 0.3);
-            let rings: Vec<Ring> = (0..=12)
+            let rings = if close { 12 } else { 8 };
+            let rings: Vec<Ring> = (0..=rings)
                 .map(|k| {
-                    let up = k as f32 / 12.0;
+                    let up = k as f32 / rings as f32;
                     Ring {
                         up: low + tall * up,
                         out: out * (1.0 - 0.16 * up),
@@ -606,7 +616,15 @@ mod tests {
                 let random = |n: u32| motorust_engine::geometry::random01(seed * 977 + n);
                 let mut mesh = MeshBuilder::default();
                 let wall = (CONCRETE, Facing::Panes);
-                let (_, out, up) = tower(&mut mesh, form, half, (4.0, 80.0), wall, random);
+                let (_, out, up) = tower(
+                    &mut mesh,
+                    form,
+                    half,
+                    (4.0, 80.0),
+                    wall,
+                    seed % 2 == 0,
+                    random,
+                );
                 assert!(up == 80.0 && out.cmple(half).all(), "{form:?}: {out}");
                 let mesh = mesh.build();
                 let at = mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();

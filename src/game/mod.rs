@@ -37,6 +37,7 @@ pub mod stands;
 pub mod supercross;
 pub mod tokyo;
 pub mod toys;
+pub mod woods;
 
 use bevy::prelude::*;
 
@@ -106,6 +107,7 @@ pub fn register() {
     themes::register::<supercross::Supercross>("supercross");
     themes::register::<tokyo::Tokyo>("tokyo");
     themes::register::<toys::ToyStore>("toys");
+    themes::register::<woods::Woods>("woods");
 }
 
 /// The game's own systems: its themes' (what moves in them).

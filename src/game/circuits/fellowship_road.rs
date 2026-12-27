@@ -31,9 +31,10 @@
 //! 10. Lothlórien: where the road splits three ways, the lap snaking
 //!     between a way to the left over a hump and one to the right through a
 //!     dip, all of them up and down, high over the land.
-//! 11. The Anduin: down to the river, along its gorge in esses, and west
-//!     down its middle on a causeway, narrower than the road, in a sweep to
-//!     the right and the left between the two kings of the Argonath.
+//! 11. The Anduin: down to the river in one long, easy sweep to the right,
+//!     the two kings of the Argonath in sight ahead all the way down it, and
+//!     between them, west down the river's middle, on a causeway narrower
+//!     than the road.
 //! 12. Amon Hen: past the lake, round to the right over the shoulder of the
 //!     hill, and down onto the start straight, back in the Shire.
 //!
@@ -59,8 +60,8 @@ mod tests {
     const CARADHRAS: Span = span(2819.1, 3219.1);
     const PASS: Span = span(3155.1, 3219.1);
     const MORIA: Span = span(3790.1, 4133.1);
-    const GORGE: Span = span(4587.1, 4900.1);
-    const CAUSEWAY: Span = span(4900.1, 5235.1);
+    const GORGE: Span = span(4587.1, 4880.5);
+    const CAUSEWAY: Span = span(4880.5, 5206.5);
     const RIVENDELL_SPLIT: (f32, f32) = (2364.1, 2714.1);
     /// Caradhras over the mines: its middle and its radius (m).
     const CARADHRAS_PEAK: Vec2 = Vec2::new(1595.0, 385.0);
@@ -145,30 +146,46 @@ mod tests {
     }
 
     #[test]
-    fn the_road_winds_in_esses_through_the_trollshaws_and_the_gorge() {
+    fn the_road_winds_in_esses_through_the_trollshaws() {
         crate::game::register();
         // Bends one after another each the other way, tighter than 70 m.
         let track = Track::new(&fellowship_road().layout);
-        for stretch in [TROLLSHAWS, GORGE] {
-            let bends: Vec<f32> = (track.index_at(stretch.from)..track.index_at(stretch.to))
-                .map(|index| track.curvature(index))
-                .filter(|curvature| curvature.abs() > 1.0 / 70.0)
-                .fold(Vec::new(), |mut bends, curvature| {
-                    if bends
-                        .last()
-                        .is_none_or(|last: &f32| last.signum() != curvature.signum())
-                    {
-                        bends.push(curvature);
-                    }
-                    bends
-                });
-            assert!(
-                bends.len() >= 3,
-                "{} bends from {}",
-                bends.len(),
-                stretch.from
-            );
+        let bends: Vec<f32> = (track.index_at(TROLLSHAWS.from)..track.index_at(TROLLSHAWS.to))
+            .map(|index| track.curvature(index))
+            .filter(|curvature| curvature.abs() > 1.0 / 70.0)
+            .fold(Vec::new(), |mut bends, curvature| {
+                if bends
+                    .last()
+                    .is_none_or(|last: &f32| last.signum() != curvature.signum())
+                {
+                    bends.push(curvature);
+                }
+                bends
+            });
+        assert!(bends.len() >= 3, "{} bends", bends.len());
+    }
+
+    #[test]
+    fn the_kings_are_ahead_in_sight_all_the_way_down_to_them() {
+        crate::game::register();
+        let track = Track::new(&fellowship_road().layout);
+        let middle = 0.5 * (KINGS[0] + KINGS[1]);
+        // Easy bends, taken flat out, and the kings within a rider's sight
+        // of the way ahead, straighter and straighter to it.
+        for index in track.index_at(GORGE.from)..track.nearest_index(middle) {
+            assert!(track.curvature(index).abs() < 1.0 / 200.0, "at {index}");
         }
+        let off = |along: f32| {
+            let index = track.index_at(along);
+            let ahead = track.centerline()[index + 1] - track.centerline()[index];
+            let to = middle - track.centerline()[index];
+            ahead.angle_to(to).abs().to_degrees()
+        };
+        for k in 0..20 {
+            let along = GORGE.from + 15.0 * k as f32;
+            assert!(off(along) < 22.0, "{}° off at {along} m", off(along));
+        }
+        assert!(off(CAUSEWAY.from) < 6.0, "{}°", off(CAUSEWAY.from));
     }
 
     #[test]

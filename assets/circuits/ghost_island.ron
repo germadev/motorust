@@ -716,6 +716,7 @@
                 crater: 40.0,
                 rim: 0.08,
                 relief: Some("ghost_island_volcano_relief"),
+                carved: true,
             ),
         ],
         // Vermilion and white.
