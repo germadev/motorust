@@ -19,6 +19,8 @@ What is wanted, as settled on 2026-10-12 (`RECORD/2026-10-12.dualsense-*`): both
 - **What to suspect,** likeliest first: the effect going off and on as `grounded` flickers over crests and bumps (hold it for some 0.15 s off the ground before freeing it); the crash rumble, which goes to the same controller through gilrs while GameController has it, and may wipe the triggers' effect (send it through GameController's haptics, or not at all on a DualSense); `ActiveController` going to the keyboard, which frees the triggers.
 - **Done when** the author says they feel as they did, on a road circuit, on a motocross one and with two controllers.
 
+- **Found on the M4 Pro (2026-12-27, macOS 27.3.1):** GameController takes the effects and does not deliver them; neither the game's effects nor its code were at fault. The engine now sends them in the controller's own reports (`src/gamepads/hid.rs`), and the controller confirms them. Left: how it feels, two DualSenses at once, and USB.
+
 ### 2. The shadows
 
 "The shadows still give trouble." It has been reported as a flicker in several circuits, and as a strip of shade ahead of the bike on Space Station's Moon.
@@ -29,6 +31,8 @@ What is wanted, as settled on 2026-10-12 (`RECORD/2026-10-12.dualsense-*`): both
 - **If it is only on Metal,** take a frame with Xcode's GPU capture and look at the cascades' maps in two frames that differ.
 - **Not to do** again without having seen it: another change by reasoning alone.
 - **Done when** a lap of Space Station, one of Ghost Island and one of Siete Colinas are recorded with no shadow that comes, goes or crawls, with one player and with two.
+
+- **Found on the M4 Pro (2026-12-27):** the strip ahead of the bike on Space Station came from the second race on, and each time the race came back to the Earth or the Moon: Bevy left a sun's old shadow views alive when no camera saw it. Fixed in the engine (`src/world/lost_suns.rs`). Left: whether flicker is still seen on other circuits, and the uneven spacing of the frames in fullscreen (p95 of 16 ms at 120 fps; 8.7 ms in a window).
 
 ### 3. Two players: laps and tricks
 
@@ -59,7 +63,7 @@ Reported on the M4 mini at v0.0.23 (engine v0.0.26): 40 fps with the CPU at 60 %
 - **Which 60 %:** in Activity Monitor (100 % a core) it says GPU-bound, as the mini always was; in the game's log or benchmark (a share of all ten cores) it would be a CPU regression, about six cores busy against 9 % on 2026-10-16, to look for in what came since (the hover bikes, the neon grid, Puerto Neón).
 - **First,** `motorust --bench` on the mini (from a folder of its own: `mkdir -p ~/motorust-bench && cd ~/motorust-bench && caffeinate -dis motorust --bench`), compared with 2026-10-16's.
 - **If CPU-bound:** Tracy, and the system fixed in the engine.
-- **If GPU-bound, cheapest first:** the ground's anisotropic filter at 4× instead of 16×; levels of detail for the Meshy props (Costa Bits, Puerto Neón), the structures and the rivals' bikes, with the trees' simplifier (`motorust-engine/src/world/lod.rs`); the render scale below 100 % with contrast-adaptive sharpening on Macs; the ground in pieces (step 2); Bevy's TAA towards a temporal upscale; MetalFX beside wgpu last, the biggest gain on a Mac and the costliest.
+- **If GPU-bound, cheapest first:** the ground's anisotropic filter at 4× instead of 16×; levels of detail for the Meshy props (Costa Bits, Puerto Neón), the structures and the rivals' bikes, with the trees' simplifier (`motorust-engine/src/world/lod.rs`); the render scale below 100 % with contrast-adaptive sharpening on Macs; the ground in pieces (step 2); Bevy's TAA towards a temporal upscale; MetalFX beside wgpu last (its spatial scaler is an option, off at first, and what the performance forced scales up with: 0.73 ms on the M4 Pro, sharper than what there is; to be measured on the M4 mini, that is bound by its pixels).
 - **Costa Bits first** (the drop shows most there): its voxel ground is one mesh of unshared quads over the whole circuit, millions of triangles by a rough estimate, casting shadows, drawn in the main pass and every cascade. Count it, then: indexed quads, merged tops (greedy meshing), the ground in pieces (step 2), the far blocks out of the shadows; and the tree cards turned in the shader rather than on the CPU every frame. See the record's section 2.
 - **Triangles and draw calls a frame** in the performance log, so a run says at once whether geometry is the cause.
 - **Not to do:** Apex Neural Rendering (Windows and Linux only, a DLL put into finished D3D12 or Vulkan games, no source nor licence; frame generation would not make the game answer faster); another engine or language (no gain while the frame is bound by its pixels; reconsidered only if the time is shown to be inside Bevy, with a one-circuit prototype first).

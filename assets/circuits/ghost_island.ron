@@ -788,7 +788,7 @@
         ),
         grandstands: [(along: 60.0, side: Left, lateral: 16.5, length: 30.0)],
         soil: Rock,
-        sky: GoldenHour,
+        sky: ClearAutumn,
         water: Sea,
         // The fields of flowers, as on the hills of Tsushima and round
         // the lakes at the foot of Mount Fuji, over most of the island;
