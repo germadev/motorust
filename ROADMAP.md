@@ -45,6 +45,15 @@ What is wanted, as settled on 2026-10-12 (`RECORD/2026-10-12.dualsense-*`): both
 
 Not measured on a graphics card since they were changed, and asked about more than once: how smoothly Ghost Island (its woods), Juguetería, Bahía GP (its long new stretch) and Atlántida's whirlpool run. `make bench` goes round every circuit with each setting; `make bench.push` leaves the results in the branch.
 
+## The difficulties: what is left (2026-12-29)
+
+Hard is approved by riding it. `RECORD/2026-12-28.rivals-by-the-falls.WIP.md`, here and in the engine's repository.
+
+- **Very hard:** a race of five laps in Bahía GP, to tighten it on road bikes: by the times ridden on hard it would still forgive about two falls, and it is to forgive none.
+- **The circuits not fitted yet**, for want of a good lap to fit their `rivals` to: Valle MX, La Gran Muralla, Lomo del Dragón, Selva del Jaguar, Loop Island and Tokio de Noche. To be ridden on hard.
+- **Rivals meeting each other:** in Juguetería where its split ends, and two changing sides in the air in Selva del Jaguar.
+- **The frames drop to 60 a second** once the player crosses the line, from about 120: why is not known.
+
 ## 1. Measure first
 
 The benchmark has not been run since 2026-10-16, before the relief of the textures, Fellowship Road, Base Lunar, Juguetería and the new web, and before the M4 mini's world was drawn at its panel's own pixels.
