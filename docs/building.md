@@ -132,6 +132,12 @@ This is not WasmFS: WasmFS is Emscripten's file system for programs built with E
 - The terrain is computed on a single thread (there are no threads on the web), so preparing a track takes a bit longer than on the desktop.
 - The grass, flowers and petals end at once where they stop being drawn instead of fading out (`fading_out` in `motorust-engine/src/world/detail.rs`). On WebGL2, Bevy 0.19 binds the table of distances its fading reads (a uniform buffer of 64 entries, 1024 bytes) with a minimum size of one entry (16 bytes); wgpu then refuses the pipeline of every mesh that fades (`pbr_opaque_mesh_pipeline`, group 0, binding 14) and the game quits before it shows.
 
+### Known to fail
+
+The game in the browser takes far more of the GPU's memory than it should: in Chrome on an M4 Pro (48 GB), the browser's GPU process went up to 47 GB in the menus and 93 GB as the race started, where Chrome gives up and the page is left blank (2026-12-28). Why is not known yet. Until it is, do not leave it running, and try it with nothing unsaved open.
+
+Compiling for the web does not say whether it runs: the standard library's threads and `Instant` compile and then panic there. Use Bevy's `platform::time::Instant`, and do without threads where `target_arch = "wasm32"`.
+
 ### Size
 
 Up to v0.0.18 every file of the content packs was built into the `.wasm`, which reached **201 MB** (about 62 MB of code, the rest models, textures and music). The browser had to download it whole before anything started, hold it twice or more in memory while compiling it, and give the game a linear memory with all of it inside: on many machines the tab took minutes to load or froze. Now the `.wasm` has none of them (measured at **68.8 MB**: 62.4 MB of code, 5.8 MB of Bevy's and the engine's own data), `content.pack` carries the models, textures, circuits and fonts (**52.3 MB**, mostly JPEG and vertex data, which compress little), downloaded beside it, and the eighteen songs (**72.1 MB**) are no longer downloaded before playing: each is fetched when it starts. The JavaScript glue is about 120 KB.

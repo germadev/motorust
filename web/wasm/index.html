@@ -16,6 +16,8 @@
     #loader p { margin: 0; }
     #start-btn { font: 600 1.25rem/1 system-ui, sans-serif; color: #23262b; background: #f5f7fa; border: 0; border-radius: 6px; padding: 16px 30px; cursor: pointer; }
     #start-btn:focus-visible { outline: 3px solid #6f9bff; outline-offset: 3px; }
+    #warning { max-width: 34em; color: #ffd27a; }
+    [data-motorust="loading"] #warning, [data-motorust="starting"] #warning { display: none; }
     .bar { width: min(420px, 80vw); height: 8px; background: #3b4048; border-radius: 4px; overflow: hidden; }
     .bar div { height: 100%; width: 0; background: #1c56d8; }
     [data-motorust="ready"] #loader { display: none; }
@@ -26,6 +28,8 @@
   <div id="game"><canvas id="motorust" tabindex="0"></canvas></div>
   <div id="loader">
     <p>Motorust __MOTORUST_VERSION__, versión web de pruebas</p>
+    <!-- See docs/building.md, "Known to fail". -->
+    <p id="warning">Aviso: puede ocupar decenas de GB de memoria y cerrarse al empezar la carrera. Guarda antes lo que tengas abierto.</p>
     <button id="start-btn" type="button">Jugar</button>
     <div class="bar"><div id="progress"></div></div>
     <p id="status" role="status"></p>
