@@ -5,7 +5,7 @@ Arcade motorcycle racing inspired by *Moto Racer* (1997), written in Rust with
 
 ![The Motorust main menu, with the camera flying over the seafront of Turbo Bay](docs/images/welcome.jpg)
 
-**Play it in the browser:** <https://motorust.germade.dev>
+**Download it:** <https://motorust.germade.dev>
 
 - **Twenty-three tracks** with steep slopes, crests and banked curves (see
   [below](#tracks)).
@@ -212,7 +212,7 @@ make up        # run the game
 
 CI builds Linux, Windows and macOS binaries on every run (as artifacts) and,
 on a release, publishes them on the website's downloads, where the game updates
-from. The browser version is deployed to Cloudflare Pages (<https://motorust.germade.dev>).
+from. The website, on Cloudflare Pages, has the game in the browser at `/wasm/`, to try it.
 
 ## Controls
 

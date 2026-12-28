@@ -370,7 +370,7 @@ jobs:
         run: |
           name="motorust-$LABEL-$TARGET"
           mkdir -p "dist-pkg/$name"
-          cp -r dist/web/* README.md assets/CREDITS.md "dist-pkg/$name/"
+          cp -r dist/web/wasm/* README.md assets/CREDITS.md "dist-pkg/$name/"
           cp "$(tools/engine_dir.sh)/assets/CREDITS.md" "dist-pkg/$name/CREDITS-ENGINE.md"
           (cd dist-pkg && zip -r "$name.zip" "$name" > /dev/null)
           rm -r "dist-pkg/$name"

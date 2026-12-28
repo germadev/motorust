@@ -144,18 +144,22 @@ const PICTURES: [fn(Vec2) -> Dab; 11] = [
     stone,
 ];
 
-/// All of them, with their mipmaps, one after another.
+/// All of them, with their mipmaps, one after another; each painted on a
+/// thread of its own (but on the web, where there is only one).
 fn paint() -> Image {
-    let pictures: Vec<Image> = std::thread::scope(|scope| {
-        let painting: Vec<_> = PICTURES
-            .iter()
-            .enumerate()
-            .map(|(layer, picture)| scope.spawn(move || painted(*picture, layer >= 3)))
-            .collect();
-        (painting.into_iter())
-            .map(|one| one.join().expect("a picture is painted"))
-            .collect()
-    });
+    let one = |(layer, picture): (usize, &fn(Vec2) -> Dab)| painted(*picture, layer >= 3);
+    let pictures: Vec<Image> = if cfg!(target_arch = "wasm32") {
+        PICTURES.iter().enumerate().map(one).collect()
+    } else {
+        std::thread::scope(|scope| {
+            let painting: Vec<_> = (PICTURES.iter().enumerate())
+                .map(|picture| scope.spawn(move || one(picture)))
+                .collect();
+            (painting.into_iter())
+                .map(|one| one.join().expect("a picture is painted"))
+                .collect()
+        })
+    };
     let levels = pictures[0].texture_descriptor.mip_level_count;
     let data = (pictures.iter())
         .flat_map(|picture| picture.data.clone().unwrap_or_default())

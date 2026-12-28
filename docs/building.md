@@ -78,7 +78,7 @@ The release executable is self-contained: every file the game uses (the circuits
 
 ## Web version
 
-The game also compiles to WebAssembly and runs in the browser with WebGL2 at **<https://motorust.germade.dev>**.
+The game also compiles to WebAssembly and runs in the browser with WebGL2, at <https://motorust.germade.dev/wasm/>, that no page links to.
 
 ### Building it locally
 
@@ -86,7 +86,7 @@ The game also compiles to WebAssembly and runs in the browser with WebGL2 at **<
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --locked --version 0.2.129   # the wasm-bindgen version in Cargo.lock
 web/build.sh                                                 # writes the page to dist/web
-python3 -m http.server -d dist/web                           # then open http://localhost:8000
+python3 -m http.server -d dist/web                           # then open http://localhost:8000/wasm/
 ```
 
 `wasm-bindgen-cli` must have exactly the same version as the `wasm-bindgen` crate in `Cargo.lock`, or the generated bindings will not match the module. Check it with:
@@ -108,14 +108,16 @@ The result is the game's files (`index.html`, `motorust.js`, `motorust_bg.wasm`,
 
 ### The page
 
-`web/index.html` gives the game the whole window and shows a screen on top of it with the title, a "Jugar online" (*Play online*) button and the desktop downloads. Nothing of the game is downloaded when the page opens: the button says how much it will download (or that it is already kept, see below), and only once it is pressed (or Enter or Space) does the page fetch the `.wasm` and `content.pack`, at once and with one progress bar, and the JavaScript glue (`motorust.js`, imported then). Before starting the game it leaves the bytes of `content.pack` in the global `motorustContent`, which the game takes (and deletes) the first time it needs a file (`motorust-engine/src/content.rs`). The songs are fetched by the game from `content/` only when one starts playing. It shows download progress ("Descargando el juego…", *Downloading the game…*), then "Preparando la pista…" (*Preparing the track…*) while the first frame builds the world. When the game is visible, `motorust-engine/src/web.rs` sets `data-motorust="ready"` on the page and the loading screen fades out. If the browser has no WebGL2, or the game fails before it is shown, the page displays the error instead.
+The site has two pages. `web/index.html`, at its root, is the landing: the game shown and its desktop downloads, with nothing on it of the game in the browser. Its circuits are drawn from the game's own files by `tools/landing_tracks.py`, and its fonts are the site's own (`web/fonts/`).
+
+`web/wasm/index.html`, at `/wasm/`, is the game in the browser, to try it: no page links to it and it asks search engines to leave it out, but anyone with the address can open it. It gives the game the whole window under a screen with a "Jugar" (*Play*) button. Only once it is pressed (or Enter or Space) does the page fetch the `.wasm` and `content.pack`, at once and with one progress bar, and the JavaScript glue (`motorust.js`, imported then). Before starting the game it leaves the bytes of `content.pack` in the global `motorustContent`, which the game takes (and deletes) the first time it needs a file (`motorust-engine/src/content.rs`). The songs are fetched by the game from `content/` (in `/wasm/`) only when one starts playing. It shows download progress ("Descargando el juego…", *Downloading the game…*), then "Preparando la pista…" (*Preparing the track…*) while the first frame builds the world. When the game is visible, `motorust-engine/src/web.rs` sets `data-motorust="ready"` on the page and the loading screen fades out. If the browser has no WebGL2, or the game fails before it is shown, the page displays the error instead.
 
 ### Caching the game
 
 The browser keeps the `.wasm` and `content.pack` between visits, so reloading the tab starts the game without downloading it again:
 
-- The page asks for `motorust_bg.wasm?v=<first 16 hex digits of its SHA-256>` (and `content.pack?v=…` alike). Each build has its own URL, so the server can let browsers keep the file for a year (`Cache-Control: immutable`, set in `functions/motorust_bg.wasm.js` and `functions/content.pack.js`) and no browser reuses an old build's `.wasm` with a new build's `motorust.js`.
-- After downloading it, the page keeps a copy in [Cache Storage](https://developer.mozilla.org/docs/Web/API/CacheStorage) (cache `motorust-wasm`), each only if its SHA-256 matches the page's (`WASM_SHA256`, `CONTENT_SHA256`), and deletes the copies of older builds. On the next visit, once "Jugar online" is pressed, the game comes from there (the page says "Ya descargado: empieza al momento" beforehand), even after a hard reload, which skips the HTTP cache.
+- The page asks for `motorust_bg.wasm?v=<first 16 hex digits of its SHA-256>` (and `content.pack?v=…` alike). Each build has its own URL, so the server can let browsers keep the file for a year (`Cache-Control: immutable`, set in `functions/wasm/motorust_bg.wasm.js` and `functions/wasm/content.pack.js`) and no browser reuses an old build's `.wasm` with a new build's `motorust.js`.
+- After downloading it, the page keeps a copy in [Cache Storage](https://developer.mozilla.org/docs/Web/API/CacheStorage) (cache `motorust-wasm`), each only if its SHA-256 matches the page's (`WASM_SHA256`, `CONTENT_SHA256`), and deletes the copies of older builds. On the next visit, once "Jugar" is pressed, the game comes from there (the page says "Ya descargado: empieza al momento" beforehand), even after a hard reload, which skips the HTTP cache.
 - Cache Storage only exists on https and `localhost`, and the browser may refuse it (some private windows, no disk space) or clear it to free space. Then the page just downloads the game as before.
 
 This is not WasmFS: WasmFS is Emscripten's file system for programs built with Emscripten, while motorust is built with `wasm32-unknown-unknown` and `wasm-bindgen`, and keeps its settings in `localStorage`.
@@ -129,6 +131,12 @@ This is not WasmFS: WasmFS is Emscripten's file system for programs built with E
 - Settings are saved in the browser's `localStorage` (key `motorust.ajustes`) instead of `ajustes.ron`.
 - The terrain is computed on a single thread (there are no threads on the web), so preparing a track takes a bit longer than on the desktop.
 - The grass, flowers and petals end at once where they stop being drawn instead of fading out (`fading_out` in `motorust-engine/src/world/detail.rs`). On WebGL2, Bevy 0.19 binds the table of distances its fading reads (a uniform buffer of 64 entries, 1024 bytes) with a minimum size of one entry (16 bytes); wgpu then refuses the pipeline of every mesh that fades (`pbr_opaque_mesh_pipeline`, group 0, binding 14) and the game quits before it shows.
+
+### Known to fail
+
+The game in the browser takes far more of the GPU's memory than it should: in Chrome on an M4 Pro (48 GB), the browser's GPU process went up to 47 GB in the menus and 93 GB as the race started, where Chrome gives up and the page is left blank (2026-12-28). Why is not known yet. Until it is, do not leave it running, and try it with nothing unsaved open.
+
+Compiling for the web does not say whether it runs: the standard library's threads and `Instant` compile and then panic there. Use Bevy's `platform::time::Instant`, and do without threads where `target_arch = "wasm32"`.
 
 ### Size
 
@@ -167,7 +175,7 @@ Started by hand from **Actions → Release → Run workflow**. Releases run one 
 1. Choose which part of the version to bump: `patch`, `minor` or `major`.
 2. The workflow computes the new version from the latest `vX.Y.Z` tag. The repository's model releases (which hold the original 3D models, see [models.md](models.md)) are not `vX.Y.Z` tags, so they do not count. With no version tag yet, it starts from 0.0.0, so the first release is 0.0.1, 0.1.0 or 1.0.0. The run fails if the new tag already exists.
 3. It builds every target with `build.yml` and that version.
-4. It publishes the WebAssembly build (`web-dist`) to <https://motorust.germade.dev>. The `.wasm` and `content.pack` are larger than the 25 MiB a Cloudflare Pages file may have, so they go to the R2 bucket with the desktop downloads, and `functions/motorust_bg.wasm.js` and `functions/content.pack.js` serve them from there. Everything else (the songs in `content/` among it) goes to Cloudflare Pages, after them, so the new page never asks for a build that is not there yet.
+4. It publishes the site (`web-dist`: the landing, and the WebAssembly build in `wasm/`) to <https://motorust.germade.dev>. The `.wasm` and `content.pack` are larger than the 25 MiB a Cloudflare Pages file may have, so they go to the R2 bucket with the desktop downloads, and `functions/wasm/motorust_bg.wasm.js` and `functions/wasm/content.pack.js` serve them from there. Everything else (the songs in `content/` among it) goes to Cloudflare Pages, after them, so the new page never asks for a build that is not there yet.
 5. It updates `Cargo.toml` and `Cargo.lock` with the new version and commits them to `main`.
 6. It downloads the archives, writes their SHA-256 sums to `SHA256SUMS.txt` and creates the GitHub release `vX.Y.Z` ("Motorust X.Y.Z") on `main` with the archives, the sums and notes generated by GitHub.
 
