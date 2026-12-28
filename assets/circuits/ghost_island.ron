@@ -98,6 +98,7 @@
     ),
     song: (file: "autumn_gale.mp3", length: 175.8, loudness: -15.9),
     pace: 1.0,
+    rivals: 1.003,
     // Its name before: the records saved under it are its own.
     formerly: ["Tsushima Isle"],
     layout: (

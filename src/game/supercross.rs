@@ -17,9 +17,10 @@
 //!
 //! [`Soil::Arena`]: motorust_engine::world::scenery::Soil::Arena
 
-use std::f32::consts::{FRAC_PI_2, PI, TAU};
+use std::f32::consts::{FRAC_PI_2, TAU};
 
-use bevy::asset::RenderAssetUsages;
+use bevy::asset::{RenderAssetUsages, embedded_asset};
+use bevy::camera::primitives::Aabb;
 use bevy::image::{
     CompressedImageFormats, ImageAddressMode, ImageFilterMode, ImageSampler,
     ImageSamplerDescriptor, ImageType,
@@ -28,6 +29,8 @@ use bevy::light::NotShadowCaster;
 use bevy::math::Affine2;
 use bevy::mesh::{Indices, VertexAttributeValues};
 use bevy::prelude::*;
+use bevy::render::render_resource::AsBindGroup;
+use bevy::shader::ShaderRef;
 
 use crate::game::motocross::SPONSORS;
 use crate::game::stands::{Model, placed};
@@ -896,82 +899,72 @@ fn bridges(track: &Track, along: f32, ground: f32, pack: &PropPack) -> Vec<Trans
         .to_vec()
 }
 
-/// How often a cannon throws its flame (s), and for how long; and how long
-/// each puff of it lasts.
+/// How often a cannon throws its flame (s), and for how long.
 const FLAME_EVERY: f32 = 6.5;
 const FLAME_LASTS: f32 = 1.5;
-const FLICKER: f32 = 0.55;
-/// How many puffs a flame is, how high it goes and how wide it gets (m).
-const FLAME_PUFFS: usize = 9;
-const FLAME_HIGH: f32 = 6.5;
-const FLAME_WIDE: f32 = 0.7;
+/// How high a flame goes (m), and how far to each side the card it is drawn
+/// on reaches.
+const FLAME_HIGH: f32 = 8.5;
+const FLAME_SIDE: f32 = 2.6;
 
-/// A puff of a cannon's flame, over and over while it burns.
+/// A cannon's flame, over its mouth: given its material as it comes into the
+/// world.
 #[derive(Component)]
 struct Flame {
-    mouth: Vec3,
-    phase: f32,
     after: f32,
 }
 
-impl Flame {
-    /// Where it is, `now` (s): up out of the mouth, wider and then gone;
-    /// nothing while the cannon rests.
-    fn at(&self, now: f32) -> Transform {
-        let since = (now - self.after).rem_euclid(FLAME_EVERY);
-        // Which puff of its burst this is, and when it left the mouth.
-        let puff = (since / FLICKER - self.phase).floor();
-        let left = (puff + self.phase) * FLICKER;
-        let age = (since - left) / FLICKER;
-        let burning = (0.0..FLAME_LASTS).contains(&left);
-        let size = if burning {
-            FLAME_WIDE * (PI * (0.12 + 0.88 * age)).sin().max(0.0)
-        } else {
-            0.0
-        };
-        let up = FLAME_HIGH * age * (1.4 - 0.4 * age);
-        let sway = 0.35 * age * (TAU * (self.phase * 3.0 + puff * 0.37)).sin();
-        Transform::from_translation(self.mouth + Vec3::new(sway, up, 0.6 * sway))
-            .with_rotation(Quat::from_rotation_y(TAU * (self.phase + 0.31 * puff)))
-            .with_scale(Vec3::new(size, 1.7 * size, size).max(Vec3::splat(1e-3)))
+/// Burning gas on a card turned to the camera (src/game/flames.wgsl), thrown
+/// every so often: all of it is worked out there, from the time.
+#[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
+struct Fire {
+    /// How often, for how long, after how long (s) and how high (m).
+    #[uniform(0)]
+    burst: Vec4,
+}
+
+impl Material for Fire {
+    fn vertex_shader() -> ShaderRef {
+        "embedded://motorust/game/flames.wgsl".into()
+    }
+
+    fn fragment_shader() -> ShaderRef {
+        "embedded://motorust/game/flames.wgsl".into()
+    }
+
+    fn alpha_mode(&self) -> AlphaMode {
+        AlphaMode::Blend
+    }
+
+    fn enable_prepass() -> bool {
+        false
+    }
+
+    fn enable_shadows() -> bool {
+        false
     }
 }
 
-/// A tongue of flame, a metre round: a drop, pointed at the top.
-fn tongue() -> Mesh {
-    const ROUND: usize = 6;
-    const PROFILE: [(f32, f32); 5] = [
-        (0.0, -0.9),
-        (0.75, -0.45),
-        (0.9, 0.1),
-        (0.45, 0.8),
-        (0.0, 1.5),
-    ];
-    let mut mesh = MeshBuilder::default();
-    for pair in PROFILE.windows(2) {
-        for k in 0..ROUND {
-            let point = |(out, up): (f32, f32), k: usize| {
-                let (sin, cos) = (TAU * k as f32 / ROUND as f32).sin_cos();
-                (Vec3::new(out * cos, up, out * sin), Vec2::ZERO)
-            };
-            let corners = [
-                point(pair[0], k),
-                point(pair[0], k + 1),
-                point(pair[1], k + 1),
-                point(pair[1], k),
-            ];
-            let middle = corners.iter().map(|(p, _)| *p).sum::<Vec3>() / 4.0;
-            if pair[0].0 == 0.0 {
-                mesh.triangle([corners[0], corners[2], corners[3]], middle, Color::WHITE);
-            } else {
-                mesh.triangle([corners[0], corners[1], corners[2]], middle, Color::WHITE);
-                if pair[1].0 > 0.0 {
-                    mesh.triangle([corners[0], corners[2], corners[3]], middle, Color::WHITE);
-                }
-            }
-        }
+/// The card a flame is drawn on, standing on the cannon's mouth.
+fn flame_card() -> Mesh {
+    Mesh::from(Rectangle::new(2.0 * FLAME_SIDE, FLAME_HIGH))
+        .translated_by(Vec3::Y * 0.5 * FLAME_HIGH)
+}
+
+/// Lights the flames of a stadium come into the world.
+fn light_flames(
+    mut commands: Commands,
+    mut materials: ResMut<Assets<Fire>>,
+    flames: Query<(Entity, &Flame), Added<Flame>>,
+) {
+    for (entity, flame) in &flames {
+        let fire = Fire {
+            burst: Vec4::new(FLAME_EVERY, FLAME_LASTS, flame.after, FLAME_HIGH),
+        };
+        commands
+            .entity(entity)
+            .insert(MeshMaterial3d(materials.add(fire)));
     }
-    mesh.build()
 }
 
 /// Rockets over the stadium: how often each place sends one (s), how long
@@ -1062,13 +1055,9 @@ pub struct SupercrossPlugin;
 
 impl Plugin for SupercrossPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (burn, burst, jump, flash, show, scroll));
-    }
-}
-
-fn burn(time: Res<Time>, mut flames: Query<(&Flame, &mut Transform)>) {
-    for (flame, mut transform) in &mut flames {
-        *transform = flame.at(time.elapsed_secs());
+        embedded_asset!(app, "flames.wgsl");
+        app.add_plugins(MaterialPlugin::<Fire>::default())
+            .add_systems(Update, (light_flames, burst, jump, flash, show, scroll));
     }
 }
 
@@ -1206,11 +1195,6 @@ const LAMP_LIGHT: LinearRgba = LinearRgba::rgb(13.0, 14.0, 16.0);
 const SCREEN_LIGHT: LinearRgba = LinearRgba::rgb(1.5, 1.5, 1.6);
 const RIBBON_LIGHT: LinearRgba = LinearRgba::rgb(1.7, 1.7, 1.7);
 const BOARD_LIGHT: LinearRgba = LinearRgba::rgb(0.5, 0.5, 0.5);
-const FLAME_LIGHTS: [LinearRgba; 3] = [
-    LinearRgba::rgb(3.4, 1.7, 0.28),
-    LinearRgba::rgb(3.0, 0.85, 0.06),
-    LinearRgba::rgb(2.0, 0.3, 0.02),
-];
 const ROCKET_LIGHTS: [LinearRgba; 3] = [
     LinearRgba::rgb(6.0, 3.2, 0.6),
     LinearRgba::rgb(0.8, 2.6, 7.0),
@@ -1501,23 +1485,20 @@ impl Theme for Supercross {
         }
 
         // The flames and the rockets.
-        let tongue = Mesh3d(assets.meshes.add(tongue()));
-        let fires = FLAME_LIGHTS.map(|light| assets.materials.add(shining(light, None)));
+        let card = Mesh3d(assets.meshes.add(flame_card()));
+        // (Turned to each camera as it is drawn: all it may take up.)
+        let room = Aabb::from_min_max(
+            Vec3::new(-FLAME_SIDE, 0.0, -FLAME_SIDE),
+            Vec3::new(FLAME_SIDE, FLAME_HIGH, FLAME_SIDE),
+        );
         for (frame, after) in &cannons {
-            for k in 0..FLAME_PUFFS {
-                let flame = Flame {
-                    mouth: frame.translation + Vec3::Y * 1.5,
-                    phase: k as f32 / FLAME_PUFFS as f32,
-                    after: *after,
-                };
-                world.spawn((
-                    tongue.clone(),
-                    MeshMaterial3d(fires[k % fires.len()].clone()),
-                    flame.at(0.0),
-                    flame,
-                    NotShadowCaster,
-                ));
-            }
+            world.spawn((
+                card.clone(),
+                Transform::from_translation(frame.translation + Vec3::Y * 1.5),
+                Flame { after: *after },
+                room,
+                NotShadowCaster,
+            ));
         }
         let sparks = Mesh3d(assets.meshes.add(sparks()));
         for (k, light) in ROCKET_LIGHTS.into_iter().enumerate() {
@@ -1715,18 +1696,20 @@ mod tests {
     }
 
     #[test]
-    fn flames_burn_for_a_while_and_go_out() {
-        let flame = Flame {
-            mouth: Vec3::ZERO,
-            phase: 0.4,
-            after: 1.0,
+    fn a_flame_stands_on_its_cannon_and_rests_between_bursts() {
+        let card = flame_card();
+        let Some(VertexAttributeValues::Float32x3(at)) = card.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("no positions");
         };
-        let size = |now: f32| flame.at(now).scale.x;
-        assert!((0..100).any(|k| size(1.0 + k as f32 * 0.02) > 0.5 * FLAME_WIDE));
-        for k in 0..100 {
-            let resting = 1.0 + FLAME_LASTS + FLICKER + k as f32 * 0.04;
-            assert!(size(resting) < 0.01, "at {resting} s");
-        }
+        let heights = at.iter().map(|at| at[1]);
+        assert!(
+            heights
+                .clone()
+                .all(|y| (-1e-3..FLAME_HIGH + 1e-3).contains(&y))
+        );
+        assert!(heights.fold(0.0, f32::max) > FLAME_HIGH - 1e-3);
+        const { assert!(FLAME_LASTS + 1.0 < FLAME_EVERY) };
     }
 
     #[test]

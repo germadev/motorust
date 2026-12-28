@@ -6,9 +6,9 @@
 //! through them, by the mines of Moria, under the pass.
 //!
 //! 1. Hobbiton: the start straight, north through the wood, over a crest,
-//!    a long sweep to the right down to the Water and low over it, a
-//!    sweep to the left round the village's hill, and one to the right
-//!    past Bag End's hill.
+//!    round to the right down to the Water and on over it, in waves, on a
+//!    long wooden bridge before the hobbit holes, and round to the right
+//!    past the Green Dragon and Bag End's hill.
 //! 2. The Shire: a sweep to the right and the left over the bridge on the
 //!    Brandywine, and through its fields.
 //! 3. Bree: through its gate, right and left through the town.
@@ -18,8 +18,9 @@
 //! 5. The Trollshaws: down in esses to the Ford of Bruinen, low over the
 //!    water.
 //! 6. Rivendell: south along the valley under its cliffs, where the road
-//!    splits in two: the lap snakes along it and a way to the left swings
-//!    out over a hump.
+//!    splits in two: the lap swings out to the left, to come down to the
+//!    lake with the halls ahead over it, and a way to the right goes on
+//!    under the cliffs; and over the lake on a low bridge.
 //! 7. Caradhras: up in bends at up to 12 % to the pass, 49 m up, right over
 //!    the mines.
 //! 8. Down round the mountain: on south, round to the left, east, north and
@@ -62,7 +63,7 @@ mod tests {
     const MORIA: Span = span(3790.1, 4133.1);
     const GORGE: Span = span(4587.1, 4880.5);
     const CAUSEWAY: Span = span(4880.5, 5206.5);
-    const RIVENDELL_SPLIT: (f32, f32) = (2364.1, 2714.1);
+    const RIVENDELL_SPLIT: (f32, f32) = (2364.1, 2679.8);
     /// Caradhras over the mines: its middle and its radius (m).
     const CARADHRAS_PEAK: Vec2 = Vec2::new(1595.0, 385.0);
     const CARADHRAS_RADIUS: f32 = 280.0;
@@ -206,10 +207,14 @@ mod tests {
         };
         // Wet only on the bridges; each of them over water.
         let mut wet = vec![0.0; fellowship_road().scenery.bridges.len()];
+        let mut stray = Vec::new();
         for index in 0..track.sample_count() {
             let along = index as f32 * track.step_length();
-            if water.distance(track.centerline()[index]) < 0.0 {
-                assert!(on_bridge(along), "wet road at {along} m");
+            let deep = -water.distance(track.centerline()[index]);
+            if deep > 0.0 {
+                if !on_bridge(along) {
+                    stray.push((along, track.centerline()[index], deep));
+                }
                 for (k, bridge) in fellowship_road().scenery.bridges.iter().enumerate() {
                     if bridge.span.contains(along, lap) {
                         wet[k] += track.step_length();
@@ -217,15 +222,28 @@ mod tests {
                 }
             }
         }
+        assert!(
+            stray.is_empty(),
+            "{} m of wet road (along, at, deep), from {:?} to {:?}",
+            stray.len() as f32 * track.step_length(),
+            stray.first(),
+            stray.last()
+        );
         for (k, bridge) in fellowship_road().scenery.bridges.iter().enumerate() {
             assert!(wet[k] > 0.5 * bridge.span.length(lap), "{wet:?}");
         }
         // Down the middle of the river all along the causeway, the water
         // either side as far as the kings and past them.
+        let causeway = fellowship_road()
+            .scenery
+            .bridges
+            .iter()
+            .position(|bridge| bridge.span == CAUSEWAY)
+            .expect("the causeway is one of the bridges");
         assert!(
-            wet[2] > 0.85 * CAUSEWAY.length(lap),
+            wet[causeway] > 0.85 * CAUSEWAY.length(lap),
             "{} m over water",
-            wet[2]
+            wet[causeway]
         );
         for king in KINGS {
             let index = track.nearest_index(king);

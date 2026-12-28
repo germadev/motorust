@@ -31,6 +31,7 @@
     ambience: (sea: 0.0, gulls: 0.0, birds: 0.0, cicadas: 0.0, wind: 0.0),
     song: (file: "redline_in_the_arena.mp3", length: 156.6, loudness: -16.4, title: Some("Redline in the Arena")),
     pace: 0.525,
+    rivals: 1.007,
     motocross: true,
     layout: (
         control_points: [

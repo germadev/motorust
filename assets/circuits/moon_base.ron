@@ -61,6 +61,7 @@
     // are moved to this one.
     formerly: ["Base Lunar"],
     pace: 1.0,
+    rivals: 1.011,
     layout: (
         control_points: [
             // 1. Earth Space Center start straight (north, -Z) & Observatory Peak climb.

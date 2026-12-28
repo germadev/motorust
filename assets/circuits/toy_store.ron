@@ -105,6 +105,7 @@
     song: (file: "plastic_velocity_rush.mp3", length: 176.3, loudness: -14.4),
     // Narrow and twisting, ridden slower than most.
     pace: 0.875,
+    rivals: 1.013,
     layout: (
         // The centre line's points, in race order, as `tools/toy_store_layout.py`
         // walks them.

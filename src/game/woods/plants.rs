@@ -1321,8 +1321,21 @@ mod tests {
                 continue;
             };
             let name = circuit.name;
-            // (All its trees are these: none of the engine's among them.)
-            assert!(circuit.scenery.trees.is_empty(), "{name}");
+            // Its trees are all these, or all the engine's, over the shrubs of
+            // these: never one kind among the other.
+            let low = [
+                Plant::Hibiscus,
+                Plant::Bougainvillea,
+                Plant::Broadleaves,
+                Plant::Bracken,
+                Plant::Agave,
+            ];
+            assert!(
+                circuit.scenery.trees.is_empty()
+                    || (woods.groves.iter())
+                        .all(|grove| grove.plants.iter().all(|plant| low.contains(plant))),
+                "{name}"
+            );
             let track = Track::new(&circuit.layout);
             let terrain = Terrain::new(&track, &circuit.scenery);
             let mut count = 0;
@@ -1363,6 +1376,18 @@ mod tests {
         }
         let missing: Vec<_> = (Plant::ALL.iter())
             .filter(|plant| !kinds.contains(plant))
+            // (The tropics' trees, which no circuit grows since Loop Island has
+            // low-poly ones: kept for one that will.)
+            .filter(|plant| {
+                !matches!(
+                    plant,
+                    Plant::FlameTree
+                        | Plant::Jacaranda
+                        | Plant::Banyan
+                        | Plant::Banana
+                        | Plant::TropicalWood
+                )
+            })
             .collect();
         assert!(missing.is_empty(), "that grow nowhere: {missing:?}");
     }

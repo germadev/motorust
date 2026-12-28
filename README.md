@@ -16,7 +16,7 @@ Arcade motorcycle racing inspired by *Moto Racer* (1997), written in Rust with
   laps on the track you choose, the last one out every lap until two race
   the last) and checkpoint (each checkpoint gantry adds seconds to the
   clock). Two players: free ride, race and elimination. Races start at
-  Grand Prix lights, three difficulty levels, and once you cross the line
+  Grand Prix lights, four difficulty levels, and once you cross the line
   the bike rides itself while the camera shows the others coming in. Best
   laps and checkpoint records are kept per track.
 - **Arcade handling.** Lean into corners at full throttle, pop wheelies, take

@@ -16,6 +16,7 @@
     ambience: (sea: 0.7, gulls: 0.0, birds: 0.0, cicadas: 0.0, wind: 0.35),
     song: (file: "currents_of_the_sunken_city.mp3", length: 175.0, loudness: -16.3, title: Some("Currents of the Sunken City")),
     pace: 1.88,
+    rivals: 1.009,
     hover: true,
     layout: (
         control_points: [

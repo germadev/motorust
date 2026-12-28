@@ -17,6 +17,7 @@
     ambience: (sea: 0.0, gulls: 0.12, birds: 0.1, cicadas: 0.0, wind: 0.9),
     song: (file: "chasing_the_solar_rim.mp3", length: 165.7, loudness: -16.0, title: Some("Chasing the Solar Rim")),
     pace: 1.88,
+    rivals: 1.004,
     hover: true,
     layout: (
         control_points: [

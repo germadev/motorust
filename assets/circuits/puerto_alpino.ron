@@ -27,6 +27,7 @@
     ambience: (sea: 0.0, gulls: 0.0, birds: 0.7, cicadas: 0.1, wind: 0.6),
     song: (file: "sunset_victory_lap.mp3", length: 176.2, loudness: -14.4, title: Some("Sunset Victory Lap")),
     pace: 0.909,
+    rivals: 1.002,
     layout: (
         control_points: [
             (0.0, 0.0),

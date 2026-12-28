@@ -121,6 +121,7 @@ impl Plugin for GamePlugin {
             alpine::AlpinePlugin,
             atlantis::AtlantisPlugin,
             jungle::JunglePlugin,
+            middle_earth::MiddleEarthPlugin,
             old_port::OldPortPlugin,
             tokyo::TokyoPlugin,
         ))

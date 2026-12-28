@@ -7,6 +7,7 @@
     song: (file: "apex_velocity.mp3", length: 178.1, loudness: -17.5, title: Some("Apex Velocity")),
     // Its bikes go some 1.8 times as fast as those on wheels.
     pace: 1.94,
+    rivals: 0.995,
     hover: true,
     layout: (
         control_points: [

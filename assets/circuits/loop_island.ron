@@ -53,6 +53,7 @@
     ),
     song: (file: "loop_island.mp3", length: 176.7, loudness: -13.3),
     pace: 1.0,
+    rivals: 0.98,
     layout: (
         control_points: [
             // 1. The start straight, north (-Z).
@@ -313,8 +314,10 @@
             (along: 620.0, side: Left, text: "GO FAST!", color: (0.08, 0.28, 0.85)),
             (along: 2252.4, side: Right, text: "ZONE 1", color: (0.1, 0.5, 0.2)),
         ],
-        // Its trees are the woods' theme's (see `"woods"` below).
-        trees: [],
+        // Low-poly, all over the island: greens for the most part, and gold,
+        // pink and red among them. No other trees but the theme's palms (what
+        // flowers by the road is the woods' theme's: see `"woods"`).
+        trees: [Broadleaf, Broadleaf, Broadleaf, Broadleaf, Poplar, Poplar, Ginkgo, Sakura, AutumnOak, Momiji],
         houses: (max: 0, paints: [], style: Cottage),
         chevrons: [
             (along: 1952.4, side: Right, direction: Left),
@@ -342,23 +345,16 @@
             // What grows by the road, made in code.
             "woods": (
                 groves: [
-                    // The start straight: flowers between the palms, flame trees behind.
+                    // The start straight: flowers between the palms.
                     (span: Span(2282.4, 290.0), plants: [Hibiscus, Bougainvillea, Hibiscus, Broadleaves], near: 15.5, far: 34.0, every: 4.6, wild: 0.5),
-                    (span: Span(2282.4, 290.0), plants: [FlameTree, Jacaranda, Banyan, FlameTree], near: 24.0, far: 80.0, every: 9.0, wild: 0.5),
                     // Round the loop.
-                    (span: Span(290.0, 760.0), plants: [Banyan, FlameTree, Jacaranda, Banyan], near: 19.0, far: 80.0, every: 7.0, wild: 0.5),
-                    (span: Span(290.0, 760.0), plants: [Hibiscus, Broadleaves, Bougainvillea, Broadleaves, Banana], near: 13.6, far: 40.0, every: 3.0, wild: 0.5),
-                    // Either side of the tunnel and by the waterfalls: jungle, close by.
-                    (span: Span(740.0, 1240.0), plants: [Banyan, Banana, Banyan, Jacaranda, Banana], near: 15.5, far: 56.0, every: 4.0, wild: 0.5),
+                    (span: Span(290.0, 760.0), plants: [Hibiscus, Broadleaves, Bougainvillea, Broadleaves], near: 13.6, far: 40.0, every: 3.8, wild: 0.5),
+                    // Either side of the tunnel and by the waterfalls, close by.
                     (span: Span(740.0, 1240.0), plants: [Broadleaves, Bracken, Broadleaves, Hibiscus], near: 13.4, far: 34.0, every: 2.2, wild: 0.5),
-                    // Round the bay: palms and bougainvilleas, the sea in sight.
-                    (span: Span(1240.0, 1700.0), plants: [DatePalm, Bougainvillea, FlameTree, Agave], near: 16.0, far: 60.0, every: 6.5, wild: 0.35),
-                    (span: Span(1240.0, 1700.0), plants: [Hibiscus, Agave, Broadleaves, FanPalm], near: 13.6, far: 36.0, every: 3.4, wild: 0.35),
+                    // Round the bay, the sea in sight.
+                    (span: Span(1240.0, 1700.0), plants: [Hibiscus, Agave, Broadleaves, Bougainvillea], near: 13.6, far: 36.0, every: 3.4, wild: 0.35),
                     // Down to the south shore.
-                    (span: Span(1700.0, 2282.4), plants: [Jacaranda, Banana, FlameTree, Bougainvillea, Banyan], near: 17.0, far: 64.0, every: 5.4, wild: 0.5),
-                    (span: Span(1700.0, 2282.4), plants: [Hibiscus, Broadleaves, FanPalm, Broadleaves], near: 13.6, far: 36.0, every: 2.8, wild: 0.35),
-                    // And the hills, all round.
-                    (span: Lap, plants: [TropicalWood, TropicalWood, TropicalWood, FlameTree, Jacaranda], near: 72.0, far: 260.0, every: 4.0, wild: 0.5),
+                    (span: Span(1700.0, 2282.4), plants: [Hibiscus, Broadleaves, Bougainvillea, Broadleaves], near: 13.6, far: 36.0, every: 2.8, wild: 0.35),
                 ],
             ),
             // The palms, sunflowers and totems, Meshy's models.

@@ -24,6 +24,7 @@
     ),
     song: (file: "bahia.mp3", length: 178.4, loudness: -16.1),
     pace: 1.0,
+    rivals: 0.982,
     layout: (
         control_points: [
             (0.0, 0.0),
@@ -342,8 +343,9 @@
             (center: (440.0, 690.0), radius: 60.0, height: 4.6, skirt: 14.0),
         ],
         cuttings: [
-            // La recta de meta, con la roca a la derecha y el mar a la izquierda.
-            (span: Span(40.0, 340.0), side: Right, height: 16.0),
+            // La recta de meta, con la roca a la derecha y el mar a la izquierda
+            // (from past the grandstand, for it to stand on the ground).
+            (span: Span(130.0, 340.0), side: Right, height: 16.0),
             (span: Span(470.0, 640.0), side: Left, height: 20.0),
             // La subida del este, con el precipicio por fuera.
             (span: Span(780.0, 1010.0), side: Left, height: 22.0),

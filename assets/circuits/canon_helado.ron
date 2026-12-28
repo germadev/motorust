@@ -18,6 +18,7 @@
     // played 0.9 dB lower to keep under the engines.)
     song: (file: "pursuit_at_the_high_pass.mp3", length: 166.7, loudness: -17.5, title: Some("Pursuit at the High Pass")),
     pace: 1.88,
+    rivals: 0.989,
     hover: true,
     layout: (
         control_points: [

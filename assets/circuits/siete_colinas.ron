@@ -30,6 +30,7 @@
     ambience: (sea: 0.4, gulls: 0.5, birds: 0.25, cicadas: 0.0, wind: 0.35),
     song: (file: "orange_asphalt.mp3", length: 168.7, loudness: -14.6, title: Some("Orange Asphalt")),
     pace: 0.953,
+    rivals: 1.015,
     layout: (
         control_points: [
             (0.0, 0.0),

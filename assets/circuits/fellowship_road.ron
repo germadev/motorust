@@ -6,9 +6,9 @@
 // through them, by the mines of Moria, under the pass.
 //
 // 1. Hobbiton: the start straight, north through the wood, over a crest,
-//    a long sweep to the right down to the Water and low over it, a
-//    sweep to the left round the village's hill, and one to the right
-//    past Bag End's hill.
+//    an easy bend to the right down to the Water and a long bridge low over
+//    it, and round to the left before the village's hill and to the right
+//    past Bag End's.
 // 2. The Shire: a sweep to the right and the left over the bridge on the
 //    Brandywine, and through its fields.
 // 3. Bree: through its gate, right and left through the town.
@@ -45,9 +45,9 @@
 //   The wood the race starts in, by Hobbiton; Hobbiton, down to the Water
 //   and over it on an old wooden bridge, and round the pool past Bag End's
 //   hill.
-// - wood: Span(5616.5, 140.0)
-// - hobbiton: Span(140.0, 867.0)
-// - hobbiton_bridge: Span(375.0, 455.0)
+// - wood: Span(5519.3, 270.0)
+// - hobbiton: Span(270.0, 867.0)
+// - hobbiton_bridge: Span(348.0, 566.0)
 // - shire: Span(867.0, 1085.1)
 // - brandywine: Span(885.1, 945.1)
 // - bree: Span(1085.1, 1299.1)
@@ -69,13 +69,13 @@
 //   How far from the middle the walls stand through the Doors of Durin (m),
 //   just inside their leaves.
 // - durin_wall: 5.5
-// - amon_hen: Span(5206.5, 5616.5)
+// - amon_hen: Span(5206.5, 5519.3)
 //   How far apart along the road the trees of the woods from Amon Hen to
 //   Hobbiton are, in each row (m): more open than a forest's, so that they
 //   are not dark.
 // - open_wood: 9.0
 //   Where the seat of seeing stands by the road up Amon Hen (m).
-// - amon_hen_seat: 5405.1
+// - amon_hen_seat: 5336.2
 //   How far from the middle the walls stand over the bridge on the Water in
 //   Hobbiton, an old, narrow one (m), and over the bridge on the Brandywine,
 //   as narrow.
@@ -150,76 +150,72 @@
     ambience: (sea: 0.0, gulls: 0.0, birds: 0.75, cicadas: 0.2, wind: 0.6),
     song: (file: "beyond_the_final_turn.mp3", length: 179.2, loudness: -15.5),
     pace: 1.0,
+    rivals: 1.018,
     layout: (
         control_points: [
             // 1. The wood by Hobbiton: the start straight, north (-Z), over a crest.
-            (0.0, 0.0),
-            (0.0, -50.0),
-            (0.0, -100.0),
-            (0.0, -110.0),
-            // Hobbiton: a long sweep to the right down to the Water, over it on
-            // an old wooden bridge, a sweep to the left round the village's hill,
-            // and one to the right past Bag End's hill, each eased in and out
-            // (drawn by `tools/fellowship_dev/hobbiton_v4.py`, as dense as that,
-            // so that the spline through them keeps their curvature).
-            (0.07, -123.0),
-            (0.53, -135.99),
-            (1.82, -149.17),
-            (4.02, -161.98),
-            (7.14, -174.6),
-            (11.16, -186.96),
-            (16.07, -199.0),
-            (21.94, -210.87),
-            (28.54, -222.07),
-            (35.94, -232.76),
-            (44.08, -242.89),
-            (52.93, -252.4),
-            (62.64, -261.42),
-            (72.78, -269.55),
-            (83.48, -276.92),
-            (94.69, -283.51),
-            (106.57, -289.37),
-            (118.61, -294.25),
-            (130.97, -298.27),
-            (143.53, -301.63),
-            (156.16, -304.71),
-            (169.04, -307.83),
-            (181.67, -310.89),
-            (194.31, -313.95),
-            (206.94, -317.0),
-            (219.58, -320.06),
-            (232.44, -323.25),
-            (244.94, -326.82),
-            (257.14, -331.28),
-            (268.92, -336.78),
-            (280.18, -343.27),
-            (291.03, -350.87),
-            (300.98, -359.22),
-            (310.17, -368.41),
-            (318.54, -378.36),
-            (326.01, -388.99),
-            (332.65, -400.45),
-            (338.16, -412.22),
-            (342.62, -424.43),
-            (346.1, -436.95),
-            (349.14, -449.59),
-            (352.51, -462.4),
-            (356.72, -474.7),
-            (361.97, -486.59),
-            (368.22, -497.98),
-            (375.58, -509.0),
-            (383.7, -519.14),
-            (392.67, -528.54),
-            (402.41, -537.14),
-            (412.86, -544.87),
-            (424.15, -551.8),
-            (435.78, -557.61),
-            (447.86, -562.39),
-            (460.31, -566.12),
-            (473.03, -568.77),
-            (486.19, -570.34),
-            (499.17, -570.91),
-            (512.17, -571.0),
+            (108.24, 59.15),
+            (108.24, 13.66),
+            (108.24, -31.84),
+            (108.24, -77.33),
+            (108.24, -122.82),
+            // Hobbiton: out of the wood in one long, easy bend to the right down to
+            // the Water and on over it on a long wooden bridge, the village's hill
+            // ahead over the water; to the left at its end, past the holes, and
+            // on past the Green Dragon and round to the right under Bag End's hill
+            // (integrated from its curvature, 95 m of radius at the least, and as
+            // dense as that for the spline through the points to keep it).
+            (108.24, -148.82),
+            (108.25, -161.97),
+            (108.36, -175.12),
+            (108.83, -188.26),
+            (109.94, -201.36),
+            (111.94, -214.41),
+            (114.90, -227.21),
+            (118.82, -239.76),
+            (123.67, -251.98),
+            (129.44, -263.80),
+            (136.08, -275.14),
+            (143.56, -285.95),
+            (151.83, -296.17),
+            (160.85, -305.73),
+            (170.57, -314.59),
+            (180.97, -322.71),
+            (191.91, -330.00),
+            (203.32, -336.54),
+            (215.03, -342.52),
+            (226.90, -348.18),
+            (238.82, -353.74),
+            (254.97, -361.41),
+            (266.43, -367.53),
+            (277.35, -374.57),
+            (287.45, -382.75),
+            (296.41, -392.16),
+            (304.03, -402.67),
+            (310.21, -414.10),
+            (314.95, -426.20),
+            (318.45, -438.72),
+            (321.06, -451.45),
+            (323.24, -464.26),
+            (325.51, -477.06),
+            (328.35, -489.75),
+            (332.18, -502.17),
+            (337.29, -514.11),
+            (344.39, -526.17),
+            (352.45, -536.36),
+            (361.81, -545.36),
+            (372.32, -552.99),
+            (383.75, -559.16),
+            (395.86, -563.86),
+            (408.43, -567.20),
+            (421.24, -569.34),
+            (434.18, -570.56),
+            (447.17, -571.10),
+            (460.17, -571.22),
+            (473.17, -571.16),
+            (486.17, -571.06),
+            (499.17, -571.01),
+            (512.17, -571.00),
             // 2. The Shire: a sweep to the right and the left over the Brandywine
             // bridge.
             (555.2, -569.0),
@@ -267,23 +263,52 @@
             (1553.0, -516.2),
             (1570.3, -486.1),
             (1576.4, -451.9),
-            // 6. Rivendell: the lap snakes between the ways of its split, as by
-            // Ghost Island's temple, turned south, from just past the ford.
+            // 6. Rivendell: out to the left, from just past the ford, to come down
+            // to the lake with the halls ahead over it, and round to the right onto
+            // the bridge (integrated from its curvature, as Hobbiton's).
             (1576.4, -386.9),
-            (1585.5, -345.7),
-            (1600.3, -304.4),
-            (1598.5, -263.1),
-            (1576.4, -221.9),
-            (1554.3, -180.7),
-            (1552.5, -139.4),
-            (1567.3, -98.1),
-            (1576.4, -56.9),
-            (1576.4, -1.9),
-            (1576.4, 48.1),
+            (1576.56, -372.92),
+            (1577.56, -359.97),
+            (1579.61, -348.17),
+            (1582.97, -335.63),
+            (1587.25, -323.37),
+            (1592.02, -311.29),
+            (1596.95, -299.28),
+            (1601.43, -288.16),
+            (1606.04, -276.02),
+            (1610.27, -263.75),
+            (1614.06, -251.33),
+            (1617.38, -238.78),
+            (1620.07, -227.09),
+            (1622.60, -214.36),
+            (1624.77, -201.56),
+            (1626.58, -188.70),
+            (1628.00, -175.79),
+            (1628.89, -163.84),
+            (1629.34, -150.86),
+            (1629.15, -137.88),
+            (1627.51, -118.97),
+            (1625.62, -105.13),
+            (1623.85, -92.27),
+            (1621.86, -78.44),
+            (1619.88, -65.61),
+            (1617.72, -52.82),
+            (1615.16, -39.08),
+            (1612.59, -26.36),
+            (1609.86, -13.67),
+            (1606.99, -1.01),
+            (1603.97, 11.61),
+            (1600.44, 25.13),
+            (1596.73, 37.57),
+            (1592.40, 49.80),
+            (1586.78, 62.59),
+            (1580.50, 73.94),
+            (1573.14, 84.62),
+            (1564.76, 94.52),
+            (1555.54, 103.65),
+            (1544.97, 112.79),
+            (1534.85, 120.91),
             // 7. Caradhras: up in bends to the top, right over Moria.
-            (1571.3, 77.2),
-            (1556.5, 102.7),
-            (1533.9, 121.7),
             (1511.3, 140.7),
             (1496.5, 166.2),
             (1491.4, 195.3),
@@ -360,22 +385,31 @@
             (368.7, 353.7),
             (337.8, 348.2),
             (306.5, 344.9),
-            (275.1, 343.8),
+            (272.04, 343.77),
+            (258.39, 343.68),
+            (244.70, 343.47),
+            (231.06, 342.88),
+            (217.43, 341.52),
+            (204.01, 339.04),
+            (190.88, 335.17),
+            (178.30, 329.90),
+            (166.34, 323.22),
+            (155.24, 315.29),
+            (145.10, 306.16),
+            (136.00, 295.93),
+            (128.13, 284.78),
+            (121.54, 272.78),
+            (116.33, 260.17),
+            (112.55, 247.01),
+            (110.15, 233.58),
+            (108.87, 219.94),
+            (108.36, 206.30),
+            (108.23, 192.60),
+            (108.22, 178.95),
+            (108.24, 139.42),
+            (108.24, 99.88),
             // 12. Past the lake, round to the right over the shoulder of Amon Hen
             // onto the start straight, back in the Shire.
-            (235.2, 343.8),
-            (204.5, 341.8),
-            (174.3, 335.8),
-            (145.2, 325.9),
-            (117.6, 312.3),
-            (92.0, 295.2),
-            (68.9, 274.9),
-            (48.6, 251.8),
-            (31.5, 226.2),
-            (17.9, 198.7),
-            (8.0, 169.5),
-            (2.0, 139.4),
-            (0.0, 108.7),
         ],
         // Up Weathertop, 42.7 m, and down to the ford; up Caradhras, 32 m, and down
         // round it to the mines, 38 m under the pass; up through Moria, up and
@@ -384,29 +418,28 @@
         // over Amon Hen and down to the line. Up and down at up to 12 %.
         elevation: [
             // The start straight through the wood, high over Hobbiton, over a
-            // lower crest where the bike flies; down the long sweep into Hobbiton
-            // at up to 9.4 % (drawn as a grade, its changes long and gentle) to the
-            // bridge low over the wide Water, low round the sweep the other way,
-            // and up round the last past Bag End's hill to the Brandywine.
+            // lower crest where the bike flies; down into Hobbiton at up to 9.4 %
+            // to the bridge, low over the wide Water, and up past Bag End's hill to
+            // the Brandywine.
             (0.0, 13.5),
             (50.0, 14.2),
-            (95.0, 17.2),
-            (140.0, 16.2),
-            (170.0, 15.25),
-            (200.0, 13.71),
-            (230.0, 11.58),
-            (260.0, 8.9),
-            (290.0, 6.09),
-            (320.0, 3.28),
-            (350.0, 1.07),
-            (380.0, 0.06),
-            (410.0, 0.0),
-            (460.0, 0.0),
-            (520.0, 0.3),
-            (580.0, 0.8),
-            (640.0, 1.6),
+            (95.0, 17.0),
+            (130.0, 16.0),
+            (155.0, 14.7),
+            (180.0, 12.9),
+            (205.0, 10.7),
+            (230.0, 8.3),
+            (255.0, 5.8),
+            (280.0, 3.4),
+            (305.0, 1.3),
+            (330.0, -0.3),
+            (355.0, -1.1),
+            (380.0, -1.3),
+            (560.0, -1.3),
+            (600.0, -0.6),
+            (660.0, 1.3),
             (720.0, 3.0),
-            (800.0, 4.4),
+            (790.0, 4.5),
             (860.0, 5.4),
             (925.1, 6.0),
             // Bree, and up Weathertop at up to 12 %: at 7.5 % round the turn that
@@ -454,16 +487,24 @@
             (2229.1, 7.0),
             (2299.1, 3.0),
             (2339.1, 0.5),
-            // Climbing steadily through Rivendell's split (as Ghost Island's
-            // temple's).
-            (2364.1, 1.1),
-            (2714.1, 13.1),
+            // Level through Rivendell, low over its lake, for its halls to show
+            // mirrored in it.
+            (2364.1, 0.7),
+            (2440.0, 1.6),
+            (2520.0, 2.0),
+            (2600.0, 1.4),
+            (2660.0, -0.5),
+            (2700.0, -1.2),
+            (2780.0, -1.2),
             // Up Caradhras at up to 12 %, to the pass right over the mines.
-            (2899.1, 21.0),
-            (2999.1, 29.0),
-            (3099.1, 40.0),
-            (3139.1, 43.4),
-            (3179.1, 45.7),
+            (2805.0, 0.1),
+            (2832.0, 3.1),
+            (2860.0, 7.0),
+            (2899.1, 12.6),
+            (2999.1, 23.9),
+            (3099.1, 35.2),
+            (3139.1, 39.7),
+            (3179.1, 43.9),
             (3219.1, 46.4),
             // Down round the mountain to the Doors of Durin; through Moria, down
             // into it and up again.
@@ -495,17 +536,17 @@
             (5182.5, -1.4),
             // Up over the shoulder of Amon Hen, and on up into the wood, to the
             // line.
-            (5242.5, 1.0),
-            (5342.5, 6.5),
-            (5432.5, 10.5),
-            (5502.5, 11.3),
-            (5660.5, 13.0),
+            (5235.0, 0.6),
+            (5310.0, 5.0),
+            (5390.0, 9.3),
+            (5450.0, 11.4),
+            (5540.0, 13.0),
         ],
         // Hardly banked where the road splits, as at Ghost Island.
         wall: 11.5,
         banking: [
             (from: 1097.1, to: 1525.9, factor: 0.25),
-            (from: 2364.1, to: 2714.1, factor: 0.25),
+            (from: 2364.1, to: 2679.8, factor: 0.25),
             (from: 4187.1, to: 4537.1, factor: 0.25),
         ],
         // The old bridges over the Water in Hobbiton and over the
@@ -513,15 +554,16 @@
         // leaves, and the causeway between the kings are narrower than the
         // road: its walls close in on them.
         narrows: [
-            (from: 375.0, to: 455.0, wall: 6.5),
+            (from: 348.0, to: 566.0, wall: 6.5),
             (from: 885.1, to: 945.1, wall: 6.5),
+            (from: 2686.0, to: 2816.0, wall: 6.5),
             (from: 3778.1, to: 3810.1, wall: 5.5),
             (from: 4880.5, to: 5206.5, wall: 6.5),
         ],
         // In Bree a way to the left of the lap, through the Prancing Pony's
         // archway, its walls closing in through it, and on, a short cut,
         // across the inside of the lap's turn up Weathertop; in Rivendell a
-        // way to the left of the lap over a hump; in Lothlórien one to the left
+        // way to the right of the lap, under the cliffs; in Lothlórien one to the left
         // over a hump and one to the right through a dip.
         branches: [
             (
@@ -608,72 +650,22 @@
             ),
             (
                 from: 2364.1,
-                to: 2714.1,
-                // In Rivendell, to the left (east): it swings out to the left before the
-                // lap does, and back to it late.
+                to: 2679.8,
+                // In Rivendell, to the right (west): straight on where the lap
+                // swings out to the left, under the cliffs, and back to it before
+                // the lake.
                 approach: [
-                    // 2374 m, 0 m.
-                    (1578.2, -377.0),
-                    // 2404 m, 4 m.
-                    (1589.0, -348.4),
-                    // 2442 m, 13 m.
-                    (1611.6, -315.5),
-                    // 2472 m, 32 m.
-                    (1633.5, -281.3),
-                    // 2492 m, 48 m.
-                    (1644.7, -248.3),
-                    // 2512 m, 60 m.
-                    (1642.1, -215.3),
-                    // 2546 m, 65 m.
-                    (1628.1, -182.3),
-                    // 2624 m, 57 m.
-                    (1608.7, -149.4),
-                    // 2658 m, 29 m.
-                    (1589.4, -121.7),
-                    // 2678 m, 11 m.
-                    (1579.4, -94.7),
-                    // 2700 m, 2 m.
-                    (1575.9, -70.3),
-                ],
-                // How much higher than the lap beside it each way runs (m along it, m):
-                // over a hump, or through a dip, where it is far from the lap, as at Ghost
-                // Island.
-                rise: [
-                    (106.3, 0.0),
-                    (112.3, 0.01),
-                    (118.3, 0.06),
-                    (124.3, 0.22),
-                    (130.3, 0.51),
-                    (136.3, 0.87),
-                    (142.3, 1.26),
-                    (148.3, 1.65),
-                    (154.3, 2.04),
-                    (160.3, 2.43),
-                    (166.3, 2.82),
-                    (172.3, 3.2),
-                    (178.3, 3.58),
-                    (184.3, 3.91),
-                    (190.3, 4.17),
-                    (196.3, 4.36),
-                    (202.3, 4.47),
-                    (208.3, 4.5),
-                    (214.3, 4.45),
-                    (220.3, 4.32),
-                    (226.3, 4.11),
-                    (232.3, 3.83),
-                    (238.3, 3.48),
-                    (244.3, 3.11),
-                    (250.3, 2.72),
-                    (256.3, 2.33),
-                    (262.3, 1.94),
-                    (268.3, 1.55),
-                    (274.3, 1.16),
-                    (280.3, 0.77),
-                    (286.3, 0.42),
-                    (292.3, 0.16),
-                    (298.3, 0.04),
-                    (304.3, 0.01),
-                    (310.3, 0.0),
+                    (1576.31, -361.90),
+                    (1575.17, -334.93),
+                    (1571.63, -308.17),
+                    (1565.80, -281.82),
+                    (1559.44, -255.58),
+                    (1557.05, -228.77),
+                    (1564.34, -202.99),
+                    (1581.66, -182.49),
+                    (1602.77, -165.66),
+                    (1619.78, -144.90),
+                    (1626.61, -119.01),
                 ],
             ),
             (
@@ -827,7 +819,8 @@
                 (center: (180.0, 500.0), radius: 85.0, wander: Some((amount: 4.0, scale: 40.0, octaves: 2, offset: (7.0, 7.0))),),
             ],
             rivers: [
-                // The Water, the stream through Hobbiton, 64 m wide: out of the wood,
+                // The Water, the stream through Hobbiton, 64 m wide, and spread before
+                // its hamlets either side of the road, to mirror them: out of the wood,
                 // along the left of the long sweep down into the village, between
                 // the road and the mill; square under the bridge, along the right
                 // of the sweep on, and away from the road into the pool, and on out
@@ -860,6 +853,70 @@
                     ],
                     wander: Some((amount: 4.0, scale: 40.0, octaves: 2, offset: (7.0, 7.0))),
                 ),
+                // The Water spread out before the hamlets, between the road and the
+                // lane by their gates, so that they show whole over it, and mirrored
+                // in it; the road goes on across it.
+                (
+                    points: [
+                        ((150.0, -372.0), 26.0),
+                        ((171.7, -370.5), 26.0),
+                        ((210.6, -372.6), 27.0),
+                        ((245.5, -384.8), 26.0),
+                        ((275.2, -404.3), 22.0),
+                        ((293.0, -421.0), 13.0),
+                    ],
+                    wander: Some((amount: 4.0, scale: 40.0, octaves: 2, offset: (7.0, 7.0))),
+                ),
+                (
+                    points: [
+                        ((172.0, -322.0), 34.0),
+                        ((196.0, -340.0), 34.0),
+                        ((214.0, -350.0), 24.0),
+                        ((240.0, -358.0), 20.0),
+                        ((282.0, -379.0), 14.0),
+                    ],
+                    wander: Some((amount: 4.0, scale: 40.0, octaves: 2, offset: (7.0, 7.0))),
+                ),
+                // Wide to the edge of the wood, on the left of the road down.
+                (
+                    points: [
+                        ((-32.0, -150.0), 22.0),
+                        ((2.0, -205.0), 34.0),
+                        ((48.0, -258.0), 38.0),
+                        ((102.0, -302.0), 38.0),
+                        ((150.0, -334.0), 32.0),
+                    ],
+                    wander: Some((amount: 4.0, scale: 40.0, octaves: 2, offset: (7.0, 7.0))),
+                ),
+                // Under the long bridge and on its right.
+                (
+                    points: [
+                        ((205.0, -315.0), 34.0),
+                        ((245.0, -340.0), 34.0),
+                        ((285.0, -362.0), 32.0),
+                        ((312.0, -384.0), 24.0),
+                        ((330.0, -408.0), 13.0),
+                    ],
+                    wander: Some((amount: 4.0, scale: 40.0, octaves: 2, offset: (7.0, 7.0))),
+                ),
+                (
+                    points: [
+                        ((320.0, -340.0), 34.0),
+                        ((360.0, -372.0), 24.0),
+                    ],
+                    wander: Some((amount: 4.0, scale: 40.0, octaves: 2, offset: (7.0, 7.0))),
+                ),
+                // And on the other side of the road, before the knoll.
+                (
+                    points: [
+                        ((452.0, -345.0), 30.0),
+                        ((427.6, -358.5), 22.5),
+                        ((400.6, -376.8), 18.5),
+                        ((379.8, -393.2), 13.5),
+                        ((365.2, -411.9), 7.5),
+                    ],
+                    wander: Some((amount: 4.0, scale: 40.0, octaves: 2, offset: (7.0, 7.0))),
+                ),
                 // The Brandywine, north to south under its bridge into a pool.
                 (
                     points: [
@@ -882,6 +939,20 @@
                         ((1235.0, -305.0), 40.0),
                     ],
                     wander: Some((amount: 4.0, scale: 40.0, octaves: 2, offset: (7.0, 7.0))),
+                ),
+                // The lake before Rivendell's halls, which mirrors them, the road low
+                // over it.
+                (
+                    points: [
+                        ((1682.0, -112.0), 34.0),
+                        ((1672.0, -72.0), 42.0),
+                        ((1650.0, -26.0), 50.0),
+                        ((1618.0, -8.0), 50.0),
+                        ((1624.0, 2.0), 58.0),
+                        ((1660.0, 4.0), 62.0),
+                        ((1676.0, 24.0), 44.0),
+                    ],
+                    wander: None,
                 ),
                 // The Anduin, from the south into the middle of the road, widening
                 // down the causeway to the kings, narrowing past them through the
@@ -919,7 +990,7 @@
             // Bag End's hill, on the outside of the last of Hobbiton's sweeps, and
             // Amon Hen, on the outside of the last bend.
             (center: (320.6, -711.3), radius: 170.0, height: 32.0, climbed: true),
-            (center: (40.0, 400.0), radius: 150.0, height: 20.0, climbed: true),
+            (center: (78.0, 392.0), radius: 150.0, height: 20.0, climbed: true),
             // The hills of Hobbiton, either side of the road past the bridge, rising
             // behind the hobbit holes dug into their flanks.
             (center: (184.7, -517.5), radius: 120.0, height: 28.0, climbed: true),
@@ -939,7 +1010,7 @@
             // head its halls stand on, one over another.
             (center: (1735.0, -200.0), radius: 80.0, height: 40.0),
             (center: (1745.0, -90.0), radius: 70.0, height: 36.0),
-            (center: (1650.0, 180.0), radius: 100.0, height: 60.0),
+            (center: (1695.0, 180.0), radius: 100.0, height: 60.0),
             // The mountain of rock the kings of the Argonath guard: its cliffs close
             // in on the river at the kings, rising sheer from the water just past
             // them, and run on either side of the gorge past them; either side of
@@ -966,9 +1037,9 @@
         cuttings: [
             // The cliffs on the right of Rivendell's valley, down which its
             // waterfalls pour.
-            (span: Span(2360.1, 2455.0), side: Right, height: 32.0),
-            (span: Span(2425.0, 2770.0), side: Right, height: 32.0, ledge: 4.0),
-            (span: Span(2740.0, 2835.1), side: Right, height: 32.0),
+            (span: Span(2360.1, 2395.0), side: Right, height: 32.0),
+            (span: Span(2520.0, 2770.0), side: Right, height: 32.0, ledge: 6.0),
+            (span: Span(2740.0, 2875.0), side: Right, height: 32.0),
             // The Walls of Moria, sheer and higher than the doors in them, closing
             // in on the way to them; and the rock round its east gate.
             (span: Span(3760.1, 3880.1), side: Left, height: 54.0),
@@ -984,24 +1055,330 @@
         // hide their feet, and the gardens before the hobbit holes, level with
         // their doors: their middles, radii and heights (m).
         terraces: [
-            // A hobbit hole's doorstep, cut into the hill.
-            (center: (261.1, -446.4), radius: 3.0, height: 8.9, skirt: 8.0),
-            // A hobbit hole's doorstep, cut into the hill.
-            (center: (220.8, -427.7), radius: 3.0, height: 11.0, skirt: 8.0),
-            // A hobbit hole's doorstep, cut into the hill.
-            (center: (180.3, -414.7), radius: 3.0, height: 7.1, skirt: 8.0),
-            // A hobbit hole's doorstep, cut into the hill.
-            (center: (139.1, -431.8), radius: 3.0, height: 9.5, skirt: 8.0),
-            // A hobbit hole's doorstep, cut into the hill.
-            (center: (390.2, -481.7), radius: 3.0, height: 13.5, skirt: 8.0),
-            // A hobbit hole's doorstep, cut into the hill.
-            (center: (393.4, -454.7), radius: 3.0, height: 16.1, skirt: 8.0),
-            // A hobbit hole's doorstep, cut into the hill.
-            (center: (409.4, -422.2), radius: 3.0, height: 12.8, skirt: 8.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (274.5, -480.2), radius: 3.6, height: 5.41, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (269.7, -481.6), radius: 3.6, height: 6.45, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (265.0, -480.8), radius: 3.6, height: 7.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (260.9, -478.1), radius: 3.6, height: 8.55, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (257.4, -474.5), radius: 3.6, height: 9.60, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (254.6, -470.4), radius: 3.6, height: 10.65, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (252.1, -466.0), radius: 3.6, height: 11.70, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (249.9, -461.5), radius: 3.6, height: 12.75, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (247.7, -457.0), radius: 3.6, height: 13.80, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (245.4, -452.6), radius: 3.6, height: 14.84, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (243.0, -448.2), radius: 3.6, height: 15.89, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (240.2, -444.1), radius: 3.6, height: 16.94, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (236.9, -440.3), radius: 3.6, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (233.0, -437.2), radius: 3.6, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (228.7, -434.7), radius: 3.6, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (224.1, -432.6), radius: 3.6, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (219.5, -430.7), radius: 3.6, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (214.8, -429.1), radius: 3.6, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (210.0, -427.8), radius: 3.6, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (205.1, -426.8), radius: 3.6, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (200.1, -426.0), radius: 3.6, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (195.2, -425.4), radius: 3.6, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (190.2, -425.1), radius: 3.6, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (185.2, -424.9), radius: 3.6, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (180.2, -424.7), radius: 3.6, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (233.8, -448.7), radius: 9.5, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (217.3, -438.7), radius: 9.5, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (198.6, -434.2), radius: 9.5, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (179.5, -432.9), radius: 9.5, height: 17.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (110.4, -406.5), radius: 3.6, height: 1.97, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (115.2, -407.8), radius: 3.6, height: 2.11, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (120.0, -409.2), radius: 3.6, height: 2.24, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (124.9, -410.4), radius: 3.6, height: 2.38, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (129.7, -411.5), radius: 3.6, height: 2.51, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (134.7, -412.3), radius: 3.6, height: 2.65, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (139.7, -412.7), radius: 3.6, height: 2.78, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (144.6, -412.3), radius: 3.6, height: 2.76, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (149.4, -410.9), radius: 3.6, height: 2.72, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (154.1, -409.1), radius: 3.6, height: 2.68, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (158.8, -407.4), radius: 3.6, height: 2.64, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (163.6, -406.0), radius: 3.6, height: 2.60, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (168.5, -405.1), radius: 3.6, height: 2.56, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (173.5, -404.5), radius: 3.6, height: 2.53, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (178.4, -404.1), radius: 3.6, height: 2.49, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (183.4, -403.8), radius: 3.6, height: 2.45, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (188.4, -403.8), radius: 3.6, height: 2.41, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (193.4, -404.1), radius: 3.6, height: 2.40, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (198.4, -404.5), radius: 3.6, height: 2.40, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (203.3, -405.2), radius: 3.6, height: 2.40, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (208.3, -406.2), radius: 3.6, height: 2.40, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (213.1, -407.3), radius: 3.6, height: 2.40, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (217.9, -408.7), radius: 3.6, height: 2.40, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (222.7, -410.3), radius: 3.6, height: 2.40, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (227.3, -412.1), radius: 3.6, height: 2.40, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (231.9, -414.1), radius: 3.6, height: 2.40, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (236.4, -416.4), radius: 3.6, height: 2.40, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (240.8, -418.8), radius: 3.6, height: 2.41, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (245.1, -421.2), radius: 3.6, height: 2.45, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (249.4, -423.8), radius: 3.6, height: 2.49, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (253.5, -426.6), radius: 3.6, height: 2.52, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (257.3, -429.9), radius: 3.6, height: 2.56, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (260.5, -433.7), radius: 3.6, height: 2.61, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (263.1, -438.0), radius: 3.6, height: 2.79, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (265.5, -442.3), radius: 3.6, height: 2.97, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (267.8, -446.8), radius: 3.6, height: 3.15, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (269.9, -451.3), radius: 3.6, height: 3.33, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (271.8, -456.0), radius: 3.6, height: 3.52, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (273.6, -460.6), radius: 3.6, height: 3.70, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (275.3, -465.3), radius: 3.6, height: 3.88, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (279.1, -484.8), radius: 3.6, height: 4.55, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (278.2, -489.7), radius: 3.6, height: 4.69, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (277.3, -494.6), radius: 3.6, height: 4.84, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (277.0, -499.6), radius: 3.6, height: 4.98, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (277.2, -504.6), radius: 3.6, height: 5.12, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (277.6, -509.6), radius: 3.6, height: 5.27, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (278.2, -514.5), radius: 3.6, height: 5.41, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (279.1, -519.4), radius: 3.6, height: 5.55, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (280.2, -524.3), radius: 3.6, height: 5.70, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (281.6, -529.1), radius: 3.6, height: 5.84, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (283.6, -533.7), radius: 3.6, height: 5.98, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (286.4, -537.8), radius: 3.6, height: 6.13, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (289.8, -541.5), radius: 3.6, height: 6.27, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (293.5, -544.8), radius: 3.6, height: 6.41, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (297.6, -547.7), radius: 3.6, height: 6.55, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (302.0, -550.0), radius: 3.6, height: 6.70, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (306.8, -551.4), radius: 3.6, height: 6.84, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (311.8, -552.0), radius: 3.6, height: 6.98, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (316.8, -552.4), radius: 3.6, height: 7.13, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (321.8, -552.8), radius: 3.6, height: 7.27, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (326.7, -553.5), radius: 3.6, height: 7.41, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (331.5, -554.7), radius: 3.6, height: 7.61, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (336.3, -556.3), radius: 3.6, height: 7.91, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (340.9, -558.1), radius: 3.6, height: 8.20, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (345.5, -560.1), radius: 3.6, height: 8.49, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (350.1, -562.2), radius: 3.6, height: 8.78, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (354.5, -564.4), radius: 3.6, height: 9.07, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (358.9, -566.8), radius: 3.6, height: 9.37, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (363.2, -569.4), radius: 3.6, height: 9.51, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (367.3, -572.2), radius: 3.6, height: 9.52, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (371.3, -575.3), radius: 3.6, height: 9.53, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (375.1, -578.5), radius: 3.6, height: 9.55, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (378.9, -581.7), radius: 3.6, height: 9.56, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (382.8, -584.9), radius: 3.6, height: 9.57, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (386.8, -587.9), radius: 3.6, height: 9.59, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (391.0, -590.6), radius: 3.6, height: 9.60, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (409.9, -596.5), radius: 3.6, height: 8.83, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (414.9, -596.8), radius: 3.6, height: 8.50, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (419.9, -596.9), radius: 3.6, height: 8.18, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (424.9, -596.9), radius: 3.6, height: 7.85, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (429.9, -596.8), radius: 3.6, height: 7.52, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (434.9, -596.8), radius: 3.6, height: 7.20, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (416.4, -408.6), radius: 3.6, height: 4.99, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (411.5, -409.8), radius: 3.6, height: 5.43, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (406.6, -411.0), radius: 3.6, height: 5.87, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (401.8, -412.3), radius: 3.6, height: 6.31, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (397.1, -414.0), radius: 3.6, height: 6.76, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (392.6, -416.1), radius: 3.6, height: 7.20, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (388.4, -418.8), radius: 3.6, height: 7.53, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (384.8, -422.2), radius: 3.6, height: 7.62, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (381.7, -426.2), radius: 3.6, height: 7.71, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (379.1, -430.4), radius: 3.6, height: 7.80, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (376.7, -434.8), radius: 3.6, height: 7.89, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (374.5, -439.3), radius: 3.6, height: 7.97, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (372.5, -443.9), radius: 3.6, height: 8.06, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (370.7, -448.6), radius: 3.6, height: 8.15, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (369.2, -453.3), radius: 3.6, height: 8.24, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (367.9, -458.2), radius: 3.6, height: 8.33, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (367.0, -463.1), radius: 3.6, height: 8.42, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (366.5, -468.0), radius: 3.6, height: 8.51, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (366.5, -473.0), radius: 3.6, height: 8.60, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (366.9, -478.0), radius: 3.6, height: 8.69, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (367.6, -483.0), radius: 3.6, height: 8.77, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (368.4, -487.9), radius: 3.6, height: 8.86, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (369.1, -492.8), radius: 3.6, height: 8.95, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (302.1, -555.0), radius: 3.6, height: 5.27, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (301.2, -559.9), radius: 3.6, height: 6.26, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (299.8, -569.7), radius: 3.6, height: 8.25, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (300.8, -574.6), radius: 3.6, height: 9.24, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (302.6, -579.2), radius: 3.6, height: 10.23, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (304.9, -583.7), radius: 3.6, height: 11.22, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (308.0, -587.6), radius: 3.6, height: 12.22, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (312.2, -590.0), radius: 3.6, height: 13.21, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (317.1, -588.9), radius: 3.6, height: 14.20, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (321.5, -586.6), radius: 3.6, height: 15.20, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (325.6, -583.8), radius: 3.6, height: 16.19, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (329.7, -580.8), radius: 3.6, height: 17.18, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (333.7, -577.9), radius: 3.6, height: 18.17, skirt: 5.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (254.5, -440.0), radius: 7.5, height: 2.60, skirt: 3.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (235.5, -425.9), radius: 7.5, height: 2.40, skirt: 3.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (213.3, -416.5), radius: 7.5, height: 2.40, skirt: 3.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (189.8, -412.6), radius: 7.5, height: 2.40, skirt: 3.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (166.2, -414.4), radius: 7.5, height: 2.60, skirt: 3.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (143.7, -420.8), radius: 7.5, height: 2.80, skirt: 3.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (377.7, -492.7), radius: 7.5, height: 9.00, skirt: 3.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (375.3, -467.7), radius: 7.5, height: 8.50, skirt: 3.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (382.0, -444.2), radius: 7.5, height: 8.00, skirt: 3.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (395.7, -424.1), radius: 7.5, height: 7.50, skirt: 3.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (330.3, -562.9), radius: 7.5, height: 7.50, skirt: 3.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (360.5, -576.7), radius: 7.5, height: 9.50, skirt: 3.0),
+            // Hobbiton's ground: a doorstep, or a stretch of a lane.
+            (center: (337.5, -584.5), radius: 7.5, height: 19.00, skirt: 3.0),
             // The mill, by the water.
             (center: (103.4, -402.7), radius: 5.5, height: 1.7, skirt: 4.0),
             // The Green Dragon, by the road, raised well over its fence.
-            (center: (341.0, -518.6), radius: 15.0, height: 8.3, skirt: 8.0),
+            (center: (300.0, -480.0), radius: 14.0, height: 4.2, skirt: 6.0),
             // Bag End's doorstep, cut into its hill.
             (center: (382.5, -607.3), radius: 3.5, height: 20.6, skirt: 8.0),
             // A house of Bree.
@@ -1015,13 +1392,14 @@
             // The ruins of Amon Sûl, on Weathertop's summit, 25 m over the road:
             // the summit levelled under them, so they stand on it whole.
             (center: (1271.7, -669.7), radius: 18.0, height: 75.0, skirt: 8.0),
-            // Rivendell's halls, one over another: the pavilion to the left of the
-            // others, 4 m over the road, the Last Homely House on a ledge 10 m over
-            // it, and the tower on a ledge at the edge of the rock behind, 16 m
-            // over it, where nothing of the rock hides it from the road.
-            (center: (1624.5, 49.0), radius: 6.0, height: 22.8, skirt: 8.0),
-            (center: (1620.0, 110.0), radius: 20.0, height: 31.0, skirt: 10.0),
-            (center: (1577.1, 151.9), radius: 6.0, height: 38.2, skirt: 8.0),
+            // Rivendell's halls, about the head of their lake and one over
+            // another up the rock (see `rivendell`, the courts on them).
+            (center: (1659.0, 74.0), radius: 13.0, height: 3.2, skirt: 7.0),
+            (center: (1700.0, 84.0), radius: 18.0, height: 7.0, skirt: 7.0),
+            (center: (1622.0, 92.0), radius: 9.0, height: 7.0, skirt: 7.0),
+            (center: (1663.0, 116.0), radius: 25.0, height: 13.0, skirt: 7.0),
+            (center: (1625.0, 147.0), radius: 9.0, height: 24.0, skirt: 7.0),
+            (center: (1657.0, 157.0), radius: 9.5, height: 34.0, skirt: 7.0),
         ],
         mountains: [
             // Low hills round the horizon.
@@ -1056,8 +1434,8 @@
         // hedgerows through the Shire, fences where the road splits in
         // Lothlórien, and stone walls everywhere else.
         walls: [
-            (span: Span(5616.5, 867.0), side: Left, style: Fence),
-            (span: Span(5616.5, 867.0), side: Right, style: Fence),
+            (span: Span(5519.3, 867.0), side: Left, style: Fence),
+            (span: Span(5519.3, 867.0), side: Right, style: Fence),
             (span: Span(968.0, 982.0), side: Left, style: Fence),
             (span: Span(1013.0, 1027.0), side: Right, style: Fence),
             (span: Span(867.0, 1085.1), side: Left, style: Hedge),
@@ -1072,6 +1450,9 @@
             (span: Span(2788.1, 2802.1), side: Right, style: Fence),
             (span: Span(4143.1, 4157.1), side: Left, style: Fence),
             (span: Span(4143.1, 4157.1), side: Right, style: Fence),
+            // By Rivendell's lake, which mirrors its halls.
+            (span: Span(2400.0, 2850.0), side: Left, style: Fence),
+            (span: Span(2500.0, 2850.0), side: Right, style: Fence),
             // Where the road splits three ways in Lothlórien, low fences, so
             // that each way is seen through the wood between them.
             (span: Span(4187.1, 4537.1), side: Left, style: Fence),
@@ -1087,8 +1468,10 @@
         bridges: [
             (span: Span(885.1, 945.1), style: OldWooden, fence: 1.2),
             (span: Span(2300.1, 2360.1), style: OldWooden, fence: 0.75),
+            // Low over Rivendell's lake.
+            (span: Span(2686.0, 2816.0), style: OldWooden, fence: 0.3),
             (span: Span(4880.5, 5206.5), style: OldWooden, fence: 0.75),
-            (span: Span(375.0, 455.0), style: OldWooden, fence: 1.2),
+            (span: Span(348.0, 566.0), style: OldWooden, fence: 0.3),
         ],
         gantries: [
             (along: 0.0, color: (0.86, 0.68, 0.22), text: Some("FELLOWSHIP ROAD")),
@@ -1104,7 +1487,7 @@
         ],
         billboards: [
             (
-                along: 150.0,
+                along: 103.0,
                 side: Right,
                 text: "MOTORUST",
                 color: (0.1, 0.1, 0.12),
@@ -1123,18 +1506,11 @@
         houses: (
             max: 0,
             paints: [(0.93, 0.86, 0.66), (0.86, 0.74, 0.52), (0.95, 0.93, 0.86)],
-            spans: [Span(5656.5, 300.0), Span(1085.1, 1299.1)],
+            spans: [Span(5549.9, 300.0), Span(1085.1, 1299.1)],
             style: Cottage,
         ),
         grandstands: [(along: 60.0, side: Left, lateral: 16.5, length: 30.0)],
         soil: Granite,
-        // Down the cliffs of Rivendell, on the right of the valley: where
-        // the foot of the cliff is low, by the road.
-        waterfalls: [
-            (along: 2419.1, side: Right, width: 8.0),
-            (along: 2773.1, side: Right, width: 8.0),
-            (along: 2811.1, side: Right, width: 12.0),
-        ],
         // A clear summer's day, in its plain colours, the snow of the
         // mountains far off; the rivers and lakes green-grey.
         sky: Temperate,
@@ -1166,48 +1542,8 @@
             ),
             (area: Road(span: Span(1329.1, 2360.1), near: 14.0, far: 120.0), kinds: [Susuki]),
             (area: Road(span: Span(4587.1, 4880.5), near: 14.0, far: 60.0), kinds: [Susuki]),
-            // A hobbit hole's garden.
             (
-                area: Round(center: (261.4, -443.5), inner: 0.0, outer: 4.0),
-                kinds: [Phlox, White],
-            ),
-            // A hobbit hole's garden.
-            (
-                area: Round(center: (219.8, -425.4), inner: 0.0, outer: 4.0),
-                kinds: [Phlox, White],
-            ),
-            // A hobbit hole's garden.
-            (
-                area: Round(center: (178.4, -411.7), inner: 0.0, outer: 4.0),
-                kinds: [Phlox, White],
-            ),
-            // A hobbit hole's garden.
-            (
-                area: Round(center: (138.2, -429.6), inner: 0.0, outer: 4.0),
-                kinds: [Phlox, White],
-            ),
-            // A hobbit hole's garden.
-            (
-                area: Round(center: (388.2, -480.6), inner: 0.0, outer: 4.0),
-                kinds: [Phlox, White],
-            ),
-            // A hobbit hole's garden.
-            (
-                area: Round(center: (391.2, -453.6), inner: 0.0, outer: 4.0),
-                kinds: [Phlox, White],
-            ),
-            // A hobbit hole's garden.
-            (
-                area: Round(center: (406.0, -421.3), inner: 0.0, outer: 4.0),
-                kinds: [Phlox, White],
-            ),
-            // A hobbit hole's garden.
-            (
-                area: Round(center: (381.6, -602.7), inner: 0.0, outer: 4.0),
-                kinds: [Phlox, White],
-            ),
-            (
-                area: Road(span: Span(5616.5, 140.0), near: 14.0, far: 90.0),
+                area: Road(span: Span(5519.3, 270.0), near: 14.0, far: 90.0),
                 kinds: [FallenLeaves],
             ),
             (area: Road(span: Span(1085.1, 1299.1), near: 12.0, far: 70.0), kinds: [BareEarth]),
@@ -1220,13 +1556,13 @@
                 kinds: [FallenLeaves],
             ),
             (
-                area: Road(span: Span(5206.5, 5616.5), near: 14.0, far: 100.0),
+                area: Road(span: Span(5206.5, 5519.3), near: 14.0, far: 100.0),
                 kinds: [FallenLeaves, BareEarth],
             ),
             // The shoulders of the roads, between the asphalt and the walls: grass,
             // and under the trees of the wood at the start, Rivendell's and
             // Lothlórien's, fallen leaves and bare earth in patches.
-            (area: Shoulders(span: Span(5616.5, 140.0)), kinds: [FallenLeaves, BareEarth]),
+            (area: Shoulders(span: Span(5519.3, 270.0)), kinds: [FallenLeaves, BareEarth]),
             (area: Shoulders(span: Span(2360.1, 2819.1)), kinds: [FallenLeaves, BareEarth]),
             (area: Shoulders(span: Span(4133.1, 4587.1)), kinds: [FallenLeaves]),
             // Earth worn bare on the moor up Weathertop, and on Caradhras.
@@ -1246,7 +1582,12 @@
         // its far side and down its cliffs on the right, grass on its
         // ledges and gentler slopes, and moss on its faces.
         turf: [
-            (center: (285.0, -495.0), radius: 250.0, steepest: 0.45),
+            // The banks of Rivendell's lake.
+            (center: (1674.0, -10.0), radius: 72.0, steepest: 0.3, banks: true),
+            (center: (1682.0, 20.0), radius: 74.0, steepest: 0.3, banks: true),
+            // The rock between the ways of its split.
+            (center: (1600.0, -200.0), radius: 115.0, steepest: 0.82),
+            (center: (285.0, -495.0), radius: 250.0, steepest: 0.2, banks: true),
             // Weathertop's flanks, risen over the road climbing them:
             // grass up its slopes, the rock out between.
             (center: (1225.0, -665.0), radius: 260.0, steepest: 0.6),
@@ -1254,7 +1595,7 @@
             (center: (1740.0, -145.0), radius: 130.0, steepest: 0.6),
             (center: (1555.0, -320.0), radius: 100.0, steepest: 0.6),
             (center: (1545.0, -170.0), radius: 100.0, steepest: 0.6),
-            (center: (1550.0, -20.0), radius: 100.0, steepest: 0.6),
+            (center: (1550.0, -20.0), radius: 100.0, steepest: 0.82),
         ],
         // The rock on the right of the road down the Anduin's gorge,
         // from 4590 to 4735 m: a browner stone.
@@ -1269,8 +1610,6 @@
             // What grows by the road, and its rock faces, made in code.
             "woods": (
                 crags: [
-                    // Rivendell's cliffs, between its waterfalls.
-                    (span: Span(2440.0, 2755.0), side: Right, stone: (0.4, 0.41, 0.38), hard: (0.53, 0.53, 0.49), bed: 2.8),
                     // Moria's east gate, and the Anduin's gorge.
                     (span: Span(4085.0, 4185.0), side: Left, stone: (0.4, 0.41, 0.38), hard: (0.53, 0.53, 0.49), bed: 2.2),
                     (span: Span(4085.0, 4185.0), side: Right, stone: (0.4, 0.41, 0.38), hard: (0.53, 0.53, 0.49), bed: 2.2),
@@ -1279,11 +1618,11 @@
                 groves: [
                     // The wood the race starts in: old oaks and beeches, the low sun
                     // between them.
-                    (span: Span(5616.5, 140.0), plants: [Oak, Beech, Oak, Beech, Spruce], near: 14.8, far: 56.0, every: 4.6, wild: 0.85),
-                    (span: Span(5616.5, 140.0), plants: [Bracken, Bracken, Hawthorn, Bracken, Granite], near: 13.4, far: 40.0, every: 2.2, wild: 0.85),
-                    (span: Span(5531.4, 240.0), plants: [Woodland], near: 56.0, far: 190.0, every: 4.4, wild: 0.85),
+                    (span: Span(5519.3, 300.0), plants: [Oak, Beech, Oak, Beech, Spruce], near: 14.8, far: 56.0, every: 4.6, wild: 0.85),
+                    (span: Span(5519.3, 300.0), plants: [Bracken, Bracken, Hawthorn, Bracken, Granite], near: 13.4, far: 40.0, every: 2.2, wild: 0.85),
+                    (span: Span(5454.4, 290.0), plants: [Woodland], near: 56.0, far: 190.0, every: 4.4, wild: 0.85),
                     // Hobbiton: hedges and a few great trees on its lawns.
-                    (span: Span(140.0, 867.0), plants: [Oak, Hawthorn, Beech, Hawthorn, Oak], near: 17.0, far: 90.0, every: 11.0, wild: 0.85),
+                    (span: Span(300.0, 867.0), plants: [Oak, Hawthorn, Beech, Hawthorn, Oak], near: 17.0, far: 90.0, every: 11.0, wild: 0.85),
                     // The Shire's fields: rows of poplars, hawthorns between.
                     (span: Span(867.0, 1085.1), plants: [Poplar, Oak, Hawthorn, Poplar], near: 15.5, far: 70.0, every: 7.0, wild: 0.35),
                     // Round Bree.
@@ -1297,13 +1636,13 @@
                     (span: Span(1959.1, 2330.0), plants: [Bracken, Granite, Bracken, Bracken], near: 13.4, far: 38.0, every: 1.9, wild: 0.85),
                     (span: Span(1940.0, 2360.0), plants: [SpruceWood], near: 50.0, far: 190.0, every: 3.4, wild: 0.85),
                     // Rivendell in autumn: copper, gold and red.
-                    (span: Span(2360.1, 2819.1), plants: [CopperBeech, RedMaple, CopperBeech, Birch], near: 14.8, far: 52.0, every: 3.2, wild: 0.85),
+                    (span: Span(2360.1, 2570.0), plants: [CopperBeech, RedMaple, CopperBeech, Birch], near: 14.8, far: 52.0, every: 3.2, wild: 0.85),
                     (span: Span(2360.1, 2819.1), plants: [Bracken, Hawthorn, Bracken, Granite], near: 13.4, far: 34.0, every: 2.6, wild: 0.85),
                     (span: Span(2340.0, 2840.0), plants: [TurnedWood, TurnedWood, SpruceWood], near: 50.0, far: 220.0, every: 3.6, wild: 0.85),
                     // Up Caradhras: spruces to begin with, then nothing but heather,
                     // rock and what trees the snow has killed.
-                    (span: Span(2819.1, 3200.0), plants: [Spruce, Spruce, Spruce, Granite], near: 14.8, far: 60.0, every: 2.6, wild: 0.85),
-                    (span: Span(2819.1, 3200.0), plants: [SpruceWood], near: 52.0, far: 200.0, every: 3.6, wild: 0.85),
+                    (span: Span(2935.0, 3200.0), plants: [Spruce, Spruce, Spruce, Granite], near: 14.8, far: 60.0, every: 2.6, wild: 0.85),
+                    (span: Span(2935.0, 3200.0), plants: [SpruceWood], near: 52.0, far: 200.0, every: 3.6, wild: 0.85),
                     (span: Span(3150.0, 3740.0), plants: [Granite, Snag, Spruce, Granite], near: 15.5, far: 90.0, every: 7.0, wild: 0.85),
                     (span: Span(3150.0, 3740.0), plants: [Heather, DryGrass, Heather, Bracken], near: 13.4, far: 56.0, every: 1.5, wild: 0.85),
                     // Lothlórien: silver trunks under gold.
@@ -1311,12 +1650,12 @@
                     (span: Span(4163.1, 4587.1), plants: [Bracken, Broadleaves, Bracken, Hawthorn], near: 13.4, far: 34.0, every: 3.4, wild: 0.85),
                     (span: Span(4163.1, 4599.2), plants: [TurnedWood], near: 60.0, far: 200.0, every: 4.6, wild: 0.85),
                     // The Anduin: birches and spruces on its banks.
-                    (span: Span(4587.1, 5396.4), plants: [Birch, Spruce, Birch, Granite, Spruce], near: 15.5, far: 80.0, every: 5.4, wild: 0.85),
-                    (span: Span(4587.1, 5396.4), plants: [Heather, Bracken, Gorse, DryGrass], near: 13.4, far: 46.0, every: 3.0, wild: 0.85),
-                    (span: Span(4599.2, 5401.4), plants: [SpruceWood, SpruceWood, Woodland], near: 74.0, far: 240.0, every: 4.4, wild: 0.85),
+                    (span: Span(4587.1, 5351.4), plants: [Birch, Spruce, Birch, Granite, Spruce], near: 15.5, far: 80.0, every: 5.4, wild: 0.85),
+                    (span: Span(4587.1, 5351.4), plants: [Heather, Bracken, Gorse, DryGrass], near: 13.4, far: 46.0, every: 3.0, wild: 0.85),
+                    (span: Span(4599.2, 5355.2), plants: [SpruceWood, SpruceWood, Woodland], near: 74.0, far: 240.0, every: 4.4, wild: 0.85),
                     // Amon Hen, its beeches beginning to turn.
-                    (span: Span(5396.5, 5616.5), plants: [Beech, CopperBeech, Oak, Beech], near: 14.8, far: 56.0, every: 4.4, wild: 0.85),
-                    (span: Span(5396.5, 5616.5), plants: [Bracken, Hawthorn, Bracken], near: 13.4, far: 36.0, every: 3.0, wild: 0.85),
+                    (span: Span(5351.5, 5519.3), plants: [Beech, CopperBeech, Oak, Beech], near: 14.8, far: 56.0, every: 4.4, wild: 0.85),
+                    (span: Span(5351.5, 5519.3), plants: [Bracken, Hawthorn, Bracken], near: 13.4, far: 36.0, every: 3.0, wild: 0.85),
                     // And the hills, all round.
                     (span: Lap, plants: [Woodland, Woodland, Oak, SpruceWood, Oak], near: 96.0, far: 280.0, every: 6.5, wild: 0.85),
                 ],
@@ -1350,49 +1689,95 @@
                     // it, ahead all the way round.
                     (
                         model: HobbitDoorBlue,
-                        spot: Road(along: 613.9, lateral: 84.7),
-                        scale: 1.4,
-                        facing_riders: true,
-                    ),
-                    (
-                        model: HobbitDoorRed,
-                        spot: Road(along: 503.9, lateral: 103.5),
-                        scale: 1.4,
-                        facing_riders: true,
-                    ),
-                    (
-                        model: HobbitDoorYellow,
-                        spot: Road(along: 434.0, lateral: 101.9),
-                        scale: 1.4,
-                        facing_riders: true,
+                        spot: At(position: (251.1, -443.7), heading: -2.4086),
+                        scale: 1.65,
                     ),
                     (
                         model: HobbitDoorGreen,
-                        spot: Road(along: 398.0, lateral: 128.3),
-                        scale: 1.4,
-                        facing_riders: true,
-                    ),
-                    (model: Mill, spot: Road(along: 360.0, lateral: 108.0), facing_riders: true),
-                    (
-                        model: HobbitDoorGreen,
-                        spot: At(position: (391.1, -482.2), heading: 2.0816),
-                        scale: 1.4,
+                        spot: At(position: (233.1, -430.3), heading: -2.6354),
+                        scale: 1.65,
                     ),
                     (
                         model: HobbitDoorRed,
-                        spot: At(position: (394.3, -455.2), heading: 2.0208),
-                        scale: 1.4,
+                        spot: At(position: (212.3, -421.4), heading: -2.9322),
+                        scale: 1.65,
                     ),
                     (
                         model: HobbitDoorYellow,
-                        spot: At(position: (410.3, -422.5), heading: 1.8387),
-                        scale: 1.4,
+                        spot: At(position: (189.9, -417.6), heading: 3.1241),
+                        scale: 1.65,
                     ),
-                    (model: GreenDragonSign, spot: Road(along: 668.0, lateral: 13.5), turn: -0.79),
-                    (model: GreenDragon, spot: Road(along: 700.0, lateral: 34.0), facing_riders: true),
-                    (model: BagEnd, spot: Road(along: 770.0, lateral: 70.0), facing_riders: true),
-                    (model: BagEndOak, spot: Road(along: 778.0, lateral: 84.0)),
-                    (model: PartyTree, spot: Road(along: 800.0, lateral: 50.0)),
+                    (
+                        model: HobbitDoorBlue,
+                        spot: At(position: (167.4, -419.3), heading: 2.8972),
+                        scale: 1.65,
+                    ),
+                    (
+                        model: HobbitDoorGreen,
+                        spot: At(position: (145.6, -425.4), heading: 2.7402),
+                        scale: 1.65,
+                    ),
+                    (
+                        model: HobbitDoorGreen,
+                        spot: At(position: (230.6, -453.2), heading: -2.5220),
+                        scale: 1.65,
+                    ),
+                    (
+                        model: HobbitDoorYellow,
+                        spot: At(position: (215.2, -443.8), heading: -2.7489),
+                        scale: 1.65,
+                    ),
+                    (
+                        model: HobbitDoorRed,
+                        spot: At(position: (197.7, -439.6), heading: -2.9758),
+                        scale: 1.65,
+                    ),
+                    (
+                        model: HobbitDoorBlue,
+                        spot: At(position: (179.9, -438.4), heading: 3.0805),
+                        scale: 1.65,
+                    ),
+                    (
+                        model: HobbitDoorBlue,
+                        spot: At(position: (382.4, -490.9), heading: 1.2217),
+                        scale: 1.65,
+                    ),
+                    (
+                        model: HobbitDoorGreen,
+                        spot: At(position: (380.3, -467.9), heading: 1.6057),
+                        scale: 1.65,
+                    ),
+                    (
+                        model: HobbitDoorRed,
+                        spot: At(position: (386.6, -446.2), heading: 1.9897),
+                        scale: 1.65,
+                    ),
+                    (
+                        model: HobbitDoorYellow,
+                        spot: At(position: (399.2, -427.7), heading: 2.3736),
+                        scale: 1.65,
+                    ),
+                    (
+                        model: HobbitDoorRed,
+                        spot: At(position: (330.6, -567.9), heading: 3.0718),
+                        scale: 1.65,
+                    ),
+                    (
+                        model: HobbitDoorBlue,
+                        spot: At(position: (360.2, -581.7), heading: -3.0892),
+                        scale: 1.65,
+                    ),
+                    (
+                        model: HobbitDoorYellow,
+                        spot: At(position: (337.7, -589.5), heading: 3.1067),
+                        scale: 1.65,
+                    ),
+                    (model: Mill, spot: At(position: (103.7, -402.8), heading: -2.7611),),
+                    (model: GreenDragonSign, spot: Road(along: 598.0, lateral: 13.5), turn: -0.79),
+                    (model: GreenDragon, spot: At(position: (300.0, -480.0), heading: -2.6581),),
+                    (model: BagEnd, spot: At(position: (383.2, -608.9), heading: 2.6411),),
+                    (model: BagEndOak, spot: At(position: (386.3, -626.9), heading: 2.6953),),
+                    (model: PartyTree, spot: At(position: (427.4, -614.6), heading: 2.3396),),
                     // The old tree the hobbits hid under, on the outside of the last of
                     // Hobbiton's sweeps; past the Brandywine, a scarecrow in the Shire's
                     // fields, and a pile of logs by the road.
@@ -1426,20 +1811,40 @@
                     // over the road, and a tower on a crag over it.
                     (model: ElvenLamp, spot: Road(along: 2370.5, lateral: 13.5)),
                     (model: ElvenLamp, spot: Road(along: 2380.0, lateral: -14.4)),
-                    (model: ElvenLamp, spot: Road(along: 2800.0, lateral: 14.6)),
-                    (model: ElvenLamp, spot: Road(along: 2790.5, lateral: -13.5)),
-                    (model: Gazebo, spot: Road(along: 2815.0, lateral: 48.0), facing_riders: true),
+                    (
+                        model: Gazebo,
+                        spot: At(position: (1659.0, 68.0), heading: 0.6312),
+                        scale: 1.5,
+                    ),
                     (
                         model: LastHomelyHouse,
-                        spot: Road(along: 2857.1, lateral: 58.0),
-                        facing_riders: true,
+                        spot: At(position: (1663.0, 116.0), heading: 0.4935),
+                        scale: 1.6,
+                    ),
+                    (
+                        model: LastHomelyHouse,
+                        spot: At(position: (1700.0, 84.0), heading: 0.7519),
+                        scale: 1.15,
                     ),
                     (
                         model: ElvenTower,
-                        spot: Road(along: 2891.7, lateral: 50.3),
-                        scale: 1.25,
-                        facing_riders: true,
+                        spot: At(position: (1625.0, 147.0), heading: 0.2479),
+                        scale: 1.7,
                     ),
+                    (
+                        model: ElvenTower,
+                        spot: At(position: (1657.0, 157.0), heading: 0.5956),
+                        scale: 1.4,
+                    ),
+                    (
+                        model: Gazebo,
+                        spot: At(position: (1622.0, 92.0), heading: 0.3213),
+                        scale: 1.1,
+                    ),
+                    (model: ElvenLamp, spot: At(position: (1647.0, 66.0), heading: 0.0)),
+                    (model: ElvenLamp, spot: At(position: (1673.0, 70.0), heading: 0.0)),
+                    (model: ElvenLamp, spot: At(position: (1700.0, 76.0), heading: 0.0)),
+                    (model: ElvenLamp, spot: At(position: (1727.0, 72.0), heading: 0.0)),
                     // The Doors of Durin, open, in the sheer Walls of Moria: the road goes
                     // through them into the mountain, ahead of the riders coming round the
                     // last bend before it.
@@ -1466,184 +1871,310 @@
                     (model: ElvenBoat, spot: At(position: (226.0, 404.0), heading: 2.0)),
                     (
                         model: AmonHenSeat,
-                        spot: Road(along: 5376.5, lateral: 21.0),
+                        spot: Road(along: 5336.2, lateral: 21.0),
                         scale: 1.3,
                         turn: 1.5707964,
                     ),
                 ],
                 paths: [
-                    // The footpaths of Hobbiton, of bare earth: from the road past the bridge
-                    // up the hill on the left, past the gates of its holes, low and high,
-                    // and down to the road again, and from the low one along the water to
-                    // the mill; from the road up past the gates of the holes on the right;
-                    // and from the party tree past Bag End's gate and down round the Green
-                    // Dragon, past its front, to the road by its sign.
+                    // The lanes of Hobbiton, of bare earth: from the mill past the gates by
+                    // the water, and past the Green Dragon to the road; up the hill past
+                    // the row's; and along the knoll across the road (written, as the holes,
+                    // their terraces and the things, by
+                    // `tools/fellowship_dev/hobbiton_village.py`).
                     [
-                        (301.2, -384.0),
-                        (298.9, -387.2),
-                        (296.6, -390.5),
-                        (294.2, -393.8),
-                        (291.9, -397.1),
-                        (289.6, -400.4),
-                        (287.3, -403.6),
-                        (284.9, -406.9),
-                        (282.6, -410.2),
-                        (280.3, -413.5),
-                        (278.0, -416.8),
-                        (275.6, -420.0),
-                        (273.3, -423.3),
-                        (271.0, -426.6),
-                        (268.7, -429.9),
-                        (266.3, -433.1),
-                        (263.9, -435.8),
-                        (261.1, -437.5),
-                        (257.9, -437.7),
-                        (254.4, -436.7),
-                        (250.8, -435.3),
-                        (247.2, -433.8),
-                        (243.6, -432.3),
-                        (240.0, -430.9),
-                        (236.4, -429.4),
-                        (232.7, -427.9),
-                        (229.1, -426.5),
-                        (225.5, -425.0),
-                        (221.8, -423.5),
-                        (218.2, -422.1),
-                        (214.4, -420.8),
-                        (210.6, -419.6),
-                        (206.8, -418.3),
-                        (203.0, -417.1),
-                        (199.2, -415.9),
-                        (195.4, -414.7),
-                        (191.6, -413.4),
-                        (187.8, -412.2),
-                        (184.0, -411.0),
-                        (180.2, -410.1),
-                        (176.5, -409.8),
-                        (172.8, -410.5),
-                        (169.2, -411.8),
-                        (165.6, -413.3),
-                        (162.0, -414.9),
-                        (158.4, -416.5),
-                        (154.8, -418.1),
-                        (151.2, -419.7),
-                        (147.6, -421.3),
-                        (144.0, -422.9),
-                        (140.4, -424.6),
-                        (136.8, -426.2),
+                        (100.7, -404.0),
+                        (104.7, -404.9),
+                        (108.6, -406.0),
+                        (112.6, -407.1),
+                        (116.5, -408.2),
+                        (120.5, -409.3),
+                        (124.5, -410.3),
+                        (128.4, -411.2),
+                        (132.4, -412.0),
+                        (136.3, -412.5),
+                        (140.2, -412.7),
+                        (144.2, -412.4),
+                        (148.2, -411.4),
+                        (152.1, -409.9),
+                        (156.1, -408.4),
+                        (160.0, -406.9),
+                        (164.0, -405.9),
+                        (168.3, -405.2),
+                        (172.5, -404.6),
+                        (176.8, -404.2),
+                        (181.1, -403.9),
+                        (185.4, -403.8),
+                        (189.7, -403.8),
+                        (194.0, -404.1),
+                        (198.3, -404.5),
+                        (202.5, -405.1),
+                        (206.8, -405.9),
+                        (211.0, -406.8),
+                        (215.1, -407.9),
+                        (219.4, -409.2),
+                        (223.6, -410.7),
+                        (227.7, -412.3),
+                        (231.8, -414.1),
+                        (235.8, -416.1),
+                        (239.8, -418.2),
+                        (243.5, -420.3),
+                        (247.4, -422.5),
+                        (251.1, -424.8),
+                        (254.6, -427.4),
+                        (257.8, -430.2),
+                        (260.3, -433.5),
+                        (262.4, -436.8),
+                        (264.4, -440.3),
+                        (266.3, -443.8),
+                        (268.1, -447.4),
+                        (269.8, -451.2),
+                        (271.4, -454.9),
+                        (272.9, -458.8),
+                        (274.3, -462.6),
+                        (275.6, -466.5),
+                        (276.9, -470.3),
+                        (278.0, -474.2),
+                        (279.0, -478.0),
+                        (279.4, -481.9),
+                        (279.0, -485.9),
+                        (278.2, -489.9),
+                        (277.4, -494.0),
+                        (277.0, -498.0),
+                        (277.1, -502.2),
+                        (277.3, -506.4),
+                        (277.7, -510.7),
+                        (278.2, -514.9),
+                        (279.0, -519.0),
+                        (280.0, -523.5),
+                        (281.2, -527.9),
+                        (282.8, -532.2),
+                        (285.0, -536.0),
+                        (287.8, -539.4),
+                        (290.9, -542.6),
+                        (294.4, -545.6),
+                        (298.1, -548.1),
+                        (302.0, -550.0),
+                        (306.3, -551.3),
+                        (310.9, -552.0),
+                        (315.6, -552.3),
+                        (320.4, -552.6),
+                        (325.1, -553.1),
+                        (329.7, -554.1),
+                        (333.7, -555.4),
+                        (337.7, -556.9),
+                        (341.7, -558.4),
+                        (345.7, -560.1),
+                        (349.6, -561.9),
+                        (353.4, -563.8),
+                        (357.2, -565.8),
+                        (360.9, -567.9),
+                        (364.4, -570.1),
+                        (367.8, -572.6),
+                        (371.1, -575.2),
+                        (374.4, -577.9),
+                        (377.6, -580.6),
+                        (380.8, -583.3),
+                        (384.1, -585.9),
+                        (387.4, -588.4),
+                        (390.8, -590.6),
+                        (394.3, -592.5),
+                        (398.0, -594.0),
+                        (401.7, -595.1),
+                        (405.6, -595.9),
+                        (409.5, -596.5),
+                        (413.6, -596.8),
+                        (417.6, -596.9),
+                        (421.8, -596.9),
+                        (425.9, -596.9),
+                        (430.1, -596.8),
+                        (434.2, -596.8),
+                        (438.3, -596.8),
+                        (442.4, -597.0),
                     ],
                     [
-                        (136.8, -426.2),
-                        (133.8, -423.5),
-                        (130.7, -420.9),
-                        (127.7, -418.2),
-                        (124.7, -415.6),
-                        (121.7, -413.0),
-                        (118.7, -410.3),
-                        (115.7, -407.7),
-                        (112.7, -405.0),
-                        (109.7, -402.4),
-                        (106.7, -399.7),
-                        (103.7, -397.1),
-                        (100.7, -394.5),
+                        (279.0, -478.0),
+                        (273.4, -480.7),
+                        (268.0, -482.0),
+                        (264.0, -480.4),
+                        (260.1, -477.5),
+                        (257.0, -474.0),
+                        (254.7, -470.6),
+                        (252.7, -467.1),
+                        (250.8, -463.4),
+                        (248.9, -459.6),
+                        (247.1, -455.9),
+                        (245.2, -452.1),
+                        (243.2, -448.5),
+                        (241.0, -445.1),
+                        (238.6, -442.0),
+                        (235.6, -439.1),
+                        (232.2, -436.6),
+                        (228.4, -434.6),
+                        (224.4, -432.7),
+                        (220.5, -431.1),
+                        (216.6, -429.6),
+                        (212.5, -428.4),
+                        (208.4, -427.5),
+                        (204.2, -426.7),
+                        (200.0, -426.0),
+                        (195.9, -425.5),
+                        (191.7, -425.2),
+                        (187.4, -425.0),
+                        (183.2, -424.8),
+                        (179.0, -424.6),
                     ],
                     [
-                        (351.2, -399.6),
-                        (354.9, -401.1),
-                        (358.5, -402.6),
-                        (362.2, -404.1),
-                        (365.8, -405.6),
-                        (369.5, -407.0),
-                        (373.1, -408.5),
-                        (376.8, -410.0),
-                        (380.4, -411.5),
-                        (384.1, -412.9),
-                        (387.7, -414.4),
-                        (391.4, -415.9),
-                        (395.0, -417.4),
-                        (398.0, -419.1),
-                        (399.9, -421.3),
-                        (400.1, -424.1),
-                        (399.0, -427.4),
-                        (397.5, -430.9),
-                        (395.9, -434.4),
-                        (394.3, -437.9),
-                        (392.7, -441.4),
-                        (391.1, -445.0),
-                        (389.6, -448.5),
-                        (388.4, -452.1),
-                        (387.5, -455.9),
-                        (387.0, -459.6),
-                        (386.6, -463.5),
-                        (386.1, -467.3),
-                        (385.7, -471.1),
-                        (385.3, -474.9),
-                        (384.9, -478.7),
+                        (426.0, -406.0),
+                        (421.9, -407.2),
+                        (417.7, -408.3),
+                        (413.4, -409.3),
+                        (409.1, -410.3),
+                        (404.9, -411.4),
+                        (400.8, -412.6),
+                        (396.9, -414.1),
+                        (393.1, -415.8),
+                        (389.6, -417.8),
+                        (386.2, -420.6),
+                        (383.2, -424.0),
+                        (380.5, -427.9),
+                        (378.1, -432.1),
+                        (375.9, -436.4),
+                        (374.0, -440.6),
+                        (372.1, -444.8),
+                        (370.5, -449.2),
+                        (369.0, -453.7),
+                        (367.9, -458.3),
+                        (367.0, -462.9),
+                        (366.5, -467.4),
+                        (366.4, -471.4),
+                        (366.6, -475.4),
+                        (367.0, -479.5),
+                        (367.6, -483.5),
+                        (368.3, -487.6),
+                        (369.0, -491.6),
+                        (369.5, -495.7),
                     ],
                     [
-                        (442.4, -594.3),
-                        (438.5, -595.5),
-                        (434.7, -596.6),
-                        (430.8, -597.8),
-                        (426.9, -598.8),
-                        (423.1, -599.9),
-                        (419.2, -600.7),
-                        (415.4, -601.4),
-                        (411.5, -601.9),
-                        (407.7, -602.1),
-                        (403.9, -602.1),
-                        (400.1, -601.9),
-                        (396.4, -601.4),
-                        (392.8, -600.8),
-                        (389.2, -599.7),
-                        (385.7, -598.0),
-                        (382.3, -595.5),
-                        (379.3, -592.4),
-                        (377.0, -589.0),
-                        (375.1, -585.6),
-                        (373.4, -582.2),
-                        (371.8, -578.7),
-                        (370.3, -575.1),
-                        (368.7, -571.4),
-                        (367.0, -567.7),
-                        (365.4, -564.0),
-                        (363.9, -560.2),
-                        (362.4, -556.4),
-                        (360.8, -552.8),
-                        (358.8, -549.6),
-                        (356.2, -546.9),
-                        (353.1, -544.7),
-                        (349.8, -542.7),
-                        (346.4, -540.7),
-                        (343.1, -538.7),
-                        (339.7, -536.7),
-                        (336.4, -534.7),
-                        (333.0, -532.7),
-                        (329.7, -530.7),
-                        (326.3, -528.7),
-                        (323.0, -526.6),
-                        (320.1, -524.4),
-                        (318.2, -521.8),
-                        (317.5, -518.7),
-                        (318.1, -515.5),
-                        (319.9, -512.7),
-                        (322.7, -510.8),
-                        (326.2, -509.6),
-                        (329.9, -508.9),
-                        (333.4, -508.5),
-                        (336.9, -508.3),
-                        (340.4, -508.0),
-                        (343.6, -507.4),
-                        (345.7, -506.0),
-                        (346.2, -503.4),
-                        (345.5, -500.2),
-                        (344.3, -496.5),
-                        (343.0, -492.9),
-                        (341.7, -489.2),
-                        (340.4, -485.6),
-                        (339.1, -481.9),
-                        (337.8, -478.3),
+                        (302.0, -550.0),
+                        (302.2, -556.1),
+                        (301.1, -560.2),
+                        (300.1, -564.2),
+                        (299.7, -568.2),
+                        (300.0, -572.0),
+                        (301.3, -576.3),
+                        (303.4, -581.0),
+                        (305.9, -585.3),
+                        (308.9, -588.6),
+                        (312.0, -590.0),
+                        (315.2, -589.7),
+                        (318.6, -588.3),
+                        (322.3, -586.2),
+                        (326.0, -583.6),
+                        (329.8, -580.7),
+                        (333.6, -578.0),
+                        (337.2, -575.7),
                     ],
+                ],
+                // What stands about Hobbiton's green and along its lanes.
+                things: [
+                    (kind: Field, at: (356.0, -470.0), turn: 1.40),
+                    (kind: Field, at: (352.0, -498.0), turn: 1.20),
+                    (kind: Field, at: (304.0, -530.0), turn: 0.30),
+                    (kind: Field, at: (438.0, -403.0), turn: -0.30),
+                    (kind: Well, at: (298.0, -455.0), turn: 0.60),
+                    (kind: Signpost, at: (322.0, -546.0), turn: 0.40),
+                    (kind: Haystack, at: (301.0, -566.0), turn: 0.00),
+                    (kind: Haystack, at: (306.5, -569.5), turn: 0.00),
+                    (kind: Haystack, at: (307.0, -563.5), turn: 0.00),
+                    (kind: Beehives, at: (296.0, -562.0), turn: -1.20),
+                    (kind: Beehives, at: (106.0, -427.0), turn: 0.30),
+                    (kind: AppleTree, at: (266.0, -536.0), turn: 0.00),
+                    (kind: AppleTree, at: (374.0, -506.0), turn: 1.00),
+                    (kind: AppleTree, at: (371.0, -490.0), turn: 2.00),
+                    (kind: AppleTree, at: (366.0, -520.0), turn: 3.00),
+                    (kind: AppleTree, at: (110.0, -424.0), turn: 4.00),
+                    (kind: AppleTree, at: (103.0, -416.0), turn: 5.00),
+                    (kind: AppleTree, at: (426.0, -410.0), turn: 0.50),
+                    (kind: AppleTree, at: (445.0, -414.0), turn: 1.50),
+                    (kind: AppleTree, at: (452.0, -407.0), turn: 2.50),
+                    (kind: Shrubs, at: (264.3, -497.7), turn: 1.33),
+                    (kind: Shrubs, at: (232.2, -487.8), turn: 1.01),
+                    (kind: Shrubs, at: (205.0, -471.8), turn: 0.42),
+                    (kind: Shrubs, at: (182.4, -451.5), turn: -0.03),
+                    (kind: Shrubs, at: (188.4, -447.6), turn: 0.05),
+                    (kind: Shrubs, at: (168.7, -457.6), turn: -0.26),
+                    (kind: Washing, at: (255.1, -494.6), turn: 1.26),
+                    (kind: Washing, at: (184.7, -459.5), turn: 0.00),
+                    (kind: Washing, at: (165.3, -439.9), turn: -0.24),
+                    (kind: Chimney, at: (261.3, -502.6), turn: 1.38),
+                    (kind: Chimney, at: (245.0, -490.7), turn: 1.15),
+                    (kind: Chimney, at: (219.4, -476.1), turn: 0.70),
+                    (kind: Chimney, at: (192.5, -462.0), turn: 0.14),
+                    (kind: Chimney, at: (187.8, -457.6), turn: 0.05),
+                    (kind: Chimney, at: (169.7, -461.5), turn: -0.26),
+                    (kind: Shrubs, at: (407.2, -478.8), turn: -1.83),
+                    (kind: Shrubs, at: (410.2, -449.9), turn: -0.98),
+                    (kind: Washing, at: (408.5, -464.4), turn: -1.40),
+                    (kind: Chimney, at: (410.3, -474.2), turn: -1.71),
+                    (kind: Chimney, at: (404.3, -457.0), turn: -1.22),
+                    (kind: Chimney, at: (417.4, -447.4), turn: -0.79),
+                    (kind: Shrubs, at: (305.5, -588.2), turn: -0.12),
+                    (kind: Chimney, at: (299.4, -591.2), turn: -0.17),
+                    (kind: Washing, at: (308.9, -599.9), turn: -0.10),
+                    (kind: Lamp, at: (117.2, -405.9), turn: 1.85),
+                    (kind: Lamp, at: (144.0, -410.0), turn: 1.49),
+                    (kind: Lamp, at: (172.2, -402.2), turn: 1.44),
+                    (kind: Lamp, at: (202.9, -402.7), turn: 1.71),
+                    (kind: Lamp, at: (228.6, -410.1), turn: 1.95),
+                    (kind: Lamp, at: (252.4, -422.8), turn: 2.13),
+                    (kind: Lamp, at: (270.3, -446.4), turn: 2.68),
+                    (kind: Lamp, at: (280.3, -473.5), turn: 2.86),
+                    (kind: Lamp, at: (279.5, -502.2), turn: 3.12),
+                    (kind: Lamp, at: (283.5, -527.3), turn: 2.88),
+                    (kind: Lamp, at: (299.5, -546.1), turn: 2.16),
+                    (kind: Lamp, at: (325.4, -550.7), turn: 1.68),
+                    (kind: Lamp, at: (350.6, -559.7), turn: 2.00),
+                    (kind: Lamp, at: (375.9, -576.0), turn: 2.26),
+                    (kind: Lamp, at: (398.9, -591.8), turn: 1.97),
+                    (kind: Lamp, at: (425.9, -594.5), turn: 1.56),
+                    (kind: Lamp, at: (263.1, -482.6), turn: -1.19),
+                    (kind: Lamp, at: (246.8, -460.7), turn: -0.46),
+                    (kind: Lamp, at: (230.8, -438.6), turn: -0.96),
+                    (kind: Lamp, at: (414.0, -411.7), turn: 4.48),
+                    (kind: Lamp, at: (302.5, -564.8), turn: 3.37),
+                    (kind: Lamp, at: (310.6, -586.9), turn: 2.40),
+                    (kind: Lamp, at: (332.2, -576.1), turn: 0.95),
+                    (kind: Jetty, at: (242.9, -412.5), turn: 0.51),
+                    (kind: Jetty, at: (189.6, -397.3), turn: -0.02),
+                    (kind: Jetty, at: (384.4, -412.4), turn: -0.77),
+                    (kind: Reeds, at: (110.7, -398.3), turn: 0.26),
+                    (kind: Reeds, at: (118.6, -401.0), turn: 0.28),
+                    (kind: Reeds, at: (126.3, -403.1), turn: 0.25),
+                    (kind: Reeds, at: (133.7, -404.6), turn: 0.18),
+                    (kind: Reeds, at: (140.7, -405.3), turn: 0.07),
+                    (kind: Reeds, at: (146.4, -404.6), turn: -0.25),
+                    (kind: Reeds, at: (153.4, -401.9), turn: -0.38),
+                    (kind: Reeds, at: (162.4, -399.6), turn: -0.25),
+                    (kind: Reeds, at: (171.7, -398.2), turn: -0.13),
+                    (kind: Reeds, at: (180.7, -397.4), turn: -0.07),
+                    (kind: Reeds, at: (198.9, -398.0), turn: 0.10),
+                    (kind: Reeds, at: (207.9, -399.5), turn: 0.18),
+                    (kind: Reeds, at: (216.8, -401.6), turn: 0.26),
+                    (kind: Reeds, at: (225.7, -404.5), turn: 0.34),
+                    (kind: Reeds, at: (234.5, -408.2), turn: 0.42),
+                    (kind: Reeds, at: (250.6, -416.8), turn: 0.52),
+                    (kind: Reeds, at: (258.5, -422.1), turn: 0.63),
+                    (kind: Reeds, at: (265.8, -429.1), turn: 0.90),
+                    (kind: Reeds, at: (270.9, -436.5), turn: 1.05),
+                    (kind: Reeds, at: (279.8, -441.7), turn: 1.11),
+                    (kind: Reeds, at: (293.0, -445.8), turn: 1.17),
+                    (kind: Reeds, at: (418.9, -397.2), turn: 2.85),
+                    (kind: Reeds, at: (411.4, -401.1), turn: 2.91),
+                    (kind: Reeds, at: (402.9, -403.7), turn: 2.89),
+                    (kind: Reeds, at: (394.3, -407.0), turn: 2.80),
+                    (kind: Reeds, at: (377.5, -419.1), turn: 2.29),
+                    (kind: Reeds, at: (371.2, -428.1), turn: 2.09),
                 ],
                 // Rivendell's halls and the rock at the head of its valley, which
                 // the low sun in the south-east lights only from behind as the
@@ -1656,10 +2187,32 @@
                 // the riders, its shaft showing in the air, spreading up into the
                 // sky; diffused ones on the seat of seeing on Amon Hen and on
                 // the ruins of Amon Sûl; and one on the stone trolls.
+                rivendell: Some((
+                    courts: [
+                        (center: (1659.0, 74.0), radius: 16.5),
+                        (center: (1663.0, 116.0), radius: 28.0),
+                        (center: (1700.0, 84.0), radius: 21.0),
+                        (center: (1625.0, 147.0), radius: 12.0),
+                        (center: (1657.0, 157.0), radius: 12.0),
+                        (center: (1622.0, 92.0), radius: 12.0),
+                    ],
+                    stairs: [
+                        (from: (1659.5, 88.5), to: (1659.0, 77.0), wide: 6.0),
+                    ],
+                    falls: [
+                        (from: (1690.0, 96.0), to: (1686.0, 64.0), wide: 7.0),
+                        (from: (1725.5, 76.0), to: (1715.0, 46.0), wide: 4.0),
+                        (from: (1678.0, 154.0), to: (1690.5, 107.0), wide: 5.0),
+                        // Down the cliffs on the right of the road.
+                        (from: (1569.0, -24.0), to: (1589.0, -24.0), wide: 8.0),
+                        (from: (1572.0, 12.0), to: (1590.0, 12.0), wide: 5.0),
+                    ],
+                    lake: (center: (1632.0, -15.0), radius: 105.0),
+                )),
                 glows: [
                     (
-                        from: (1549.2, 133.2, -93.5),
-                        to: (1613.0, 36.0, 105.0),
+                        from: (1594.2, 119.2, -93.5),
+                        to: (1658.0, 22.0, 105.0),
                         illuminance: 3500.0,
                         color: (1.0, 0.86, 0.68),
                         angle: 0.6,
@@ -1679,35 +2232,59 @@
                         angle: 0.7,
                     ),
                     (
-                        from: (1604.8, 163.2, -11.3),
-                        to: (1624.5, 27.3, 49.0),
+                        from: (1639.3, 143.2, 7.7),
+                        to: (1659.0, 7.2, 68.0),
                         illuminance: 4000.0,
                         color: (1.0, 0.84, 0.58),
-                        angle: 0.095,
-                        shaft: Some((spread: 3.2, light: 0.027)),
+                        angle: 0.12,
+                        shaft: Some((spread: 3.2, light: 0.02)),
                     ),
                     (
-                        from: (1599.4, 175.9, 52.2),
-                        to: (1619.1, 40.0, 112.5),
+                        from: (1643.3, 153.0, 55.7),
+                        to: (1663.0, 17.0, 116.0),
                         illuminance: 4000.0,
                         color: (1.0, 0.84, 0.58),
                         angle: 0.2,
-                        shaft: Some((spread: 3.2, light: 0.027)),
+                        shaft: Some((spread: 3.2, light: 0.02)),
                     ),
                     (
-                        from: (1557.5, 189.1, 91.7),
-                        to: (1577.1, 53.2, 151.9),
+                        from: (1680.3, 147.0, 23.7),
+                        to: (1700.0, 11.0, 84.0),
                         illuminance: 4000.0,
                         color: (1.0, 0.84, 0.58),
-                        angle: 0.095,
-                        shaft: Some((spread: 3.2, light: 0.027)),
+                        angle: 0.2,
+                        shaft: Some((spread: 3.2, light: 0.02)),
+                    ),
+                    (
+                        from: (1605.3, 164.0, 86.7),
+                        to: (1625.0, 28.0, 147.0),
+                        illuminance: 4000.0,
+                        color: (1.0, 0.84, 0.58),
+                        angle: 0.12,
+                        shaft: Some((spread: 3.2, light: 0.02)),
+                    ),
+                    (
+                        from: (1637.3, 174.0, 96.7),
+                        to: (1657.0, 38.0, 157.0),
+                        illuminance: 4000.0,
+                        color: (1.0, 0.84, 0.58),
+                        angle: 0.12,
+                        shaft: Some((spread: 3.2, light: 0.02)),
+                    ),
+                    (
+                        from: (1602.3, 147.0, 31.7),
+                        to: (1622.0, 11.0, 92.0),
+                        illuminance: 4000.0,
+                        color: (1.0, 0.84, 0.58),
+                        angle: 0.12,
+                        shaft: Some((spread: 3.2, light: 0.02)),
                     ),
                     // And, wider and far more diffused, one on the seat of seeing
                     // on Amon Hen, and one on the ruins of Amon Sûl on
                     // Weathertop.
                     (
-                        from: (159.8, 152.2, 331.9),
-                        to: (96.8, 16.3, 324.2),
+                        from: (198.0, 152.2, 333.3),
+                        to: (135.0, 16.3, 325.6),
                         illuminance: 2200.0,
                         color: (1.0, 0.84, 0.58),
                         angle: 0.16,

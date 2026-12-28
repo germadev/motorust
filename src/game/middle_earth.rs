@@ -7,7 +7,10 @@
 //! Rivendell, the Doors of Durin open over the road into Moria, the drawing
 //! of ithildin glowing on them, outside and on their leaves within, a
 //! mallorn, boats on the river and the kings of the Argonath standing in
-//! it; low bushes about the hobbit holes' gardens and along the footpaths;
+//! it; the hamlets the hobbit holes make, their turf, gardens, lanes and
+//! what stands about them (`hobbiton.rs`), and the courts, steps and falls of
+//! Rivendell (`rivendell.rs`), both mirrored in the water before them
+//! (`reflection.rs`);
 //! and, as in feudal Japan (see [`super::japan`], whose props are placed
 //! alike), fields of flowers and leaves drifting down.
 //!
@@ -21,6 +24,9 @@
 //! tinted rock and Moria's halls are the scenery's (the engine's).
 
 mod bree;
+mod hobbiton;
+mod reflection;
+mod rivendell;
 
 use bevy::{
     asset::RenderAssetUsages,
@@ -30,19 +36,21 @@ use bevy::{
 };
 
 use crate::game::alpine;
-use motorust_engine::geometry::{fbm, random01, smoothstep};
+use hobbiton::{Bank, Hamlets, Village, path_footprints, path_mesh};
+use motorust_engine::geometry::{fbm, smoothstep};
 use motorust_engine::track::Track;
 use motorust_engine::world::Assets3d;
 use motorust_engine::world::detail::fading_out;
 use motorust_engine::world::flowers::spawn_flowers;
+use motorust_engine::world::mirror::MirrorPoint;
 use motorust_engine::world::prop_pack::{PropPack, Turning, in_view, spot};
 use motorust_engine::world::props::Footprint;
 use motorust_engine::world::quads::MeshBuilder;
 use motorust_engine::world::scenery::{Prop, Scenery, Spot};
-use motorust_engine::world::terrain::{
-    GRASS_TILE, Ground, SEA_LEVEL, Terrain, ground_look, shaded,
-};
+use motorust_engine::world::sky::Palette;
+use motorust_engine::world::terrain::{Ground, SEA_LEVEL, Terrain, ground_look, shaded};
 use motorust_engine::world::themes::Theme;
+use reflection::Mirrored;
 
 /// The pack of its props, in `assets/models/`.
 const PACK: &str = "fellowship";
@@ -63,6 +71,12 @@ pub struct MiddleEarth {
     /// points (x, z) over the ground.
     #[serde(deserialize_with = "motorust_engine::circuits::data::paths", default)]
     pub paths: &'static [&'static [Vec2]],
+    /// What stands about the hamlets: wells, haystacks, lamps, fields.
+    #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
+    pub things: &'static [hobbiton::Thing],
+    /// The courts, steps and falls about Rivendell's halls.
+    #[serde(default)]
+    pub rivendell: Option<rivendell::Rivendell>,
     /// Lights that fill a stretch of land the low sun lights only from
     /// behind, as Rivendell's halls are, seen by the riders coming at them.
     #[serde(deserialize_with = "motorust_engine::circuits::data::leak", default)]
@@ -243,90 +257,6 @@ const ARCH_ROUND: usize = 18;
 const ARCH_ROUGH: (f32, f32) = (1.7, 0.45);
 const ARCH_TILE: f32 = 14.0;
 
-/// The hill a hobbit hole is dug into, a dome over its rooms behind its
-/// front: so many times as high as the hole and as wide as its front,
-/// round and curved all over (a paraboloid), its middle behind the hole so
-/// that its surface comes down to the top of the hole's back and no higher,
-/// over the hole; the dome cut away round the hole, flush with its sides,
-/// the cut opening out so much for each metre before its front (m) and
-/// softened over so many metres (m); how far its mesh reaches from its
-/// middle (times its reach), how far its edge sinks into the ground at
-/// least (m), how far under the ground its mesh lies where the ground is
-/// higher (m), and over how many metres the two round into one another
-/// (m); and how finely its mesh is cut (m).
-const HILL_HEIGHT: f32 = 2.0;
-const HILL_WIDTH: f32 = 3.5;
-const CUT_FLARE: f32 = 1.5;
-const CUT_SOFT: f32 = 0.7;
-const HILL_MESH: f32 = 1.35;
-const BANK_SINK: f32 = 2.5;
-const BANK_UNDER: f32 = 0.3;
-const BANK_BLEND: f32 = 3.0;
-const BANK_STEP: f32 = 0.6;
-/// Before each hole, its garden: a low fence of weathered pickets round it,
-/// this far out either side of its front and this far before it (m), posts
-/// this far apart (m), so high (m), and a gap for its gate in the middle
-/// (rad either side).
-const GARDEN_SIDE: f32 = 1.2;
-const GARDEN_DEPTH: f32 = 5.5;
-const PICKET_EVERY: f32 = 0.55;
-const PICKET_HEIGHT: f32 = 0.9;
-const GARDEN_GATE: f32 = 0.22;
-const PICKET_WOOD: Color = Color::srgb(0.66, 0.6, 0.5);
-/// The footpaths of bare earth between the holes and to the road: how wide
-/// (m), cut in slices so long (m), over the ground by so much (m), the
-/// sand's grain tinted earth brown, and how far trees and flowers keep off
-/// their middle (m).
-const PATH_WIDTH: f32 = 2.2;
-const PATH_STEP: f32 = 1.0;
-const PATH_OVER: f32 = 0.07;
-const PATH_EARTH: Color = Color::srgb(0.5, 0.43, 0.36);
-const PATH_CLEAR: f32 = 2.5;
-/// On the banks, as in Hobbiton: washing hung out on a line between two
-/// posts, and bunting strung between two poles, every other hole one or
-/// the other; the colours of the clothes and of the flags.
-const CLOTHES: [Color; 4] = [
-    Color::srgb(0.95, 0.94, 0.9),
-    Color::srgb(0.75, 0.2, 0.16),
-    Color::srgb(0.3, 0.42, 0.66),
-    Color::srgb(0.92, 0.85, 0.6),
-];
-const FLAGS: [Color; 5] = [
-    Color::srgb(0.85, 0.18, 0.15),
-    Color::srgb(0.95, 0.78, 0.2),
-    Color::srgb(0.25, 0.6, 0.3),
-    Color::srgb(0.25, 0.42, 0.8),
-    Color::srgb(0.95, 0.94, 0.9),
-];
-const POST_WOOD: Color = Color::srgb(0.42, 0.32, 0.22);
-/// Low bushes about the village (see [`bush`]): their leaves, tints over the
-/// grass's photo, as a hedge's (a deeper or a fresher green, shaded as the
-/// grass round them, see `Scenery::grass_shade`), and the flowers some of
-/// them are in; how wide they are,
-/// from the least to the most (m), how high their lumps for how wide, and
-/// how far into the ground they stand (m). About each hole's garden, where
-/// round its fence (rad either side of its gate) and how far out of it (m);
-/// along the footpaths, one every so many metres, to either side by turns,
-/// so far from the middle of the path (m), but none near its ends.
-const BUSH_LEAVES: [Color; 3] = [
-    Color::srgb(0.55, 0.85, 0.4),
-    Color::srgb(0.45, 0.72, 0.34),
-    Color::srgb(0.62, 0.92, 0.5),
-];
-const BUSH_FLOWERS: [Color; 3] = [
-    Color::srgb(0.95, 0.55, 0.7),
-    Color::srgb(0.96, 0.95, 0.9),
-    Color::srgb(0.98, 0.82, 0.3),
-];
-const BUSH_WIDTH: (f32, f32) = (1.1, 2.0);
-const BUSH_TALL: f32 = 1.1;
-const BUSH_SINK: f32 = 0.15;
-const BUSH_ROUND_GARDEN: [f32; 4] = [1.15, 1.5, -1.15, -1.5];
-const BUSH_OUT: f32 = 1.1;
-const BUSH_EVERY: f32 = 8.0;
-const BUSH_BESIDE: f32 = PATH_WIDTH / 2.0 + 1.3;
-const BUSH_PATH_ENDS: f32 = 8.0;
-
 /// Every prop's name in `props.bin`.
 fn name(model: MiddleEarthModel) -> &'static str {
     match model {
@@ -475,6 +405,14 @@ fn landmark(model: MiddleEarthModel) -> bool {
     )
 }
 
+/// Whether a prop is one of Rivendell's halls.
+fn rivendells(model: MiddleEarthModel) -> bool {
+    matches!(
+        model,
+        MiddleEarthModel::LastHomelyHouse | MiddleEarthModel::ElvenTower | MiddleEarthModel::Gazebo
+    )
+}
+
 impl MiddleEarth {
     /// Where no tree stands, for the landmarks to be seen from where the road
     /// comes at them (what is low grows there as anywhere: see
@@ -484,6 +422,14 @@ impl MiddleEarth {
             .filter(|prop| landmark(prop.model))
             .flat_map(|prop| in_view(track, spot(track, prop).0))
             .collect()
+    }
+}
+
+pub struct MiddleEarthPlugin;
+
+impl Plugin for MiddleEarthPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_plugins((reflection::plugin, rivendell::plugin));
     }
 }
 
@@ -530,12 +476,35 @@ fn spawn_middle_earth(
             ..default()
         }),
     };
-    let mut banks = BankMesh::default();
+    let bounds = |model| {
+        let piece = props.piece(name(model));
+        (piece.low, piece.high)
+    };
+    let village = village(track, terrain, middle_earth.props, bounds);
+    let mut hamlets = Hamlets::default();
+    for (count, bank) in village.banks.iter().enumerate() {
+        hamlets.hole(&village, bank, count);
+    }
     let mut taken: Vec<Footprint> = middle_earth
         .props
         .iter()
-        .map(|prop| spawn_prop(world, track, terrain, prop, props, &gate, &mut banks))
+        .flat_map(|prop| {
+            spawn_prop(
+                world,
+                track,
+                terrain,
+                prop,
+                props,
+                &gate,
+                &village,
+                &mut assets.mirrored,
+            )
+        })
         .collect();
+    for (thing, seed) in middle_earth.things.iter().zip(0..) {
+        hamlets.thing(&village, thing, seed);
+        taken.push((thing.at, thing.kind.reach()));
+    }
     for row in middle_earth.houses {
         // (Its own neighbours stand wall to wall: what they take counts for
         // the rows after it.)
@@ -565,17 +534,90 @@ fn spawn_middle_earth(
             taken.extend(arch_feet(track, arch));
         }
     }
-    // Low bushes along the footpaths, out of the props' way, as round the
-    // holes' gardens (see `BankMesh::garden`).
-    for (at, seed) in path_bush_spots(middle_earth.paths, &taken) {
-        let ground = terrain.height(at);
-        if ground > terrain.water_level(at) + 0.3 {
-            let width = BUSH_WIDTH.0.lerp(BUSH_WIDTH.1, random01(seed * 7 + 1));
-            let foot = Vec3::new(at.x, ground, at.y);
-            bush(&mut banks.bushes, &mut banks.dressing, foot, width, seed);
+    // Low bushes along the lanes, out of the way of what stands there.
+    hamlets.along_lanes(&village, middle_earth.paths, &taken);
+    // What is built there and what grows in the gardens, and the fronts of the
+    // holes, mirrored whole in the Water.
+    let mirrored = |colors: Option<Handle<Image>>| Mirrored {
+        colors,
+        sun: Palette::of(scenery.sky).sun_direction(),
+        level: SEA_LEVEL,
+        lake: None,
+    };
+    if !hamlets.works.is_empty() {
+        let works = (assets.meshes).add(std::mem::take(&mut hamlets.works).build());
+        world.spawn((Mesh3d(works.clone()), mirrored(None)));
+        world.spawn((Mesh3d(works), alpine::kit::Alpine));
+    }
+    let atlas = (assets.materials.get(&props.material))
+        .and_then(|material| material.base_color_texture.clone());
+    // Rivendell's courts, and its halls mirrored in its lake.
+    if let Some(rivendell) = &middle_earth.rivendell {
+        let mut works = MeshBuilder::default();
+        for court in rivendell.courts {
+            rivendell::court(&mut works, terrain, court, rivendell.stairs);
+            taken.push((court.center, court.radius + 1.0));
+        }
+        let up = |at: Vec2| {
+            (rivendell.courts.iter())
+                .filter(|court| court.center.distance(at) < court.radius + 0.5)
+                .map(|court| rivendell::floor(terrain, court))
+                .fold(terrain.height(at), f32::max)
+        };
+        for stair in rivendell.stairs {
+            rivendell::stair(&mut works, stair, [up(stair.from), up(stair.to)]);
+            taken.push((
+                (stair.from + stair.to) / 2.0,
+                stair.from.distance(stair.to) / 2.0,
+            ));
+        }
+        let lake = Some(rivendell.lake);
+        let level = terrain.water_level(rivendell.lake.center);
+        let mut water = MeshBuilder::default();
+        for fall in rivendell.falls {
+            rivendell::fall(&mut water, terrain, fall, level);
+        }
+        world.spawn((Mesh3d(assets.meshes.add(water.build())), rivendell::Falling));
+        let works = assets.meshes.add(works.build());
+        let in_lake = |colors| Mirrored {
+            lake,
+            level,
+            ..mirrored(colors)
+        };
+        world.spawn((Mesh3d(works.clone()), in_lake(None)));
+        world.spawn((Mesh3d(works), alpine::kit::Alpine));
+        for prop in middle_earth.props {
+            if rivendells(prop.model) {
+                let (position, rotation) = spot(track, prop);
+                let piece = props.piece(name(prop.model));
+                let size = (piece.high - piece.low) * prop.scale;
+                let foot = foot(track, terrain, prop, size.x.max(size.z) / 2.0);
+                world.spawn((
+                    Mesh3d(piece.mesh.clone()),
+                    in_lake(atlas.clone()),
+                    Transform::from_xyz(position.x, foot, position.y)
+                        .with_rotation(rotation)
+                        .with_scale(Vec3::splat(prop.scale)),
+                ));
+            }
         }
     }
-    if !banks.bushes.is_empty() {
+    for prop in middle_earth.props {
+        if footing(prop.model) == Footing::Bank {
+            let (position, rotation) = spot(track, prop);
+            let bank = (village.banks.iter())
+                .find(|bank| bank.base.xz().distance(position) < 0.1)
+                .expect("every hole has its bank");
+            world.spawn((
+                Mesh3d(props.piece(name(prop.model)).mesh.clone()),
+                mirrored(atlas.clone()),
+                Transform::from_translation(bank.base)
+                    .with_rotation(rotation)
+                    .with_scale(Vec3::splat(prop.scale)),
+            ));
+        }
+    }
+    if !hamlets.leaves.is_empty() {
         // Leaves, as a hedge's: the grass's photo, as dark as the grass.
         let [red, green, blue, _] = shaded(Color::WHITE, scenery.grass_shade);
         let material = assets.materials.add(StandardMaterial {
@@ -585,10 +627,10 @@ fn spawn_middle_earth(
             reflectance: 0.15,
             ..default()
         });
-        let bushes = std::mem::take(&mut banks.bushes).build();
+        let bushes = std::mem::take(&mut hamlets.leaves).build();
         world.spawn((Mesh3d(assets.meshes.add(bushes)), MeshMaterial3d(material)));
     }
-    if !banks.dressing.is_empty() {
+    if !hamlets.dressing.is_empty() {
         // Cloth, flags and flowers, seen from either side.
         let material = assets.materials.add(StandardMaterial {
             perceptual_roughness: 0.9,
@@ -596,13 +638,11 @@ fn spawn_middle_earth(
             double_sided: true,
             ..default()
         });
-        let dressing = std::mem::take(&mut banks.dressing).build();
-        world.spawn((
-            Mesh3d(assets.meshes.add(dressing)),
-            MeshMaterial3d(material),
-        ));
+        let dressing = (assets.meshes).add(std::mem::take(&mut hamlets.dressing).build());
+        world.spawn((Mesh3d(dressing.clone()), mirrored(None)));
+        world.spawn((Mesh3d(dressing), MeshMaterial3d(material)));
     }
-    if !banks.positions.is_empty() {
+    if !hamlets.turf.is_empty() {
         // The banks are grass, as the ground they rise from.
         let material = assets.materials.add(StandardMaterial {
             base_color_texture: Some(assets.textures.grass.clone()),
@@ -611,11 +651,11 @@ fn spawn_middle_earth(
             ..default()
         });
         world.spawn((
-            Mesh3d(assets.meshes.add(banks.mesh())),
+            Mesh3d(assets.meshes.add(hamlets.turf.build())),
             MeshMaterial3d(material),
         ));
     }
-    if let Some(paths) = path_mesh(middle_earth.paths, terrain) {
+    if let Some(paths) = path_mesh(middle_earth.paths, &village) {
         // Bare earth: the sand's grain, tinted brown by the vertices.
         let material = assets.materials.add(StandardMaterial {
             base_color_texture: Some(assets.textures.sand.clone()),
@@ -906,6 +946,31 @@ fn foot(track: &Track, terrain: &Terrain, prop: &Prop<MiddleEarthModel>, reach: 
     }
 }
 
+/// The hamlets' ground: the terrain and the banks of the hobbit holes among
+/// `props`, whose models' boxes `bounds` gives.
+fn village<'a>(
+    track: &Track,
+    terrain: &'a Terrain,
+    props: &[Prop<MiddleEarthModel>],
+    bounds: impl Fn(MiddleEarthModel) -> (Vec3, Vec3),
+) -> Village<'a> {
+    let holes = props
+        .iter()
+        .filter(|prop| footing(prop.model) == Footing::Bank);
+    let banks = holes.map(|prop| {
+        let (low, high) = bounds(prop.model);
+        let (low, high) = (low * prop.scale, high * prop.scale);
+        let reach = (high.x - low.x).max(high.z - low.z) / 2.0;
+        let (position, rotation) = spot(track, prop);
+        let base = Vec3::new(position.x, foot(track, terrain, prop, reach), position.y);
+        Bank::of(low, high, base, rotation)
+    });
+    Village {
+        terrain,
+        banks: banks.collect(),
+    }
+}
+
 /// The materials of the ithildin on the Doors of Durin and of its glow.
 struct GateMaterials {
     ithildin: Handle<StandardMaterial>,
@@ -913,10 +978,11 @@ struct GateMaterials {
 }
 
 /// A prop, standing as its [`Footing`] says; the mill with its wheel
-/// turning, a hobbit hole in its bank (added to `banks`) with its chimney
-/// over it, the Doors of Durin against the rock at the mouth of the tunnel,
-/// their ithildin shining. Returns the
-/// ground it takes: the middle of its box and how far it reaches from it.
+/// turning, a hobbit hole in its bank with its chimney over it, the Doors of
+/// Durin against the rock at the mouth of the tunnel, their ithildin shining.
+/// Returns the ground it takes: the middle of its box and how far it reaches
+/// from it.
+#[allow(clippy::too_many_arguments)]
 fn spawn_prop(
     world: &mut ChildSpawnerCommands,
     track: &Track,
@@ -924,8 +990,9 @@ fn spawn_prop(
     prop: &Prop<MiddleEarthModel>,
     props: &PropPack,
     gate: &GateMaterials,
-    banks: &mut BankMesh,
-) -> Footprint {
+    village: &Village,
+    mirrored: &mut Vec<MirrorPoint>,
+) -> Vec<Footprint> {
     let piece = props.piece(name(prop.model));
     let (position, rotation) = spot(track, prop);
     let (low, high) = (piece.low * prop.scale, piece.high * prop.scale);
@@ -948,6 +1015,11 @@ fn spawn_prop(
         transform.translation += rotation * Vec3::Z * (DOORS_OFF_ROCK - low.z);
     }
     world.spawn((Mesh3d(piece.mesh.clone()), material.clone(), transform));
+    // (The Water before Hobbiton, the pool and the rivers mirror them.)
+    // (But the hobbit holes and Rivendell's halls, mirrored whole: see [`reflection`].)
+    if footing(prop.model) != Footing::Bank && !rivendells(prop.model) {
+        mirrored.extend(piece.surface.iter().map(|point| point.placed(&transform)));
+    }
     if prop.model == MiddleEarthModel::DurinDoors {
         for (part, paint) in [(ITHILDIN, &gate.ithildin), (GLOW, &gate.glow)] {
             world.spawn((
@@ -966,530 +1038,28 @@ fn spawn_prop(
             Turning,
         ));
     }
-    let bank = Bank::of(low, high);
     if footing(prop.model) == Footing::Bank {
         let base = Vec3::new(position.x, foot, position.y);
-        let bank = bank.sunk(base, rotation, terrain);
-        banks.add(&bank, base, rotation, terrain);
-        // A chimney rising out of the bank, behind and to one side.
+        let bank = Bank::of(low, high, base, rotation);
+        // A chimney rising out of the turf, behind and to one side.
         let chimney = props.piece(CHIMNEY);
-        let at = Vec2::new(bank.half_width * 0.45, bank.back - 3.5);
-        let up = bank.height(at) - 0.4;
+        let at = bank.world(Vec2::new(bank.half_width * 0.5, bank.brow - 3.2));
         world.spawn((
             Mesh3d(chimney.mesh.clone()),
             material,
-            Transform::from_translation(base + rotation * Vec3::new(at.x, up, at.y)),
+            Transform::from_translation(village.on(at, -0.4)).with_rotation(rotation),
         ));
+        return bank.takes().to_vec();
     }
-    // A hobbit hole takes the ground of its bank.
-    let (middle, reach) = if footing(prop.model) == Footing::Bank {
-        let (x0, z0, z1) = bank.extent();
-        let middle = (z0 + z1) / 2.0;
-        let reach = x0.max((z1 - z0) / 2.0);
-        (Vec3::new(0.0, 0.0, middle), reach)
-    } else {
-        ((low + high) / 2.0, reach)
-    };
+    let middle = (low + high) / 2.0;
     let turned = transform.translation - Vec3::new(position.x, transform.translation.y, position.y)
         + rotation * Vec3::new(middle.x, 0.0, middle.z);
-    (position + Vec2::new(turned.x, turned.z), reach)
-}
-
-/// The points of a footpath every `PATH_STEP` along it, from point to point.
-fn path_samples(path: &[Vec2]) -> Vec<Vec2> {
-    let mut samples = Vec::new();
-    for pair in path.windows(2) {
-        let (a, b) = (pair[0], pair[1]);
-        let steps = (a.distance(b) / PATH_STEP).ceil().max(1.0) as usize;
-        samples.extend((0..steps).map(|k| a.lerp(b, k as f32 / steps as f32)));
-    }
-    samples.extend(path.last().copied());
-    samples
-}
-
-/// The footpaths as one mesh: a strip of earth along each, in slices across
-/// it of three points (its edges and its middle) each on the ground there,
-/// a little over it; its colour varying along it as bare earth does.
-fn path_mesh(paths: &[&[Vec2]], terrain: &Terrain) -> Option<Mesh> {
-    let mut mesh = MeshBuilder::default();
-    for path in paths {
-        let samples = path_samples(path);
-        let mut along = 0.0;
-        let slices: Vec<[Vec3; 3]> = (0..samples.len())
-            .map(|k| {
-                let (before, after) = (
-                    samples[k.saturating_sub(1)],
-                    samples[(k + 1).min(samples.len() - 1)],
-                );
-                let across = (after - before).normalize_or_zero().perp() * PATH_WIDTH / 2.0;
-                [-1.0, 0.0, 1.0].map(|side| {
-                    let p = samples[k] + across * side;
-                    Vec3::new(p.x, terrain.height(p) + PATH_OVER, p.y)
-                })
-            })
-            .collect();
-        for (k, pair) in slices.windows(2).enumerate() {
-            let step = samples[k].distance(samples[k + 1]);
-            let (v0, v1) = (along / 4.0, (along + step) / 4.0);
-            along += step;
-            let shade = 0.86 + 0.2 * fbm(samples[k] / 6.0, 2);
-            let earth = Color::LinearRgba(PATH_EARTH.to_linear() * shade);
-            for (i, u) in [(0, 0.0), (1, 0.275)] {
-                mesh.quad(
-                    [
-                        (pair[0][i], Vec2::new(u, v0)),
-                        (pair[0][i + 1], Vec2::new(u + 0.275, v0)),
-                        (pair[1][i + 1], Vec2::new(u + 0.275, v1)),
-                        (pair[1][i], Vec2::new(u, v1)),
-                    ],
-                    Vec3::Y,
-                    earth,
-                );
-            }
-        }
-    }
-    (!mesh.is_empty()).then(|| mesh.build())
-}
-
-/// Where low bushes stand along the footpaths, with a number each to pick
-/// its shape: one every [`BUSH_EVERY`] metres or so, to either side by
-/// turns, [`BUSH_BESIDE`] from the middle of the path, none within
-/// [`BUSH_PATH_ENDS`] of its ends (a hole's gate, the road), nor on another
-/// path, nor in `taken` ground (the props').
-fn path_bush_spots(paths: &[&[Vec2]], taken: &[Footprint]) -> Vec<(Vec2, u32)> {
-    let lines: Vec<Vec<Vec2>> = paths.iter().map(|path| path_samples(path)).collect();
-    let mut spots = Vec::new();
-    for (number, samples) in lines.iter().enumerate() {
-        let length: f32 = samples.windows(2).map(|w| w[0].distance(w[1])).sum();
-        let (mut along, mut next, mut side) = (0.0, BUSH_PATH_ENDS, 1.0);
-        for k in 1..samples.len() - 1 {
-            along += samples[k - 1].distance(samples[k]);
-            if along < next || along > length - BUSH_PATH_ENDS {
-                continue;
-            }
-            let seed = (number * 1000 + k) as u32;
-            next = along + BUSH_EVERY * (0.75 + 0.5 * random01(seed * 5 + 2));
-            side = -side;
-            let across = (samples[k + 1] - samples[k - 1]).normalize_or_zero().perp();
-            let at = samples[k] + across * BUSH_BESIDE * side;
-            let on_a_path = lines
-                .iter()
-                .flatten()
-                .any(|p| p.distance(at) < BUSH_BESIDE - 0.1);
-            let on_taken = taken
-                .iter()
-                .any(|(center, radius)| center.distance(at) < radius + 1.0);
-            if !on_a_path && !on_taken {
-                spots.push((at, seed));
-            }
-        }
-    }
-    spots
-}
-
-/// A low bush standing on the ground at `foot`, about `width` across: three
-/// round lumps of leaves together (into `leaves`, the grass's photo laid
-/// over them), a little uneven, flat-shaded, a deeper or a fresher green,
-/// darker low down; `seed` picks its shape and its green, and whether it is
-/// in flower, specks of colour over its top (into `flowers`).
-fn bush(leaves: &mut MeshBuilder, flowers: &mut MeshBuilder, foot: Vec3, width: f32, seed: u32) {
-    const AROUND: usize = 7;
-    const UP: [f32; 4] = [-0.2, 0.45, 0.95, 1.35];
-    let random = |k: u32| random01(seed * 31 + k);
-    let green = BUSH_LEAVES[seed as usize % BUSH_LEAVES.len()];
-    let flower = (random(0) < 0.35).then(|| BUSH_FLOWERS[(random(1) * 3.0) as usize % 3]);
-    // The photo laid over the leaves as over the banks' slopes.
-    let uv = |p: Vec3| Vec2::new(p.x + p.z, p.y * 2.0) / (GRASS_TILE * 0.25);
-    for lump in 0..3u32 {
-        let (offset, radius) = if lump == 0 {
-            (Vec2::ZERO, width * 0.5)
-        } else {
-            let turn = std::f32::consts::TAU * random(lump * 2);
-            (
-                Vec2::from_angle(turn) * width * 0.25,
-                width * (0.3 + 0.08 * random(lump * 2 + 1)),
-            )
-        };
-        let middle = foot + Vec3::new(offset.x, -BUSH_SINK, offset.y);
-        let point = |ring: usize, around: usize| {
-            let (lat, lon) = (
-                UP[ring],
-                std::f32::consts::TAU * around as f32 / AROUND as f32,
-            );
-            let uneven = 0.85 + 0.3 * random(10 + lump * 40 + (ring * AROUND + around) as u32);
-            middle
-                + Vec3::new(
-                    radius * uneven * lat.cos() * lon.cos(),
-                    radius * BUSH_TALL * lat.sin().max(0.0),
-                    radius * uneven * lat.cos() * lon.sin(),
-                )
-        };
-        let top = middle + Vec3::Y * radius * BUSH_TALL;
-        let shade = |ring: usize, k: u32| {
-            let dark = 0.72 + 0.12 * ring as f32 + 0.12 * random(200 + lump * 40 + k);
-            Color::LinearRgba(green.to_linear() * dark)
-        };
-        for around in 0..AROUND {
-            let next = (around + 1) % AROUND;
-            for ring in 0..UP.len() - 1 {
-                let [a, b, c, d] = [
-                    point(ring, around),
-                    point(ring, next),
-                    point(ring + 1, next),
-                    point(ring + 1, around),
-                ];
-                let out = (a + c) / 2.0 - middle;
-                let color = shade(ring, (ring * AROUND + around) as u32);
-                leaves.triangle([(a, uv(a)), (b, uv(b)), (c, uv(c))], out, color);
-                leaves.triangle([(a, uv(a)), (c, uv(c)), (d, uv(d))], out, color);
-            }
-            let (a, b) = (point(UP.len() - 1, around), point(UP.len() - 1, next));
-            let out = (a + b + top) / 3.0 - middle;
-            leaves.triangle(
-                [(a, uv(a)), (b, uv(b)), (top, uv(top))],
-                out,
-                shade(UP.len() - 1, 99 + around as u32),
-            );
-            // A flower or two over its top.
-            if let Some(flower) = flower {
-                let at =
-                    point(2, around).lerp(top, 0.3 + 0.4 * random(300 + lump * 9 + around as u32));
-                let out = (at - middle).normalize_or_zero();
-                let across = out.cross(Vec3::Y).normalize_or_zero() * 0.09;
-                let up = across.cross(out).normalize_or_zero() * 0.09;
-                let at = at + out * 0.04;
-                flowers.triangle(
-                    [
-                        (at - across - up, Vec2::ZERO),
-                        (at + across - up, Vec2::ZERO),
-                        (at + up * 1.4, Vec2::ZERO),
-                    ],
-                    out,
-                    flower,
-                );
-            }
-        }
-    }
-}
-
-/// The ground the footpaths take, for the trees and the flowers to keep
-/// off: circles along them.
-fn path_footprints(paths: &[&[Vec2]]) -> Vec<Footprint> {
-    paths
-        .iter()
-        .flat_map(|path| path_samples(path).into_iter().step_by(2))
-        .map(|at| (at, PATH_CLEAR))
-        .collect()
-}
-
-/// The grassy hill a hobbit hole is dug into, in its own frame (its front
-/// facing +Z, its foot at the origin): a little round hill over its rooms,
-/// higher than its front, falling away behind it and to its sides and,
-/// either side of it, coming down round its front, which stands flush in a
-/// cut opening out before it.
-#[derive(Clone, Copy)]
-struct Bank {
-    /// How far the front reaches either side of its middle (m).
-    half_width: f32,
-    /// How far back its back stands (m, negative: towards -Z), and how far
-    /// forward its front (m).
-    back: f32,
-    front: f32,
-    /// How high the top of the hole is (m).
-    top: f32,
-    /// How far under its foot its edge is (m).
-    sink: f32,
-}
-
-impl Bank {
-    /// The bank of a hobbit hole from `low` to `high` (the corners of its
-    /// box, scaled), its edge `BANK_SINK` under its foot.
-    fn of(low: Vec3, high: Vec3) -> Self {
-        Self {
-            half_width: high.x.max(-low.x),
-            back: low.z,
-            front: high.z,
-            top: high.y,
-            sink: BANK_SINK,
-        }
-    }
-
-    /// How far it reaches, in its frame: either side of its middle (m), and
-    /// back and forward (z, m).
-    fn extent(&self) -> (f32, f32, f32) {
-        let (middle, reach) = (self.middle(), self.reach());
-        (
-            HILL_MESH * reach,
-            middle - HILL_MESH * reach,
-            middle + HILL_MESH * reach,
-        )
-    }
-
-    /// How far the dome reaches from its middle (m), every way.
-    fn reach(&self) -> f32 {
-        HILL_WIDTH * self.half_width
-    }
-
-    /// Where the middle of the dome is (z, m): behind the hole, so far that
-    /// over the hole's back the dome is as high as the hole.
-    fn middle(&self) -> f32 {
-        self.back - self.reach() * (1.0 - 1.0 / HILL_HEIGHT).sqrt()
-    }
-
-    /// The same bank with its foot at `base`, turned by `rotation`, its edge
-    /// sunk deeper where the ground round it falls away, so that all round
-    /// it is `BANK_UNDER` under the ground at least.
-    fn sunk(self, base: Vec3, rotation: Quat, terrain: &Terrain) -> Self {
-        let (x0, z0, z1) = self.extent();
-        let across = (2.0 * x0 / BANK_STEP).ceil() as usize;
-        let deep = (z1 - z0) / BANK_STEP;
-        let edge = (0..=across)
-            .flat_map(|k| {
-                let x = -x0 + 2.0 * x0 * k as f32 / across as f32;
-                [Vec2::new(x, z0), Vec2::new(x, z1)]
-            })
-            .chain((0..=deep.ceil() as usize).flat_map(|k| {
-                let z = z0 + (z1 - z0) * k as f32 / deep.ceil();
-                [Vec2::new(-x0, z), Vec2::new(x0, z)]
-            }));
-        let sink = edge
-            .map(|at| {
-                let p = base + rotation * Vec3::new(at.x, 0.0, at.y);
-                base.y - terrain.height(Vec2::new(p.x, p.z)) + BANK_UNDER
-            })
-            .fold(self.sink, f32::max);
-        Self { sink, ..self }
-    }
-
-    /// The height of the bank at `at` (x, z) in its frame (m): down to
-    /// `-sink` at its edge, into the ground.
-    fn height(&self, at: Vec2) -> f32 {
-        // The dome: round about its middle, behind the hole, curved all
-        // over, on down into the ground past its foot, and down to its
-        // sunk edge by the edge of its mesh.
-        let off = (at - Vec2::new(0.0, self.middle())) / self.reach();
-        let r = off.length();
-        let hill =
-            HILL_HEIGHT * self.top * (1.0 - r * r) - self.sink * smoothstep(1.0, HILL_MESH, r);
-        let hill = hill.max(-self.sink);
-        // Cut away round the hole from just behind its back, flush with its
-        // sides, and opening out before its front.
-        if at.y <= self.back + 0.15 {
-            return hill;
-        }
-        let cut = self.half_width + 0.15 + CUT_FLARE * (at.y - self.front).max(0.0);
-        let away = 1.0 - smoothstep(cut, cut + CUT_SOFT, at.x.abs());
-        hill.lerp(-self.sink, away)
-    }
-}
-
-/// The greater of `a` and `b`, rounded where they are within `k` of one
-/// another, so that two surfaces meet without a crease.
-fn smooth_max(a: f32, b: f32, k: f32) -> f32 {
-    let h = (k - (a - b).abs()).max(0.0) / k;
-    a.max(b) + h * h * k / 4.0
-}
-
-/// The banks of all the hobbit holes, as one mesh: positions, normals,
-/// colours (the grass's, as the ground's there) and texture coordinates
-/// (the ground's).
-#[derive(Default)]
-struct BankMesh {
-    positions: Vec<[f32; 3]>,
-    normals: Vec<[f32; 3]>,
-    colors: Vec<[f32; 4]>,
-    uvs: Vec<[f32; 2]>,
-    indices: Vec<u32>,
-    /// The washing lines and the bunting on the banks, and how many banks
-    /// there are so far.
-    dressing: MeshBuilder,
-    count: usize,
-    /// The leaves of the low bushes about the gardens and along the paths
-    /// (their flowers are with the dressing).
-    bushes: MeshBuilder,
-}
-
-impl BankMesh {
-    /// The bank of a hobbit hole whose foot is at `base`, turned by
-    /// `rotation`.
-    fn add(&mut self, bank: &Bank, base: Vec3, rotation: Quat, terrain: &Terrain) {
-        self.dress(bank, base, rotation, terrain);
-        self.count += 1;
-        let (x0, z0, z1) = bank.extent();
-        let x0 = -x0;
-        let columns = ((-2.0 * x0) / BANK_STEP).ceil() as usize + 1;
-        let rows = ((z1 - z0) / BANK_STEP).ceil() as usize + 1;
-        let start = self.positions.len() as u32;
-        for row in 0..rows {
-            for column in 0..columns {
-                let at = Vec2::new(x0 + column as f32 * BANK_STEP, z0 + row as f32 * BANK_STEP);
-                // Rounded into the ground round it, which it lies just
-                // under where that is higher, so that it rises out of the
-                // land as a hill does.
-                let surface = |at: Vec2| {
-                    let p = base + rotation * Vec3::new(at.x, bank.height(at), at.y);
-                    let ground = terrain.height(Vec2::new(p.x, p.z)) - BANK_UNDER;
-                    Vec3::new(p.x, smooth_max(p.y, ground, BANK_BLEND), p.z)
-                };
-                let p = surface(at);
-                let e = 0.1;
-                let across = surface(at + Vec2::X * e) - surface(at - Vec2::X * e);
-                let along = surface(at + Vec2::Y * e) - surface(at - Vec2::Y * e);
-                let n = along.cross(across).normalize();
-                self.positions.push(p.to_array());
-                self.normals.push(n.to_array());
-                self.colors.push(terrain.grass_color(p, n));
-                // The grass laid along its slopes as well as over its top.
-                self.uvs.push([p.x / GRASS_TILE, (p.z - p.y) / GRASS_TILE]);
-            }
-        }
-        for row in 0..rows - 1 {
-            for column in 0..columns - 1 {
-                let a = start + (row * columns + column) as u32;
-                let b = a + 1;
-                let c = a + columns as u32;
-                let d = c + 1;
-                self.indices.extend_from_slice(&[a, c, b, b, c, d]);
-            }
-        }
-    }
-
-    /// On the top of a bank, washing on a line between two posts, or, on
-    /// every other one, bunting between two poles higher up behind.
-    fn dress(&mut self, bank: &Bank, base: Vec3, rotation: Quat, terrain: &Terrain) {
-        // On the bank, or on the hill it is dug into where that is higher.
-        let on = |x: f32, z: f32, up: f32| {
-            let at = base + rotation * Vec3::new(x, bank.height(Vec2::new(x, z)), z);
-            let ground = at.y.max(terrain.height(Vec2::new(at.x, at.z)));
-            Vec3::new(at.x, ground + up, at.z)
-        };
-        let facing = rotation * Vec3::Z;
-        let washing = self.count.is_multiple_of(2);
-        let (span, behind, tall) = if washing {
-            (2.6, bank.back - 4.5, 1.9)
-        } else {
-            (4.2, bank.back - 8.0, 4.0)
-        };
-        let feet = [on(-span, behind, -0.3), on(span, behind, -0.3)];
-        let tops = [on(-span, behind, tall), on(span, behind, tall)];
-        for (foot, top) in feet.into_iter().zip(tops) {
-            self.dressing.beam(foot, top, 0.1, 0.1, POST_WOOD);
-        }
-        // The line, sagging a little, in pieces.
-        const PIECES: usize = 8;
-        let sag = if washing { 0.15 } else { 0.5 };
-        let line = |t: f32| tops[0].lerp(tops[1], t) - Vec3::Y * (sag * 4.0 * t * (1.0 - t) + 0.05);
-        for k in 0..PIECES {
-            let (a, b) = (k as f32 / PIECES as f32, (k + 1) as f32 / PIECES as f32);
-            self.dressing
-                .beam(line(a), line(b), 0.03, 0.03, Color::srgb(0.85, 0.82, 0.75));
-        }
-        let along = (tops[1] - tops[0]).normalize_or_zero();
-        if washing {
-            // Clothes pegged to it: shirts, sheets and towels.
-            for (k, t) in [0.2, 0.42, 0.62, 0.82].into_iter().enumerate() {
-                let at = line(t);
-                let (wide, long) = [(0.55, 0.7), (0.8, 0.9), (0.45, 0.55), (0.6, 0.8)][k];
-                let half = along * wide / 2.0;
-                self.dressing.quad(
-                    [
-                        (at - half, Vec2::ZERO),
-                        (at + half, Vec2::X),
-                        (at + half - Vec3::Y * long, Vec2::ONE),
-                        (at - half - Vec3::Y * long, Vec2::Y),
-                    ],
-                    facing,
-                    CLOTHES[k % CLOTHES.len()],
-                );
-            }
-        } else {
-            // Triangular flags hanging from it.
-            const COUNT: usize = 9;
-            for k in 0..COUNT {
-                let t = (k as f32 + 0.5) / COUNT as f32;
-                let at = line(t);
-                let half = along * 0.22;
-                self.dressing.triangle(
-                    [
-                        (at - half, Vec2::ZERO),
-                        (at + half, Vec2::X),
-                        (at - Vec3::Y * 0.5, Vec2::new(0.5, 1.0)),
-                    ],
-                    facing,
-                    FLAGS[(k + self.count) % FLAGS.len()],
-                );
-            }
-        }
-        self.garden(bank, base, rotation, terrain);
-    }
-
-    /// Before the hole, its garden's fence: pickets on a half oval from
-    /// either side of its front round before it, rails between them, and a
-    /// gap for the gate in the middle, on the ground.
-    fn garden(&mut self, bank: &Bank, base: Vec3, rotation: Quat, terrain: &Terrain) {
-        let (wide, deep) = (bank.half_width + GARDEN_SIDE, GARDEN_DEPTH);
-        let around = std::f32::consts::PI * (wide + deep) / 2.0;
-        let count = (around / PICKET_EVERY).round() as usize;
-        let at = |angle: f32, up: f32| {
-            let local = Vec3::new(wide * angle.sin(), 0.0, bank.front + deep * angle.cos());
-            let p = base + rotation * local;
-            Vec3::new(p.x, terrain.height(Vec2::new(p.x, p.z)) + up, p.z)
-        };
-        let angles: Vec<f32> = (0..=count)
-            .map(|k| -std::f32::consts::FRAC_PI_2 + std::f32::consts::PI * k as f32 / count as f32)
-            .filter(|angle| angle.abs() > GARDEN_GATE)
-            .collect();
-        for &angle in &angles {
-            self.dressing.beam(
-                at(angle, -0.2),
-                at(angle, PICKET_HEIGHT),
-                0.07,
-                0.07,
-                PICKET_WOOD,
-            );
-        }
-        for pair in angles.windows(2) {
-            // No rail across the gate.
-            if pair[0] < 0.0 && pair[1] > 0.0 {
-                continue;
-            }
-            for up in [0.3, 0.7] {
-                self.dressing
-                    .beam(at(pair[0], up), at(pair[1], up), 0.04, 0.05, PICKET_WOOD);
-            }
-        }
-        // Low bushes outside it, on either side, away from its gate and the
-        // path to it: on the ground, or on the bank where it comes down
-        // round the front.
-        for (k, angle) in BUSH_ROUND_GARDEN.into_iter().enumerate() {
-            let (x, z) = (
-                (wide + BUSH_OUT) * angle.sin(),
-                bank.front + (deep + BUSH_OUT) * angle.cos(),
-            );
-            let p = base + rotation * Vec3::new(x, bank.height(Vec2::new(x, z)), z);
-            let ground = terrain.height(Vec2::new(p.x, p.z));
-            let foot = Vec3::new(p.x, p.y.max(ground), p.z);
-            let seed = (self.count * BUSH_ROUND_GARDEN.len() + k) as u32;
-            let width = BUSH_WIDTH.0.lerp(BUSH_WIDTH.1, random01(seed * 7 + 1));
-            bush(&mut self.bushes, &mut self.dressing, foot, width, seed);
-        }
-    }
-
-    fn mesh(self) -> Mesh {
-        Mesh::new(
-            PrimitiveTopology::TriangleList,
-            RenderAssetUsages::RENDER_WORLD,
-        )
-        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, self.positions)
-        .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, self.normals)
-        .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, self.colors)
-        .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, self.uvs)
-        .with_inserted_indices(Indices::U32(self.indices))
-    }
+    vec![(position + Vec2::new(turned.x, turned.z), reach)]
 }
 
 #[cfg(test)]
 mod tests {
+    use super::hobbiton::path_samples;
     use super::*;
     use crate::game::CIRCUITS;
     use motorust_engine::bike::model::imported::read;
@@ -1532,6 +1102,117 @@ mod tests {
                 (circuit, track, terrain)
             })
             .collect()
+    }
+
+    /// The hamlets' ground on a circuit.
+    fn village_of<'a>(
+        circuit: &motorust_engine::circuits::Circuit,
+        track: &Track,
+        terrain: &'a Terrain,
+    ) -> Village<'a> {
+        let pack = pack();
+        let middle_earth = circuit.scenery.themes.get::<MiddleEarth>().unwrap();
+        village(track, terrain, middle_earth.props, |model| {
+            bounds(piece(&pack, name(model)))
+        })
+    }
+
+    #[test]
+    fn the_turf_of_the_hill_comes_down_to_the_eaves_of_the_holes_and_covers_no_front() {
+        crate::game::register();
+        for (circuit, track, terrain) in &in_middle_earth() {
+            let village = village_of(circuit, track, terrain);
+            assert!(village.banks.len() >= 12, "{}", circuit.name);
+            for bank in &village.banks {
+                let at = |x: f32, z: f32| bank.world(Vec2::new(x, z));
+                // Over it, grass as high as its top or more.
+                let roof = village.height(at(0.0, bank.brow - 0.5));
+                assert!(
+                    roof > bank.base.y + bank.top - 0.3,
+                    "{}: no turf over the hole at {}",
+                    circuit.name,
+                    bank.base
+                );
+                // Before its door, the ground as low as its doorstep, its
+                // own hill's or another's: nothing buries it.
+                for x in [-0.6, 0.0, 0.6] {
+                    for ahead in [0.6, 2.0, 5.0, 8.0] {
+                        let at = at(x * bank.half_width, bank.brow + ahead);
+                        let over = village.height(at) - bank.base.y;
+                        assert!(
+                            over < 0.8,
+                            "{}: the ground {over} m up the front at {}",
+                            circuit.name,
+                            bank.base
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn what_stands_about_the_hamlets_is_clear_of_the_roads_and_the_fronts() {
+        crate::game::register();
+        for (circuit, track, terrain) in &in_middle_earth() {
+            let middle_earth = circuit.scenery.themes.get::<MiddleEarth>().unwrap();
+            assert!(!middle_earth.things.is_empty(), "{}", circuit.name);
+            let village = village_of(circuit, track, terrain);
+            for thing in middle_earth.things {
+                let what = format!("{}: {:?} at {}", circuit.name, thing.kind, thing.at);
+                let road = track.nearest(thing.at).distance;
+                assert!(road > WALL_DISTANCE + 0.5, "{what}: {road} m from a road");
+                let by_water = matches!(
+                    thing.kind,
+                    hobbiton::Rustic::Reeds | hobbiton::Rustic::Jetty
+                );
+                assert!(
+                    by_water || terrain.height(thing.at) > SEA_LEVEL + 0.3,
+                    "{what}: in the water"
+                );
+                for bank in &village.banks {
+                    let door = bank.world(Vec2::new(0.0, bank.brow + 2.0));
+                    assert!(door.distance(thing.at) > 3.0, "{what}: before a door");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn rivendells_halls_stand_on_their_courts_by_a_lake_off_the_road() {
+        crate::game::register();
+        for (circuit, track, terrain) in &in_middle_earth() {
+            let middle_earth = circuit.scenery.themes.get::<MiddleEarth>().unwrap();
+            let rivendell = middle_earth.rivendell.as_ref().unwrap();
+            for prop in middle_earth.props.iter().filter(|p| rivendells(p.model)) {
+                let (at, _) = spot(track, prop);
+                assert!(
+                    (rivendell.courts.iter())
+                        .any(|court| court.center.distance(at) < court.radius / 2.0),
+                    "{}: {:?} on no court",
+                    circuit.name,
+                    prop.model
+                );
+            }
+            for court in rivendell.courts {
+                let road = track.nearest(court.center).distance;
+                assert!(road > court.radius + WALL_DISTANCE, "{}", court.center);
+                // Its floor over all the ground under what stands on it.
+                let floor = rivendell::floor(terrain, court);
+                for k in 0..12 {
+                    let way = Vec2::from_angle(k as f32 * std::f32::consts::TAU / 12.0);
+                    let ground = terrain.height(court.center + way * court.radius * 0.5);
+                    assert!(ground < floor + 0.6, "{}: {ground} {floor}", court.center);
+                }
+            }
+            // The falls down, and into the lake or another's foot; the lake
+            // over the ground of its bed.
+            let level = terrain.water_level(rivendell.lake.center);
+            assert!(terrain.height(rivendell.lake.center) < level - 0.5);
+            for fall in rivendell.falls {
+                assert!(terrain.height(fall.from) > terrain.height(fall.to) + 1.0);
+            }
+        }
     }
 
     #[test]
@@ -1710,57 +1391,6 @@ mod tests {
     }
 
     #[test]
-    fn a_hobbit_hole_is_dug_into_a_little_hill() {
-        crate::game::register();
-        let bank = Bank {
-            half_width: 4.5,
-            back: -1.0,
-            front: 0.5,
-            top: 5.6,
-            sink: BANK_SINK,
-        };
-        // Behind it a dome twice as high as it, as wide as its front three
-        // times and more, coming down to its top over its back, and no
-        // higher: no brow of grass over it.
-        let (middle, reach) = (bank.middle(), bank.reach());
-        assert!(2.0 * reach > 3.0 * 2.0 * 4.5);
-        assert!((bank.height(Vec2::new(0.0, middle)) - 2.0 * 5.6).abs() < 1e-3);
-        assert!((bank.height(Vec2::new(0.0, -1.0)) - 5.6).abs() < 1e-3);
-        assert!(bank.height(Vec2::new(4.5, -1.0)) < 5.6);
-        // Round, and curved all over: as high as far from its middle every
-        // way, and higher the nearer its middle.
-        let round = |angle: f32, share: f32| {
-            let at = Vec2::new(0.0, middle) + reach * share * Vec2::new(angle.cos(), angle.sin());
-            bank.height(at)
-        };
-        for share in [0.2, 0.5, 0.8] {
-            assert!((round(0.3, share) - round(-2.0, share)).abs() < 1e-3);
-            assert!(round(-1.0, share) < round(-1.0, share - 0.1));
-        }
-        // Over it and before it nothing: the hill cut away round it, the
-        // cut opening out before it.
-        assert!(bank.height(Vec2::new(0.0, -0.5)) < 0.0);
-        assert!(bank.height(Vec2::new(4.4, 0.0)) < 0.0);
-        assert!(bank.height(Vec2::new(0.0, 0.6)) < 0.0);
-        assert!(bank.height(Vec2::new(4.0, 1.0)) < 0.0);
-        assert!(bank.height(Vec2::new(5.5, 3.0)) < 0.0);
-        // Either side of it the hill comes down round its front, with no
-        // bulge standing out before it.
-        assert!(bank.height(Vec2::new(6.0, 1.0)) < 4.0);
-        assert!(bank.height(Vec2::new(7.0, 2.5)) < 0.0);
-        let (x0, z0, z1) = bank.extent();
-        for at in [
-            Vec2::new(0.0, z0),
-            Vec2::new(x0, -0.5),
-            Vec2::new(-x0, -3.0),
-            Vec2::new(4.5, z1),
-            Vec2::new(8.0, z1),
-        ] {
-            assert!((bank.height(at) + BANK_SINK).abs() < 1e-3, "{at}");
-        }
-    }
-
-    #[test]
     fn the_footpaths_lie_on_the_ground_off_the_roads_and_out_of_the_water() {
         crate::game::register();
         for (circuit, track, terrain) in &in_middle_earth() {
@@ -1781,14 +1411,15 @@ mod tests {
                     );
                 }
             }
-            let mesh = path_mesh(middle_earth.paths, terrain).unwrap();
+            // Worn into the ground, its edges under it and its middle over.
+            let village = village_of(circuit, track, terrain);
+            let mesh = path_mesh(middle_earth.paths, &village).unwrap();
             for p in positions(&mesh) {
-                let ground = terrain.height(Vec2::new(p[0], p[2]));
+                let over = p[1] - village.height(Vec2::new(p[0], p[2]));
                 assert!(
-                    (p[1] - ground - PATH_OVER).abs() < 1e-3,
-                    "{}: a path {} m over the ground",
-                    circuit.name,
-                    p[1] - ground
+                    (-0.31..0.21).contains(&over),
+                    "{}: a path {over} m over the ground",
+                    circuit.name
                 );
             }
         }
@@ -1877,54 +1508,6 @@ mod tests {
     }
 
     #[test]
-    fn the_banks_of_the_hobbit_holes_sink_into_the_ground_all_round() {
-        crate::game::register();
-        for (circuit, track, terrain) in &in_middle_earth() {
-            let pack = pack();
-            let middle_earth = circuit.scenery.themes.get::<MiddleEarth>().unwrap();
-            let mut banks = 0;
-            for prop in middle_earth.props {
-                if footing(prop.model) != Footing::Bank {
-                    continue;
-                }
-                banks += 1;
-                let (low, high) = bounds(piece(&pack, name(prop.model)));
-                let (low, high) = (low * prop.scale, high * prop.scale);
-                let reach = (high.x - low.x).max(high.z - low.z) / 2.0;
-                let foot = foot(track, terrain, prop, reach);
-                let (position, rotation) = spot(track, prop);
-                let base = Vec3::new(position.x, foot, position.y);
-                let bank = Bank::of(low, high).sunk(base, rotation, terrain);
-                assert!(
-                    bank.sink < 16.0,
-                    "{}: {:?}'s bank sinks {} m",
-                    circuit.name,
-                    prop.model,
-                    bank.sink
-                );
-                // Round its edge, its foot is in the ground: no bank floats.
-                let (x0, z0, z1) = bank.extent();
-                for k in 0..=40 {
-                    let x = -x0 + 2.0 * x0 * k as f32 / 40.0;
-                    for z in [z0, z1] {
-                        let local = Vec3::new(x, bank.height(Vec2::new(x, z)), z);
-                        let world = base + rotation * local;
-                        let ground = terrain.height(Vec2::new(world.x, world.z));
-                        assert!(
-                            world.y < ground + 0.1,
-                            "{}: {:?}'s bank {} m over the ground",
-                            circuit.name,
-                            prop.model,
-                            world.y - ground
-                        );
-                    }
-                }
-            }
-            assert!(banks >= 5, "{}: {banks} hobbit holes", circuit.name);
-        }
-    }
-
-    #[test]
     fn glows_light_rivendell_s_halls_on_their_fronts_and_sunbeams_fall_on_the_landmarks() {
         crate::game::register();
         for (circuit, track, terrain) in &in_middle_earth() {
@@ -1988,70 +1571,6 @@ mod tests {
                     circuit.name,
                     prop.model
                 );
-            }
-        }
-    }
-
-    #[test]
-    fn a_bush_is_low_and_round_on_the_ground() {
-        crate::game::register();
-        let foot = Vec3::new(10.0, 3.0, -4.0);
-        for seed in 0..40 {
-            let width = BUSH_WIDTH.0.lerp(BUSH_WIDTH.1, random01(seed * 7 + 1));
-            let (mut mesh, mut flowers) = (MeshBuilder::default(), MeshBuilder::default());
-            bush(&mut mesh, &mut flowers, foot, width, seed);
-            let mesh = mesh.build();
-            let points = positions(&mesh);
-            let top = points.iter().map(|p| p[1]).fold(f32::MIN, f32::max) - foot.y;
-            // Low: about half as high as it is wide, under a man's waist.
-            assert!(
-                top > 0.35 * width && top < 0.75 * width && top < 1.3,
-                "{top} {width}"
-            );
-            for p in points {
-                // Round its foot, and into the ground no deeper than it sinks.
-                let out = Vec2::new(p[0] - foot.x, p[2] - foot.z).length();
-                assert!(out < 0.75 * width, "{out} {width}");
-                assert!(p[1] > foot.y - BUSH_SINK - 0.25, "{p:?}");
-            }
-        }
-    }
-
-    #[test]
-    fn bushes_line_the_footpaths_beside_them_out_of_the_props_way() {
-        crate::game::register();
-        for (circuit, _, _) in &in_middle_earth() {
-            let middle_earth = circuit.scenery.themes.get::<MiddleEarth>().unwrap();
-            let taken = [(middle_earth.paths[0][10], 6.0)];
-            let spots = path_bush_spots(middle_earth.paths, &taken);
-            let length: f32 = middle_earth
-                .paths
-                .iter()
-                .flat_map(|path| path.windows(2).map(|w| w[0].distance(w[1])))
-                .sum();
-            // Many: one every few paces along them.
-            assert!(
-                spots.len() as f32 > 0.6 * length / BUSH_EVERY,
-                "{} bushes along {length} m",
-                spots.len()
-            );
-            for (at, _) in &spots {
-                for path in middle_earth.paths {
-                    for p in path_samples(path) {
-                        assert!(
-                            p.distance(*at) > BUSH_BESIDE - 0.2,
-                            "a bush on a path at {at}"
-                        );
-                    }
-                    // None at its ends: by a gate or the road.
-                    for end in [path[0], path[path.len() - 1]] {
-                        assert!(
-                            end.distance(*at) > PATH_WIDTH,
-                            "a bush at a path's end, {at}"
-                        );
-                    }
-                }
-                assert!(taken.iter().all(|(c, r)| c.distance(*at) > *r));
             }
         }
     }
@@ -2188,9 +1707,19 @@ mod tests {
         crate::game::register();
         for (circuit, track, _) in &in_middle_earth() {
             let middle_earth = circuit.scenery.themes.get::<MiddleEarth>().unwrap();
+            let (mut holes, mut seen) = (0, 0);
             for prop in middle_earth.props.iter().filter(|p| landmark(p.model)) {
                 let (position, _) = spot(track, prop);
                 let clear = in_view(track, position);
+                // (A hamlet goes on round its hill, out of the riders' way:
+                // most of its holes are ahead of them, not all.)
+                if footing(prop.model) == Footing::Bank && prop.model != MiddleEarthModel::BagEnd {
+                    holes += 1;
+                    if clear.is_empty() {
+                        continue;
+                    }
+                    seen += 1;
+                }
                 // Ground kept clear from past the road's walls up to it,
                 // from some way along the road coming at it.
                 let near = clear
@@ -2209,6 +1738,7 @@ mod tests {
                     prop.model
                 );
             }
+            assert!(4 * seen >= 3 * holes, "{seen} of {holes} holes ahead");
         }
     }
 }

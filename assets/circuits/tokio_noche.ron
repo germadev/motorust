@@ -30,6 +30,7 @@
     ambience: (sea: 0.15, gulls: 0.0, birds: 0.0, cicadas: 0.1, wind: 0.35),
     song: (file: "midnight_apex.mp3", length: 170.5, loudness: -14.5, title: Some("Midnight Apex")),
     pace: 0.88,
+    rivals: 0.98,
     layout: (
         control_points: [
             (0.0, 0.0),

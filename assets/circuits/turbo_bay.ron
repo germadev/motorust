@@ -67,6 +67,7 @@
     ),
     song: (file: "turbo_bay.mp3", length: 163.1, loudness: -16.0),
     pace: 1.0,
+    rivals: 1.018,
     layout: (
         control_points: [
             // 1. The seafront, north (-Z).

@@ -69,6 +69,7 @@
     ),
     song: (file: "gold_mine.mp3", length: 177.9, loudness: -16.8),
     pace: 1.0,
+    rivals: 1.004,
     layout: (
         control_points: [
             // 1. The start straight, north (-Z) through town.

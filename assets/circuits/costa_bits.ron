@@ -61,6 +61,7 @@
     formerly: ["Costa del Sol"],
     song: (file: "victory_in_the_rearview.mp3", length: 176.5, loudness: -13.2),
     pace: 1.0,
+    rivals: 0.971,
     layout: (
         control_points: [
             // 1. The start straight, north (-Z) along the bay's west shore.

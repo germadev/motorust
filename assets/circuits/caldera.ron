@@ -15,6 +15,7 @@
     ambience: (sea: 0.25, gulls: 0.0, birds: 0.0, cicadas: 0.0, wind: 0.8),
     song: (file: "redline_velocity.mp3", length: 174.2, loudness: -15.5, title: Some("Redline Velocity")),
     pace: 1.88,
+    rivals: 1.001,
     hover: true,
     layout: (
         control_points: [
