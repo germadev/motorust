@@ -1,4 +1,4 @@
-//! The old city on the bay at Bahía GP ([`OldPort`]): the walls round it on
+//! The old city on the bay at Bahía Perla ([`OldPort`]): the walls round it on
 //! the edge of the sea, whose top the lap runs along; the towers on them, the
 //! keep and the fort by the harbour; the high street the lap goes back
 //! through, under them; its houses of stone under orange tiles, wall to wall,

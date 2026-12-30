@@ -34,7 +34,7 @@ Arcade motorcycle racing inspired by *Moto Racer* (1997), written in Rust with
 
 ## Tracks
 
-**Bahía GP** is a Mediterranean coast road between stone walls, rock cuttings,
+**Bahía Perla** is a Mediterranean coast road between stone walls, rock cuttings,
 umbrella pines and cypresses.
 
 ![The pack leaning through a curve on Bahía, between a stone wall and a rocky hill, towards the checkpoint arch](docs/images/track-bahia.jpg)

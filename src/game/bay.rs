@@ -712,7 +712,7 @@ mod tests {
 
     /// The bays, which have all the theme gives. Siete Colinas, a city by
     /// one, takes only its lamps, its palms and its boats.
-    const BAYS: [&str; 2] = ["Bahía GP", "Turbo Bay"];
+    const BAYS: [&str; 2] = ["Bahía Perla", "Turbo Bay"];
 
     /// The bays' circuits, each with its theme.
     fn bays() -> Vec<(&'static str, &'static Bay)> {

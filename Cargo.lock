@@ -3613,8 +3613,8 @@ dependencies = [
 
 [[package]]
 name = "motorust-engine"
-version = "0.0.38"
-source = "git+https://github.com/jgermade/motorust-engine?tag=v0.0.38#51f3604c0782ae97d93fff3655ae367b66db9091"
+version = "0.0.39"
+source = "git+https://github.com/jgermade/motorust-engine?tag=v0.0.39#58f1976741514afcfe6541644c4cd13b70093e47"
 dependencies = [
  "bevy",
  "erased-serde",

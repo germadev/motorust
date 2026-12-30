@@ -1130,6 +1130,11 @@ mod world_props {
     }
 
     #[test]
+    fn every_sign_has_all_its_letters() {
+        motorust_engine::world::lettering::tests::every_sign_has_all_its_letters_on(&CIRCUITS);
+    }
+
+    #[test]
     fn every_circuit_gets_its_houses() {
         crate::game::register();
         motorust_engine::world::props::tests::every_circuit_gets_its_houses_on(&CIRCUITS);

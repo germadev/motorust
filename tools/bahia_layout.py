@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lays out what Bahía GP's lap does from its 1100 m on, and writes the lap
+"""Lays out what Bahía Perla's lap does from its 1100 m on, and writes the lap
 into its file (`assets/circuits/bahia.ron`).
 
 The first 1100 m are the track as it always was, by its own control points

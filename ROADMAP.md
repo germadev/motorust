@@ -39,17 +39,16 @@ What is wanted, as settled on 2026-10-12 (`RECORD/2026-10-12.dualsense-*`): both
 "With two players the laps are not counted well, and the tricks' bonuses are not given well."
 
 - **Found and fixed in v0.0.35:** the second player's half of the screen could show a rival's lap, place, times and tricks: any bike with no player was taken for player 2's (the engine's `RECORD/2026-12-27.second-player-not-a-rival`). Underneath, laps and boosts were counted right for each bike.
-- **To be tried on the Mac:** a race of three laps on Bahía GP and one on Supercross with two players: each half's lap goes up as its own bike crosses the line, its tricks are told in its own half, and the boost is felt by who did them; an elimination too. If a count is still wrong, note circuit, lap and metre (Options shows the coordinates): then it is the counting itself (`Progress::pass`, `src/race/mod.rs`), its gates at a third and two thirds of the lap above all, which a fall that puts the bike back further on could jump.
+- **To be tried on the Mac:** a race of three laps on Bahía Perla and one on Supercross with two players: each half's lap goes up as its own bike crosses the line, its tricks are told in its own half, and the boost is felt by who did them; an elimination too. If a count is still wrong, note circuit, lap and metre (Options shows the coordinates): then it is the counting itself (`Progress::pass`, `src/race/mod.rs`), its gates at a third and two thirds of the lap above all, which a fall that puts the bike back further on could jump.
 
 ### 4. And, once there
 
-Not measured on a graphics card since they were changed, and asked about more than once: how smoothly Ghost Island (its woods), Juguetería, Bahía GP (its long new stretch) and Atlántida's whirlpool run. `make bench` goes round every circuit with each setting; `make bench.push` leaves the results in the branch.
+Not measured on a graphics card since they were changed, and asked about more than once: how smoothly Ghost Island (its woods), Juguetería, Bahía Perla (its long new stretch) and Atlántida's whirlpool run. `make bench` goes round every circuit with each setting; `make bench.push` leaves the results in the branch.
 
 ## The difficulties: what is left (2026-12-29)
 
-Hard is approved by riding it. `RECORD/2026-12-28.rivals-by-the-falls.WIP.md`, here and in the engine's repository.
+Hard and very hard are approved by riding them, and stay as they are. `RECORD/2026-12-28.rivals-by-the-falls.WIP.md`, here and in the engine's repository.
 
-- **Very hard:** a race of five laps in Bahía GP, to tighten it on road bikes: by the times ridden on hard it would still forgive about two falls, and it is to forgive none.
 - **The circuits not fitted yet**, for want of a good lap to fit their `rivals` to: Valle MX, La Gran Muralla, Lomo del Dragón, Selva del Jaguar, Loop Island and Tokio de Noche. To be ridden on hard.
 - **Rivals meeting each other:** in Juguetería where its split ends, and two changing sides in the air in Selva del Jaguar.
 - **The frames drop to 60 a second** once the player crosses the line, from about 120: why is not known.

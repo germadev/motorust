@@ -10,8 +10,8 @@
 // How a circuit's file is written: see src/circuits/data.rs. Its coast and
 // mountains are functions, in src/circuits/bay.rs.
 (
-    name: "Bahía GP",
-    name_en: "Bahía GP",
+    name: "Bahía Perla",
+    name_en: "Pearl Bay",
     description: "Una carretera junto al mar que sube a las murallas\nde una ciudad vieja y vuelve por su calle mayor",
     description_en: "A seaside road up onto the walls of an old city\nand back through its high street",
     // A seaside road: the sea and its gulls, a few birds in the pines.
@@ -23,6 +23,8 @@
         wind: 0.2,
     ),
     song: (file: "bahia.mp3", length: 178.4, loudness: -16.1),
+    // Its records under the name it had until 2026-12-29 are moved to this one.
+    formerly: ["Bahía GP"],
     pace: 1.0,
     rivals: 0.982,
     layout: (
@@ -390,7 +392,7 @@
             (span: Span(4120.0, 4440.0), style: Deck),
         ],
         gantries: [
-            (along: 0.0, color: (0.8, 0.08, 0.06), text: Some("BAHIA GP")),
+            (along: 0.0, color: (0.8, 0.08, 0.06), text: Some("BAHÍA PERLA")),
             (along: 780.0, color: (0.8, 0.08, 0.06), text: Some("CHECKPOINT")),
             (along: 1745.0, color: (0.8, 0.08, 0.06), text: Some("CHECKPOINT")),
             (along: 2750.0, color: (0.8, 0.08, 0.06), text: Some("CHECKPOINT")),
